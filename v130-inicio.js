@@ -136,7 +136,9 @@ function est(){return C('est',()=>{
   const cotProp=cot.filter(p=>p.proposta_id);
   return {us,canon,g,vl,ped,transito,cot,cotProp,atras,nec,qNec:nec.reduce((a,x)=>a+x.q,0),vNec:sum(nec,x=>x.v),aComprarMotor,prev,vPrev:sum(prev,x=>x.v),temTitulo}})}
 
-/* caixa 13 semanas — FN.semanas13 (o mesmo do Financeiro › Fluxo de caixa, já com comissões e RT) */
+/* caixa 13 semanas — FN.semanas13 (o mesmo do Financeiro › Fluxo de caixa).
+   v241 (Bruno, 29/11/2026): só registros — títulos a receber e a pagar em aberto; saiu a média semanal de fixos e folha e a
+   previsão de comissões/RT. “partic” = participações já geradas e pagas na folha (registros). */
 function cx(){return C('cx',()=>{
   const sem=T(()=>FN.semanas13(),[])||[];const c0=T(()=>+FS.caixa(),0)||0;const t=hoje();
   const e=est();const prevS=sem.map(()=>0);
@@ -149,8 +151,8 @@ function cx(){return C('cx',()=>{
   const inad={};venc.forEach(l=>{const k=cliDe(l);(inad[k]=inad[k]||{nome:k,v:0,ls:[]});inad[k].v+=+l.valor||0;inad[k].ls.push(l)});
   const fim13=sem.length?sem[sem.length-1].fim:t;
   const rec13=rec.filter(l=>String(l.vencimento||'')<=fim13);
-  const pag13=(S.db.lancamentos||[]).filter(l=>l.tipo==='pagar'&&!l.pago_em&&String(l.vencimento||'')<=fim13&&!['fixo','folha'].includes(l.origem));
-  const fixoSem=r2(T(()=>FN.fixosMes(),0)*12/52);
+  const pag13=(S.db.lancamentos||[]).filter(l=>l.tipo==='pagar'&&!l.pago_em&&String(l.vencimento||'')<=fim13);
+  const fixoSem=0;
   const partic=sum(sem,w=>w.participacoes||0);
   const menor=sem.length?sem.reduce((a,w)=>+w.saldoFinal<+a.saldoFinal?w:a,sem[0]):null;
   const negI=sem.findIndex(w=>+w.saldoFinal<0),negC=cen.findIndex(v=>v<0);
@@ -319,8 +321,8 @@ function gaveta(k,a){
   /* financeiro */
   if(k==='venc'){const c=cx();return gHead('A receber vencido',R$(c.vVenc),plural(c.venc.length,'título','títulos')+' de '+plural(c.inad.length,'cliente','clientes')+' · cobrar')+(c.inad.length?tabela(['Cliente','Títulos','Mais antigo','Valor'],c.inad.map(x=>tr([`<b>${E(x.nome)}</b>`,N0(x.ls.length),dBR(x.ls.map(l=>l.vencimento).sort()[0]),R$(x.v)],'#/receber/vencidos')),trTot('Total',['','',R$(c.vVenc)]))+conf(c.vVenc,sum(c.inad,x=>x.v)):vazio('Nada vencido.'))+abrir('Abrir A receber › vencidos','#/receber/vencidos')}
   if(k==='entra'){const c=cx();const ls=c.rec13.slice().sort((x,y)=>String(x.vencimento).localeCompare(String(y.vencimento)));return gHead('Entra em 13 semanas',R$(c.ent),'títulos a receber até '+dBR(c.sem.length?c.sem[c.sem.length-1].fim:t)+' (o que já venceu conta na semana 1)')+(ls.length?'':vazio('Nenhum título a receber nas 13 semanas.'))+tabela(['Cliente','Vencimento','Valor'],ls.map(l=>tr([E(c.cliDe(l)),dBR(l.vencimento)+(String(l.vencimento)<t?' <span class="bad">vencido</span>':''),R$(l.valor)],'#/receber/todos')),trTot('Total',['',R$(sum(ls,l=>l.valor))]))+conf(c.ent,sum(ls,l=>l.valor))+abrir('Abrir Financeiro › Fluxo de caixa','#/fluxo')}
-  if(k==='sai'){const c=cx();const ls=c.pag13.slice().sort((x,y)=>String(x.vencimento).localeCompare(String(y.vencimento)));const fixos=r2(c.fixoSem*c.sem.length);const tit=sum(ls,l=>l.valor);
-    return gHead('Sai em 13 semanas',R$(c.sai),'títulos a pagar + despesas fixas e folha (média semanal) + comissões e RT previstas')+`<table class="no-filter"><tbody><tr class="click" onclick="V130_go('#/pagar/todos')"><td>Títulos a pagar no período</td><td>${R$(tit)}</td></tr><tr><td>Despesas fixas e folha · ${R$(c.fixoSem)} por semana × ${c.sem.length}</td><td>${R$(fixos)}</td></tr><tr><td>Comissões e RT (participações)</td><td>${R$(c.partic)}</td></tr><tr class="tot"><td>Total</td><td>${R$(r2(tit+fixos+c.partic))}</td></tr></tbody></table>`+conf(c.sai,r2(tit+fixos+c.partic))+tabela(['Título','Vencimento','Valor'],ls.map(l=>tr([E(l.categoria||l.origem||'Título')+(l.nf?' · NF '+E(l.nf):''),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')))+abrir('Abrir Financeiro › Fluxo de caixa','#/fluxo')}
+  if(k==='sai'){const c=cx();const ls=c.pag13.slice().sort((x,y)=>String(x.vencimento).localeCompare(String(y.vencimento)));const fixos=0;const tit=sum(ls,l=>l.valor);
+    return gHead('Sai em 13 semanas',R$(c.sai),'títulos a pagar em aberto, pelo vencimento (o que já venceu conta na semana 1) — só registros, sem estimativa')+`<table class="no-filter"><tbody><tr class="click" onclick="V130_go('#/pagar/todos')"><td>Títulos a pagar no período</td><td>${R$(tit)}</td></tr>${c.partic?`<tr><td>Comissões e RT já geradas, pagas na folha</td><td>${R$(c.partic)}</td></tr>`:''}<tr class="tot"><td>Total</td><td>${R$(r2(tit+fixos+c.partic))}</td></tr></tbody></table>`+conf(c.sai,r2(tit+fixos+c.partic))+tabela(['Título','Vencimento','Valor'],ls.map(l=>tr([E(l.categoria||l.origem||'Título')+(l.nf?' · NF '+E(l.nf):''),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')))+abrir('Abrir Financeiro › Fluxo de caixa','#/fluxo')}
   if(k==='prev'){const e=est();const c=cx();let xs=e.prev;let ttl='Compras previstas nas 13 semanas';let v=e.vPrev;
     if(a!=null&&c.sem[a]){const w=c.sem[a];xs=e.prev.filter(x=>{let i=c.sem.findIndex(s=>x.data>=s.inicio&&x.data<=s.fim);if(i<0&&x.data<=c.sem[0].fim)i=0;return i===+a});ttl='Compras previstas · semana de '+dBR(w.inicio);v=sum(xs,x=>x.v)}
     return gHead(ttl,R$(v),'o que ainda não virou título a pagar: itens vendidos sem compra + cotações para estoque + pedidos sem título')+(xs.length?tabela(['O quê','Para','Quando','Valor'],xs.slice().sort((p,q)=>p.data.localeCompare(q.data)).map(x=>tr([`<b>${E(x.lb)}</b>`,E(x.sub),dBR(x.data),R$(x.v)],x.href)),trTot('Total',['','',R$(sum(xs,x=>x.v))])):vazio('Nada previsto.'))+`<div class="note">Pedido aprovado que já tem título a pagar está no saldo contratado — não entra aqui de novo. Cotação ligada a uma proposta já está dentro de "itens vendidos sem compra".</div>`+abrir('Abrir Estoque › Cotações','#/cotacoes')}
@@ -490,14 +492,15 @@ function s08(P){const a=alertas();const fila=P&&P.fila?P.fila:'';
    4 · Lucro por linha (TAAG, Acústica, Focal, Pós-venda): resultado da linha menos os gastos diretos dela;
        gastos compartilhados (Administrativo, aluguel…) ficam só no total da empresa                                   */
 
-/* 1 · fluxo de caixa — a mesma receita do FN.semanas13, em dias: título no dia do vencimento (vencido cai no dia 1),
-   fixos e folha divididos por dia, comissões/RT da semana divididas pelos 7 dias. Dia 31 em diante: semanas. */
+/* 1 · fluxo de caixa — a mesma receita do FN.semanas13, em dias: título no dia do vencimento (vencido cai no dia 1).
+   v241: só registros — sem fixos/folha por dia. “fixo” guarda só a diferença (se houver) para o FN.semanas13; “part” = participações
+   já geradas e pagas na folha, divididas pelos 7 dias da semana. */
 function fluxo(){return C('flx',()=>{
   const sem=T(()=>FN.semanas13(),[])||[];const c0=T(()=>+FS.caixa(),0)||0;const t=hoje();
-  const fixoDia=r2(T(()=>FN.fixosMes(),0)*12/365);const nD=sem.length*7||91;
+  const fixoDia=0;const nD=sem.length*7||91;
   const rec=(S.db.lancamentos||[]).filter(l=>l.tipo==='receber'&&!l.pago_em);
-  const pag=(S.db.lancamentos||[]).filter(l=>l.tipo==='pagar'&&!l.pago_em&&!['fixo','folha'].includes(l.origem));
-  const fixoSem=T(()=>FN.fixosMes(),0)*12/52;
+  const pag=(S.db.lancamentos||[]).filter(l=>l.tipo==='pagar'&&!l.pago_em);
+  const fixoSem=0;
   const dias=[];for(let d=0;d<nD;d++){const dt=addDias(t,d);const w=sem[Math.floor(d/7)]||{};const dentro=l=>{const v=String(l.vencimento||'');return d===0?v<=dt:v===dt};
     const ls=rec.filter(dentro),ps=pag.filter(dentro);const fx=r2(fixoSem/7),pt=r2((+w.participacoes||0)/7);
     dias.push({d,dt,rec:ls,pag:ps,ent:sum(ls,l=>l.valor),pagV:sum(ps,l=>l.valor),fixo:fx,part:pt})}
@@ -591,9 +594,9 @@ function metas(){return C('meta',()=>{
 /* a ponte com o Financeiro › Hoje: os mesmos 30 dias (hoje até hoje+30), os mesmos títulos */
 function ponteFin(f){const r=T(()=>FS.rec('30d'),null),p=T(()=>FS.pag('30d'),null);if(!r||!p)return '';const d30=f.dias.slice(0,31);
   const tit=r2(sum(d30,x=>x.pagV)),fixo=r2(sum(d30,x=>x.fixo)),part=r2(sum(d30,x=>x.part));
-  const fl=(p.rows||[]).filter(l=>['fixo','folha'].includes(l.origem));const tf=r2(sum(fl,l=>+l.valor||0));
+  const tf=0; /* v241: fixos e folha lançados são títulos como os outros — nada a descontar */
   const okE=Math.abs(r2(f.ent30)-r2(r.total))<0.01,okS=Math.abs(r2(r2(p.total)-tf+fixo+part)-r2(f.sai30))<0.01&&Math.abs(r2(p.total-tf)-tit)<0.01;
-  return `<div class="vx-ponte">Entra em 30 dias ${D(R$(f.ent30),"V130_open('flx30','ent')")} ${okE?'<span class="ok">✓ o mesmo “A receber 30 dias” do Financeiro › Hoje</span>':'<span class="bad">≠ '+R$(r.total)+' no Financeiro › Hoje</span>'}<br>Sai em 30 dias ${D(R$(f.sai30),"V130_open('flx30','sai')")} = ${D(R$(p.total),"V130_go('#/pagar/30d')")} “A pagar 30 dias” do Financeiro › Hoje − ${D(R$(tf),"V130_go('#/pagar/30d')")} contas fixas e folha já lançadas + ${D(R$(fixo),"V130_open('flx30','sai')")} fixos e folha do período, dia a dia${part?' + '+D(R$(part),"V130_go('#/comissoes')")+' comissões e RT previstas':''} ${okS?'<span class="ok">✓</span>':'<span class="bad">não fecha</span>'}</div>`}
+  return `<div class="vx-ponte">Entra em 30 dias ${D(R$(f.ent30),"V130_open('flx30','ent')")} ${okE?'<span class="ok">✓ o mesmo “A receber 30 dias” do Financeiro › Hoje</span>':'<span class="bad">≠ '+R$(r.total)+' no Financeiro › Hoje</span>'}<br>Sai em 30 dias ${D(R$(f.sai30),"V130_open('flx30','sai')")} = ${D(R$(p.total),"V130_go('#/pagar/30d')")} “A pagar 30 dias” do Financeiro › Hoje${fixo?' + '+D(R$(fixo),"V130_open('flx30','sai')")+' diferença para o caixa de 13 semanas':''}${part?' + '+D(R$(part),"V130_go('#/comissoes')")+' comissões e RT já geradas, pagas na folha':''} ${okS?'<span class="ok">✓</span>':'<span class="bad">não fecha</span>'}</div>`}
 function bloco1(){if(!AC.fin())return '';const f=fluxo();if(!f)return '';
   const W=1000,H=200,L_=70,R_=16,Tp=16,B=26;const pts=[{lb:'hoje',s:f.c0}].concat(f.linhas.map(x=>({lb:x.curto,s:x.saldo,x})));
   const ys=pts.map(p=>p.s).concat([0]).concat(f.linhas.map(x=>x.ent),f.linhas.map(x=>x.sai));let lo=Math.min(...ys),hi=Math.max(...ys);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.1;hi+=pad;lo=lo<0?lo-pad:0;
@@ -670,9 +673,9 @@ function gaveta4(k,a){const t=hoje();
   if(k==='flx'){const f=fluxo();const x=f.linhas[+a];if(!x)return '';const rec=x.xs.flatMap(y=>y.rec),pag=x.xs.flatMap(y=>y.pag);const fixo=sum(x.xs,y=>y.fixo),part=sum(x.xs,y=>y.part);
     return gHead(x.dia?'Caixa em '+x.lb:'Caixa na semana '+x.lb,R$(x.saldo),'saldo no fim '+(x.dia?'do dia':'da semana')+' · entra '+R$(x.ent)+' · sai '+R$(x.sai))+
      `<h4 class="vx-h4">Entra · ${R$(x.ent)}</h4>`+(rec.length?tabela(['Cliente','Vencimento','Valor'],rec.map(l=>tr([E(cx().cliDe(l)),dBR(l.vencimento)+(String(l.vencimento)<t?' <span class="bad">vencido</span>':''),R$(l.valor)],'#/receber/todos'))):vazio('Nada a receber.'))+
-     `<h4 class="vx-h4">Sai · ${R$(x.sai)}</h4>`+tabela(['O quê','Vencimento','Valor'],pag.map(l=>tr([E(l.categoria||l.origem||'Título')+(l.nf?' · NF '+E(l.nf):''),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')).concat([tr(['Despesas fixas e folha (média por dia)','',R$(fixo)],null)]).concat(part?[tr(['Comissões e RT previstas','',R$(part)],null)]:[]),trTot('Total',['',R$(r2(sum(pag,l=>l.valor)+fixo+part))]))+conf(x.sai,r2(sum(pag,l=>l.valor)+fixo+part))+abrir('Abrir Financeiro › Fluxo de caixa','#/fluxo')}
+     `<h4 class="vx-h4">Sai · ${R$(x.sai)}</h4>`+tabela(['O quê','Vencimento','Valor'],pag.map(l=>tr([E(l.categoria||l.origem||'Título')+(l.nf?' · NF '+E(l.nf):''),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')).concat(fixo?[tr(['Diferença para o caixa de 13 semanas (título de folha fora de um fechamento)','',R$(fixo)],null)]:[]).concat(part?[tr(['Comissões e RT já geradas, pagas na folha','',R$(part)],null)]:[]),trTot('Total',['',R$(r2(sum(pag,l=>l.valor)+fixo+part))]))+conf(x.sai,r2(sum(pag,l=>l.valor)+fixo+part))+abrir('Abrir Financeiro › Fluxo de caixa','#/fluxo')}
   if(k==='flx30'){const f=fluxo();const w13=String(a).endsWith('13');const d=w13?f.dias:f.dias.slice(0,31);const per=w13?'13 semanas':'30 dias';const eV=w13?f.ent13:f.ent30,sV=w13?f.sai13:f.sai30;if(String(a).startsWith('ent')){const ls=d.flatMap(y=>y.rec);return gHead('Entra em '+per,R$(eV),'títulos a receber até '+dBR(d[d.length-1].dt))+(ls.length?tabela(['Cliente','Vencimento','Valor'],ls.map(l=>tr([E(cx().cliDe(l)),dBR(l.vencimento)+(String(l.vencimento)<t?' <span class="bad">vencido</span>':''),R$(l.valor)],'#/receber/todos')),trTot('Total',['',R$(sum(ls,l=>l.valor))])):vazio('Nada a receber em '+per+'.'))+conf(eV,sum(ls,l=>l.valor))}
-    const ls=d.flatMap(y=>y.pag);const fixo=sum(d,y=>y.fixo),part=sum(d,y=>y.part);return gHead('Sai em '+per,R$(sV),'títulos a pagar + fixos e folha + comissões/RT')+tabela(['O quê','Vencimento','Valor'],ls.map(l=>tr([E(l.categoria||l.origem||'Título'),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')).concat([tr(['Despesas fixas e folha ('+per+')','',R$(fixo)],null)]).concat(part?[tr(['Comissões e RT previstas','',R$(part)],null)]:[]),trTot('Total',['',R$(r2(sum(ls,l=>l.valor)+fixo+part))]))+conf(sV,r2(sum(ls,l=>l.valor)+fixo+part))}
+    const ls=d.flatMap(y=>y.pag);const fixo=sum(d,y=>y.fixo),part=sum(d,y=>y.part);return gHead('Sai em '+per,R$(sV),'títulos a pagar em aberto, pelo vencimento — só registros')+tabela(['O quê','Vencimento','Valor'],ls.map(l=>tr([E(l.categoria||l.origem||'Título'),dBR(l.vencimento),R$(l.valor)],'#/pagar/todos')).concat(fixo?[tr(['Diferença para o caixa de 13 semanas (título de folha fora de um fechamento)','',R$(fixo)],null)]:[]).concat(part?[tr(['Comissões e RT já geradas, pagas na folha','',R$(part)],null)]:[]),trTot('Total',['',R$(r2(sum(ls,l=>l.valor)+fixo+part))]))+conf(sV,r2(sum(ls,l=>l.valor)+fixo+part))}
   if(k==='pedido'){const x=pedidos().rows.find(y=>y.p.id===a);if(!x||x.falta)return '';
     const L_=(lb,v,sub,h)=>`<tr${h?` class="click" onclick="V130_go('${J(h)}')"`:''}><td>${lb}${sub?`<div class="lead">${sub}</div>`:''}</td><td>${v}</td></tr>`;
     return gHead(propLb(x.p)+' · '+E(nomeCli(x.p)),R$(x.lucro),'lucro previsto · margem '+P1(x.marg)+(x.av!=null?' · obra '+P0(x.av)+' avançada':''))+`<table class="no-filter"><tbody>${L_('<b>Venda</b> (produtos + serviços)',R$(x.venda),'',`#/editor/${x.p.id}`)}${L_('− Impostos sobre a venda',R$(-x.imp))}${L_('− Custo do produto',R$(-x.prod),'custo de catálogo (o que a venda considerou); o real quando já passou do planejado')}${L_('− Comissão e RT',R$(-x.com),'comissão '+R$(x.comV)+' · RT '+R$(x.rtV),'#/comissoes')}${L_('− Despesas da obra',R$(-x.obra),'técnicos '+R$(x.mo)+' · frete '+R$(x.frete)+(x.extras?' · viagens e extras '+R$(x.extras):''),x.o?`#/fobras/${x.o.id}`:'')}${L_('− Garantia (pós-venda)',x.gar?R$(-x.gar):'—','',x.o?`#/fpvgar/${x.o.id}`:'')}<tr class="tot"><td>= Lucro</td><td class="${x.lucro<0?'neg':'pos'}">${R$(x.lucro)}</td></tr></tbody></table>`+(x.o?abrir('Abrir Resultado da obra','#/fobras/'+x.o.id):abrir('Abrir o pedido','#/editor/'+x.p.id))}
