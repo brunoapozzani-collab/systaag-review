@@ -211,7 +211,7 @@ const RULES_UI=[['serv_pct','Serviço — alvo (% da proposta)','0.5','Editor (c
  ['margem_alvo','Margem alvo — final, após a negociação (%)','0.5','Editor (barra de margem, semáforo), confirmação abaixo do alvo, Visão CEO'],['margem_fator_desc','Pontos de margem por 1% de desconto','0.1','Margem com que a proposta nasce = alvo + fator × desconto','params'],
  ['margem_min','Margem mínima para pagar participações (trava, %)','0.5','Financeiro: retém comissão/RT abaixo disto (gestor libera)'],
  ['imp_equip','Impostos sobre equipamentos (%)','0.01','Editor (margem), DRE gerencial, Financeiro'],['imp_serv','Retenção sobre serviços (%)','0.01','Editor (margem), Financeiro'],
- ['frete_pct','Frete (% da venda)','0.1','Financeiro (DRE), custo da proposta'],['comissao_default','Comissão padrão do vendedor (%)','0.1','Financeiro (participações)'],['girando_dias','"Girando" após N dias parado','1','Pipeline']];
+ ['frete_pct','Frete (% da venda) — sem uso desde 29/11/2026','0.1','Nenhuma tela: o custo da proposta segue o Resumo do Excel, sem frete estimado'],['comissao_default','Comissão padrão do vendedor (%)','0.1','Financeiro (participações)'],['girando_dias','"Girando" após N dias parado','1','Pipeline']];
 const ruleObj=r=>r[4]==='params'?S.db.params:S.db.regras;
 P.regra=k=>{const r=RULES_UI.find(x=>x[0]===k);return r?ruleObj(r)[k]:(S.db.regras||{})[k]};
 P.setRegra=function(k,v){const r=RULES_UI.find(x=>x[0]===k);if(!r)throw Err('Regra desconhecida.');v=Number(String(v).replace(',','.'));if(!isFinite(v)||v<0)throw Err('Valor inválido.');const o=ruleObj(r);const old=o[k];o[k]=v;lg('regras',k,`${old} → ${v}`);try{syncMaster()}catch(e){}sv();render()};
