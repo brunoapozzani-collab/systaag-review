@@ -44,7 +44,9 @@ function confirma(pr){
 V.confirma=confirma;
 
 /* tudo que estiver pendente vira título (vendas antigas, fotos de treino gravadas com o fluxo velho) */
-function varre(){if(!V.auto)return 0;let n=0;
+/* v241b: na BASE REAL nada é criado em lote sem alguém ver — venda nova cria os títulos no Vendido; venda antiga que já estava
+   parada aparece em A receber com um botão para criar os dela. A varredura automática vale só no MODO TREINO (fotos antigas). */
+function varre(){if(!V.auto||!window.__TREINO)return 0;let n=0;
   try{if(typeof S!=='object'||!S||!S.db||!Array.isArray(S.db.propostas)||!Array.isArray(S.db.lancamentos)||typeof FN!=='object')return 0;
     pendentes().forEach(p=>{if(V.falhas[p.id]&&V.__rota!=='receber')return; /* quem falhou só tenta de novo na tela A receber */
       if(confirma(p.id))n++})}catch(e){}
@@ -70,7 +72,7 @@ try{const _rm=window.renderMain;if(typeof _rm==='function'){window.renderMain=fu
 function aviso(){const ps=pendentes();if(!ps.length)return '';
   return '<div class="card p-3 mb-3" id="v241-sem-titulo" data-n="'+ps.length+'" style="border-left:4px solid #dc3545"><h6 class="mb-1">'+ps.length.toLocaleString('pt-BR')+' venda'+(ps.length===1?'':'s')+' sem títulos a receber</h6>'+
     '<div class="sub mb-1" style="font-size:12.5px">Os títulos nascem sozinhos no Vendido. Nestas, o sistema não conseguiu criar — corrija o motivo na proposta e volte a esta tela.</div>'+
-    ps.map(p=>'<div style="font-size:13px"><a href="#/editor/'+escH(p.id)+'"><b>'+escH(p.numero)+'</b></a> — '+escH(V.falhas[p.id]||'ainda não processada')+'</div>').join('')+'</div>'}
+    ps.map(p=>'<div style="font-size:13px;display:flex;gap:8px;align-items:center;padding:2px 0"><span><a href="#/editor/'+escH(p.id)+'"><b>'+escH(p.numero)+'</b></a> — '+escH(V.falhas[p.id]||'vendida antes de os títulos nascerem sozinhos')+'</span><button type="button" class="btn-soft" style="font-size:12px" onclick="run(()=>{if(!V241.confirma(\''+escH(p.id)+'\'))throw new RuleError(V241.falhas[\''+escH(p.id)+'\']||\'Não foi possível criar os títulos.\')},\'Títulos a receber criados\')">Criar os títulos desta venda</button></div>').join('')+'</div>'}
 function semSecao(h){
   if(typeof h!=='string'||(h.indexOf('data-conf=')<0&&h.indexOf('Vendas que o Comercial fechou')<0&&h.indexOf('A.confirmarRapido(')<0))return h;
   try{const t=document.createElement('template');t.innerHTML=h;
