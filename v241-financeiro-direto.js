@@ -45,7 +45,7 @@ V.confirma=confirma;
 
 /* tudo que estiver pendente vira título (vendas antigas, fotos de treino gravadas com o fluxo velho) */
 function varre(){if(!V.auto)return 0;let n=0;
-  try{if(!window.S||!S.db||!Array.isArray(S.db.propostas)||!Array.isArray(S.db.lancamentos)||typeof FN!=='object')return 0;
+  try{if(typeof S!=='object'||!S||!S.db||!Array.isArray(S.db.propostas)||!Array.isArray(S.db.lancamentos)||typeof FN!=='object')return 0;
     pendentes().forEach(p=>{if(V.falhas[p.id]&&V.__rota!=='receber')return; /* quem falhou só tenta de novo na tela A receber */
       if(confirma(p.id))n++})}catch(e){}
   return n}
