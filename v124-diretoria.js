@@ -335,7 +335,7 @@ function telaCaixa(){
   const ent=sum(sem,w=>w.entradas),sai=sum(sem,w=>w.saidas);
   const venc=sum((S.db.lancamentos||[]).filter(l=>l.tipo==='receber'&&!l.pago_em&&String(l.vencimento||'')<hoje()),l=>l.valor);
   const msg=neg.length?`<span class="pill p-r">fica negativo a partir de ${E(dBR(neg[0].ini||neg[0].inicio||'').slice(0,5)||'semana '+(sem.indexOf(neg[0])+1))}</span>`:`<span class="pill p-g">positivo nas 13 semanas</span>`;
-  return `<div class="sec"><h2>Conseguimos pagar o que vem pela frente?</h2><div class="q">Caixa da empresa toda, projetado semana a semana: hoje + o que entra − o que sai (títulos, despesas fixas, folha e parcelas). ${msg}</div>
+  return `<div class="sec"><h2>Conseguimos pagar o que vem pela frente?</h2><div class="q">Caixa da empresa toda, projetado semana a semana: hoje + títulos a receber − títulos a pagar em aberto (só registros, sem estimativa). ${msg}</div>
    <div class="card p-3" style="border-radius:18px;cursor:pointer" onclick="VD_go('#/fluxo')" title="Abrir Financeiro › Fluxo de caixa">${svgCaixa(sem,cx0)}
    <table class="t mt-2 no-filter" style="font-size:13px"><tbody><tr><td>Caixa hoje</td><td><b>${R$(cx0)}</b></td><td>Entra em 13 semanas</td><td class="pos"><b>${R$(ent)}</b></td><td>Sai em 13 semanas</td><td class="neg"><b>${R$(-sai)}</b></td></tr>
    <tr><td>A receber vencido (cobrar)</td><td class="${venc?'neg':''}"><b>${R$(venc)}</b></td><td>Menor saldo</td><td class="${+menor.saldoFinal<0?'neg':''}"><b>${R$(menor.saldoFinal)}</b></td><td>Saldo em 13 semanas</td><td><b>${R$(sem[sem.length-1].saldoFinal)}</b></td></tr></tbody></table>

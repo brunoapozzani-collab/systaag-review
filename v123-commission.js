@@ -130,8 +130,12 @@ if(typeof FS==='object'&&FS.dre){const _dre=FS.dre;FS.dre=function(m,uni){const 
   L.comissao=r2(com);L.rt=r2(rt);L.variaveis=r2(L.comissao+L.rt);L.mc=r2(fin(L.recLiq)-fin(L.cmv)-fin(L.diretos)-L.variaveis);L.mcPct=L.receita?L.mc/L.receita:0;L.ebitda=r2(L.mc-fin(L.fixas));L.res=r2(L.ebitda-fin(L.financeiro))}catch(e){}return L}}
 
 /* 10 · 13 semanas: participações projetadas das parcelas futuras + as que saem pela folha */
+/* v241 (Bruno, 29/11/2026): no caixa só entra REGISTRO. C.saidas13 = participações já geradas e pagas na folha (registros
+   “folha_part” em aberto). A previsão sobre parcelas ainda a receber saiu do saldo: fica em C.previstas13, só informativa. */
 C.saidas13=function(sem){const out=sem.map(()=>0);const idx=d=>{for(let i=0;i<sem.length;i++){const w=sem[i];if(i===0?d<=w.fim:(d>=w.inicio&&d<=w.fim))return i}return -1};
  (S.db.lancamentos||[]).forEach(l=>{if(l.categoria===CAT&&l.tipo==='folha_part'&&!l.pago_em){const i=idx(l.vencimento);if(i>=0)out[i]+=+l.valor||0}});
+ return out.map(r2)};
+C.previstas13=function(sem){const out=sem.map(()=>0);const idx=d=>{for(let i=0;i<sem.length;i++){const w=sem[i];if(i===0?d<=w.fim:(d>=w.inicio&&d<=w.fim))return i}return -1};
  FN.vendidas().forEach(p=>{const t=C.totVenda(p);if(!(t>0))return;const pr=(p.fin.participantes||[]).filter(x=>C.cfg(p,x).modo==='proporcional');if(!pr.length)return;
   (S.db.lancamentos||[]).filter(l=>l.tipo==='receber'&&l.origem_id===p.id&&!l.pago_em&&l.vencimento&&l.vencimento<'9999').forEach(l=>{pr.forEach(x=>{const v=C.T(p,x)*(+l.valor||0)/t;const d=typeof addDays==='function'?addDays(l.vencimento,x.papel==='rt'?10:5):l.vencimento;const i=idx(d);if(i>=0)out[i]+=v})})});
  return out.map(r2)};
