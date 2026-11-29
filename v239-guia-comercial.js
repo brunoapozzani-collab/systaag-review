@@ -26,7 +26,7 @@ const TROCA={
    porque:'A busca aceita pedaços do nome, da marca ou do modelo. Um clique no produto cria a linha dele no sistema.',
    pronto:'!!'+LINHA('c218')}),
   novo({id:'c1p26',faca:'Na linha do 300-ICW6 (na tabela, em cima), troque a quantidade para 10 e saia do campo.',
-   digite:[{campo:'Quantidade',valor:'10'}],alvo:{css:'.np table.np-prod tbody > tr:nth-of-type(1) input[onchange*="\'qtd\'"]',texto:'',frame:null},
+   digite:[{campo:'Quantidade',valor:'10'}],alvo:{css:'.np table.np-prod tbody > tr input[onchange*="\'qtd\'"]',texto:'',linha:'300-ICW6 —',exato:true,frame:null},
    porque:'São 10 caixas de embutir no teto da sala: o total da linha é quantidade × preço.',
    pronto:'('+LINHA('c218')+'||{}).qtd===10'})],
  c1p27:[
@@ -39,8 +39,8 @@ const TROCA={
    alt:{alvo:BUSCA,diz:'Digite theva n2 nesta caixa — as três cores aparecem na lista logo abaixo; clique na Dark Wood.'},
    porque:'As 5 caixas de chão completam o sistema da sala.',
    pronto:'!!'+LINHA('c181')}),
-  novo({id:'c1p27',faca:'Na linha do THEVA N2 (a segunda da tabela), troque a quantidade para 5 e saia do campo.',
-   digite:[{campo:'Quantidade',valor:'5'}],alvo:{css:'.np table.np-prod tbody > tr:nth-of-type(2) input[onchange*="\'qtd\'"]',texto:'',frame:null},
+  novo({id:'c1p27',faca:'Na linha do THEVA N2 - Dark Wood (na tabela, em cima), troque a quantidade para 5 e saia do campo.',
+   digite:[{campo:'Quantidade',valor:'5'}],alvo:{css:'.np table.np-prod tbody > tr input[onchange*="\'qtd\'"]',texto:'',linha:'THEVA N2 - Dark Wood',exato:true,frame:null},
    porque:'O sistema da sala fica com 10 caixas de teto e 5 de chão.',
    pronto:'('+LINHA('c181')+'||{}).qtd===5'})]
 ,
@@ -64,6 +64,8 @@ const TROCA={
 };
 /* passos que ficam, com os nomes dos campos iguais aos da tela (para o ✓/✗ funcionar) */
 const AJUSTE={
+ c1p28:{alvo:{css:'.np table.np-prod tbody > tr input[onchange*="\'preco\'"]',texto:'',linha:'300-ICW6 —',exato:true,frame:null},faca:'Na linha do 300-ICW6, troque o preço unitário para 3.800,00 e saia do campo.',semGuarda:true},
+ c1p29:{alvo:{css:'.np table.np-prod tbody > tr input[onchange*="\'preco\'"]',texto:'',linha:'THEVA N2 - Dark Wood',exato:true,frame:null},faca:'Na linha do THEVA N2 - Dark Wood, troque o preço unitário para 8.253,20 e saia do campo.',semGuarda:true},
  c1p34:{faca:'Em “Pagamento”, preencha: Forma, Método, Sinal %, Nº parcelas e o 1º vencimento (cada campo salva quando você sai dele).',semGuarda:true,
   digite:[{campo:'Forma',valor:'Parcelado'},{campo:'Método',valor:'PIX'},{campo:'Sinal %',valor:'30'},{campo:'Nº parcelas',valor:'2'},{campo:'1º vencimento (parcela 1)',valor:'daqui a 30 dias'}]}
 };
