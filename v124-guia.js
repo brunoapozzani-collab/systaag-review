@@ -36,7 +36,8 @@ function encolhe(h){try{if(!h||!h.el)return h;const W=(h.el.ownerDocument.defaul
 function acha(alvo){if(alvo&&alvo.el)return alvo.el.isConnected?{el:alvo.el,f:alvo.f||null}:null;const h=acha0(alvo);return h?encolhe(h):h}
 function acha0(alvo){if(!alvo)return null;
   for(const {d,f} of docs(alvo)){
-    if(alvo.css){try{const els=[...d.querySelectorAll(alvo.css)].filter(visivel);if(els.length){const t=alvo.texto?els.find(e=>(e.innerText||e.value||'').trim().toLowerCase().includes(String(alvo.texto).toLowerCase())):null;return {el:t||els[0],f}}}catch(e){}}
+    if(alvo.css){try{const els=[...d.querySelectorAll(alvo.css)].filter(visivel);if(els.length){const t=alvo.texto?els.find(e=>(e.innerText||e.value||'').trim().toLowerCase().includes(String(alvo.texto).toLowerCase())):null;/* v239: alvo.exato — sem o texto pedido não vale “o primeiro da lista” (apontaria para outro produto) */if(alvo.exato&&alvo.texto&&!t)continue;return {el:t||els[0],f}}}catch(e){}}
+    if(alvo.exato)continue;
     if(alvo.texto){const tx=String(alvo.texto).toLowerCase();const cand=[...d.querySelectorAll('button,a,[role=button],[onclick],label,.card,tr,option,summary,input[type=submit]')].filter(visivel).filter(e=>((e.innerText||e.value||'').trim().toLowerCase().includes(tx)));
       if(cand.length){cand.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);return {el:cand[0],f}}}}
   return null}
@@ -94,7 +95,7 @@ function contorna(){/* depois de uma tentativa de salvar, os campos errados fica
   document.querySelectorAll('[data-g124bad]').forEach(e=>{e.style.outline='';e.style.outlineOffset='';e.removeAttribute('data-g124bad')});
   try{const f=document.querySelectorAll('iframe');f.forEach(fr=>{try{fr.contentDocument.querySelectorAll('[data-g124bad]').forEach(e=>{e.style.outline='';e.removeAttribute('data-g124bad')})}catch(e){}})}catch(e){}
   if(!CHK||TENTOU!==CHK.id)return;ruins(CHK).forEach(r=>{r.el.setAttribute('data-g124bad','1');r.el.style.outline='3px solid #dc2626';r.el.style.outlineOffset='2px'})}
-function guarda(ev){try{if(!ST.on)return;const p=passo();if(!p||!(p.digite||[]).length)return;const h=acha(p.alvo);if(!h)return;
+function guarda(ev){try{if(!ST.on)return;const p=passo();if(!p||!(p.digite||[]).length||p.semGuarda)return;/* v239: semGuarda — passo em que o alvo é um campo de digitar (nada a segurar) */const h=acha(p.alvo);if(!h)return;
   if(!(h.el===ev.target||h.el.contains(ev.target)))return;const ch=confereCampos(p,h);const b=ruins(ch);if(!b.length)return;
   ev.preventDefault();ev.stopImmediatePropagation();CHK=ch;TENTOU=p.id;contorna();ultimo='';desenha();
   try{toast('Ainda não salvei: '+b.map(r=>r.campo+(r.vazio?' está vazio':' está “'+r.agora+'”')).join(' · ')+'. Acerte o que está em vermelho e clique de novo.',true)}catch(e){}
@@ -316,11 +317,12 @@ async function mostra236(){mostrar=true;let p=passo();if(!p)return fimCap();
     aponta(p.id,alvo);ULTIMO={passo:p.id,ok:!!h&&naTela(h),como:'feito',texto:h?txt(h.el):'',diz};return ULTIMO}
   let h=await chega(p);
   if(h){aponta(p.id,p.alvo);if(p.tela&&location.hash!==NOPASSO){}h=acha(p.alvo)||h;ULTIMO={passo:p.id,ok:naTela(h),como:'alvo',texto:txt(h.el)};return ULTIMO}
+  /* outro alvo do mesmo passo (ex.: a aba da Opção B; a caixa de busca enquanto o produto ainda não está na lista).
+     v239: vem ANTES de “o passo anterior abre” — o passo sabe melhor do que o guia o que falta — e pode ser uma lista. */
+  for(const al of (p.alt?(Array.isArray(p.alt)?p.alt:[p.alt]):[])){const ha=await chega(Object.assign({tela:p.tela,ir:p.ir},al));if(ha){aponta(p.id,al.alvo);if(al.diz)try{toast(al.diz)}catch(e){}ULTIMO={passo:p.id,ok:naTela(ha),como:'alt',texto:txt(ha.el)};return ULTIMO}}
   /* o alvo ainda não existe: o que o abre está num passo anterior (ex.: o botão que abre o formulário) */
   const c=cap();for(let k=ST.passo-1;k>=Math.max(0,ST.passo-4);k--){const q=c.passos[k];if(!q||!q.alvo||(q.tela&&!sameScreen(q.tela)))continue;const ho=acha(q.alvo);if(ho&&await rola(ho)){
     aponta(p.id,q.alvo);try{toast('Antes, clique em “'+(txt(ho.el).slice(0,40)||'o botão contornado')+'” — é ele que abre o que este passo pede.')}catch(e){}ULTIMO={passo:p.id,ok:naTela(ho),como:'abre',texto:txt(ho.el)};return ULTIMO}}
-  /* outro alvo do mesmo passo (ex.: a aba da Opção B, quando o painel dela não abre) */
-  if(p.alt){const ha=await chega(Object.assign({tela:p.tela,ir:p.ir},p.alt));if(ha){aponta(p.id,p.alt.alvo);if(p.alt.diz)try{toast(p.alt.diz)}catch(e){}ULTIMO={passo:p.id,ok:naTela(ha),como:'alt',texto:txt(ha.el)};return ULTIMO}}
   {const r=await abrePor(p);if(r){aponta(p.id,r.alvo);try{toast('Abra a tela do passo por aqui: “'+txt(r.h.el).slice(0,40)+'”.')}catch(e){}ULTIMO={passo:p.id,ok:naTela(r.h),como:'abre',texto:txt(r.h.el)};return ULTIMO}}
   /* falta um passo anterior (ex.: a proposta ainda não existe): leva até ele */
   for(let k=0;k<ST.passo;k++){const q=c.passos[k];if(!q||evalPronto(q)||LATCH[q.id])continue;const hq=await chega(q);if(hq){aponta(p.id,acha(q.alvo)?q.alvo:{el:hq.el,f:hq.f});try{toast('Antes falta o passo '+(k+1)+': '+q.faca)}catch(e){}ULTIMO={passo:p.id,ok:naTela(hq),como:'falta',texto:txt(hq.el)};return ULTIMO}break}

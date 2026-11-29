@@ -264,7 +264,12 @@ function hero(p){const t=TIPOS[tipoDe(p)];const g=grupoDe(p);const o=p.obra_id?T
  <div class="np-pills"><span class="pill" style="background:${FRENTES[t.frente]};color:#fff">${E(t.frente)}</span><span class="pill">${t.ic} ${E(t.nome)}</span>${p.categoria?`<span class="pill">${E(p.categoria)}</span>`:''}${est}<span>${E((p.consultores||[]).join(', ')||'sem consultor')} · ${E(rtTexto(p))}</span></div>
  <div class="np-opts">${tabs}${vendida(p)?'':`<button class="opt add" onclick="const id=run(()=>A.npOpcao(${J(p.id)}),'Nova opção criada (mesmo cadastro)');if(id)NP.abrir(id)">+ Nova opção</button>`}<span class="sp"></span>
  <button class="hbtn" onclick="NP.cliente(${J(p.id)})">👁 Modo cliente</button>${g.length>1?`<button class="hbtn purple" style="margin-left:8px" onclick="NP.comparar(${J(p.id)})">⇄ Comparar opções</button>`:''}</div></section>`}
-function rtTexto(p){const rec=(p.rt_rec||[]).map(r=>T(()=>(S.db.parceiros||[]).find(x=>x.id===r.pid).nome,'')).filter(Boolean);return (rec.length?rec.join(', '):'sem parceiro')+' · RT '+N2(+p.rt||0)+'%'}
+/* v240 (29/11/2026) — UMA RT SÓ. Bruno: o Cadastro dizia “PAULO · RT 15%” e o Pagamento e NF dizia “Comissão % 10” (um campo
+   antigo, guardado na proposta com 10 de fábrica e editável). Toda tela da proposta lê agora a mesma função (rtVerdade — a RT
+   que a margem usa e que o Financeiro paga); o quadro do Pagamento mostra quem recebe e o %, travados, iguais ao Cadastro. */
+function rtNum(p){return +T(()=>typeof window.rtVerdade==='function'?window.rtVerdade(p):p.rt,p.rt)||0}
+function rtQuem(p){const l=T(()=>window.RTF2&&!vendida(p)?window.RTF2.lista(p):null,null)||p.rt_rec||[];return l.map(r=>T(()=>(S.db.parceiros||[]).find(x=>x.id===r.pid).nome,'')).filter(Boolean)}
+function rtTexto(p){const rec=rtQuem(p);return (rec.length?rec.join(', '):'sem parceiro')+' · RT '+N2(rtNum(p))+'%'}
 function steps(p){const ps=passos(p),cur=passoAtual(p);return `<div class="np-steps" style="grid-template-columns:repeat(${ps.length<=7?ps.length:'auto-fill'},${ps.length<=7?'minmax(0,1fr)':'minmax(118px,1fr)'})">${ps.map((s,i)=>{const ok=s!==cur&&passoOk(p,s);return `<button class="step ${s===cur?'on':''} ${ok?'ok':''}" onclick="NP.go(${J(p.id)},'${s}')"><span class="n">${ok?'✓':i+1}</span><span><b>${PASSOS[s].t}</b><span>${PASSOS[s].s}</span></span></button>`}).join('')}</div>`}
 function navbar(p){const ps=passos(p),i=ps.indexOf(passoAtual(p));return `<div class="navbar2">${i>0?`<button class="btn2" onclick="NP.go(${J(p.id)},'${ps[i-1]}')">← ${PASSOS[ps[i-1]].t}</button>`:'<span></span>'}${i<ps.length-1?`<button class="btn2 pri" onclick="NP.go(${J(p.id)},'${ps[i+1]}')">Próximo: ${PASSOS[ps[i+1]].t} →</button>`:''}</div>`}
 const intro=(t,s)=>`<div class="intro"><h2>${t}</h2><p>${s}</p></div>`;
@@ -354,12 +359,15 @@ function linhasTab(p,b,vd){const L=b.itens||[];if(!L.length)return '<div class="
   return `<tfoot><tr class="np-tot"><td><b>Total equipamentos</b><div style="font-size:11px;color:#64748b">como no Excel: preço × qtd + miscelânea</div></td><td class="r mono" colspan="2">${RS(sem)}<div style="font-size:10.5px;color:#64748b;font-family:inherit">preço × qtd</div></td><td class="r mono">${RS(mi)}</td><td class="r mono"><b>${RS(sem+mi)}</b></td><td></td></tr></tfoot>`})()}</table></div>`}
 function addProduto(p,b,modo){const k=b.id;const q=UI.busca[k]||{q:'',c:''};const cats=T(()=>V233CAT.comerciais(),[]);
  const pre=modo==='cab'?'Cabos e infraestrutura':'';const cc=q.c||(q.q?'':pre);
- const rs=q.q||cc?catalogo(q.q,cc).slice(0,40):[];
+ let rs=q.q||cc?catalogo(q.q,cc).slice(0,40):[];let fora='';if(!rs.length&&q.q&&cc){rs=catalogo(q.q,'').slice(0,40);if(rs.length)fora=cc}
  return `<div style="margin-top:10px"><div class="cats">${cats.map(c=>`<button class="${cc===c?'on':''}" onclick="NP.busca(${J(k)},'c',${J(cc===c?'':c)})">${E(c)}</button>`).join('')}</div>
  <input class="in wide" placeholder="+ acrescentar produto: buscar por nome, marca ou modelo…" value="${E(q.q)}" oninput="NP.busca(${J(k)},'q',this.value,true)">
- <div id="np-res-${E(k)}">${resultados(p,b,rs,q.q||cc)}</div></div>`}
-function resultados(p,b,rs,ativo){if(!ativo)return '';if(!rs.length)return '<div class="res"><div>nenhum produto</div></div>';
- return `<div class="res">${rs.map(x=>`<div onclick="run(()=>A.addLinha(${J(p.id)},${J(b.id)},${J(x.id)},1),'Produto acrescentado')"><span><b>${E(x.nome)}</b> <span style="color:#64748b">${E(x.marca||'')}</span> ${catCom(x)?`<span class="chipc">${E(catCom(x))}</span>`:''}${x.status&&String(x.status).toUpperCase()!=='OK'?` <span class="chipc warn" title="status na Tabela de preços">${E(x.status)}</span>`:''}</span><span class="mono">${RS(x.preco)}</span></div>`).join('')}</div>`}
+ <div id="np-res-${E(k)}">${resultados(p,b,rs,q.q||cc,fora)}</div></div>`}
+/* v239 (29/11/2026): com uma categoria marcada, a busca só olhava dentro dela e dizia “nenhum produto” mesmo quando o produto
+   existia noutra categoria (Bruno digitou THEVA N2 com “Som ambiente” marcada). Agora, se a categoria marcada não tem o que foi
+   digitado, a lista mostra o que há nas outras categorias, dizendo de onde vem. */
+function resultados(p,b,rs,ativo,fora){if(!ativo)return '';if(!rs.length)return '<div class="res"><div>nenhum produto</div></div>';
+ return `<div class="res">${fora?`<div style="cursor:default;background:#fff7ed;color:#9a3412;font-size:12.5px">Nada em “${E(fora)}” com esse texto — estes são de outras categorias:</div>`:''}${rs.map(x=>`<div onclick="run(()=>A.addLinha(${J(p.id)},${J(b.id)},${J(x.id)},1),'Produto acrescentado')"><span><b>${E(x.nome)}</b> <span style="color:#64748b">${E(x.marca||'')}</span> ${catCom(x)?`<span class="chipc">${E(catCom(x))}</span>`:''}${x.status&&String(x.status).toUpperCase()!=='OK'?` <span class="chipc warn" title="status na Tabela de preços">${E(x.status)}</span>`:''}</span><span class="mono">${RS(x.preco)}</span></div>`).join('')}</div>`}
 /* catálogo: produtos da Base que se vendem (sem os 16 de demonstração p1–p16, sem diárias/visitas, sem inativos).
    26/11: os produtos _TF (LUTRON_TF, SAVANT_TF…) são linhas reais da Tabela de preços e voltam à busca; status ≠ OK aparece marcado. */
 const DEMO=/^p([1-9]|1[0-6])$/;
@@ -369,7 +377,7 @@ const palavras=t=>nz(t).replace(/[^a-z0-9]+/g,' ').trim();
 function catalogo(q,c){const qs=palavras(q).split(' ').filter(Boolean);return (S.db.produtos||[]).filter(x=>{if(!vendavel(x)||(c&&catCom(x)!==c))return false;if(!qs.length)return true;const h=' '+palavras(x.nome+' '+(x.marca||'')+' '+(x.apelido||'')+' '+x.id)+' ';const hj=h.replace(/ /g,'');return qs.every(w=>h.includes(w)||hj.includes(w))}).sort((a,b)=>((String(a.status||'OK').toUpperCase()==='OK'?0:1)-(String(b.status||'OK').toUpperCase()==='OK'?0:1))||String(a.marca+a.nome).localeCompare(String(b.marca+b.nome),'pt-BR'))}
 NP.catalogo=catalogo;
 NP.busca=function(k,campo,v,soLista){const q=UI.busca[k]=UI.busca[k]||{q:'',c:''};q[campo]=v;
- if(soLista){const el=document.getElementById('np-res-'+k);const p=prop((location.hash.split('/')[2]||''));const b=p&&T(()=>blocosDe(p).find(x=>x.id===k),null);if(el&&p&&b){el.innerHTML=resultados(p,b,catalogo(q.q,q.c).slice(0,40),q.q||q.c);return}}rer()};
+ if(soLista){const el=document.getElementById('np-res-'+k);const p=prop((location.hash.split('/')[2]||''));const b=p&&T(()=>blocosDe(p).find(x=>x.id===k),null);if(el&&p&&b){let rs=catalogo(q.q,q.c).slice(0,40),fora='';if(!rs.length&&q.q&&q.c){rs=catalogo(q.q,'').slice(0,40);if(rs.length)fora=q.c}el.innerHTML=resultados(p,b,rs,q.q||q.c,fora);return}}rer()};
 function diasTab(p,b,ef){const adj=b.servicos_adj||{};const vd=vendida(p);
  const outras=(b.serv_linhas||[]).filter(x=>x.tipo==='avulso'&&!faseDe(x));
  const base=k=>(+ef[k]||0)*valDia(p,k),mi=k=>miscFase(b,k),lin=k=>base(k)+mi(k);
@@ -446,24 +454,30 @@ function valores(p){if(!veTudo())return valoresSimples(p);const {R,F,alvo}=numer
  ${L('Equipamentos (com miscelânea das linhas)',RS(R.e.venda))}${L('Mão de obra ('+N2(R.s.total||0)+' diárias + miscelânea de serviço)',RS(R.s.venda))}${+p.ajuste?L('Ajuste',RS(p.ajuste)):''}
  ${L('<b>Total da proposta</b>','<b>'+RS(R.tot)+'</b>')}
  ${L('Impostos equipamentos ('+N2(T(()=>S.db.regras.imp_equip,11.61))+'%)','−'+RS(R.impE))}${L('Impostos mão de obra ('+N2(T(()=>S.db.regras.imp_serv,17))+'%)','−'+RS(R.impS))}
- ${L('Custo dos equipamentos','−'+RS(R.e.custo))}${L('Custo da mão de obra','−'+RS(R.s.custo))}${L('RT '+N2(+p.rt||0)+'% (sobre o preço sem impostos)','−'+RS(R.rt))}${L('Bonificação '+N2(+p.bonificacao||0)+'%','−'+RS(R.inc))}
+ ${L('Custo dos equipamentos','−'+RS(R.e.custo))}${L('Custo da mão de obra','−'+RS(R.s.custo))}${L('RT '+N2(rtNum(p))+'% (sobre o preço sem impostos)','−'+RS(R.rt))}${L('Bonificação '+N2(+p.bonificacao||0)+'%','−'+RS(R.inc))}
  ${L('<b>Margem TAAG</b>','<b>'+RS(R.margem)+' · '+(R.mg==null?'—':PC(R.mg))+'</b>',R.mg>=alvo-1e-9?'ok':'bad')}
  ${L('Alvo de margem (com '+N2(+p.negociacao||0)+'% de negociação)',PC(alvo))}${F&&!F.ok?L('Faltam no preço (miscelânea) para o alvo',RS(F.X),'warn'):''}</tbody></table></div>
  <div class="ccard"><div class="frm">
  <div><label>Negociação prevista (%)</label><input ${vd?'disabled':''} type="number" step="0.5" min="0" value="${E(+p.negociacao||0)}" onchange="run(()=>A.setP(${J(p.id)},'negociacao',+this.value),'Negociação')"></div>
  <div><label>Bonificação (%) ${bon?'':'— só Gestão'}</label><input ${bon&&!vd?'':'disabled'} type="number" step="0.5" min="0" value="${E(+p.bonificacao||0)}" onchange="run(()=>A.setP(${J(p.id)},'bonificacao',+this.value),'Bonificação')"></div>
- <div><label>RT (do cadastro do parceiro)</label><input disabled value="${E(N2(+p.rt||0))}%"></div>
+ <div><label>RT (do cadastro do parceiro)</label><input disabled value="${E(N2(rtNum(p)))}%"></div>
  <div><label>Ajuste no total (R$)</label><input ${vd?'disabled':''} value="${E(N2(p.ajuste||0))}" onchange="run(()=>A.setP(${J(p.id)},'ajuste',+String(this.value).replace(/\\./g,'').replace(',','.')||0),'Ajuste')"></div>
  </div></div>`+(vd&&typeof cenarioRealHtml==='function'?`<div class="legacy">${T(()=>cenarioRealHtml(p,false),'')}</div>`:'')}
 
 /* ───── 5. PAGAMENTO + DADOS DO CLIENTE E DA NF (o painel de Fechamento da tela de hoje) ───── */
 /* proposta sem fechamento (as lidas do Excel): começa com o mesmo padrão que o editor de hoje cria (blocosDe) — só com o clique */
 A.npIniciarFech=function(pr){const p=get('propostas',pr);if(!p)throw new RuleError('Proposta não encontrada.');if(p.fechamento)return;
- p.fechamento={forma:'Parcelado',metodo:'PIX',parcelas:3,sinal_pct:5,primeiro:dplus(10),arquiteto_comissao:10};put('propostas',p,'fechamento iniciado')};
+ p.fechamento={forma:'Parcelado',metodo:'PIX',parcelas:3,sinal_pct:5,primeiro:dplus(10)};put('propostas',p,'fechamento iniciado')};
 function pagamento(p){if(!veTudo())return intro('Pagamento e NF','O Fechamento (condições de pagamento, dados da nota e RT) é da Gestão e do Financeiro.')+`<div class="ccard">Peça à Gestão ou ao Financeiro para preencher o fechamento desta proposta.</div>`;
  const R=T(()=>M.resumo(p),null);let h='';
  if(!p.fechamento)return intro('Pagamento e NF','Como o cliente paga e quem fatura.')+`<div class="ccard">Esta proposta ainda não tem as condições de pagamento (veio do arquivo Excel). <button class="btn2 pri" onclick="run(()=>A.npIniciarFech(${J(p.id)}),'Fechamento iniciado')">Começar o fechamento</button><div style="font-size:12px;color:#64748b;margin-top:6px">Começa com o padrão do editor de hoje: parcelado em 3, PIX, sinal 5%, 1º vencimento em 10 dias — depois ajuste.</div></div>`;
- try{h=typeof paneFechamento==='function'?paneFechamento(p,R):''}catch(e){h='<div class="ccard">O painel de fechamento não abriu para esta proposta ('+E(e.message)+'). Use a tela de hoje.</div>'}
+ /* v240: o painel antigo lia fechamento.arquiteto_comissao; enquanto ele desenha, esse campo vale a RT de verdade (nada é gravado)
+    e o quadro “Arquiteto / indicador · Comissão %” (editável, solto do parceiro) dá lugar ao mesmo texto travado do Cadastro */
+ const fe=p.fechamento||{};const tinha=Object.prototype.hasOwnProperty.call(fe,'arquiteto_comissao'),ac=fe.arquiteto_comissao;
+ try{T(()=>{fe.arquiteto_comissao=rtNum(p)});h=typeof paneFechamento==='function'?paneFechamento(p,R):'';
+  h=h.replace(/<div class="card p-3 mb-3"><h6>Arquiteto \/ indicador<\/h6>[\s\S]*?<\/div><\/div><\/div>/,()=>`<div class="card p-3 mb-3" data-v240rt="1"><h6>Parceiro e RT</h6><div class="row g-2"><div class="col-12"><label class="sub">Quem recebe · RT (do cadastro do parceiro — travada)</label><input class="form-control form-control-sm" value="${E(rtTexto(p))}" disabled></div><div class="col-12 sub">É a mesma RT do passo Cadastro e de Valores e margem. Para mudar o %, mude o tipo de parceria no cadastro do parceiro. A RT é paga por parcela recebida.</div></div></div>`)}
+ catch(e){h='<div class="ccard">O painel de fechamento não abriu para esta proposta ('+E(e.message)+'). Use a tela de hoje.</div>'}
+ finally{T(()=>{if(tinha)fe.arquiteto_comissao=ac;else delete fe.arquiteto_comissao})}
  return intro('Pagamento e NF','Como o cliente paga e quem fatura — o mesmo painel de Fechamento da tela de hoje (o Financeiro lê daqui).')+`<div class="legacy">${h}</div>`}
 
 /* ───── 6. ARQUIVOS GERADOS ───── */
