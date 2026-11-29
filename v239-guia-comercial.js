@@ -53,6 +53,14 @@ const TROCA={
    digite:[{campo:'Diárias de Programação',valor:'2'}],alvo:{css:'input[onchange*="A.setDias("][onchange*="\'programacao\'"]',texto:'',frame:null},semGuarda:true,
    porque:'14 diárias (12 + 2) = a mão de obra que fecha o total em R$ 100.000,00.',
    pronto:"!!"+CEX+".id&&M.total("+CEX+")===100000"})]
+,
+ c1n16:[
+  {id:'c1n16a',tela:'#/editor',menu:'Comercial › Proposta › Comparar opções',faca:'Feche a comparação: clique em “fechar”.',digite:[],
+   alvo:{css:'#np-ov button',texto:'fechar',frame:null},porque:'A comparação é só para olhar as duas opções lado a lado; nada muda na proposta.',
+   pronto:"!document.getElementById('np-ov')"},
+  {id:'c1n16',tela:'#/editor',menu:'Comercial › Proposta (topo)',faca:'No topo da proposta, clique na aba “Opção A” — a venda segue com a Opção A; a B fica guardada como alternativa.',digite:[],
+   alvo:{css:'.np .opt',texto:'Opção A',frame:null},porque:'Cada opção é uma proposta com número próprio; vender uma não mexe na outra.',
+   pronto:"(()=>{const p="+CEX+";return !!p.id&&location.hash==='#/editor/'+p.id&&!document.getElementById('np-ov')})()"}]
 };
 /* passos que ficam, com os nomes dos campos iguais aos da tela (para o ✓/✗ funcionar) */
 const AJUSTE={
