@@ -198,7 +198,7 @@ function desenha(){
   const c=cap();if(!c){box.innerHTML='';return}
   const p=passo();const pct=Math.round(feitosAntes()/Math.max(1,total())*100);
   const hd=`<div class="hd" title="Arraste para mover · duplo clique volta ao canto"><span class="grip">⋮⋮</span><span>Aprender fazendo · Capítulo ${ST.cap+1} de ${CAPS().length} · ${E(c.depto||'')}</span><button class="x" title="${ST.min?'Abrir':'Minimizar'}" onclick="GUIA.min()">${ST.min?'▴':'▾'}</button><button class="x" title="Fechar o guia (o progresso fica guardado)" onclick="GUIA.fechar()">×</button></div><div class="bar"><i style="width:${pct}%"></i></div>`;
-  if(!p){/* fim do capítulo */
+  if(!p&&!ST.lista){/* fim do capítulo (v239: “Capítulos” também abre a lista aqui — antes o botão não fazia nada no fim de um capítulo) */
     const prox=CAPS()[ST.cap+1];
     box.innerHTML=hd+`<div class="bd fim"><div class="n">Capítulo ${ST.cap+1} concluído</div><h4>${E(c.titulo)}</h4>${c.aprendeu?`<ul>${c.aprendeu.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}<div class="pq">${E(c.objetivo||'')}</div></div><div class="ft">${prox?`<button class="pri" onclick="GUIA.cap(${ST.cap+1})">Próximo: ${E(prox.titulo)} →</button>`:`<button class="pri" onclick="GUIA.fechar()">Terminei a história</button>`}<button onclick="GUIA.lista()">Capítulos</button></div>`;
     ring.style.display='none';return}
