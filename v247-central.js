@@ -358,11 +358,70 @@ try{const limpa=arr=>{if(!Array.isArray(arr))return;for(let i=arr.length-1;i>=0;
   const _rn2=window.renderNav;window.renderNav=function(){const r=_rn2.apply(this,arguments);tirarMonitoramento();return r};
   const vigia=()=>{try{const k=T_(()=>route().k,'');if(FORA.includes(k))location.hash='#/posvisao'}catch(e){}};window.addEventListener('hashchange',vigia);vigia()}catch(e){console.error('v249',e)}
 
+/* ---------- v251 · DASHBOARD DE ATENDIMENTO + UM LUGAR NO MENU PARA CADA ITEM DA CENTRAL (Bruno, 30/11/2026) ----------
+   A tela segue as regras da Central: só entram atendimentos até hoje; o mês/ano testam a sobreposição do período; a quinzena olha
+   o dia de início; "Valor das propostas distintas" soma cada proposta uma vez (valor + adicional − desconto); "Valor dos atendimentos
+   concluídos" usa a cobrança gerada no relatório ou o valor de cobrança do atendimento. Lê só a Base. */
+const dashUi=()=>{const u=(window.__posdash=window.__posdash||{});if(u.mes===undefined&&!u.tudo)u.mes=hoje().slice(0,7);return u};
+function dashLinhas(u){const db=S.db;const ant=escopoLigado;escopoLigado=modoEscopo()==='atual'&&!!(db._v247&&db._v247.quando);memo=null;
+  const cs=window.posEscopo.cards(db.at_atendimentos||[]);const pOf={};(db.at_propostas||[]).forEach(a=>pOf[a.id]=a);escopoLigado=ant;memo=null;
+  const fsr=db.at_fsr||{};const relC={};(db.at_relatorios||[]).forEach(r=>{if(r.card_id)relC[r.card_id]=r});const hj=hoje();
+  return cs.filter(c=>c.start_date&&c.start_date<=hj).map(c=>{const p=pOf[c.proposal_id]||{};const st=(fsr[c.id]&&fsr[c.id].status)||'PENDENTE';const r=relC[c.id];
+    return {c,p,st,rel:!!r,total:(p.proposal_value_cents||0)+(p.additional_value_cents||0)-(p.discount_value_cents||0),
+      serv:st==='CONCLUIDO'?((r&&r.billing_status==='GERADA'?r.billed_amount_cents:c.billing_amount_cents)):null}})
+   .filter(x=>{const c=x.c,ini=c.start_date,fim=c.end_date||c.start_date;
+     if(u.tec&&!(c.technicians||[]).includes(u.tec))return false;if(u.st&&x.st!==u.st)return false;if(u.grupo&&(x.p.request_group||'')!==u.grupo)return false;
+     if(u.dia&&!(ini<=u.dia&&u.dia<=fim))return false;if(u.mes&&!(ini.slice(0,7)<=u.mes&&u.mes<=fim.slice(0,7)))return false;if(u.ano&&!(ini.slice(0,4)<=u.ano&&u.ano<=fim.slice(0,4)))return false;
+     if(u.half==='1'&&!(+ini.slice(8,10)<=15))return false;if(u.half==='2'&&!(+ini.slice(8,10)>=16))return false;return true})
+   .sort((a,b)=>a.c.start_date<b.c.start_date?1:a.c.start_date>b.c.start_date?-1:String(a.p.proposal_number||'')<String(b.p.proposal_number||'')?1:-1)}
+function dashNumeros(rows){const m={};rows.forEach(x=>{m[x.c.proposal_id||x.c.id]=x.total});return {n:rows.length,concl:rows.filter(x=>x.st==='CONCLUIDO').length,rel:rows.filter(x=>x.rel).length,
+  prop:Object.values(m).reduce((a,b)=>a+b,0),serv:rows.reduce((a,x)=>a+(x.serv||0),0)}}
+const ST_NOME={PENDENTE:'Pendente',EM_ANDAMENTO:'Em andamento',CONCLUIDO:'Concluído'};
+function telaDash(){const u=dashUi();const rows=dashLinhas(u);const k=dashNumeros(rows);const db=S.db;
+  const todos=dashLinhas({});const tecs=[...new Set(todos.flatMap(x=>x.c.technicians||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));const grupos=[...new Set(todos.map(x=>x.p.request_group).filter(Boolean))].sort();
+  const set=(campo,v)=>`COP.v247.dash.set('${campo}',${v})`;const op=(v,t,sel)=>`<option value="${E(v)}" ${sel===v?'selected':''}>${E(t)}</option>`;
+  const hj=hoje();const mesAtual=hj.slice(0,7),qAtual=+hj.slice(8,10)<=15?'1':'2';
+  const atalho=(t,on,lig)=>`<button class="btn btn-sm ${lig?'btn-dark':'btn-outline-secondary'}" onclick="${on}">${t}</button>`;
+  const fl=(l,h)=>`<div class="col-md-3 col-6"><div class="sub" style="font-size:11px">${l}</div>${h}</div>`;
+  const sel=(campo,ops)=>`<select class="form-select form-select-sm" onchange="${set(campo,'this.value')}">${ops}</select>`;
+  const semFiltro=!u.mes&&!u.ano&&!u.dia&&!u.half&&!u.tec&&!u.st&&!u.grupo;
+  return head('Dashboard de Atendimento','Indicadores até hoje. Atendimentos futuros ficam fora dos totais.')+
+   `<div class="row g-3 mb-3">${tile('ATENDIMENTOS',N0(k.n),'no período escolhido','',"COP.v247.dash.set('st','')")}${tile('CONCLUÍDOS',N0(k.concl),'clique para ver só os concluídos','gr',"COP.v247.dash.set('st','CONCLUIDO')")}${tile('RELATÓRIOS ENVIADOS',N0(k.rel),'atendimentos com relatório','',"location.hash='#/posrelos'")}${tile('VALOR DAS PROPOSTAS DISTINTAS',BRL(k.prop),'cada proposta conta uma vez','')}${tile('VALOR DOS ATENDIMENTOS CONCLUÍDOS',BRL(k.serv),'cobrança informada nos concluídos','')}</div>
+    <div class="d-flex gap-2 flex-wrap mb-2">${atalho('Mês atual',"COP.v247.dash.atalho('mes')",u.mes===mesAtual&&!u.half&&!u.ano&&!u.dia)}${atalho('Quinzena atual',"COP.v247.dash.atalho('quinzena')",u.mes===mesAtual&&u.half===qAtual)}${atalho('Todo o histórico',"COP.v247.dash.atalho('tudo')",semFiltro)}</div>
+    <div class="card p-3 mb-3"><div class="row g-2">
+     ${fl('Técnico',sel('tec',op('','Todos os técnicos',u.tec||'')+tecs.map(t=>op(t,t,u.tec||'')).join('')))}
+     ${fl('Status',sel('st',op('','Todos os atendimentos',u.st||'')+Object.keys(ST_NOME).map(s=>op(s,ST_NOME[s],u.st||'')).join('')))}
+     ${fl('Dia',`<input type="date" class="form-control form-control-sm" value="${E(u.dia||'')}" onchange="${set('dia','this.value')}">`)}
+     ${fl('Mês',`<input type="month" class="form-control form-control-sm" value="${E(u.mes||'')}" onchange="${set('mes','this.value')}">`)}
+     ${fl('Ano',`<input type="number" min="2020" max="2100" placeholder="Todos" class="form-control form-control-sm" value="${E(u.ano||'')}" onchange="${set('ano','this.value')}">`)}
+     ${fl('Quinzena',sel('half',op('','Mês completo',u.half||'')+op('1','1ª · dias 1 a 15',u.half||'')+op('2','2ª · dias 16 ao último',u.half||'')))}
+     ${fl('Grupo da solicitação',sel('grupo',op('','Todos os grupos',u.grupo||'')+grupos.map(g=>op(g,g,u.grupo||'')).join('')))}
+    </div></div>
+    <div class="card p-0 mb-3"><div class="table-responsive"><table class="table table-sm mb-0"><tr><th>Data</th><th>Proposta / Cliente</th><th>Técnicos</th><th>Grupo</th><th>Status</th><th class="text-end">Valor proposta</th><th class="text-end">Valor atendimento</th></tr>
+     ${rows.slice(0,400).map(x=>`<tr class="rowlink" style="cursor:pointer" onclick="location.hash='#/pospropostas/${E(x.c.proposal_id)}'"><td>${fmtD(x.c.start_date)}</td><td><b>${E(x.p.proposal_number||'—')}</b><div class="sub" style="font-size:12px">${E(x.p.client_name||x.c.client_name||'')}</div></td><td>${(x.c.technicians||[]).map(E).join(', ')||'—'}</td><td>${E(x.p.request_group||'—')}</td><td>${E((ST_NOME[x.st]||x.st).toUpperCase())}</td><td class="mono text-end">${BRL(x.total)}</td><td class="mono text-end">${x.serv==null?'—':BRL(x.serv)}</td></tr>`).join('')||'<tr><td colspan="7" class="sub p-3">Nenhum atendimento neste período.</td></tr>'}
+    </table></div></div>${rows.length>400?`<div class="sub mb-3" style="font-size:12px">Mostrando os 400 mais recentes de ${N0(rows.length)}. Os números do alto contam todos.</div>`:''}`}
+COP.v247.dash={set(c,v){const u=dashUi();u[c]=v||'';if(c==='mes'||c==='ano'||c==='dia')u.tudo=!u.mes&&!u.ano&&!u.dia;render()},
+  atalho(q){const u=dashUi();const hj=hoje();Object.assign(u,{dia:'',ano:'',half:'',tudo:false});if(q==='mes')u.mes=hj.slice(0,7);if(q==='quinzena'){u.mes=hj.slice(0,7);u.half=+hj.slice(8,10)<=15?'1':'2'}if(q==='tudo'){u.mes='';u.tec='';u.st='';u.grupo='';u.tudo=true}render()},
+  numeros:u=>dashNumeros(dashLinhas(u||{}))};
+try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.posdash='pos';if(typeof OWNER==='object')OWNER.posdash='pos';
+  if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.posdash=['propostas','at_atendimentos','at_fsr','at_relatorios'];TELAS_ATUAL.add('posdash');
+  const pos=NAV.find(s=>s.id==='pos');if(pos&&!pos.items.some(([k])=>k==='posdash'))pos.items.push(['posdash','Dashboard de Atendimento']);
+  /* no menu: cada item da Central com um lugar visível */
+  const poeNoMenu=()=>{try{if(S.__dept!=='pos')return;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v251]'))return;const k=T_(()=>route().k,'');
+    const depois=(href,html)=>{const a=sn.querySelector('a[href="'+href+'"]');if(a)a.insertAdjacentHTML('afterend',html)};
+    const planos=k==='pospropostas'&&T_(()=>COP.ui.pospropostas.tipo==='SERVICE_PLAN',false);
+    depois('#/posfield',`<a data-v251 href="#/posdash" class="${k==='posdash'?'on':''}">Dashboard de Atendimento</a>`);
+    depois('#/pospropostas',`<a data-v251 href="#/pospropostas" class="${planos?'on':''}" onclick="COP.v247.irPlanos();return false">Planos de serviço</a><a data-v251 href="#/posatend" class="${k==='posatend'?'on':''}">Agendamento</a>`);
+    const orig=sn.querySelector('a[href="#/pospropostas"]:not([data-v251])');
+    if(orig){if(planos)orig.classList.remove('on');orig.addEventListener('click',()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})})}}catch(e){}};
+  COP.v247.irPlanos=()=>{T_(()=>{COP.ui.pospropostas=COP.ui.pospropostas||{};COP.ui.pospropostas.tipo='SERVICE_PLAN'});if(location.hash==='#/pospropostas')render();else location.hash='#/pospropostas'};
+  const _rn3=window.renderNav;window.renderNav=function(){const r=_rn3.apply(this,arguments);poeNoMenu();return r};COP.v247._menu=poeNoMenu}catch(e){console.error('v251',e)}
+
 /* as regras do dia a dia valem para o que a equipe criar daqui para a frente */
 try{const _rm=window.renderMain;window.renderMain=function(){let k='',carregado=false;
   try{const db=S.db;carregado=!!(db&&!db.af113_zero&&!treino()&&db._v247&&db._v247.quando);if(carregado&&regrasCentral(db))T_(()=>save());
     k=T_(()=>route().k,'');memo=null;escopoLigado=carregado&&TELAS_ATUAL.has(k)&&modoEscopo()==='atual'}catch(e){escopoLigado=false}
-  const r=_rm.apply(this,arguments);tirarMonitoramento();
+  const r=_rm.apply(this,arguments);tirarMonitoramento();T_(()=>COP.v247._menu&&COP.v247._menu());
   try{if(carregado&&TELAS_ATUAL.has(k)){const m=document.getElementById('main');if(m&&!m.querySelector('[data-v248]'))m.insertAdjacentHTML('afterbegin',faixaEscopo())}}catch(e){}
   return r}}catch(e){}
 })();
