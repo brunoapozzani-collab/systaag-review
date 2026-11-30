@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v914) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v914 · CLICAR NUM NÚMERO DA DRE ABRE EXATAMENTE OS LANÇAMENTOS DELE + FILTROS COM VÁRIOS VALORES (21/11/2026, Bruno)
    · cada linha da DRE (e os totais) abre Lançamentos com a lista exata que compõe aquele número, os códigos e a soma — que bate com a DRE.
    · em Lançamentos, cada filtro aceita mais de um valor: escolher outro valor no mesmo filtro soma ao que já está; cada escolha vira um chip com ×. */
@@ -16,6 +17,7 @@ V.linha=p=>{ const k=p.dre, cd=String(p.cdc||(p.l&&p.l.cdc)||'');
   if(k==='custos_servicos'){ if((window.TRAVEL_K||{})[p.viagem||(p.l&&p.l.viagem)]||/^201\.(4|7|8)$/.test(cd))return 'viagens'; if(/^202/.test(cd))return 'tecnicos'; if(/^201/.test(cd)||/terceir|frete/i.test(p.categoria||''))return 'terceiros'; return 'tecnicos'; }
   if(k==='comerciais'){ if(cd==='203.1'||/\bRT\b/i.test(p.categoria||''))return 'rt'; if(/^203/.test(cd))return 'comissao'; return 'fixas'; }
   if(['pessoal','administrativas','gerais'].includes(k))return 'fixas'; if(k==='resultado_financeiro'||k==='ir_csll')return 'financeiro'; return null; };
+V.linhaBase=V.linha; /* v248: a regra de base (antes de o v915/v916 separarem o variável e a compra para a obra) — a DRE do Financeiro soma por ela */
 V.pecas=(m,uni)=>{ const [a,b]=FinCore.monthRange(+m.slice(0,4),+m.slice(5,7));
   return FinCore.expandAll(FST).filter(p=>p.data>=a&&p.data<=b&&p.tipo!=='transferencia'&&p.placement!==FinCore.PARA_REVISAO&&(!window.LX_naDRE||!p.l||window.LX_naDRE(p.l)!==false)&&(!uni||(p.l&&p.l.unidade||'')===uni)); };
 const SINAL={receita:1,deducoes:-1,cmv:-1,tecnicos:-1,viagens:-1,terceiros:-1,comissao:-1,rt:-1,varop:-1,fixas:-1,financeiro:-1};

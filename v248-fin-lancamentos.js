@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v908) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v908 · FINANCEIRO › LANÇAMENTOS MAIS ENXUTO (20/11/2026, pedido do Bruno)
    · filtros recolhidos: fica a busca + o botão "Filtros" (mostra quantos estão ativos); o resto abre ao clicar
    · sai o bloco de explicação (contas de reconciliação) e a frase do cabeçalho

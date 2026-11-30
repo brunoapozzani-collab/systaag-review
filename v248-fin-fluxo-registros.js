@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v921) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* =====================================================================================================
    v921 · FLUXO DE CAIXA SÓ COM REGISTROS (30/11/2026 · a parte “Fluxo” do v241 do protótipo, feita por cima desta cópia)
    Bruno (29/11): “Fluxo de caixa is not saying the same thing as lancamento. How can we have fake information in fluxo de

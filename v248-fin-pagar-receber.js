@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v907) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v907 · FINANCEIRO › A PAGAR E RECEBER — UMA TELA SÓ, EM 3 PASSOS (20/11/2026, escolha do Bruno)
    [A pagar | A receber] · ① A confirmar → ② Em aberto → ③ Pago/Recebido · período · unidade (Todas · TAAG · Acústica · Focal · Pós-venda · Adm) · + Novo
    ① A confirmar = o que OUTRO departamento gerou e o Financeiro ainda não conferiu (comissão e RT das vendas, parcelas de venda do Comercial,

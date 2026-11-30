@@ -13424,6 +13424,9 @@ const _obraRow = FS.obraRow; FS.obraRow = function (o) { const x = _obraRow.appl
 const UNIDS = () => FD1.UNIDADES;
 const ym = s => (s || '').slice(0, 7);
 FS.dre = function (m, uni) {
+  /* v248: na tela da DRE do Financeiro todo mês (inclusive o atual) sai dos lançamentos, pela mesma regra do clique
+     (v248-fin-integracao.js › FS.__dreReal). Fica AQUI, na função de base, para os embrulhos de cima (competência, Pós-venda) continuarem valendo. */
+  if (window.__DRE_REAL && typeof FS.__dreReal === 'function') { const rr = FS.__dreReal(m, uni); if (rr) return rr; }
   const cur = m === ym(today());
   const L = { receita: 0, deducoes: 0, cmv: 0, tecnicos: 0, viagens: 0, terceiros: 0, comissao: 0, rt: 0, fixas: 0, financeiro: 0, fonte: cur ? 'competência' : 'lançamentos' };
   const [a, b] = C.monthRange(+m.slice(0, 4), +m.slice(5, 7));
@@ -30932,11 +30935,13 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v248-fin-fluxo-registros.js"></script>
 <script src="v248-fin-margem.js"></script>
 <script src="v248-fin-obra-simples.js"></script>
+<script src="v248-fin-dre-registros.js"></script>
 <script src="v248-fin-falta.js"></script>
 <script src="v248-fin-telefone.js"></script>
 <script src="v244-fornecedor-na-cotacao.js"></script>
 <script src="v246-guia-capitulos.js"></script>
 <script src="v247-central.js"></script>
+<script src="v248-guia-financeiro.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 </body></html>

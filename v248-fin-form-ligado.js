@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v917) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v917 · LANÇAMENTO LIGADO (28/11/2026 — Bruno: "ninguém precisa decorar os códigos; tudo tem que se ligar")
    Respostas dele:
    · o dinheiro se liga a uma PROPOSTA (a obra e o cliente vêm dela): Unidade → Cliente → Proposta;
@@ -85,8 +86,9 @@ if(window.FUI&&!FUI.novo.__v917){ const _n=FUI.novo; FUI.novo=function(id){ cons
     /* a obra é escolhida pela proposta */
     const wo=document.getElementById('w_obra'); if(wo){ wo.hidden=true; wo.style.display='none'; }
     const wu=document.getElementById('w_uni'); if(!wu||document.getElementById('w_cli'))return;
-    wu.insertAdjacentHTML('afterend',`<label id="w_cli">Cliente <span class="lbl">(clientes com proposta vendida nesta unidade)</span><select id="f_cli" style="padding:9px 11px;font-size:15px" onchange="V917.cliMudou()"></select></label>
-      <label class="full" id="w_prop">Proposta <span class="lbl">(só vendidas · a obra e o cliente vêm dela)</span><select id="f_prop" style="padding:9px 11px;font-size:15px" onchange="V917.propMudou()"></select></label>`);
+    /* v248: a dica fica DEBAIXO da lista (dentro da caixa do campo), não no nome do campo — o nome é só "Cliente" / "Proposta", o mesmo que o Aprender fazendo escreve */
+    wu.insertAdjacentHTML('afterend',`<label id="w_cli">Cliente<div><select id="f_cli" style="padding:9px 11px;font-size:15px;width:100%" onchange="V917.cliMudou()"></select><span class="lbl" style="display:block;margin-top:3px">clientes com proposta vendida nesta unidade</span></div></label>
+      <label class="full" id="w_prop">Proposta<div><select id="f_prop" style="padding:9px 11px;font-size:15px;width:100%" onchange="V917.propMudou()"></select><span class="lbl" style="display:block;margin-top:3px">só vendidas · a obra e o cliente vêm dela</span></div></label>`);
     const su=document.getElementById('f_uni'); if(su)su.addEventListener('change',V917.uniMudou);
     /* valores do lançamento que está sendo editado */
     let cli=l.cliente_id||'', prop=l.proposta_id||'';
@@ -98,7 +100,7 @@ if(window.FUI&&!FUI.novo.__v917){ const _n=FUI.novo; FUI.novo=function(id){ cons
     /* o código por busca */
     const w=document.getElementById('w_cdc'); const sc=document.getElementById('f_cdc');
     if(w&&sc&&!document.getElementById('v917_cdc_q')){ sc.style.display='none';
-      sc.insertAdjacentHTML('afterend',`<div class="v917-pick"><input id="v917_cdc_q" autocomplete="off" placeholder="Digite o que é: aluguel, uber, salário, imposto… ou o número" style="padding:9px 11px;font-size:15px;width:100%"><div id="v917_cdc_list" class="v917-list" hidden></div></div>`);
+      sc.insertAdjacentHTML('beforebegin',`<div class="v917-pick"><input id="v917_cdc_q" autocomplete="off" placeholder="Digite o que é: aluguel, uber, salário, imposto… ou o número" style="padding:9px 11px;font-size:15px;width:100%"><div id="v917_cdc_list" class="v917-list" hidden></div></div>`);
       const inp=document.getElementById('v917_cdc_q'); if(sc.value)inp.value=sc.value+' · '+nomeCod(sc.value);
       inp.addEventListener('focus',()=>{ inp.select(); V.renderLista(); }); inp.addEventListener('input',V.renderLista);
       inp.addEventListener('blur',()=>setTimeout(()=>{ const b=document.getElementById('v917_cdc_list'); if(b)b.hidden=true; },180));

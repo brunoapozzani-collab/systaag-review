@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v922) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* =====================================================================================================
    v922 · A MARGEM DO FINANCEIRO É A DA PROPOSTA (30/11/2026 · o v242 do protótipo, por cima desta cópia)
    Bruno (29/11): “it needs to be exactly like the excel (proposta)”.
@@ -20,13 +21,7 @@ const T_=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
 const r2=v=>Math.round((+v||0)*100)/100;
 const V=window.V922={custoComoExcel:true};
 
-/* ───────── 1 · sem frete estimado no custo da venda ───────── */
-T_(()=>{if(typeof FN!=='object'||typeof FN.propPlano!=='function'||FN.propPlano.__v922)return;
-  const _pp=FN.propPlano;
-  const g=function(p){const pl=_pp.apply(FN,arguments);
-    try{if(pl&&typeof pl==='object'){const f=+pl.frete||0;if(f){pl.custo=(+pl.custo||0)-f;pl.frete=0}}}catch(e){}
-    return pl};
-  Object.keys(_pp).forEach(k=>{try{g[k]=_pp[k]}catch(e){}});g.__v922=1;FN.propPlano=g});
+/* 1 · (sem frete estimado no custo da venda) — aqui já está no index.html desde o v242: FN.propPlano não soma mais os 2%. Nada a embrulhar. */
 
 /* ───────── 2 · custo previsto = custo do Resumo da proposta (quando ela tem a lista de itens) ───────── */
 const temItens=p=>(p&&p.blocos||[]).some(b=>(b.itens||[]).length);

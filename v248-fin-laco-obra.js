@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v916) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v916 · O LAÇO DA OBRA (22/11/2026 — Bruno)
    "O Estoque liga o custo dos equipamentos à obra; o Comercial (proposta) é quem põe a obra/proposta no Financeiro;
     qualquer outra despesa ligada à obra, ao cliente, à unidade — tudo pelos Lançamentos."
@@ -54,7 +55,12 @@ const roda=()=>{ if(T_(()=>S.db.fin.lancamentos.length,0))return T_(()=>V.regras
 roda();
 
 /* ───────── B · DRE: compra de equipamento JÁ PARA A OBRA é CMV do mês ───────── */
-const ehCompraParaObra=p=>{ const l=p&&p.l; const cd=String(p.cdc||(l&&l.cdc)||''); return /^201\.(1|9)$/.test(cd)&&l&&l.obra_id&&l.obra_id!=='empresa'&&p.tipo!=='entrada'; };
+/* v248: a compra feita por PEDIDO DE COMPRA do próprio SYSTAAG entra no Estoque (cada unidade com o seu custo) e o custo chega
+   à obra — e à DRE — pela SAÍDA do Estoque. O pagamento desse pedido não é CMV de novo, mesmo trazendo a obra: contaria duas vezes
+   (medido no treino: R$ 32.310,00 pagos à FOCAL + os mesmos equipamentos saindo do Estoque). Compra lançada direto em Lançamentos
+   com a obra (sem pedido, sem estoque) continua sendo CMV do mês — a regra 2 do cabeçalho. */
+const viaEstoque=l=>{ if(!l||!l.erp)return false; const t=T_(()=>S.db.lancamentos.find(x=>x.id===l.erp),null); return !!(t&&t.origem==='pedido'); };
+const ehCompraParaObra=p=>{ const l=p&&p.l; const cd=String(p.cdc||(l&&l.cdc)||''); return /^201\.(1|9)$/.test(cd)&&l&&l.obra_id&&l.obra_id!=='empresa'&&p.tipo!=='entrada'&&!viaEstoque(l); };
 const _lin=V914.linha; V914.linha=p=>{ const k=_lin(p); if(k)return k; return ehCompraParaObra(p)?'cmv':k; };
 V.cmvDireto=(m,uni)=>{ let s=0,n=0; (T_(()=>V914.pecas(String(m).slice(0,7),uni||''),[])||[]).forEach(p=>{ if(!ehCompraParaObra(p))return; s+=(p.tipo==='entrada'?-1:1)*(+p.valor||0); n++; }); return {v:r2(s),n}; };
 if(typeof FS==='object'&&typeof FS.dre==='function'&&!FS.dre.__v916){ const _d=FS.dre;
@@ -99,7 +105,7 @@ T_(()=>{ const f=SCREENS.fobras; if(!f||f.__v916)return; const w=function(arg){ 
     else if(k.semValor&&td[iC])td[iC].insertAdjacentHTML('beforeend',`<div class="sub" style="font-size:11px">+ ${k.semValor} proposta(s) sem valor</div>`);
     if(k.custoPrev==null&&td[iP]){ td[iP].innerHTML='<span class="sub">sem lista</span>'; if(td[iLP]&&k.contratado)td[iLP].innerHTML='<span class="sub">—</span>'; }
   });
-  d.querySelectorAll('.sub').forEach(s=>{ if(/^Contratado = propostas confirmadas/.test(s.textContent.trim()))s.innerHTML='<b>Contratado</b> = propostas vendidas no Comercial (sem valor → "sem valor") · <b>Recebido</b> = recebimentos dos Lançamentos ligados à obra · <b>Custo real</b> = saídas dos Lançamentos ligadas à obra + equipamento que o Estoque mandou para a obra, a custo de compra · <b>Custo previsto</b> = custo da própria proposta (só comparação) · <b>Lucro real</b> = contratado − custo real.'; });
+  d.querySelectorAll('.sub').forEach(s=>{ if(/^Contratado = propostas/.test(s.textContent.trim()))s.innerHTML='<b>Contratado</b> = propostas vendidas no Comercial (sem valor → "sem valor") · <b>Recebido</b> = recebimentos dos Lançamentos ligados à obra · <b>Custo real</b> = saídas dos Lançamentos ligadas à obra + equipamento que o Estoque mandou para a obra, a custo de compra · <b>Custo previsto</b> = custo da própria proposta (só comparação) · <b>Lucro real</b> = contratado − custo real.'; });
   return d.innerHTML; },h); }; w.__v916=true; SCREENS.fobras=w; });
 
 /* ───────── D · formulário de lançamento: sem Centro de custo ───────── */

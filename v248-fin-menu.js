@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v912) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v912 · MENU DO FINANCEIRO ORGANIZADO (21/11/2026, escolha do Bruno: "Dia a dia / Análise")
    DIA A DIA = o que a Thaís faz · ANÁLISE = o que se olha · CADASTROS = quase nunca.
    Saem: Empréstimos e Contratos (apagados), Apontamento de obra (tudo se faz em Lançamentos), RH (vai para Pessoas). */
@@ -28,6 +29,7 @@ const GRUPOS=[
 ];
 const TODOS=GRUPOS.flatMap(g=>g[2]).concat([['#/ffalta','O que falta','bi-list-check']]);
 const ABERTO={}; window.V912={tog:t=>{ const g=GRUPOS.find(x=>x[0]===t); const cur=ativo(); const ab=ABERTO[t]!==undefined?ABERTO[t]:(t==='Operacional'||(g&&g[2].some(x=>x[0]===cur))); ABERTO[t]=!ab; const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; build(); }};
+window.V912.abre=href=>{ const g=GRUPOS.find(x=>x[2].some(it=>it[0]===href||String(href).indexOf(it[0]+'/')===0)); if(!g||ABERTO[g[0]]===true)return false; if(ABERTO[g[0]]===undefined&&g[0]==='Operacional')return false; ABERTO[g[0]]=true; const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; build(); return true; };
 function ativo(){ const h=location.hash||''; let best=null; TODOS.forEach(it=>{ const r=it[0]; if((h===r||h.startsWith(r+'/'))&&(!best||r.length>best.length))best=r; }); return best; }
 function conta(k){ if(k==='rev')return T_(()=>V911.lista().length,0); const c=T_(()=>counts(),{})||{}; return c[k]||0; }
 function ehFin(){ const k=T_(()=>route().k,''); return T_(()=>SEC_OF[k],'')==='fin'; }
@@ -50,15 +52,25 @@ T_(()=>{ const rm=window.renderMain; if(typeof rm==='function'&&!rm.__v912){ con
 window.addEventListener('hashchange',()=>{ const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; agenda(); });
 /* o que saiu do Financeiro */
 const vai=(k,dest)=>{ SCREENS[k]=function(){ setTimeout(()=>{ location.hash=dest; },0); return '<div class="p-4 sub">…</div>'; }; };
-T_(()=>{ vai('fcemprest','#/fcativos'); vai('fccontratos','#/fcativos'); vai('apontamento','#/finlanc'); });
+T_(()=>{ vai('fcemprest','#/fcativos'); vai('fccontratos','#/fcativos'); });
+/* v248: "Apontamento de obra" sai do MENU do Financeiro (#/apontamento sem obra → Lançamentos); o apontamento de UMA obra
+   (#/apontamento/<obra>, aberto pela ficha da obra em Operação) continua como é — é da Operação, não do Financeiro */
+T_(()=>{ const f=SCREENS.apontamento; if(typeof f!=='function'||f.__v912)return; const w=function(arg){ if(arg)return f.apply(this,arguments); setTimeout(()=>{ if(/^#\/apontamento\/?$/.test(location.hash))location.hash='#/finlanc'; },0); return '<div class="p-4 sub">…</div>'; }; Object.keys(f).forEach(k=>{try{w[k]=f[k]}catch(e){}}); w.__v912=true; SCREENS.apontamento=w; });
 T_(()=>{ const f=SCREENS.fcativos; if(f&&!f.__v912){ const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h; d.querySelectorAll('a[href^="#/fcemprest"],a[href^="#/fccontratos"],button[onclick*="fcemprest"],button[onclick*="fccontratos"]').forEach(e=>e.remove()); return d.innerHTML; },h); }; w.__v912=true; SCREENS.fcativos=w; } });
 /* links para o Apontamento em outras telas do Financeiro → Lançamentos */
-T_(()=>{ const st=document.createElement('style'); st.textContent='a[href^="#/apontamento"],a[href^="#/fcemprest"],a[href^="#/fccontratos"]{display:none!important}'; document.head.appendChild(st); });
+T_(()=>{ const st=document.createElement('style'); st.textContent='a[href="#/apontamento"],a[href^="#/fcemprest"],a[href^="#/fccontratos"]{display:none!important}'; document.head.appendChild(st); });
 /* RH vai para Pessoas & Cultura */
 function rhParaPessoas(){ T_(()=>{ ['ffolha','fsaldos','pagrec','ffalta','nf','impostos','fcativos','fcontas','fobras'].forEach(k=>{ if(!SEC_OF[k]||SEC_OF[k]==='home')SEC_OF[k]='fin'; }); ['rh','rhop','colaboradores'].forEach(k=>{ SEC_OF[k]='pes'; if(window.OWNER)OWNER[k]='pes'; });
   const pes=NAV.find(s=>s.id==='pes'); if(pes&&!pes.items.some(i=>i[0]==='rh'))pes.items.splice(pes.items.length-1,0,['rh','RH (folha e colaboradores)']);
   if(typeof FS==='object'&&Array.isArray(FS.MENU)){ for(const k of ['rh','fobras','apontamento']){} const i=FS.MENU.findIndex(([k])=>k==='rh'); if(i>=0)FS.MENU.splice(i,1); } }); }
 T_(()=>{ LABEL.fhoje='Geral'; const m=FS.MENU.find(([k])=>k==='fhoje'); if(m)m[1]='Geral'; });
 rhParaPessoas(); setTimeout(rhParaPessoas,1500); setTimeout(rhParaPessoas,5000);
+/* v248 · a tela “Hoje” do Financeiro chama-se “Geral”: os textos do sistema que ainda a chamavam pelo nome antigo (no Fluxo, em
+   Dívidas, no Início e na Visão executiva) passam a dizer o nome que está no menu. Lista fechada de frases — só rótulos do sistema. */
+const FR912=[[/Financeiro › Hoje/g,'Financeiro › Geral'],[/Mesmo cálculo da tela Hoje\./g,'Mesmo cálculo da tela Geral.'],[/Patrimônio no Hoje = caixa \+ estoque a custo − este total\./g,'']];
+function fr912(n){ const v=n.nodeValue; if(!v||v.indexOf('Hoje')<0)return; const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))return; let x=v; FR912.forEach(([re,para])=>{ re.lastIndex=0; x=x.replace(re,para); }); if(x!==v)n.nodeValue=x; }
+function frs912(root){ if(!root)return; if(root.nodeType===3){ fr912(root); return; } if(root.nodeType!==1)return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null); let n; const l=[]; while((n=w.nextNode()))l.push(n); l.forEach(fr912); }
+T_(()=>{ const liga=()=>{ frs912(document.body); new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData')fr912(m.target); else m.addedNodes.forEach(frs912); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); };
+  (function espera(){ if(document.body)liga(); else setTimeout(espera,30); })(); });
 agenda();
 })();

@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v906) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v906 · FINANCEIRO › HOJE MAIS LIMPO + SALDOS DAS CONTAS (20/11/2026, pedido do Bruno)
    Fica: Caixa · A pagar 30 dias · A receber 30 dias · TOTAL (caixa + a receber − a pagar), o fluxo das 13 semanas (números + gráfico de barras),
    o bloco de Obras e os vencidos. Sai: Menor saldo nas 13 semanas, Autonomia de caixa, o balão "caixa + a receber − a pagar =",
@@ -54,7 +55,7 @@ SCREENS.fhoje=function(){
       const a=nc.querySelector('a'); if(a)a.setAttribute('href','#/fluxo'); proto.after(nc);
       const row=proto.parentElement; [...row.children].forEach(c=>{ c.className=c.className.replace(/col-(lg|md|xl)-\d+/g,'').trim()+' col-6 col-lg-3'; }); }
     // o balão "Caixa + a receber 30 d − a pagar 30 d = …"
-    [...d.querySelectorAll('.card')].forEach(c=>{ if(/^Caixa R\$ [\d.,]+ \+ a receber 30 d/.test(txt(c)))c.remove(); });
+    [...d.querySelectorAll('.card')].forEach(c=>{ if(/^Caixa [−-]?\s*R\$ [\d.,]+ \+ a receber 30 d/.test(txt(c)))c.remove(); /* v248: também com caixa negativo */ });
     // o gráfico das 13 semanas fica com a largura toda (o Patrimônio saiu do lado)
     d.querySelectorAll('.col-lg-8').forEach(c=>{ if(/Caixa nas próximas 13 semanas/.test(txt(c)))c.className=c.className.replace('col-lg-8','col-12'); });
     // saldo das contas logo depois do gráfico (antes de Obras)

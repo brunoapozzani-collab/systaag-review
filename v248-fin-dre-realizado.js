@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v903) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v903 · DRE: REALIZADO × GERENCIAL lado a lado + RECEBIDO da planilha nas Obras (20/11/2026, cópia de teste)
    Regra do Bruno (20/11): a DRE mostra as duas coisas — o REALIZADO (o que de fato entrou e saiu, pela competência de cada
    lançamento, linha do plano de contas) e o GERENCIAL (o modelo atual: propostas confirmadas × avanço físico + orçamento fixo) —
@@ -29,13 +30,13 @@ function realizado(sel){
   L.recLiq=r2(L.receita-L.deducoes); L.mc=r2(L.recLiq-L.cmv-L.diretos-L.comissao); L.ebitda=r2(L.mc-L.fixas); L.res=r2(L.ebitda-L.financeiro);
   L.fecha=Math.abs(L.res+L.fora+L.rev-L.raw)<0.05; return L;
 }
-function gerencial(){ const d=T_(()=>FS.dre(hoje(),''),null); if(!d)return null;
+function gerencial(){ const d=T_(()=>(FS.dreModelo||FS.dre)(hoje(),''),null); if(!d)return null; /* v248: o modelo (propostas confirmadas × avanço físico + orçamento fixo), não a DRE dos lançamentos */
   return {receita:d.receita,deducoes:d.deducoes,cmv:d.cmv,diretos:r2((d.tecnicos||0)+(d.viagens||0)+(d.terceiros||0)),comissao:r2(d.variaveis!=null?d.variaveis:(d.comissao||0)+(d.rt||0)),fixas:d.fixas,financeiro:d.financeiro,recLiq:d.recLiq,mc:d.mc,ebitda:d.ebitda,res:d.res}; }
-function meses(){ const s=new Set(); (S.db.fin.lancamentos||[]).forEach(l=>{const m=l.competencia||String(l.data||'').slice(0,7); if(m&&m<=hoje())s.add(m)}); return [...s].sort(); }
+function meses(){ const s=new Set([hoje()]); /* v248: o mês atual sempre aparece — com o Financeiro vazio o quadro mostra Realizado R$ 0,00 × Gerencial */ (S.db.fin.lancamentos||[]).forEach(l=>{const m=l.competencia||String(l.data||'').slice(0,7); if(m&&m<=hoje())s.add(m)}); return [...s].sort(); }
 window.V903={m:null,set(m){V903.m=m;renderMain()}};
 function card(){
   const ms=meses(); if(!ms.length)return '';
-  const m=V903.m&&ms.includes(V903.m)?V903.m:(ms.filter(x=>x<hoje()).pop()||ms[ms.length-1]);
+  const m=V903.m&&ms.includes(V903.m)?V903.m:ms[ms.length-1];
   const ano=m.slice(0,4);
   const RM=realizado(c=>c===m), RA=realizado(c=>c>=ano+'-01'&&c<=m), G=gerencial();
   const linhas=[['Receita bruta','receita',0],['(−) Deduções / impostos sobre venda','deducoes',0],['= Receita líquida','recLiq',1],['(−) CMV (equipamentos)','cmv',0],['(−) Custos diretos (técnicos, viagens, terceiros)','diretos',0],['(−) Despesas variáveis (comissão, RT e operacionais)','comissao',0],['= Margem de contribuição','mc',1],['(−) Despesas fixas (só o marcado FIXO)','fixas',0],['= EBITDA','ebitda',1],['(−) Financeiro e impostos sobre o lucro','financeiro',0],['= Resultado','res',1]];

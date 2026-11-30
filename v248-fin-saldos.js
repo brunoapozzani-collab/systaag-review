@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v905) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v248 (v905 da cópia de teste, 20/11/2026) · FINANCEIRO › SALDOS DAS CONTAS
    Cada conta do cadastro com o saldo inicial, o que entrou, o que saiu, as transferências e o saldo de hoje.
    Todo número abre os lançamentos daquela conta já filtrados.

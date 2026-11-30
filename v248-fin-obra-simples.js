@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v923) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* =====================================================================================================
    v923 · A OBRA NO FINANCEIRO, SIMPLES (30/11/2026 · o v245 do protótipo, refeito em cima do “laço da obra” desta cópia)
    Bruno (29/11): “Tem coisa demais no Financeiro. Basta o que o Comercial tem na proposta e depois as despesas durante

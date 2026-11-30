@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v920) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* =====================================================================================================
    v920 · A PAGAR DIRETO NA CÓPIA DE TESTE — A CONTA NASCE NA APROVAÇÃO DA COMPRA; A NOTA FISCAL É OPCIONAL
    (30/11/2026 · é o v243 do protótipo, encaixado no v907 “A pagar e receber”)

@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v911) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v911 · SÓ UNIDADE DE NEGÓCIO, OBRA NUNCA OBRIGATÓRIA (21/11/2026, respostas do Bruno)
    · "centro de custo" sai de todo o Financeiro (coluna, filtro, formulário, tela "Por centro de custo", cadastro na Base).
      A DRE se abre só por unidade: TAAG · Acústica · Focal · Pós-venda · Administração.
@@ -21,6 +22,14 @@ window.V911={revTudo};
 T_(()=>{ const _s=window.save; if(typeof _s==='function'&&!_s.__v911){ const w=function(){ T_(revTudo); return _s.apply(this,arguments); }; w.__v911=true; Object.keys(_s).forEach(k=>{try{w[k]=_s[k]}catch(e){}}); window.save=w; } });
 T_(()=>{ if(window.FD1&&FD1.stampAll&&!FD1.stampAll.__v911){ const f=FD1.stampAll; FD1.stampAll=function(){ const r=f.apply(this,arguments); T_(revTudo); return r; }; FD1.stampAll.__v911=true; } });
 let n=0; const t=setInterval(()=>{ T_(revTudo); if(++n>12)clearInterval(t); },2500); T_(revTudo);
+/* ── v248 · o motor não manda mais nada para revisão por falta de ENDEREÇO / centro de custo ──
+   O motor antigo (FinCore.expand) punha toda saída sem "Endereço / projeto" em "Para Revisão" — fora da DRE. O campo saiu do
+   formulário (v917) e o centro de custo saiu do Financeiro (regra de 21/11): um lançamento novo, com código e unidade, sumia da
+   DRE calado. Agora a peça só fica em revisão pelo que falta de verdade (sem código, código que não existe no plano);
+   o resto segue para a linha da DRE do seu código. */
+T_(()=>{ const C=window.FinCore; if(!C||C.__v248end)return; C.__v248end=true;
+  const acerta=p=>{ if(p&&p.placement===C.PARA_REVISAO&&/sem endere[cç]o|sem projeto reconhecido|fora dos eixos/i.test(p.motivo||'')){ p.placement=p.eixo||C.FORA; p.motivo=''; } return p; };
+  ['expand','expandAll'].forEach(k=>{ const f=C[k]; if(typeof f!=='function')return; C[k]=function(){ const r=f.apply(this,arguments); return Array.isArray(r)?r.map(acerta):r; }; }); });
 /* ── obra nunca obrigatória ── */
 T_(()=>{ if(window.FI){ FI.pedeObra=()=>false; FI.pedeObraCategoria=()=>true;
   FI.cdcMudou=function(){ const wo=document.getElementById('w_obra'); if(wo)wo.hidden=false; const n=document.getElementById('fi_cdc_note'); if(n)n.hidden=true;

@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v909) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v909 · A LISTA DA THAÍS EM TODO O FINANCEIRO (20/11/2026)
    As famílias do plano de contas (Cód. Despesa da planilha: 102 Imposto … 504 Pró-Labore TAAG) passam a ser
    o "tipo" de cada lançamento: coluna Tipo · código, filtro "Família" e o Fluxo de caixa usam a mesma lista. */

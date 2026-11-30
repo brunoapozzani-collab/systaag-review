@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v915) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v915 · DESPESA FIXA É SÓ O QUE É FIXO (21/11/2026 — Bruno: "cliquei em Despesas fixas na DRE e apareceu bolo, marketing…")
    O defeito: a DRE punha em "Despesas fixas" TUDO o que tem código 3xx, 311 ou 50x — pela família do código, sem olhar a
    natureza da despesa. Bolo para arquiteto (311.3), brindes, festas, material de escritório, "Diversos" (308.16) caíam como

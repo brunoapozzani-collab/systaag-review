@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v919) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* =====================================================================================================
    v919 · FINANCEIRO DIRETO NA CÓPIA DE TESTE — O “CONFIRMAR” SAIU (30/11/2026 · é o v241 do protótipo, encaixado no v907)
    Bruno (29/11): “O confirmar é desnecessário. Só precisa garantir que o dinheiro realmente entrou no Financeiro,
@@ -82,9 +83,12 @@ if(typeof A.vendido==='function'&&!A.vendido.__v919){
 
 /* ── 2 · tudo o que está em aberto está em “Em aberto” (não existe mais fila de confirmação de título) ── */
 function carimbaAbertos(){let n=0;
+  /* v248: título de venda sem o nome do cliente (nascido antes desta regra) ganha o nome — a coluna Cliente nunca fica "—" */
+  T_(()=>{(S.db.lancamentos||[]).forEach(l=>{if(!l||l.tipo!=='receber'||l.pago_em||l.quem||l.origem!=='proposta'||!l.origem_id)return;const nome=T_(()=>(typeof cliente==='function'?cliente(l.origem_id):''),'')||T_(()=>prop(l.origem_id).fin.faturar_para,'')||'';if(nome){l.quem=nome;n++}})});
   T_(()=>{(S.db.lancamentos||[]).forEach(l=>{if(!l||(l.tipo!=='pagar'&&l.tipo!=='receber')||l.pago_em||confirmado(l))return;
     l.confirmado_fin=true;l.confirmado_em=l.confirmado_em||new Date().toISOString();l.confirmado_por=l.confirmado_por||'regra: sem passo de confirmação';
     if(!l.cdc&&l.tipo==='receber'&&l.origem==='proposta')l.cdc='100.1';
+    if(!l.cdc&&l.tipo==='pagar'&&l.origem==='pedido')l.cdc='201.1'; /* v248: a conta do pedido de compra nasce com 201.1 (v920); a que já existia sem código ganha o mesmo */
     n++})});
   if(n)setTimeout(()=>T_(()=>save()),0);
   return n}
@@ -107,7 +111,9 @@ const obraNome=id=>{const o=id&&T_(()=>get('obras',id),null);return o?(o.nome||i
 function cartaoDespesas(){const desp=despesasFila();if(!desp.length)return '';
   return '<div class="card p-3 mb-2" id="v919-despesas" data-n="'+desp.length+'"><h6 class="mb-2">Despesas dos técnicos e departamentos — '+nBR(desp.length)+' para conferir</h6><table class="table table-sm mb-0"><tbody>'+
     desp.map(x=>'<tr><td>'+dBR(x.em)+'</td><td>'+E(x.descricao)+'<div class="sub" style="font-size:11px">'+E(obraNome(x.obra_id))+' · lançada por '+E(x.por||'')+'</div></td><td class="text-end">'+brl(x.valor)+'</td><td class="text-end">'+
-      (x.status==='financeiro'?'<button class="btn-apple" style="padding:3px 10px;font-size:12px" onclick="V907.conferirDesp(\''+E(x.id)+'\')">Conferir e lançar</button>':'<span class="sub" style="font-size:12px">esperando o gestor aprovar</span>')+'</td></tr>').join('')+'</tbody></table></div>'}
+      /* v248: o gestor aprova AQUI (a tela antiga "Despesas a aprovar" virou esta; na cópia de teste a linha só dizia "esperando o gestor aprovar", sem botão) */
+      '<span style="white-space:nowrap">'+(x.status==='financeiro'?'<button class="btn-apple" style="padding:3px 10px;font-size:12px" onclick="V907.conferirDesp(\''+E(x.id)+'\')">Conferir e lançar</button>':'<span class="sub" style="font-size:12px">1º o gestor aprova · </span><button class="btn-apple" style="padding:3px 10px;font-size:12px" onclick="V184.aprovar(\''+E(x.id)+'\')">Aprovar</button>')+
+      ' <button class="btn-soft" style="padding:3px 10px;font-size:12px" onclick="V184.recusar(\''+E(x.id)+'\')">Recusar</button></span></td></tr>').join('')+'</tbody></table></div>'}
 function doisPassos(h){
   if(typeof h!=='string'||h.indexOf('v907root')<0)return h;
   return T_(()=>{const t=document.createElement('template');t.innerHTML=h;const c=t.content;const root=c.querySelector('.v907root');if(!root)return h;

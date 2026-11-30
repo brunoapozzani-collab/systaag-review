@@ -1,3 +1,4 @@
+/* v248 · PORTADO DA CÓPIA DE TESTE DO FINANCEIRO (v910) para o protótipo, sem a carga da planilha — 30/11/2026. O cabeçalho abaixo é o original; o que mudou aqui está marcado com "v248". */
 /* v910 · O PLANO DE CONTAS É O DA THAÍS (21/11/2026, pedido do Bruno)
    · o plano do sistema passa a ser exatamente a aba "PLANO DE CONTAS" da planilha dela (204 códigos, nomes dela);
      receita = "x · Receita Serviços/Produtos" (por dentro continua 100.1, que o motor usa)
@@ -36,7 +37,8 @@ function aplicaPlano(){
 function remap(arr){ let n=0; (arr||[]).forEach(l=>{ if(!l)return; const c=String(l.cdc||'').trim(); const k=TO[c]; if(k&&TK[k]){ l.viagem=l.viagem||k; l.cdc=TK[k].cdc; n++; } }); return n; }
 function remapAll(){
   let n=0; T_(()=>{ n+=remap(S.db.fin.lancamentos); n+=remap(S.db.lancamentos); n+=remap(S.db.fin.despAprov); n+=remap((S.db.fin.despAprov||[]).map(x=>x&&x.lanc));
-    (S.db.apontamentos||[]).forEach(a=>(a.linhas||[]).forEach(x=>{ const k=TO[x.cdc]; if(k){x.cdc=k;n++;} })); });
+    /* v248: as linhas do APONTAMENTO (registro da Operação) ficam como a Operação gravou — a cópia de teste trocava o código pelo tipo
+       (“hotel”) e a tela do apontamento da obra, que aqui continua existindo, deixava de abrir depois de salvar (ia para o Financeiro) */ });
   return n;
 }
 function tudo(){ const a=aplicaPlano(), n=remapAll(); if(a||n){ window.__finVer=(window.__finVer||0)+1; T_(()=>{ if(window.FST)FST.__m=null; }); } return a||n; }
