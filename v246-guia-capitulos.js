@@ -57,6 +57,16 @@ const CRMF=(css,texto,extra)=>Object.assign({css:css,texto:texto||'',frame:'crmF
 const NOCRM="/^#\\/crm/.test(location.hash)";
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* CRM › Criar oportunidade: “Cliente” é uma bolinha (o guia a listava como campo de digitar) e a lista do cliente só aparece
+    depois de marcá-la; “Cliente (lista)” e “Observação” não eram os rótulos da tela */
+ c1p18:ant=>[
+  {id:'c1p18a',faca:'Na janela “Criar oportunidade”, em “Cliente”, marque a bolinha “Cliente que já existe”.',digite:[],
+   alvo:{css:'#crmModal input[name="modo"][value="ex"]',texto:'',frame:null},porque:'O cliente CEX já está na Base (você o criou no capítulo anterior): a oportunidade se liga a ele, sem cadastrar de novo.',
+   pronto:DOMV('#crmModal input[name="modo"][value="ex"]','e.checked')+'||'+ant.pronto},
+  {id:'c1p18',faca:'Preencha a oportunidade (a lista “Cliente” apareceu logo abaixo das bolinhas) e clique em “Criar oportunidade”.',
+   digite:[{campo:'Parceiro que indicou (Indicador)',valor:'PRADO ARQUITETURA'},{campo:'Papel deste parceiro',valor:'Arquitetura (e indicador)'},{campo:'Cliente',valor:'CEX — Cliente Exemplo — Residência São Paulo'},
+     {campo:'Tipo',valor:'SISTEMA'},{campo:'Consultor',valor:'Mariana Costa'},{campo:'Primeira ação — data',valor:'daqui a 3 dias (já vem preenchida)'},{campo:'Primeira ação',valor:'Visitar a obra com a Helena'},
+     {campo:'Observação (gerenciamento de vendas)',valor:'Residência em São Paulo — áudio distribuído na sala'}]}],
  /* CRM › “Arquitetos do escritório”: desde a v189 (18/11 — “pessoa é contato, não parceiro”) o botão “Novo arquiteto deste escritório”
     virou “Novo contato deste escritório”: os 4 passos que cadastravam o Rafael como PARCEIRO não tinham mais como ser feitos.
     Agora ensinam a regra de hoje: a pessoa de um escritório já cadastrado entra como CONTATO dele, por CRM › Parceiros › “Novo contato”. */
@@ -247,6 +257,7 @@ const AJUSTE={
 const RENOMEIA={
  c1p02:{'Tipo de parceria':'Tipo de parceria (define a RT)'},
  c1p05:{'Telefone':'Telefone / WhatsApp'},
+ c1p15:{'Resumo da ação':'Resumo da ação (o que foi feito e o resultado)','Sugestão de ação':'Sugestão de ação (o que deverá fazer?)'},
  c1p11:{'Sigla':'Sigla (3–4 letras)','Arquitetura':'Arquitetura (parceiro que trouxe o cliente)'}
 };
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;
