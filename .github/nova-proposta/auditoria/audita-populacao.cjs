@@ -14,19 +14,19 @@ await p.waitForFunction(()=>!!window.__tRender,null,{timeout:240000});await p.wa
 if(!await p.evaluate(()=>!!(window.NUVEM_CONFIG&&NUVEM_CONFIG.somenteLeitura))){console.log('ABORT: não está só leitura');process.exit(1)}
 const boot=ev.splice(0);
 await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'aud-page.js'),'utf8')});
-const res=await p.evaluate(async()=>{
+await p.evaluate(async()=>{window.__POP=async(desde,ate)=>{
   const carrega=src=>new Promise((ok,er)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>er(new Error(src));document.head.appendChild(s)});
   if(!window.pdfjsLib)await carrega('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   if(!window.JSZip)await carrega('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');await NPARQ.lib('xlsx');
   const ISO=/\b20\d\d-\d\d-\d\d\b/;const rsBad=t=>(t.match(/R\$\s?-?[\d.,]+/g)||[]).filter(x=>!/^\d{1,3}(\.\d{3})*(,\d{2})?$/.test(x.replace(/R\$\s?-?/,'')));
   const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
-  async function abre(f){const ext=f.nome.split('.').pop().toLowerCase();const buf=new Uint8Array(await f.blob.arrayBuffer());let tx='',info='';
-    if(ext==='pdf'){const d=await pdfjsLib.getDocument({data:buf}).promise;info=d.numPages+' pág.';for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();tx+=c.items.map(x=>x.str).join(' ')+'\n'}}
+  async function abre(f){const ext=f.nome.split('.').pop().toLowerCase();const buf=new Uint8Array(await f.blob.arrayBuffer());const n=buf.length;let tx='',info='';
+    if(ext==='pdf'){const d=await pdfjsLib.getDocument({data:buf.slice()}).promise;info=d.numPages+' pág.';for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();tx+=c.items.map(x=>x.str).join(' ')+'\n'}try{await d.destroy()}catch(e){}}
     else if(ext==='xlsx'){const wb=XLSX.read(buf,{type:'array'});info=wb.SheetNames.length+' abas';tx=wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n')}
     else if(ext==='pptx'){const z=await JSZip.loadAsync(buf);const sl=Object.keys(z.files).filter(f=>/^ppt\/slides\/slide\d+\.xml$/.test(f));info=sl.length+' slides';for(const s of sl){const x=await z.file(s).async('string');tx+=(x.match(/<a:t>([^<]*)<\/a:t>/g)||[]).map(s=>s.replace(/<\/?a:t>/g,'')).join(' ')+'\n'}tx=tx.replace(/&amp;/g,'&')}
     else if(ext==='csv'){tx=new TextDecoder().decode(buf)}
-    return {ext,n:buf.length,tx,info}}
-  const ps=S.db.propostas.filter(x=>x&&!x._apagado&&!/^TESTE/.test(x.id));const out={n:ps.length,passos:0,arquivos:0,prob:[],porDoc:{},conferencia:{bate:0,nao:0},cliente:{ok:0,prob:0},linhas:[]};
+    return {ext,n,tx,info}}
+  const ps=S.db.propostas.filter(x=>x&&!x._apagado&&!/^TESTE/.test(x.id)).slice(desde,ate);const out={n:ps.length,passos:0,arquivos:0,prob:[],porDoc:{},conferencia:{bate:0,nao:0},cliente:{ok:0,prob:0},linhas:[]};
   const add=(pid,tipo,estado,passo,elemento,esperado,resultado,ok,defeito)=>{out.linhas.push({pid,tipo,estado,passo,elemento,esperado,resultado,ok,defeito:defeito||''});if(!ok)out.prob.push(pid+' '+passo+' '+elemento+': '+resultado.slice(0,160))};
   let k=0;
   for(const p of ps){k++;const tipo=NP.tipoDe(p),estado=['vendida','em_obra','concluida'].includes(p.estado)?'vendida':p.estado;const esp=__AUD.esperado(p.id);
@@ -58,6 +58,12 @@ const res=await p.evaluate(async()=>{
       }catch(e){prob.push('não abre: '+String(e.message||e).slice(0,100))}}
       add(p.id,tipo,estado,'6 Arquivos gerados','cartão '+id,'gera, abre, conteúdo certo',info+(prob.length?' · PROBLEMA: '+prob.join('; '):' · abre ok'),!prob.length,prob.length?'documento com problema':'')}
     if(k%50===0)await new Promise(r=>setTimeout(r,0))}
-  out.probN=out.prob.length;out.prob=out.prob.slice(0,300);return out});
+  out.probN=out.prob.length;return out};window.__POPN=S.db.propostas.filter(x=>x&&!x._apagado&&!/^TESTE/.test(x.id)).length;return 1});
+/* em lotes: o navegador não guarda milhares de arquivos de uma vez */
+const N=await p.evaluate(()=>__POPN);const LOTE=+process.env.LOTE||40;const res={n:0,passos:0,arquivos:0,prob:[],probN:0,porDoc:{},conferencia:{bate:0,nao:0},cliente:{ok:0,prob:0},linhas:[]};
+for(let i=+process.env.DESDE||0;i<N;i+=LOTE){const o=await p.evaluate(([a,z])=>__POP(a,z),[i,Math.min(N,i+LOTE)]);
+  res.n+=o.n;res.passos+=o.passos;res.arquivos+=o.arquivos;res.probN+=o.probN;res.prob.push(...o.prob.slice(0,50));res.linhas.push(...o.linhas);Object.entries(o.porDoc).forEach(([k,v])=>res.porDoc[k]=(res.porDoc[k]||0)+v);
+  ['bate','nao'].forEach(k=>res.conferencia[k]+=o.conferencia[k]);['ok','prob'].forEach(k=>res.cliente[k]+=o.cliente[k]);
+  console.log('lote',i,'→',Math.min(N,i+LOTE),'de',N,'problemas até aqui',res.probN);res.boot=boot;res.abortados=abortados;res.ev=ev.slice(0,50);fs.writeFileSync(SAIDA,JSON.stringify(res))}
 res.boot=boot;res.abortados=abortados;res.ev=ev.slice(0,50);fs.writeFileSync(SAIDA,JSON.stringify(res));
 console.log('propostas',res.n,'passos',res.passos,'arquivos',res.arquivos,'problemas',res.probN,'conferência',JSON.stringify(res.conferencia),'cliente',JSON.stringify(res.cliente),'escritas abortadas',abortados,'erros',ev.length);await b.close()})();

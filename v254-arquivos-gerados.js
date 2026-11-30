@@ -265,8 +265,11 @@ G.consolidado_xlsx=async p=>{const R=resumo(p);const rows=[];blocos(p).filter(b=
 G.pptx=async p=>{await lib('pptx');const P=window.PptxGenJS.prototype;const wf=P.writeFile;let cap=null;let aviso='';
   const t0=window.toast;window.toast=function(m,bad){if(bad)aviso=String(m);return t0.apply(this,arguments)};
   P.writeFile=async function(o){const nome=(o&&(o.fileName||o))||'Apresentacao.pptx';const blob=await this.write({outputType:'blob'});cap={nome:String(nome),blob};return cap.nome};
-  try{await window.__gerarPPT(p.id)}catch(e){throw new Error('A apresentação não foi gerada: '+String(e&&e.message||e))}finally{P.writeFile=wf;window.toast=t0}
-  if(!cap)throw new Error('A apresentação não foi gerada'+(aviso?': '+aviso:'.'));return cap};
+  /* o gerador de hoje anota a apresentação no histórico da proposta (put) ANTES de escrever o arquivo: se uma regra de gravação recusar
+     essa anotação, o arquivo não saía. Agora a anotação é secundária — o arquivo sai sempre, e o cartão diz se a anotação falhou. */
+  const put0=window.put;let nota='';if(typeof put0==='function')window.put=function(t,row){try{return put0.apply(this,arguments)}catch(e){if(t==='propostas'&&row&&row.id===p.id){nota=String(e&&e.message||e);return row}throw e}};
+  try{await window.__gerarPPT(p.id)}catch(e){throw new Error('A apresentação não foi gerada: '+String(e&&e.message||e))}finally{P.writeFile=wf;window.toast=t0;if(typeof put0==='function')window.put=put0}
+  if(!cap)throw new Error('A apresentação não foi gerada'+(aviso?': '+aviso:'.'));if(nota)cap.nota='o arquivo saiu, mas o histórico de apresentações não foi anotado: '+nota;return cap};
 /* lista interna (.csv): marca e modelo; números pt-BR (vírgula decimal, como o Excel em português abre) e o total da linha com a miscelânea dela */
 G.csv=async p=>{const R=resumo(p);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Ambiente','Produto','Marca','Qtd','Unitário','Miscelânea','Total da linha','Nº proposta']];
   blocos(p).forEach(b=>(b.itens||[]).forEach(l=>{const pr=prod(l.produto_id)||{};rows.push([b.nome,pr.nome||l.produto_id,pr.marca||'',nq(l.qtd),n2(l.preco_unit),n2(l.misc),n2(linhaTot(l)),l.numero_proposta||p.numero||''])}));
@@ -279,10 +282,10 @@ function baixa(f){if(!f||f.externo||!f.blob)return;const a=document.createElemen
 const FEITOS={},ARQS={};
 async function gera(pid,docId,soGerar){const p=prop(pid);if(!p)throw new Error('Proposta não encontrada.');const g=G[docId];if(!g)throw new Error('Documento desconhecido: '+docId);
   const f=await g(p);if(!f||!f.blob||!f.blob.size)throw new Error('O arquivo saiu vazio.');
-  if(!soGerar){baixa(f);FEITOS[docId+':'+pid]=Date.now();const k=pid+'|'+docId;if(ARQS[k])try{URL.revokeObjectURL(ARQS[k].url)}catch(e){}ARQS[k]={nome:f.nome,url:URL.createObjectURL(f.blob),n:f.blob.size,quando:new Date()}}return f}
+  if(!soGerar){baixa(f);FEITOS[docId+':'+pid]=Date.now();const k=pid+'|'+docId;if(ARQS[k])try{URL.revokeObjectURL(ARQS[k].url)}catch(e){}ARQS[k]={nome:f.nome,url:URL.createObjectURL(f.blob),n:f.blob.size,quando:new Date(),nota:f.nota||''}}return f}
 /* o que aparece no cartão depois de gerar: o link do arquivo (um clique novo baixa de novo) ou o erro, no próprio cartão */
 const kb=n=>(n<1024?n+' B':(Math.round(n/102.4)/10).toLocaleString('pt-BR')+' KB');
-function linhaArq(pid,docId){const a=ARQS[pid+'|'+docId];return a?`<div class="arq-ok">✓ Gerado às ${String(a.quando.getHours()).padStart(2,'0')}:${String(a.quando.getMinutes()).padStart(2,'0')} · <a href="${a.url}" download="${E(a.nome)}">⬇ Baixar ${E(a.nome)}</a> <span style="color:#64748b">(${kb(a.n)})</span></div>`:''}
+function linhaArq(pid,docId){const a=ARQS[pid+'|'+docId];return a?`<div class="arq-ok">✓ Gerado às ${String(a.quando.getHours()).padStart(2,'0')}:${String(a.quando.getMinutes()).padStart(2,'0')} · <a href="${a.url}" download="${E(a.nome)}">⬇ Baixar ${E(a.nome)}</a> <span style="color:#64748b">(${kb(a.n)})</span>${a.nota?`<div style="color:#92400e">${E(a.nota)}</div>`:''}</div>`:''}
 function marcaCartao(pid,docId,html){const c=document.querySelector('.np .v254 .doc[data-card="'+(docId==='consolidado_xlsx'?'consolidado':docId)+'"]');if(!c)return;let d=c.querySelector('.arq-st[data-doc="'+docId+'"]');if(!d){d=document.createElement('div');d.className='arq-st';d.dataset.doc=docId;c.insertBefore(d,c.querySelector('.bt'))}d.innerHTML=html}
 
 /* ═════════════ a tela ═════════════ */

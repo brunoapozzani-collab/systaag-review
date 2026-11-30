@@ -76,19 +76,22 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
     const els=await p.evaluate(()=>__AUD.elementos());
     for(const el of els){
       await p.evaluate(()=>__AUD.restaura());marca++;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.waitForTimeout(450);ev.length=0;downs=[];chooser=0;
-      const now=await p.evaluate(()=>__AUD.elementos());const same=now[el.i]&&now[el.i].txt===el.txt&&now[el.i].tag===el.tag;
+      const same=await p.evaluate(k=>!!__AUD.acha(k),el.key);
       const nomeEl=(el.tag==='button'?'botão':el.tag==='a'?'link':el.tag==='select'?'seleção':el.tag==='input'?'campo '+el.type:el.tag==='textarea'?'campo texto':el.tag==='summary'?'abrir/fechar':'clicável')+' “'+(el.txt||el.oc.slice(0,40))+'”';
-      if(!same){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'mesmo elemento ao redesenhar',resultado:'a tela mudou de ordem ao redesenhar (não conferido)',ok:true}));continue}
+      if(!same){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'o elemento está na tela ao abrir o passo',resultado:'NÃO encontrado ao reabrir o passo',ok:false,defeito:'elemento some ao redesenhar'}));continue}
       const h0=await p.evaluate(()=>location.hash);let acao='';
       if(el.dis){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'desligado quando não se aplica',resultado:'desligado',ok:true}));continue}
-      if(['select','input','textarea'].includes(el.tag)){acao=await p.evaluate(i=>__AUD.campo(i),el.i);if(acao==='arquivo'){await p.evaluate(i=>__AUD.marca(i),el.i);try{await p.click('[data-aud]',{timeout:2000})}catch(e){}acao='abre o seletor de arquivo'}}
-      else{await p.evaluate(i=>__AUD.marca(i),el.i);try{await p.click('[data-aud]',{timeout:2500})}catch(e){try{await p.evaluate(()=>document.querySelector('[data-aud]').click())}catch(_){}}acao='clicado'}
+      if(['select','input','textarea'].includes(el.tag)){acao=await p.evaluate(k=>__AUD.campo(k),el.key);if(acao==='arquivo'){await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2000})}catch(e){}acao='abre o seletor de arquivo'}}
+      else{await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2500})}catch(e){try{await p.evaluate(()=>document.querySelector('[data-aud]').click())}catch(_){}}acao='clicado'}
       const docBtn=/NPARQ\.baixar/.test(el.oc)||/__gerarPPT|exportProposta/.test(el.oc);
       await p.waitForTimeout(docBtn?1500:800);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
       const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
       const er=ev.splice(0);const ruins=st.toasts.filter(t=>t.bad).map(t=>t.m);
       const rep=[];if(st.dups.np>1)rep.push('tela '+st.dups.np+'×');if(st.dups.nav>1)rep.push('navegação '+st.dups.nav+'×');if(st.dups.dupCards.length)rep.push('cartão repetido');if(st.dups.dupToasts.length)rep.push('aviso repetido');
       let res=acao;const prob=[];
+      /* botão de passo e linha da Conferência: tem de cair no passo que diz */
+      const vaiPara=(el.oc.match(/(?:NP\.go|NPARQ\.ir)\([^,]+,\s*'([a-z]+)'/)||[])[1];
+      if(vaiPara){const agora=await p.evaluate(id=>{const m=location.hash.match(/^#\/editor\/([^/?]+)/);const q=m?m[1]:id;return (S.np.passo||{})[q]||''},pid);res+=' → passo '+agora;if(agora!==vaiPara)prob.push('não levou ao passo '+vaiPara)}
       if(st.hash!==h0)res+=' → abriu '+st.hash+(st.main>20?'':' (TELA VAZIA)');if(st.hash!==h0&&st.main<=20)prob.push('a tela de destino abriu vazia');
       if(st.ov)res+=' → abriu a janela';if(chooser)res+=' → seletor de arquivo';
       if(ruins.length)res+=' · aviso: '+ruins.join(' | ').slice(0,160);

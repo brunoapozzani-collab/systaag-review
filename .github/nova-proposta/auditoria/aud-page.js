@@ -22,8 +22,10 @@ A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).f
     const o0=src.obra_id?get('obras',src.obra_id):null;if(o0){const o=clone(o0);o.id='TESTE-obra-'+t+'-'+e;o.nome='TESTE v254 obra ('+t+' · '+e+')';o.numero=String(990001+out.length);o.prj_files=[];S.db.obras.push(o);c.obra_id=o.id}
     S.db.propostas.push(c);out.push(id)}));
   return out};
-A_.snap=function(){A_._s=JSON.stringify(S.db);A_._np=JSON.stringify(S.np||{});return A_._s.length};
-A_.restaura=function(){const o=JSON.parse(A_._s);Object.keys(S.db).forEach(k=>{if(!(k in o))delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
+/* foto de tudo menos o catálogo (produtos, com as fotos, é o grosso e nenhum botão da tela muda produto — conferido a cada volta pelo tamanho e pela assinatura) */
+const sigP=()=>{const a=S.db.produtos||[];let h=a.length;for(let i=0;i<a.length;i+=37){const x=a[i];h=(h*31+String(x&&x.preco).length+String(x&&x.nome).length)|0}return h};
+A_.snap=function(){const o={};Object.keys(S.db).forEach(k=>{if(k!=='produtos')o[k]=S.db[k]});A_._s=JSON.stringify(o);A_._pj=JSON.stringify(S.db.produtos);A_._sig=sigP();A_._np=JSON.stringify(S.np||{});return A_._s.length+A_._pj.length};
+A_.restaura=function(){const o=JSON.parse(A_._s);if(sigP()!==A_._sig){o.produtos=JSON.parse(A_._pj);A_.prodMudou=(A_.prodMudou||0)+1}Object.keys(S.db).forEach(k=>{if(!(k in o)&&k!=='produtos')delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
   if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}
   S.deal=null;document.querySelectorAll('#np-ov,.modal.show,.modal-backdrop').forEach(e=>e.remove());A_.toasts.length=0;return true};
 /* o que está na tela: contagem de blocos que só podem existir uma vez */
@@ -34,11 +36,15 @@ A_.dups=function(){/* a janela por cima (Modo cliente, comparar, kits) tem a sua
 /* os elementos que a pessoa pode usar na tela, na ordem do documento */
 const SEL='.np button, .np a[href], .np [onclick]:not(button):not(a), .np select, .np input:not([type=hidden]), .np textarea, .np summary';
 A_.vis=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none'};
-A_.elementos=function(){return [...document.querySelectorAll(SEL)].filter(A_.vis).map((e,i)=>({i,tag:e.tagName.toLowerCase(),type:e.type||'',txt:(e.innerText||e.value||e.placeholder||e.title||'').replace(/\s+/g,' ').trim().slice(0,70),oc:(e.getAttribute('onclick')||e.getAttribute('onchange')||e.getAttribute('href')||'').slice(0,90),dis:!!e.disabled}))};
-A_.el=function(i){return [...document.querySelectorAll(SEL)].filter(A_.vis)[i]||null};
-A_.marca=function(i){const e=A_.el(i);if(!e)return false;document.querySelectorAll('[data-aud]').forEach(x=>x.removeAttribute('data-aud'));e.setAttribute('data-aud','1');return true};
+/* cada elemento tem uma chave estável (tipo + texto + ação + quantos iguais vieram antes): achar de novo não depende da posição */
+const desc=e=>({tag:e.tagName.toLowerCase(),type:e.type||'',txt:(e.innerText||e.value||e.placeholder||e.title||'').replace(/\s+/g,' ').trim().slice(0,70),oc:(e.getAttribute('onclick')||e.getAttribute('onchange')||e.getAttribute('href')||'').slice(0,200),dis:!!e.disabled});
+const lista=()=>{const vis=[...document.querySelectorAll(SEL)].filter(A_.vis);const n={};return vis.map((e,i)=>{const d=desc(e);const base=d.tag+'|'+(d.txt.replace(/^✓ Gerado.*$/,'')||'')+'|'+d.oc;n[base]=(n[base]||0)+1;d.key=base+'#'+n[base];d.i=i;d.el=e;return d})};
+A_.elementos=function(){return lista().map(d=>{const o=Object.assign({},d);delete o.el;o.oc=o.oc.slice(0,90);return o})};
+A_.acha=function(key){const d=lista().find(x=>x.key===key);return d?d.el:null};
+A_.el=function(i){return lista()[i]?lista()[i].el:null};
+A_.marca=function(k){const e=typeof k==='string'?A_.acha(k):A_.el(k);if(!e)return false;document.querySelectorAll('[data-aud]').forEach(x=>x.removeAttribute('data-aud'));e.setAttribute('data-aud','1');return true};
 /* campos: muda o valor do jeito que a pessoa faz (select: outra opção; texto/número/data: o mesmo valor) e dispara o evento */
-A_.campo=function(i){const e=A_.el(i);if(!e)return 'sumiu';if(e.disabled||e.readOnly)return 'desligado';const tg=e.tagName;
+A_.campo=function(k){const e=typeof k==='string'?A_.acha(k):A_.el(k);if(!e)return 'sumiu';if(e.disabled||e.readOnly)return 'desligado';const tg=e.tagName;
   if(tg==='SELECT'){const op=[...e.options].findIndex((o,j)=>j!==e.selectedIndex&&!o.disabled);if(op>=0)e.selectedIndex=op;e.dispatchEvent(new Event('change',{bubbles:true}));return 'select→'+(e.options[e.selectedIndex]||{}).text}
   if(e.type==='checkbox'||e.type==='radio'){e.click();return 'clicado'}
   if(e.type==='file')return 'arquivo';
