@@ -34,13 +34,28 @@ const P={
  c1n13:{alt:{ir:IR,alvo:{css:'.np .opt',texto:'Opção B',frame:null},diz:'Abra a aba “Opção B”, no topo da proposta.'}},
  c1n14:{alt:{ir:IR,alvo:{css:'.np .opt',texto:'Opção B',frame:null},diz:'Abra a aba “Opção B”, no topo da proposta.'}},
  c1p23:{alvo:{css:'main a.mono[href^="#/editor/"]',texto:'',frame:null}},
+ c1n11:{faca:'Clique no passo “Arquivos gerados” e, em Documentos › Cliente, no cartão “Apresentação”, clique em “Gerar .pptx”.',
+   alvo:{css:'.np button[data-doc="pptx"], .np .step[onclick*="\'arq\'"]',texto:'Gerar .pptx',frame:null},
+   porque:'O passo 6 é a Conferência (o que falta, em âmbar) + os Documentos de cada departamento; a apresentação do cliente sai só com o nome genérico.'},
  c1n03:{ver:true},c1p30:{ver:true},c1n06:{ver:true},
  c1p33:{prepara:NA('pag')},c1p34:{prepara:NA('pag')},c1p36:{prepara:NA('pag')},c1p38:{prepara:NA('pag')},c1p39:{prepara:NA('pag')},
- c1p24:{prepara:NA('cad')},
+ c1p24:{prepara:NA('cad'),alvo:{css:'textarea.np-end, input[onchange*="\'endereco\'"]',texto:'',frame:null}},
  c1n04:{prepara:NA('sis')},c1n05:{prepara:NA('sis')+";(()=>{const p="+CEX+";if(p.id&&S.np&&S.np.aberto&&!S.np.aberto['cont:'+p.id]){S.np.aberto['cont:'+p.id]=true;renderMain()}})()"},
  c1p26:{prepara:NA('sis')},c1p27:{prepara:NA('sis')},c1p28:{prepara:NA('sis')},c1p29:{prepara:NA('sis')},c1n02:{prepara:NA('sis')},c1p31:{prepara:NA('sis')},
 };
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;const c=caps.find(x=>(x.passos||[]).some(p=>p.id==='c1p19'));if(!c)return false;if(c.__v236)return true;c.__v236=true;
+  /* v254 (30/11/2026): o passo 6 virou Conferência + Documentos — dois passos novos depois de “Gerar .pptx” */
+  const i11=c.passos.findIndex(p=>p.id==='c1n11');if(i11>=0&&!c.passos.some(p=>p.id==='c1n18'))c.passos.splice(i11+1,0,
+   {id:'c1n18',secao:'Comercial',tela:'#/editor',menu:'Comercial › Proposta › Arquivos gerados › Documentos › Cliente',digite:[],
+    faca:'Ainda em “Arquivos gerados”, no cartão “Proposta para o cliente”, clique em “Gerar .pdf”.',
+    alvo:{css:'.np button[data-doc="cliente"]',texto:'Gerar .pdf',frame:null},prepara:NA('arq'),
+    porque:'É o PDF que vai para o cliente: capa, opções, valores, cronograma, pagamento e garantias — só nome genérico, sem custos.',
+    pronto:"!!window.NPARQ&&NPARQ.feito('cliente',"+CEX+".id)"},
+   {id:'c1n19',secao:'Comercial',tela:'#/editor',menu:'Comercial › Proposta › Arquivos gerados › Conferência',digite:[],
+    faca:'Na “Conferência”, clique numa linha âmbar (com “!”) — o sistema leva você ao passo e ao campo que resolve.',
+    alvo:{css:'.np .v254 .ck.n',texto:'',frame:null},prepara:NA('arq'),
+    porque:'Cada linha da Conferência é lida da proposta na Base; âmbar = falta. O “x de y ok” conta exatamente as linhas mostradas. Aqui a proposta ainda não tem plantas nem plano de pagamento: essas linhas ficam âmbar até serem feitas.',
+    pronto:"(()=>{const u=window.NPARQ&&NPARQ.ultimoIr();return !!u&&u.pid==="+CEX+".id})()"});
   c.passos.forEach(p=>{const x=P[p.id];if(x){Object.keys(x).forEach(k=>{p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}
     /* passos dentro da proposta: “Me mostre onde” abre a proposta do CEX (a Opção B, nos passos dela) */
     if(p.tela==='#/editor'&&!p.ir)p.ir=/^c1n1[34]$/.test(p.id)?"'#/editor/'+"+CEXB+".id":IR});

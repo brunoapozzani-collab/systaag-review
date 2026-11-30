@@ -481,7 +481,8 @@ function pagamento(p){if(!veTudo())return intro('Pagamento e NF','O Fechamento (
  return intro('Pagamento e NF','Como o cliente paga e quem fatura — o mesmo painel de Fechamento da tela de hoje (o Financeiro lê daqui).')+`<div class="legacy">${h}</div>`}
 
 /* ───── 6. ARQUIVOS GERADOS ───── */
-function arquivos(p){const ppts=p.ppts||[];let docs='';try{docs=typeof paneDocs==='function'?paneDocs(p):''}catch(e){docs=''}
+/* v254 (30/11/2026): o passo 6 é a Conferência + Documentos do rascunho aprovado (v254-arquivos-gerados.js); o painel abaixo fica como reserva */
+function arquivos(p){if(window.NPARQ&&typeof NPARQ.tela==='function'){try{return NPARQ.tela(p)}catch(e){console.error('v254 arquivos',e)}}const ppts=p.ppts||[];let docs='';try{docs=typeof paneDocs==='function'?paneDocs(p):''}catch(e){docs=''}
  return intro('Arquivos gerados','Conferir e gerar os documentos para apresentar ao cliente — também numa proposta vendida em andamento.')+
  `<div class="ccard"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2 pri" onclick="__gerarPPT(${J(p.id)})">📽 Gerar apresentação (.pptx)</button><button class="btn2" onclick="exportProposta(${J(p.id)})" title="uso interno: tem marca e modelo — não enviar ao cliente">⬇ Lista interna (.csv, com marca e modelo)</button><button class="btn2" onclick="NP.cliente(${J(p.id)})">👁 Ver como o cliente vê</button><button class="btn2" onclick="__pptPick(${J(p.id)})">📎 Anexar apresentação feita à mão</button></div>
  ${ppts.length?`<table class="t" style="margin-top:10px"><tbody>${ppts.map((x,i)=>`<tr><td>${E(x.nome)}</td><td>${E(x.data||'')}</td><td>${E(x.por||'')}</td><td class="r"><button class="lnk" style="color:#dc2626" onclick="run(()=>A.removerPPT(${J(p.id)},${i}),'Removido')">remover</button></td></tr>`).join('')}</tbody></table>`:''}</div>`+(docs?`<div class="legacy">${docs}</div>`:'')}
@@ -576,4 +577,6 @@ NP.tipoNova=function(k){document.querySelectorAll('.np .tipo').forEach(b=>b.clas
  if(k==='posvenda'){if(av)av.innerHTML='Proposta de pós-venda nasce do atendimento: <a href="#/posobras">Pós-venda › Obras finalizadas › Orçamento</a>.';return}
  if(av)av.textContent='';
  if(k==='focal'){set(l,'focal');set(t,'sistema')}else{set(t,k);if(k==='acustica')set(l,'acustica');else if(l&&(l.value==='acustica'||l.value==='focal'))set(l,'taag')}};/* v234b 26/11/2026: Nova proposta pertence ao Comercial nas permissões (antes ninguém fora Diretoria/TI abria: a tela não estava em nenhum departamento) */(function(){var f=function(){try{if(typeof SEC_OF==='object'){['nova','np','editor'].forEach(function(k){if(!SEC_OF[k])SEC_OF[k]='com'})}}catch(e){}};f();var r0=window.renderMain;if(typeof r0==='function'){window.renderMain=function(){f();return r0.apply(this,arguments)}}})();
+/* v254: o que o passo Arquivos gerados (v254) usa desta tela */
+NP._h={grupoDe,letraDe,planta,rtNum,rtQuem,rtTexto,passos,vendida,numeros,catCom,linhaTot,intro,navbar,TIPOS,PASSOS,tipoDe,RS,N2,PC,prod};
 })();
