@@ -239,7 +239,7 @@ function desvia(r){if(!box||!r||ST.pos)return;if(box.classList.contains('fino'))
    tapam o botão do passo ou um campo ainda por preencher — estreito, em cima do menu da esquerda (que não é usado enquanto se
    preenche a tela certa). Quem arrastou o painel (ST.pos) continua mandando. */
 function ajeita(p){try{if(!box||ST.pos||ST.min||ST.lista)return;const cl=box.classList;
-  const campos=(p&&CHK&&CHK.id===p.id&&(!p.tela||sameScreen(p.tela)))?CHK.rows.filter(r=>r.el&&r.ok!==true&&r.el.isConnected&&!r.el.ownerDocument.defaultView.frameElement).map(r=>r.el.getBoundingClientRect()).filter(r=>r.width>2&&r.bottom>0&&r.top<innerHeight):[];
+  const campos=(p&&CHK&&CHK.id===p.id&&(!p.tela||sameScreen(p.tela)))?CHK.rows.filter(r=>r.el&&r.ok!==true&&r.el.isConnected).map(r=>{const fe=r.el.ownerDocument.defaultView.frameElement;return rectDe({el:r.el,f:fe||null})}).map(r=>({left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.top+r.height})).filter(r=>r.width>2&&r.bottom>0&&r.top<innerHeight):[];
   if(!campos.length){if(cl.contains('fino'))cl.remove('fino');return}
   const h=acha(p.alvo);const ra=h?rectDe(h):null;
   const m=document.getElementById('main');const ml=m?m.getBoundingClientRect().left:0;const cabe=ml>=250;

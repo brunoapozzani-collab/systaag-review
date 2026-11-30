@@ -49,8 +49,51 @@ const decide=(obs,botao,pq)=>ant=>[
    digite:[{campo:'observação (opcional)',valor:obs}],alvo:{css:'#rt_obs',texto:'',frame:null},semGuarda:true,
    porque:'A observação fica no histórico da aprovação: quem aprovou e por quê.',pronto:ESCRITO('#rt_obs')+'||'+ant.pronto},
   {id:ant.id,faca:'Clique no botão verde “'+botao+'”.',digite:[],alvo:{css:'#main button.btn-apple[onclick*="A.rtDecidir"][onclick*=",true,"]',texto:botao,frame:null}}];
+/* ───── CRM (dentro do iframe) ───── */
+const FR="((document.getElementById('crmFrame')||{}).contentDocument||document.implementation.createHTMLDocument(''))";
+const PRADO="((S.db.parceiros||[]).find(function(x){return x.nome==='PRADO ARQUITETURA'&&!x.inativo})||{})";
+const RAFC="((window.CRM_T||{}).contatos||[]).some(function(c){return /RAFAEL LIMA/i.test(c.nome||'')&&+c.parceiro_id===+"+PRADO+".crm_id})";
+const CRMF=(css,texto,extra)=>Object.assign({css:css,texto:texto||'',frame:'crmFrame'},extra||{});
+const NOCRM="/^#\\/crm/.test(location.hash)";
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* CRM › “Arquitetos do escritório”: desde a v189 (18/11 — “pessoa é contato, não parceiro”) o botão “Novo arquiteto deste escritório”
+    virou “Novo contato deste escritório”: os 4 passos que cadastravam o Rafael como PARCEIRO não tinham mais como ser feitos.
+    Agora ensinam a regra de hoje: a pessoa de um escritório já cadastrado entra como CONTATO dele, por CRM › Parceiros › “Novo contato”. */
+ c1p05a:ant=>[
+  {id:'c1p05n1',secao:'Contato do escritório',tela:null,menu:'Barra da esquerda › CRM',faca:'Na barra da esquerda, clique em “CRM”.',digite:[],
+   alvo:{css:'#rail button[title="Relacionamento (CRM)"]',texto:'',frame:null},porque:'Vamos guardar mais uma pessoa do escritório PRADO ARQUITETURA.',pronto:'('+NOCRM+'||'+RAFC+')'},
+  {id:'c1p05n2',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros',faca:'No alto do CRM, clique em “Parceiros”.',digite:[],
+   alvo:CRMF('button[onclick="go(\'parceiros\')"]','Parceiros'),porque:'A lista de parceiros (escritórios e empresas) mora aqui.',
+   pronto:'(('+NOCRM+'&&!!'+FR+".querySelector('button.v189-nc'))||!!"+FR+".getElementById('v189_p')||!!"+FR+".getElementById('c_nome')||"+RAFC+')'},
+  {id:'c1p05a',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros',faca:'Clique em “Novo contato” (ao lado de “Novo parceiro”).',digite:[],
+   alvo:CRMF('button.v189-nc','Novo contato'),porque:'Pessoa é contato, não parceiro: parceiro é o escritório ou a empresa. Quem trabalha num escritório já cadastrado é guardado dentro dele.',
+   pronto:'(!!'+FR+".getElementById('v189_p')||!!"+FR+".getElementById('c_nome')||"+RAFC+')'}],
+ c1p05b:ant=>[
+  {id:'c1p05b1',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros › Novo contato',faca:'Em “Escritório / parceiro do contato”, digite PRADO ARQUITETURA (a lista sugere o nome).',
+   digite:[{campo:'Escritório / parceiro do contato',valor:'PRADO ARQUITETURA'}],alvo:CRMF('#v189_p',''),semGuarda:true,porque:'O contato fica guardado na aba Contatos do escritório dele.',
+   pronto:'((function(){var e='+FR+".getElementById('v189_p');return !!e&&/^\\s*prado arquitetura\\s*$/i.test(e.value)})()||!!"+FR+".getElementById('c_nome')||"+RAFC+')'},
+  {id:'c1p05b',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros › Novo contato',faca:'Clique em “Continuar”.',digite:[],
+   alvo:CRMF('button[onclick="v189Segue()"]','Continuar'),porque:'Abre a ficha de contato, já ligada ao PRADO ARQUITETURA.',
+   pronto:'(!!'+FR+".getElementById('c_nome')||"+RAFC+')'}],
+ c1p05c:ant=>[
+  {id:'c1p05c',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros › Novo contato · PRADO ARQUITETURA',faca:'Preencha o contato e clique em “Salvar”.',
+   digite:[{campo:'Nome',valor:'Arq. Rafael Lima'},{campo:'Cargo',valor:'Arquiteto'},{campo:'Telefone / WhatsApp',valor:'(11) 90000-0002'},{campo:'E-mail',valor:'rafael@pradoarquitetura.exemplo.com'}],
+   alvo:CRMF('button.btn.primary[onclick^="salvarContato("]','Salvar'),porque:'O Rafael passa a ser um contato do PRADO ARQUITETURA — o escritório continua sendo um parceiro só.',pronto:RAFC}],
+ c1p05d:ant=>[
+  {id:'c1p05d',secao:'Contato do escritório',tela:null,menu:'Relacionamento (CRM) › Parceiros',faca:'Na lista de parceiros, clique na linha “PRADO ARQUITETURA” e veja a aba “Contatos (2)”: Helena e Rafael.',digite:[],
+   alvo:CRMF('tr.click','PRADO ARQUITETURA',{exato:true}),porque:'Um parceiro, várias pessoas: os contatos ficam todos na ficha do escritório.',
+   pronto:'('+RAFC+'&&[].slice.call('+FR+".querySelectorAll('.tabs button')).some(function(b){return /Contatos \\(2\\)/.test(b.textContent)}))"}],
+ /* “Abra Financeiro › Contas & Pessoas › Comissões & RT › Indicadores (RT)”: três cliques num passo; o contorno só mostrava o 1º */
+ c1p06:ant=>[
+  {id:'c1p06a',tela:null,menu:'Barra da esquerda › Financeiro',faca:'Na barra da esquerda, clique em “Financeiro”.',digite:[],
+   alvo:{css:'#rail button[title="Financeiro"]',texto:'',frame:null},porque:ant.porque,
+   pronto:"(!!document.querySelector('#subnav a[href=\"#/fcontas/comissoes\"]')||/^#\\/fcontas/.test(location.hash))"},
+  {id:'c1p06b',tela:null,menu:'Financeiro › Contas & Pessoas › Comissões',faca:'No menu do Financeiro, debaixo de “Contas & Pessoas”, clique em “Comissões”.',digite:[],
+   alvo:{css:'#subnav a[href="#/fcontas/comissoes"]',texto:'',frame:null},porque:ant.porque,
+   pronto:"/^#\\/fcontas\\/comissoes/.test(location.hash)"},
+  {id:'c1p06',faca:'No alto da tela, na segunda fileira de abas, clique em “Indicadores (RT)”.',digite:[],
+   alvo:{css:'#main button[onclick*="#/fcontas/comissoes/indicadores"]',texto:'Indicadores (RT)',frame:null}}],
  /* Ret/Troc: a janela “Novo Ret/Troc formal” não tem rótulos (o guia listava “Proposta / Motivo / Justificativa” como campos) */
  c7p02:ant=>[
   {id:'c7p02a',faca:'Na janela “Novo Ret/Troc formal”, a proposta (1 · Cliente Exemplo) e o motivo (Decisão estratégica) já vêm escolhidos. Na caixa “justificativa”, escreva o texto abaixo e saia da caixa (Tab).',
@@ -200,6 +243,12 @@ const AJUSTE={
 [['cAp06','Mariana Costa','Comercial'],['cAp07','Carla Mendes','Projetos'],['cAp08','Marcos','Técnico'],['cAp09','Cleiton','Técnico'],['cAp10c','Izaque Ventura','Estoque e compras'],['cAp11c','Thaís Andreazzi','Financeiro'],['cAp12c','Rodolfo Liviero','Gestor · Diretoria']].forEach(([id,nome,perfil])=>{
   AJUSTE[id]={semGuarda:true,faca:'Na tabela de pessoas, na linha de '+nome+', coluna “Acesso (perfil do login)”, abra a lista e escolha “'+perfil+'”.',
     digite:[{campo:'Perfil de acesso de '+nome,valor:perfil}]}});
+/* troca só o NOME de um campo em “digite” (o rótulo da tela mudou) */
+const RENOMEIA={
+ c1p02:{'Tipo de parceria':'Tipo de parceria (define a RT)'},
+ c1p05:{'Telefone':'Telefone / WhatsApp'},
+ c1p11:{'Sigla':'Sigla (3–4 letras)','Arquitetura':'Arquitetura (parceiro que trouxe o cliente)'}
+};
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;
   if(!caps.some(c=>(c.passos||[]).some(p=>p.id==='c5p05')))return false;
   /* espera as camadas que escrevem nos mesmos passos */
@@ -210,7 +259,11 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
       const lista=typeof TROCA[id]==='function'?TROCA[id](ant):TROCA[id];
       const novos=lista.map((n,k,a)=>k===a.length-1?Object.assign({},ant,n):Object.assign({tela:ant.tela,menu:ant.menu,secao:ant.secao},ant.ir?{ir:ant.ir}:{},n));
       c.passos.splice(i,1,...novos)});
-    c.passos.forEach(p=>{const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{if(k.slice(0,2)!=='__')p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
+    if(c.passos.some(p=>p.id==='c1p05n1')){
+      if(typeof c.objetivo==='string')c.objetivo=c.objetivo.replace('ligar um arquiteto ao escritório dele','guardar as pessoas do escritório como contatos dele');
+      if(Array.isArray(c.aprendeu))c.aprendeu=c.aprendeu.map(a=>/Arquiteto e escritório são parceiros diferentes/.test(a)?'Pessoa é contato, não parceiro: quem trabalha num escritório já cadastrado entra como contato dele (CRM › Parceiros › “Novo contato”).':a)}
+    c.passos.forEach(p=>{const rn=RENOMEIA[p.id];if(rn&&Array.isArray(p.digite))p.digite=p.digite.map(d=>rn[d.campo]?Object.assign({},d,{campo:rn[d.campo]}):d);
+      const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{if(k.slice(0,2)!=='__')p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
   return true}
 if(!aplica()){let n=0;const t=setInterval(()=>{if(aplica()||++n>100)clearInterval(t)},200)}
 })();
