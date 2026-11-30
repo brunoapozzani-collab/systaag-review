@@ -55,6 +55,8 @@ const PRADO="((S.db.parceiros||[]).find(function(x){return x.nome==='PRADO ARQUI
 const RAFC="((window.CRM_T||{}).contatos||[]).some(function(c){return /RAFAEL LIMA/i.test(c.nome||'')&&+c.parceiro_id===+"+PRADO+".crm_id})";
 const CRMF=(css,texto,extra)=>Object.assign({css:css,texto:texto||'',frame:'crmFrame'},extra||{});
 const NOCRM="/^#\\/crm/.test(location.hash)";
+/* data “daqui a N dias” escrita por extenso (dd/mm/aaaa), calculada na hora — assim o campo de data ganha ✓/✗ de verdade */
+const DAQUI=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const x=new Date();x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()}});return o};
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
  /* CRM › Criar oportunidade: “Cliente” é uma bolinha (o guia a listava como campo de digitar) e a lista do cliente só aparece
@@ -230,6 +232,9 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* o guia mostrava “hoje + 25 dias (ex.: 23/11/2026)” — um exemplo velho, sem conferência. Agora mostra a data certa do dia */
+ c2p07:{faca:'Mude o “Prazo de entrega” para daqui a 25 dias (a data exata está no quadro abaixo), escreva o “Motivo da alteração” e clique em “Salvar”.',
+   digite:[DAQUI('Prazo de entrega',25),{campo:'Motivo da alteração',valor:'Arquitetura pediu mais prazo para o executivo'}]},
  /* “Deixe 2 e clique…”: nada para digitar — o campo listado não tinha rótulo na tela */
  c7p20:{digite:[],faca:'No quadro azul “Separar…”, confira que a quantidade do THEVA N2 é 2 e clique em “Confirmar separação”.'},
  c7p05:{semGuarda:true,faca:'No quadro “O que muda”, na linha ADICIONA · THEVA N2, abra a listinha debaixo do preço (“tabela hoje…”) e escolha a opção que começa com “histórico da venda”.',
