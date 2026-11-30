@@ -416,8 +416,14 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
      no grupo "Mais", fechado. As permissões e os contadores vêm do menu que o sistema já montou — aqui só muda a ordem. */
   /* v253 (Bruno, 30/11/2026): menu limpo, igual ao dos outros departamentos — lista simples, sem números nem legendas.
      A ordem continua sendo a do trabalho: pedido → agendamento → campo → relatório. */
-  const GRUPOS=[['Operacional',[['chamados','Chamados','Pedido em garantia'],['pospropostas','Propostas AT','Serviço pago'],['PLANOS','Planos de serviço',''],['posatend','Agendamento',''],['posfield','Field Service',''],['posrelos','Relatórios','']]],
-    ['Gestão',[['posdash','Dashboard de Atendimento',''],['posgerencial','Relatórios gerenciais','']]]];
+  /* v258 (Bruno, 30/11/2026): a ordem do trabalho numerada — 1,2,3,4,5 — deixa claro onde tudo começa.
+     O título do grupo é "Operacional", como nos outros departamentos. O que não é do dia a dia fica em "Mais", fechado. */
+  const PASSOS=[
+    {n:'1',t:'O pedido do cliente',itens:[['chamados','Chamados','garantia'],['pospropostas','Propostas AT','serviço pago'],['PLANOS','Planos de serviço','']]},
+    {n:'2',itens:[['posatend','Agendamento','']]},
+    {n:'3',itens:[['posfield','Field Service','']]},
+    {n:'4',itens:[['posrelos','Relatórios','']]},
+    {n:'5',t:'Os números',itens:[['posdash','Dashboard de Atendimento',''],['posgerencial','Relatórios gerenciais','']]}];
   const MAIS=['posandamento','poscrono','posobras','posresultado','posusuarios','poscarteira','posconfat','poscentral'];
   const NOVO_NOME={pospropostas:'Propostas AT',posrelos:'Relatórios'};Object.keys(NOVO_NOME).forEach(k=>{LABEL[k]=NOVO_NOME[k]});
   const poeNoMenu=()=>{try{if(S.__dept!=='pos')return;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v252]'))return;const k=T_(()=>route().k,'');
@@ -426,17 +432,32 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
     if(tem.pospropostas){tem.posatend=tem.posatend||{txt:'Agendamento',cnt:''};tem.PLANOS={txt:'Planos de serviço',cnt:''}}
     if(tem.posfield||tem.posgerencial)tem.posdash=tem.posdash||{txt:'Dashboard de Atendimento',cnt:''};
     const planos=k==='pospropostas'&&T_(()=>COP.ui.pospropostas.tipo==='SERVICE_PLAN',false);const usados=new Set(['posvisao']);
-    const link=(key,nome,d)=>{usados.add(key);if(!tem[key])return '';const on=key==='PLANOS'?planos:(key===k&&!(key==='pospropostas'&&planos));
+    const num=n=>`<span class="pos-n">${n}</span>`;
+    const dica=d=>d?`<span class="pos-dica">${d}</span>`:'';
+    const link=(key,nome,d,pre)=>{usados.add(key);if(!tem[key])return '';const on=key==='PLANOS'?planos:(key===k&&!(key==='pospropostas'&&planos));
       const href=key==='PLANOS'?'#/pospropostas':'#/'+key;const oc=key==='PLANOS'?' onclick="COP.v247.irPlanos();return false"':key==='pospropostas'?' onclick="COP.v247.irPropostas()"':'';
-      return `<a data-v252 href="${href}"${oc}${d?` title="${d}"`:''} class="${on?'on':''}">${nome}${tem[key].cnt}</a>`};
-    const h6=t=>`<h6 style="margin-top:14px">${t}</h6>`;
-    let h=`<h6>Pós-venda</h6>`+(tem.posvisao?`<a data-v252 href="#/posvisao" class="${k==='posvisao'?'on':''}">Visão geral</a>`:'');
-    GRUPOS.forEach(([g,itens])=>{const ls=itens.map(([key,nome,d])=>link(key,nome,d)).join('');if(ls)h+=h6(g)+ls});
+      return `<a data-v252 href="${href}"${oc} class="pos-item ${on?'on':''}${pre?'':' pos-filho'}">${pre||''}<span>${nome}${dica(d)}</span>${tem[key].cnt}</a>`};
+    let h=`<h6>Pós-venda</h6>`+(tem.posvisao?`<a data-v252 href="#/posvisao" class="${k==='posvisao'?'on':''}">Visão geral</a>`:'')+`<h6 style="margin-top:14px">Operacional</h6>`;
+    PASSOS.forEach(ps=>{const vis=ps.itens.filter(([key])=>tem[key]);ps.itens.forEach(([key])=>usados.add(key));if(!vis.length)return;
+      if(ps.t)h+=`<div class="pos-passo">${num(ps.n)}${ps.t}</div>`+vis.map(([key,nome,d])=>link(key,nome,d,'')).join('');
+      else h+=vis.map(([key,nome,d])=>link(key,nome,d,num(ps.n))).join('')});
     const resto=MAIS.filter(key=>tem[key]).concat(Object.keys(tem).filter(key=>!usados.has(key)&&!MAIS.includes(key)));
     if(resto.length){const guia=T_(()=>!!(window.V148&&V148.ligado())||!!(window.GUIA&&GUIA.estado().on),false);const aberto=T_(()=>COP.ui.posnav&&COP.ui.posnav.Mais===true,false)||resto.includes(k)||guia;
-      h+=`<h6 style="margin-top:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}" style="font-size:10px"></i></h6>`+
+      h+=`<h6 class="pos-mais" style="margin-top:14px" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}"></i></h6>`+
         (aberto?resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}">${E(tem[key].txt)}${tem[key].cnt}</a>`).join(''):'')}
-    sn.innerHTML=h}catch(e){console.error('v252 menu',e)}};
+    sn.innerHTML=h;
+    if(!document.getElementById('v258-css')){const st=document.createElement('style');st.id='v258-css';st.textContent=
+      `#subnav .pos-passo{display:flex;align-items:center;padding:9px 10px 3px;font-size:13px;font-weight:600;color:var(--tx)}
+       #subnav .pos-n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;flex:none;margin-right:9px;
+         font-size:11px;font-weight:700;background:var(--bd,#e2e8f0);color:var(--tx,#0f172a)}
+       #subnav .pos-item{display:flex;align-items:center;justify-content:flex-start;gap:0}
+       #subnav .pos-item>span{display:flex;align-items:center;white-space:nowrap;min-width:0}
+       #subnav .pos-item>.cnt{margin-left:auto}
+       #subnav .pos-item.pos-filho{padding-left:38px}
+       #subnav .pos-dica{font-size:11px;font-weight:400;margin-left:6px;color:var(--mut,#64748b)}
+       #subnav .pos-mais{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+       #subnav .pos-mais i{font-size:10px}`;document.head.appendChild(st)}
+  }catch(e){console.error('v258 menu',e)}};
   COP.v247.irPropostas=()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})};
   COP.v247.irPlanos=()=>{T_(()=>{COP.ui.pospropostas=COP.ui.pospropostas||{};COP.ui.pospropostas.tipo='SERVICE_PLAN'});if(location.hash==='#/pospropostas')render();else location.hash='#/pospropostas'};
   const _rn3=window.renderNav;window.renderNav=function(){const r=_rn3.apply(this,arguments);poeNoMenu();return r};COP.v247._menu=poeNoMenu}catch(e){console.error('v251',e)}
