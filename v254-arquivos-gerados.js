@@ -41,7 +41,7 @@ const grupo=p=>{const g=T(()=>H().grupoDe(p),[p])||[p];return g.length?g:[p]};
 const letra=(q,i)=>T(()=>H().letraDe(q,i),String.fromCharCode(65+i));
 const clienteNome=p=>{const o=obraDe(p);const cid=p.cliente_id||(o&&o.cliente_id);const c=cid?T(()=>get('clientes',cid),null):null;return (c&&c.nome)||T(()=>cliente(p.id),'')||p.cliente_nome||''};
 /* no que o cliente recebe, o nome do cliente e da obra também saem sem marca do catálogo (ex.: “Cliente X (Focal)” → “Cliente X”) */
-const semMarca=t=>T(()=>window.nomeCliente.ambiente(String(t||''),[]),String(t||''));
+const semMarca=t=>T(()=>String(window.nomeCliente.ambiente(String(t||''),[])).replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim(),String(t||''));
 const consultores=p=>(p.consultores||[]).filter(Boolean);
 const resumo=p=>T(()=>M.resumo(p),null)||{tot:0,e:{venda:0,custo:0,misc:0},s:{venda:0,custo:0},mg:null};
 const total=p=>+T(()=>M.total(p),resumo(p).tot)||0;

@@ -68,27 +68,29 @@ const totalExiste={cliente:1,pptx:1,contrato:1,financeiro:1,csv:1,pedido:1,conso
 /* ── por proposta de teste ── */
 for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);const passos=await p.evaluate(id=>__AUD.passos(id),pid);const base={tipo:esp.tipo,estado:esp.estado==='vendida'?'vendida em andamento':esp.estado};
   console.log('==',pid,passos.join(','));
-  for(const s of passos){
-    await p.evaluate(()=>__AUD.restaura());marca++;ev.length=0;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.waitForTimeout(900);
+  let todos=passos.slice();if(passos.includes('mais')){await p.evaluate(()=>__AUD.restaura());await p.evaluate(([id])=>__AUD.ir(id,'mais'),[pid]);await p.evaluate(()=>__AUD.estavel());const pn=await p.evaluate(()=>__AUD.panes());todos=todos.filter(x=>x!=='mais').concat(pn.length?pn.map(k=>'mais/'+k):['mais'])}
+  for(const s of todos){
+    await p.evaluate(()=>__AUD.restaura());marca++;ev.length=0;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.evaluate(()=>__AUD.estavel());await p.waitForTimeout(300);
     const d0=await p.evaluate(()=>__AUD.dups());const e0=ev.splice(0);const abriu=await p.evaluate(()=>!!document.querySelector('.np')&&!/Este passo não abriu/.test(document.querySelector('.np').innerText));
     const rep=[];if(d0.np!==1)rep.push('tela '+d0.np+'×');if(d0.hero!==1)rep.push('cabeçalho '+d0.hero+'×');if(d0.steps!==1)rep.push('passos '+d0.steps+'×');if(d0.nav!==1)rep.push('navegação '+d0.nav+'×');if(d0.intro>1)rep.push('título '+d0.intro+'×');if(d0.v254>1)rep.push('Arquivos '+d0.v254+'×');if(d0.dupCards.length)rep.push('cartão repetido '+d0.dupCards.join(','));if(d0.dupToasts.length)rep.push('aviso repetido');
     R(Object.assign({},base,{passo:s,elemento:'(o passo inteiro)',esperado:'abre, sem erro, nada repetido',resultado:(abriu?'abriu':'NÃO abriu')+(rep.length?' · repetido: '+rep.join(', '):'')+(e0.length?' · erro: '+e0.map(x=>x.m.slice(0,100)).join(' | '):''),ok:abriu&&!rep.length&&!e0.length,defeito:!abriu?'passo não abre':rep.length?'repetido na tela':e0.length?'erro no console':''}));
     const els=await p.evaluate(()=>__AUD.elementos());
     for(const el of els){
-      await p.evaluate(()=>__AUD.restaura());marca++;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.waitForTimeout(450);ev.length=0;downs=[];chooser=0;
+      await p.evaluate(()=>__AUD.restaura());marca++;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.evaluate(()=>__AUD.estavel());ev.length=0;downs=[];chooser=0;
       const same=await p.evaluate(k=>!!__AUD.acha(k),el.key);
       const nomeEl=(el.tag==='button'?'botão':el.tag==='a'?'link':el.tag==='select'?'seleção':el.tag==='input'?'campo '+el.type:el.tag==='textarea'?'campo texto':el.tag==='summary'?'abrir/fechar':'clicável')+' “'+(el.txt||el.oc.slice(0,40))+'”';
       if(!same){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'o elemento está na tela ao abrir o passo',resultado:'NÃO encontrado ao reabrir o passo',ok:false,defeito:'elemento some ao redesenhar'}));continue}
       const h0=await p.evaluate(()=>location.hash);let acao='';
       if(el.dis){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'desligado quando não se aplica',resultado:'desligado',ok:true}));continue}
       if(['select','input','textarea'].includes(el.tag)){acao=await p.evaluate(k=>__AUD.campo(k),el.key);if(acao==='arquivo'){await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2000})}catch(e){}acao='abre o seletor de arquivo'}}
-      else{await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2500})}catch(e){try{await p.evaluate(()=>document.querySelector('[data-aud]').click())}catch(_){}}acao='clicado'}
+      else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(1200));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){}}
+        if(acao!=='clicado'){try{if(await p.evaluate(k=>{const e=__AUD.acha(k);if(e){e.click();return true}return false},el.key))acao='clicado (direto)'}catch(_){}}}
       const docBtn=/NPARQ\.baixar/.test(el.oc)||/__gerarPPT|exportProposta/.test(el.oc);
       await p.waitForTimeout(docBtn?1500:800);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
-      const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
+      await p.evaluate(()=>__AUD.estavel(1500));const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
       const er=ev.splice(0);const ruins=st.toasts.filter(t=>t.bad).map(t=>t.m);
       const rep=[];if(st.dups.np>1)rep.push('tela '+st.dups.np+'×');if(st.dups.nav>1)rep.push('navegação '+st.dups.nav+'×');if(st.dups.dupCards.length)rep.push('cartão repetido');if(st.dups.dupToasts.length)rep.push('aviso repetido');
-      let res=acao;const prob=[];
+      let res=acao;const prob=[];if(/^NÃO clicou/.test(acao))prob.push('não foi possível clicar');
       /* botão de passo e linha da Conferência: tem de cair no passo que diz */
       const vaiPara=(el.oc.match(/(?:NP\.go|NPARQ\.ir)\([^,]+,\s*'([a-z]+)'/)||[])[1];
       if(vaiPara){const agora=await p.evaluate(id=>{const m=location.hash.match(/^#\/editor\/([^/?]+)/);const q=m?m[1]:id;return (S.np.passo||{})[q]||''},pid);res+=' → passo '+agora;if(agora!==vaiPara)prob.push('não levou ao passo '+vaiPara)}
