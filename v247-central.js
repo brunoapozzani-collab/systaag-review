@@ -327,6 +327,31 @@ try{SCREENS.poscentral=telaCentral;LABEL.poscentral='Conferência Central';SEC_O
   const _rn=window.renderNav;window.renderNav=function(){const r=_rn.apply(this,arguments);try{if(S.__dept!=='pos')return r;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v247]'))return r;
     const k=T_(()=>route().k,'');sn.insertAdjacentHTML('beforeend',`<a data-v247 href="#/poscentral" class="${k==='poscentral'?'on':''}">Conferência Central</a>`)}catch(e){}return r}}catch(e){console.error('v247 tela',e)}
 
+/* ---------- v248 · AS TELAS DO PÓS-VENDA MOSTRAM OS MESMOS NÚMEROS DA CENTRAL (Bruno, 30/11/2026) ----------
+   Propostas e planos, Atendimentos, Field Service, Cronograma, Relatórios de O.S. e Relatórios gerenciais passam a mostrar a
+   OPERAÇÃO ATUAL: o que veio da Central e o que a equipe criar no SYSTAAG. O histórico da planilha CONTROLE DE AT (jan → 30/10)
+   não some: fica a um clique ("Ver tudo") e a faixa no topo diz quanto ficou de fora — a conta fecha na tela.
+   O recorte só vale enquanto uma dessas telas está aberta; Carteira, Resultado, metas e conferências continuam lendo tudo. */
+const TELAS_ATUAL=new Set(['posvisao','pospropostas','posatend','posfield','poscrono','posrelos','posgerencial']);
+const modoEscopo=()=>T_(()=>localStorage.getItem('systaag_pos_escopo'),'')==='tudo'?'tudo':'atual';
+let escopoLigado=false,memo=null;
+const daPlanilha=a=>a&&a.origem===FONTE_AT&&!a.central_id;
+function idsAtuais(){if(memo)return memo;const ids=new Set();(S.db.at_propostas||[]).forEach(a=>{if(!daPlanilha(a))ids.add(a.id)});memo=ids;Promise.resolve().then(()=>{memo=null});return ids}
+window.posEscopo={ligado:()=>escopoLigado,modo:modoEscopo,
+  props(a){return escopoLigado?a.filter(x=>!daPlanilha(x)):a},
+  cards(a){if(!escopoLigado)return a;const ids=idsAtuais();return a.filter(c=>c.origem!==FONTE_AT&&ids.has(c.proposal_id)&&!/^(at26|pa26|ps26)/.test(String(c.id)))},
+  trocar(m){T_(()=>localStorage.setItem('systaag_pos_escopo',m==='tudo'?'tudo':'atual'));memo=null;render()}};
+function faixaEscopo(){const db=S.db;const todas=db.at_propostas||[];const plan=todas.filter(daPlanilha),atual=todas.length-plan.length;const cs=db.at_atendimentos||[];
+  const ligado=escopoLigado;escopoLigado=true;memo=null;const csAtual=window.posEscopo.cards(cs).length;escopoLigado=ligado;memo=null;
+  const b=(m,t)=>`<a href="javascript:void 0" onclick="posEscopo.trocar('${m}')" style="font-weight:600">${t}</a>`;
+  const conta=`${N0(todas.length)} propostas e planos = ${N0(atual)} da operação atual + ${N0(plan.length)} do histórico da planilha (jan → 30/10/2026) · ${N0(cs.length)} atendimentos = ${N0(csAtual)} + ${N0(cs.length-csAtual)}`;
+  return `<div data-v248 class="sub" style="font-size:12px;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.08)">${modoEscopo()==='atual'?`Mostrando a <b>operação atual</b> (os mesmos números da Central). ${conta}. ${b('tudo','Ver tudo')}`:`Mostrando <b>tudo</b>, com o histórico da planilha. ${conta}. ${b('atual','Ver só a operação atual')}`}</div>`}
+
 /* as regras do dia a dia valem para o que a equipe criar daqui para a frente */
-try{const _rm=window.renderMain;window.renderMain=function(){try{const db=S.db;if(db&&!db.af113_zero&&!treino()&&db._v247&&db._v247.quando&&regrasCentral(db))T_(()=>save())}catch(e){}return _rm.apply(this,arguments)}}catch(e){}
+try{const _rm=window.renderMain;window.renderMain=function(){let k='',carregado=false;
+  try{const db=S.db;carregado=!!(db&&!db.af113_zero&&!treino()&&db._v247&&db._v247.quando);if(carregado&&regrasCentral(db))T_(()=>save());
+    k=T_(()=>route().k,'');memo=null;escopoLigado=carregado&&TELAS_ATUAL.has(k)&&modoEscopo()==='atual'}catch(e){escopoLigado=false}
+  const r=_rm.apply(this,arguments);
+  try{if(carregado&&TELAS_ATUAL.has(k)){const m=document.getElementById('main');if(m&&!m.querySelector('[data-v248]'))m.insertAdjacentHTML('afterbegin',faixaEscopo())}}catch(e){}
+  return r}}catch(e){}
 })();
