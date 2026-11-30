@@ -71,8 +71,43 @@ const fechaGaveta=ant=>[
   {id:ant.id+'a',faca:'Feche a gaveta: clique no “✕” redondo, no canto de cima dela (ou aperte Esc).',digite:[],alvo:{css:'#v155-ov button.v155-x',texto:'',frame:null},
    porque:'A gaveta mostra os registros por trás do número; fechada, você volta ao resumo.',pronto:'('+GAV+'||'+ant.pronto+')'},
   {id:ant.id,faca:ant.faca.replace(/^Feche a gaveta( \(×\))? e, /,'').replace(/^./,function(c){return c.toUpperCase()})}];
+/* ───── Pessoas › Avaliação de desempenho: cada caixa e cada botão num passo ───── */
+const QS=sel=>sel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const DOMQ=(sel,teste)=>"(function(){var e=document.querySelector('"+QS(sel)+"');return !!e&&("+teste+")})()";
+/* último dia do quadrimestre de hoje (n=0) ou do próximo (n=1), por extenso */
+const FIMQ=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const h=new Date();const fim=new Date(h.getFullYear(),(Math.floor(h.getMonth()/4)+1+n)*4,0);return String(fim.getDate()).padStart(2,'0')+'/'+String(fim.getMonth()+1).padStart(2,'0')+'/'+fim.getFullYear()}});return o};
+const ORDM=['1ª','2ª','3ª','4ª'];
+function avdLinhas(ant,pre,sel,itens,n,pq){const out=[];itens.forEach((m,i)=>{
+  out.push({id:ant.id+pre+(i+1)+'t',faca:'Na linha '+(i+1)+', na caixa “Meta”, escreva: '+m[0]+' — e saia da caixa (Tab).',digite:[{campo:ORDM[i]+' meta',valor:m[0]}],alvo:{css:sel(i,'t'),texto:'',frame:null},semGuarda:true,porque:pq,
+    pronto:DOMQ(sel(i,'t'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
+  out.push({id:ant.id+pre+(i+1)+'i',faca:'Na mesma linha, na caixa do indicador (“como se mede”), escreva: '+m[1]+' — e saia da caixa.',digite:[{campo:'Indicador da '+ORDM[i]+' meta',valor:m[1]}],alvo:{css:sel(i,'ind'),texto:'',frame:null},semGuarda:true,porque:'Meta sem indicador é vaga: o indicador diz como se mede.',
+    pronto:DOMQ(sel(i,'ind'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
+  out.push({id:ant.id+pre+(i+1)+'p',faca:'Ainda na linha '+(i+1)+', no campo de data (prazo), ponha a data do quadro abaixo.',digite:[FIMQ('Prazo da '+ORDM[i]+' meta',n)],alvo:{css:sel(i,'prazo'),texto:'',frame:null},semGuarda:true,porque:'Toda meta tem prazo: aqui, o último dia do quadrimestre.',
+    pronto:DOMQ(sel(i,'prazo'),"!!e.value")+'||'+ant.pronto})});return out}
+const avdPick=(ant,fn,escolhas,nomes,rot)=>escolhas.map((v,i,a)=>{const sel='#avd-sheet button[onclick="AVD.'+fn+'('+i+','+v+')"]';
+  const p={id:i===a.length-1?ant.id:ant.id+'r'+(i+1),faca:'Na '+ORDM[i]+' linha do bloco “'+rot+'”, clique em “'+nomes[v]+'”.',digite:[],alvo:{css:sel,texto:nomes[v],frame:null}};
+  if(i<a.length-1){p.porque=ant.porque;p.pronto=DOMQ(sel,"e.classList.contains('s"+v+"')")+'||'+ant.pronto}return p});
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ cPp12:ant=>[
+  {id:'cPp12a',faca:'Feche a folha da Carla: clique no “×”, no canto de cima dela.',digite:[],alvo:{css:'#avd-sheet .avd-x',texto:'',frame:null},
+   porque:'A avaliação está fechada e guardada; a folha pode ser reaberta pela linha da Carla.',pronto:'(!AVD._aberta()||'+ant.pronto+')'},
+  {id:'cPp12',faca:'No alto da tela, clique na aba “Calibração”.',digite:[],alvo:{css:'#main .avd-tabs button[onclick="AVD.tab(\'calib\')"]',texto:'Calibração',frame:null}}],
+ /* Pessoas › Avaliação: “Escreva as 3 metas, cada uma com indicador e prazo, e clique…” — dez gestos num passo, sem nada para copiar */
+ cPp06:ant=>avdLinhas(ant,'m',(i,k)=>"#avd-sheet input[oninput=\"AVD.dm("+i+",'"+k+"',this.value)\"]",
+   [['Entregar 8 projetos executivos no prazo','projetos entregues'],['Zerar o retrabalho de projeto em obra','retrabalhos por obra'],['Concluir o curso de automação','certificado do curso']],0,
+   'São 3 metas por quadrimestre — nem mais, nem menos.').concat([
+  {id:'cPp06',faca:'Com as 3 linhas preenchidas, clique em “Registrar metas”.',digite:[]}]),
+ cPp08:ant=>avdPick(ant,'pickR',[0,1,1],['Superou','Atingiu','Abaixo'],'1 · Entregas e metas'),
+ cPp09:ant=>avdPick(ant,'pickB',[0,1,1,1],['Referência','Adequado','Precisa desenvolver'],'2 · Comportamento e cultura'),
+ cPp10:ant=>avdLinhas(ant,'n',(i,k)=>'#avd-sheet input[data-f="novas"][data-i="'+i+'"][data-j="'+k+'"]',
+   [['Entregar 10 projetos executivos no prazo','projetos entregues'],['Padronizar o caderno de detalhes','caderno publicado'],['Treinar um projetista júnior','horas de mentoria']],1,
+   'No bloco 3 já nascem as 3 metas do próximo quadrimestre.').concat([
+  {id:'cPp10h',faca:'Em “PDI · uma habilidade a desenvolver”, escreva: Gestão de prazos — e saia da caixa.',digite:[{campo:'PDI · uma habilidade a desenvolver',valor:'Gestão de prazos'}],
+   alvo:{css:'#avd-sheet input[data-f="pdi_hab"]',texto:'',frame:null},semGuarda:true,porque:'O PDI é uma habilidade só, com uma ação concreta.',
+   pronto:DOMQ('#avd-sheet input[data-f="pdi_hab"]',"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto},
+  {id:'cPp10',faca:'Em “Ação concreta (curso, mentoria, projeto)”, escreva: Curso de planejamento do catálogo de Treinamentos — e saia da caixa. O rodapé passa a dizer “Tudo preenchido”.',
+   digite:[{campo:'Ação concreta (curso, mentoria, projeto)',valor:'Curso de planejamento do catálogo de Treinamentos'}],alvo:{css:'#avd-sheet input[data-f="pdi_acao"]',texto:'',frame:null},semGuarda:true}]),
  /* o cartão “Caixa daqui a 30 dias” hoje abre a gaveta (v155); quem leva ao Fluxo de caixa é o botão azul dela */
  c8p06:ant=>[
   {id:'c8p06a',faca:'No Início, bloco “Financeiro”, clique no cartão “Caixa daqui a 30 dias”.',digite:[],alvo:ant.alvo,
@@ -283,6 +318,8 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* escolher numa lista sem dizer o valor no quadro de copiar */
+ cPp03:{semGuarda:true,digite:[{campo:'Gestor da área “Projetos”',valor:'Rodolfo Liviero'}]},
  c8p07:{semGuarda:true},
  c8p08:{ver:true,faca:'Volte ao Início e, em “Comercial”, veja a barra “TAAG · São Paulo”: meta, realizado no ano, % e o que falta. Depois clique em “Vi ✓”.'},
  c6p13:{ver:true,ir:IRPV,prepara:NAPV,faca:'No ambiente “Sala de estar”, veja o quadro de diárias: o que for digitado ali é o que vale. Depois clique em “Vi ✓”.'},
