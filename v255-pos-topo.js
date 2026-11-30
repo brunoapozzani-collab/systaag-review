@@ -10,6 +10,7 @@ const CSS=`#main .pos-topo{display:flex;align-items:center;justify-content:space
 #main .pos-topo .pos-topo-d{display:flex;align-items:center;gap:8px;flex:none}
 #main .pos-topo select{font-size:12.5px;padding:5px 26px 5px 9px;border:1px solid var(--bd,#e2e8f0);border-radius:8px;
   background:var(--card,#fff);color:var(--tx,#0f172a);max-width:260px}
+#main .pos-topo .pos-topo-faixa{margin:0!important;padding:0!important;background:none!important;border-radius:0!important;font-size:12.5px}
 #main .pos-topo b{color:var(--tx,#0f172a);font-weight:600}
 /* 5 indicadores do Dashboard de Atendimento cabem numa linha só — nada de um card órfão embaixo */
 @media(min-width:1200px){#main .dash5>[class*="col-"]{flex:0 0 20%;max-width:20%}}
@@ -25,16 +26,26 @@ function arruma(){const m=document.getElementById('main');if(!m)return;
   const h1=m.querySelector('h1');const anc=h1&&h1.closest('div.d-flex');if(!anc)return;
   if(T(()=>route().k,'')==='posusuarios'){ /* a tela dona do assunto mostra tudo — só que depois do título */
     if(faixa)anc.after(faixa);if(barra)(faixa||anc).after(barra);return}
-  const topo=document.createElement('div');topo.className='pos-topo';
-  const esq=document.createElement('div');esq.className='pos-topo-e';
-  if(faixa)esq.innerHTML=faixa.innerHTML;
-  const dir=document.createElement('div');dir.className='pos-topo-d';
+  let topo=m.querySelector(':scope > .pos-topo');const novo=!topo;
+  if(novo){topo=document.createElement('div');topo.className='pos-topo';
+    const e0=document.createElement('div');e0.className='pos-topo-e';topo.appendChild(e0)}
+  const esq=topo.querySelector('.pos-topo-e');
+  /* a faixa entra inteira (o elemento, não uma cópia): assim quem a procura continua achando e não insere outra */
+  if(faixa){esq.innerHTML='';faixa.classList.add('pos-topo-faixa');esq.appendChild(faixa)}
+  let dir=topo.querySelector('.pos-topo-d');if(!dir){dir=document.createElement('div');dir.className='pos-topo-d'}
   const chip=barra&&barra.querySelector('.chip'),sel=barra&&barra.querySelector('select');
   if(sel){dir.insertAdjacentHTML('beforeend','<span>Vendo como</span>');dir.appendChild(sel)}
   else if(chip)dir.innerHTML='<span>Vendo como <b>'+chip.textContent.trim().replace(/[&<>]/g,'')+'</b></span>';
   if(!esq.innerHTML&&!dir.innerHTML)return;      /* nada a mostrar: não mexe em nada */
-  topo.appendChild(esq);topo.appendChild(dir);
-  if(faixa)faixa.remove();if(barra)barra.remove();
-  anc.after(topo)}
-try{estilo();const _rm=window.renderMain;window.renderMain=function(){const r=_rm.apply(this,arguments);T(arruma);return r};T(arruma)}catch(e){console.error('v255',e)}
+  if(!dir.parentNode)topo.appendChild(dir);
+  if(barra)barra.remove();
+  if(novo||topo.previousElementSibling!==anc)anc.after(topo);
+  /* qualquer faixa solta que outra camada tenha inserido depois vai para a linha */
+  m.querySelectorAll(':scope > [data-v248]').forEach(f=>{esq.innerHTML='';f.classList.add('pos-topo-faixa');esq.appendChild(f)})}
+try{estilo();const _rm=window.renderMain;window.renderMain=function(){const r=_rm.apply(this,arguments);T(arruma);return r};T(arruma);
+  /* alguma camada insere a faixa do escopo depois do render; o observador pega isso e a leva para a linha do título */
+  T(()=>{const alvo=document.getElementById('main');if(!alvo||!window.MutationObserver)return;let dentro=false;
+    new MutationObserver(ms=>{if(dentro)return;
+      const nova=ms.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&(n.matches&&(n.matches('[data-v248]')||n.matches('[data-rolebar]')))));
+      if(!nova)return;dentro=true;try{arruma()}catch(e){}dentro=false}).observe(alvo,{childList:true})})}catch(e){console.error('v255',e)}
 })();
