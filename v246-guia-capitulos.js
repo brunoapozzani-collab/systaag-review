@@ -57,8 +57,24 @@ const CRMF=(css,texto,extra)=>Object.assign({css:css,texto:texto||'',frame:'crmF
 const NOCRM="/^#\\/crm/.test(location.hash)";
 /* data “daqui a N dias” escrita por extenso (dd/mm/aaaa), calculada na hora — assim o campo de data ganha ✓/✗ de verdade */
 const DAQUI=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const x=new Date();x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()}});return o};
+/* Retornar uma saída: a lista “Qual saída” mostra data · proposta · quantidade — o guia lê na tela a opção de 2 unidades */
+const SAIDA2=(()=>{const o={campo:'Qual saída'};Object.defineProperty(o,'valor',{enumerable:true,get(){try{const s=document.getElementById('rt_sa');const x=s&&[...s.options].find(o=>/·\s*2 un\.\s*$/.test(o.text));if(x)return x.text.replace(/\s+/g,' ').trim()}catch(e){}return 'a que termina em “· 2 un.”'}});return o})();
+const NCONF="[...document.querySelectorAll('#rt_box select.rtmot')].filter(function(x){return x.value==='conferir'}).length";
+const RTMOT={css:'#rt_box select.rtmot:not(:has(> option[value="conferir"]:checked))',texto:'',frame:null};
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* Saídas › Retornar: três listas sem rótulo próprio + o botão num passo só (o contorno ia direto no “Confirmar”) */
+ c4p19:ant=>[
+  {id:'c4p19a',faca:'Na janela “Retornar uma saída”, em “Qual saída”, escolha a saída de 2 unidades (a opção que termina em “· 2 un.”).',
+   digite:[SAIDA2],alvo:{css:'#rt_sa',texto:'',frame:null},semGuarda:true,porque:'Há duas saídas no cliente: a de 13 unidades (fica lá) e a de 2 caixas, que é a que voltou.',
+   pronto:"(function(){var s=document.getElementById('rt_sa');var o=s&&s.options[s.selectedIndex];return !!o&&/·\\s*2 un\\.\\s*$/.test(o.text)})()||"+ant.pronto},
+  {id:'c4p19b',faca:'Na 1ª caixa 300-ICW6, abra a lista e troque “Não voltou — continua no cliente” por “Voltou do cliente — conferir”.',
+   digite:[{campo:'Por que a 1ª caixa voltou',valor:'Voltou do cliente — conferir'}],alvo:RTMOT,semGuarda:true,porque:'Cada unidade diz por que voltou: “conferir” manda a caixa para a Doca em conferência.',
+   pronto:'('+NCONF+'>=1)||'+ant.pronto},
+  {id:'c4p19c',faca:'Faça o mesmo na 2ª caixa 300-ICW6: escolha “Voltou do cliente — conferir”.',
+   digite:[{campo:'Por que a 2ª caixa voltou',valor:'Voltou do cliente — conferir'}],alvo:RTMOT,semGuarda:true,porque:'As duas caixas voltaram inteiras, sem uso.',
+   pronto:'('+NCONF+'>=2)||'+ant.pronto},
+  {id:'c4p19',faca:'Clique em “Confirmar”.',digite:[]}],
  /* CRM › Criar oportunidade: “Cliente” é uma bolinha (o guia a listava como campo de digitar) e a lista do cliente só aparece
     depois de marcá-la; “Cliente (lista)” e “Observação” não eram os rótulos da tela */
  c1p18:ant=>[
@@ -162,7 +178,7 @@ const TROCA={
  /* Financeiro › Apontamento: desde a v184 a despesa NÃO vira lançamento na hora — o gestor aprova e o Financeiro confere, e quem
     lançou não aprova a própria despesa. O passo antigo esperava o lançamento para sempre. */
  c5p07:ant=>[
-  Object.assign({},ant,{id:'c5p07a',faca:'Preencha o apontamento com a despesa ERRADA (de propósito): em “Obra”, escolha na lista ao lado da caixa de filtro; apague o “1” de “Diárias”; deixe a Data de hoje. Depois clique em “Salvar apontamento”.',
+  Object.assign({},ant,{id:'c5p07a',faca:'Preencha o apontamento com a despesa ERRADA (de propósito): em “Obra”, escolha na lista ao lado da caixa de filtro; deixe “Diárias” em branco e a Data de hoje. Depois clique em “Salvar apontamento”.',
    porque:'Simula um erro real: uma alimentação de R$ 250,00 apontada na obra errada. Ela ainda NÃO é paga: vai para “Despesas a aprovar”.',
    pronto:'(!!'+D250+'.id||!!'+ERR+')'}),
   {id:'c5p07b',tela:null,menu:'Canto superior direito (seu nome)',faca:'Quem lançou não aprova a própria despesa. Entre como o diretor: clique no seu nome, no canto de cima à direita.',digite:[],
@@ -232,6 +248,11 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* Checklist de campo: “Status” é o título da coluna (o guia conferia a lista de outra linha) */
+ c4p11:{semGuarda:true,digite:[{campo:'Status da linha “Vistoria Inicial”',valor:'Finalizado'}]},
+ c4p12:{semGuarda:true,digite:[{campo:'Status da linha “Cabeamento”',valor:'Finalizado'}]},
+ c4p26:{semGuarda:true,digite:[{campo:'Status de cada linha que falta (15)',valor:'Finalizado'}]},
+ c4p15:{digite:[],faca:'No quadro azul “Separar…”, confira que a quantidade do 300-ICW6 é 2 e clique em “Confirmar separação”.'},
  /* o guia mostrava “hoje + 25 dias (ex.: 23/11/2026)” — um exemplo velho, sem conferência. Agora mostra a data certa do dia */
  c2p07:{faca:'Mude o “Prazo de entrega” para daqui a 25 dias (a data exata está no quadro abaixo), escreva o “Motivo da alteração” e clique em “Salvar”.',
    digite:[DAQUI('Prazo de entrega',25),{campo:'Motivo da alteração',valor:'Arquitetura pediu mais prazo para o executivo'}]},
@@ -263,8 +284,11 @@ const RENOMEIA={
  c1p02:{'Tipo de parceria':'Tipo de parceria (define a RT)'},
  c1p05:{'Telefone':'Telefone / WhatsApp'},
  c1p15:{'Resumo da ação':'Resumo da ação (o que foi feito e o resultado)','Sugestão de ação':'Sugestão de ação (o que deverá fazer?)'},
+ c4p08:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p09:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p23:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p24:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},
  c1p11:{'Sigla':'Sigla (3–4 letras)','Arquitetura':'Arquitetura (parceiro que trouxe o cliente)'}
 };
+/* telas de UM registro (“#/obras/”, “#/ocprop/”…): “Me mostre onde” abre a ficha certa em vez de parar no menu */
+const IRS={'#/obras/':"'#/obras/'+"+PR1+".obra_id",'#/ocprop/':"'#/ocprop/'+"+PR1+".id",'#/apontamento/':"'#/apontamento/'+"+PR1+".obra_id",'#/prjobras/{obra}':"'#/prjobras/'+"+PR1+".obra_id",'#/obras/{obra}':"'#/obras/'+"+PR1+".obra_id"};
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;
   if(!caps.some(c=>(c.passos||[]).some(p=>p.id==='c5p05')))return false;
   /* espera as camadas que escrevem nos mesmos passos */
@@ -278,7 +302,7 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
     if(c.passos.some(p=>p.id==='c1p05n1')){
       if(typeof c.objetivo==='string')c.objetivo=c.objetivo.replace('ligar um arquiteto ao escritório dele','guardar as pessoas do escritório como contatos dele');
       if(Array.isArray(c.aprendeu))c.aprendeu=c.aprendeu.map(a=>/Arquiteto e escritório são parceiros diferentes/.test(a)?'Pessoa é contato, não parceiro: quem trabalha num escritório já cadastrado entra como contato dele (CRM › Parceiros › “Novo contato”).':a)}
-    c.passos.forEach(p=>{const rn=RENOMEIA[p.id];if(rn&&Array.isArray(p.digite))p.digite=p.digite.map(d=>rn[d.campo]?Object.assign({},d,{campo:rn[d.campo]}):d);
+    c.passos.forEach(p=>{if(!p.ir&&p.tela&&IRS[p.tela]){p.ir=IRS[p.tela];p.irAbre=true}const rn=RENOMEIA[p.id];if(rn&&Array.isArray(p.digite))p.digite=p.digite.map(d=>rn[d.campo]?Object.assign({},d,{campo:rn[d.campo]}):d);
       const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{if(k.slice(0,2)!=='__')p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
   return true}
 if(!aplica()){let n=0;const t=setInterval(()=>{if(aplica()||++n>100)clearInterval(t)},200)}
