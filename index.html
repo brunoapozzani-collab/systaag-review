@@ -29719,12 +29719,12 @@ W.AFD={v:1,seq:W.AFD_focalSeq,dev:W.AFD_devCel};
      var go=function(st){return "COP.ui.pospropostas={analise:'"+st+"'};render()"};
      /* v248 (Bruno, 30/11/2026): o total soma TODAS as propostas da tela, como na Central; a faixa mostra a conta por situação */
      var vTot=soma(ps);
-     var ponte='<div class="col-12"><div class="card p-2 afe-port" style="font-size:12.5px">'+
+     var ponte='<div class="col-12"><div class="card p-2 afe-port" style="font-size:12.5px;line-height:1.7"><div>'+
       '<b>Total do portfólio '+BR(vTot/100)+'</b> = resultado líquido de '+ps.length+' proposta(s) e planos: '+
-      '<a href="#/pospropostas" onclick="'+go('APROVADO')+';return false"><b>APROVADAS '+ap.length+'</b></a> ('+BR(vAp/100)+') + '+
-      '<a href="#/pospropostas" onclick="'+go('EM ANALISE')+';return false"><b>EM ANÁLISE '+an.length+'</b></a> ('+BR(vAn/100)+') + '+
-      '<a href="#/pospropostas" onclick="'+go('RECUSADO')+';return false"><b>RECUSADAS '+re.length+'</b></a> ('+BR(vRe/100)+').'+
-      '</div></div>';
+      '<a style="display:inline;white-space:nowrap" href="#/pospropostas" onclick="'+go('APROVADO')+';return false"><b>APROVADAS '+ap.length+'</b></a> ('+BR(vAp/100)+') + '+
+      '<a style="display:inline;white-space:nowrap" href="#/pospropostas" onclick="'+go('EM ANALISE')+';return false"><b>EM ANÁLISE '+an.length+'</b></a> ('+BR(vAn/100)+') + '+
+      '<a style="display:inline;white-space:nowrap" href="#/pospropostas" onclick="'+go('RECUSADO')+';return false"><b>RECUSADAS '+re.length+'</b></a> ('+BR(vRe/100)+').'+
+      '</div></div></div>';
      var rx=/(<div class="lb">Total do portfólio<\/div><div class="v gr">)[^<]*(<\/div><div class="s">)Resultado líquido somado(<\/div><\/div><\/div>)/;
      if(rx.test(h))h=h.replace(rx,'$1'+BR(vTot/100)+'$2'+'resultado líquido de '+ps.length+' proposta(s) e planos'+'$3'+ponte);
      else h=insereNoTopo(h,ponte);

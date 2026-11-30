@@ -344,8 +344,13 @@ window.posEscopo={ligado:()=>escopoLigado,modo:modoEscopo,
 function faixaEscopo(){const db=S.db;const todas=db.at_propostas||[];const plan=todas.filter(daPlanilha),atual=todas.length-plan.length;const cs=db.at_atendimentos||[];
   const ligado=escopoLigado;escopoLigado=true;memo=null;const csAtual=window.posEscopo.cards(cs).length;escopoLigado=ligado;memo=null;
   const b=(m,t)=>`<a href="javascript:void 0" onclick="posEscopo.trocar('${m}')" style="font-weight:600">${t}</a>`;
-  const conta=`${N0(todas.length)} propostas e planos = ${N0(atual)} da operação atual + ${N0(plan.length)} do histórico da planilha (jan → 30/10/2026) · ${N0(cs.length)} atendimentos = ${N0(csAtual)} + ${N0(cs.length-csAtual)}`;
-  return `<div data-v248 class="sub" style="font-size:12px;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.08)">${modoEscopo()==='atual'?`Mostrando a <b>operação atual</b> (os mesmos números da Central). ${conta}. ${b('tudo','Ver tudo')}`:`Mostrando <b>tudo</b>, com o histórico da planilha. ${conta}. ${b('atual','Ver só a operação atual')}`}</div>`}
+  /* v256: uma linha só. A ponte continua explícita (parte + parte = total), mas sem virar parágrafo. */
+  const n=(x)=>`<b>${N0(x)}</b>`;
+  const pAtual=n(atual),pPlan=n(plan.length),pTot=N0(todas.length),cAtual=n(csAtual),cPlan=n(cs.length-csAtual),cTot=N0(cs.length);
+  const conta=`${pAtual} + ${pPlan} da planilha = ${pTot} propostas e planos · ${cAtual} + ${cPlan} = ${cTot} atendimentos`;
+  return `<div data-v248 class="sub" style="font-size:12.5px;margin:0 0 10px">${modoEscopo()==='atual'
+    ?`Operação atual, igual à Central: ${conta}. ${b('tudo','Ver tudo')}`
+    :`Tudo, com o histórico da planilha: ${conta}. ${b('atual','Ver só a operação atual')}`}</div>`}
 
 /* ---------- v249/v250 · DO ANTIGO DASHBOARD SÓ FICA A VISÃO GERAL (Bruno, 30/11/2026) ----------
    Fila crítica, Clientes consolidados, Redes UniFi, Sistemas Savant, Energia e nobreaks e Eventos saem do menu do Pós-venda.

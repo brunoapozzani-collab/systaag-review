@@ -10,6 +10,8 @@ const CSS=`#main .pos-topo{display:flex;align-items:center;justify-content:space
 #main .pos-topo .pos-topo-d{display:flex;align-items:center;gap:8px;flex:none}
 #main .pos-topo select{font-size:12.5px;padding:5px 26px 5px 9px;border:1px solid var(--bd,#e2e8f0);border-radius:8px;
   background:var(--card,#fff);color:var(--tx,#0f172a);max-width:260px}
+#main .pos-topo.pos-topo-so-perfil{justify-content:flex-start;border-bottom:0;padding-bottom:4px}
+#main .pos-topo.pos-topo-so-perfil .pos-topo-e{display:none}
 #main .pos-topo .pos-topo-faixa{margin:0!important;padding:0!important;background:none!important;border-radius:0!important;font-size:12.5px}
 #main .pos-topo b{color:var(--tx,#0f172a);font-weight:600}
 /* 5 indicadores do Dashboard de Atendimento cabem numa linha só — nada de um card órfão embaixo */
@@ -36,6 +38,8 @@ function arruma(){const m=document.getElementById('main');if(!m)return;
   const chip=barra&&barra.querySelector('.chip'),sel=barra&&barra.querySelector('select');
   if(sel){dir.insertAdjacentHTML('beforeend','<span>Vendo como</span>');dir.appendChild(sel)}
   else if(chip)dir.innerHTML='<span>Vendo como <b>'+chip.textContent.trim().replace(/[&<>]/g,'')+'</b></span>';
+  /* sem a faixa do escopo, o perfil não fica boiando sozinho na direita: vai para a esquerda, na borda do conteúdo */
+  topo.classList.toggle('pos-topo-so-perfil',!esq.innerHTML);
   if(!esq.innerHTML&&!dir.innerHTML)return;      /* nada a mostrar: não mexe em nada */
   if(!dir.parentNode)topo.appendChild(dir);
   if(barra)barra.remove();
