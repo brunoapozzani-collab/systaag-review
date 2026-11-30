@@ -40,8 +40,61 @@ const ABREMENU="setTimeout(()=>{const m=document.getElementById('uq-menu');if(m&
 const QV="!!document.getElementById('qv')";
 const TILE=nome=>({css:'#qv button.qv-t',texto:nome,frame:null,exato:true});
 const SOU=u=>"((typeof me==='function'?me().login:S.user)==='"+u+"'&&S.user==='"+u+"')";
+/* ───── Ret/Troc ───── */
+const DOMV=(sel,teste)=>"(()=>{const e=document.querySelector('"+sel+"');return !!e&&("+teste+")})()";
+/* caixa de texto livre: conta quando há texto e a pessoa saiu da caixa (não anda no meio da digitação) */
+const ESCRITO=sel=>DOMV(sel,"e.value.trim().length>=3&&document.activeElement!==e");
+const decide=(obs,botao,pq)=>ant=>[
+  {id:ant.id+'a',faca:'Na caixa “observação (opcional)”, ao lado dos botões, escreva: '+obs+' — e saia da caixa (Tab).',
+   digite:[{campo:'observação (opcional)',valor:obs}],alvo:{css:'#rt_obs',texto:'',frame:null},semGuarda:true,
+   porque:'A observação fica no histórico da aprovação: quem aprovou e por quê.',pronto:ESCRITO('#rt_obs')+'||'+ant.pronto},
+  {id:ant.id,faca:'Clique no botão verde “'+botao+'”.',digite:[],alvo:{css:'#main button.btn-apple[onclick*="A.rtDecidir"][onclick*=",true,"]',texto:botao,frame:null}}];
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* Ret/Troc: a janela “Novo Ret/Troc formal” não tem rótulos (o guia listava “Proposta / Motivo / Justificativa” como campos) */
+ c7p02:ant=>[
+  {id:'c7p02a',faca:'Na janela “Novo Ret/Troc formal”, a proposta (1 · Cliente Exemplo) e o motivo (Decisão estratégica) já vêm escolhidos. Na caixa “justificativa”, escreva o texto abaixo e saia da caixa (Tab).',
+   digite:[{campo:'justificativa',valor:'Cliente trocou 2 caixas embutidas 300 ICW6 por 2 caixas de piso Theva N2 na sala (as 2 ICW6 voltaram da obra sem uso).'}],
+   alvo:{css:'#nr_j',texto:'',frame:null},semGuarda:true,porque:'Todo Ret/Troc formal precisa dizer por que a proposta vendida vai mudar.',pronto:ESCRITO('#nr_j')+'||'+ant.pronto},
+  {id:'c7p02b',faca:'Marque a caixinha “o cliente participa (crédito ou cobrança)”.',digite:[],
+   alvo:{css:'#nr_c',texto:'',frame:null},porque:'A troca muda o valor: o cliente vai pagar a diferença, então ele entra nas aprovações.',pronto:DOMV('#nr_c','e.checked')+'||'+ant.pronto},
+  {id:'c7p02',faca:'Clique em “Abrir”.',digite:[]}],
+ c7p03:ant=>[
+  {id:'c7p03a',faca:'Em “Linhas vigentes”, na linha do 300-ICW6, troque o número da caixinha (ao lado de “Retirar”) de 1 para 2.',
+   digite:[{campo:'Quantidade a reduzir (300-ICW6)',valor:'2'}],alvo:{css:'#main input[id^="rq_"]',texto:'',linha:'300-ICW6',exato:true,frame:null},semGuarda:true,
+   porque:'O cliente devolve 2 das 10 caixas de embutir.',
+   pronto:"[...document.querySelectorAll('#main input[id^=\"rq_\"]')].some(i=>/300-ICW6/.test((i.closest('tr')||{}).innerText||'')&&+i.value===2)||"+ant.pronto},
+  {id:'c7p03',faca:'Na mesma linha do 300-ICW6, clique em “Reduzir”.',digite:[],alvo:{css:'#main button[onclick*="acao:\'reduzir\'"]',texto:'Reduzir',linha:'300-ICW6',exato:true,frame:null}}],
+ c7p04:ant=>[
+  {id:'c7p04a',faca:'No quadro “+ Adicionar item”, na caixa “buscar produto…”, digite Theva.',
+   digite:[{campo:'buscar produto…',valor:'Theva'}],alvo:{css:'#ra_q',texto:'',frame:null},semGuarda:true,
+   porque:'A busca filtra a lista de produtos logo abaixo.',pronto:"/theva/i.test(S.rtQ||'')||"+DOMV('#ra_q','/theva/i.test(e.value)')+'||'+ant.pronto},
+  {id:'c7p04b',faca:'Na lista logo abaixo da busca, escolha “THEVA N2 - Dark Wood — FLOORSTAND SPEAKER”.',
+   digite:[{campo:'Produto (lista abaixo da busca)',valor:'THEVA N2 - Dark Wood — FLOORSTAND SPEAKER'}],alvo:{css:'#ra_p',texto:'',frame:null},semGuarda:true,
+   porque:'É a mesma caixa de chão que já está na proposta.',pronto:DOMV('#ra_p',"e.value==='c181'")+'||'+ant.pronto},
+  {id:'c7p04c',faca:'Na caixinha de quantidade, ao lado da lista, troque 1 por 2.',
+   digite:[{campo:'Quantidade (ao lado da lista)',valor:'2'}],alvo:{css:'#ra_n',texto:'',frame:null},semGuarda:true,
+   porque:'Entram 2 caixas de chão no lugar das 2 de embutir.',pronto:'('+DOMV('#ra_n','+e.value===2')+'&&'+DOMV('#ra_p',"e.value==='c181'")+')||'+ant.pronto},
+  {id:'c7p04',faca:'Confira o ambiente “Sala de estar” na lista ao lado e clique em “Adicionar”.',digite:[]}],
+ c7p07:decide('Cliente assinou o aditivo','Cliente aceita'),
+ c7p08:decide('Rodolfo: aprovado','Diretoria aprova'),
+ c7p09:decide('Thaís: aprovado — aditivo a receber','Financeiro libera'),
+ /* Ret/Troc › Dar entrada das 2 THEVA: mesmo defeito do c3p17 (local + NF + séries + botão num passo só) */
+ c7p16:ant=>[
+  {id:'c7p16a',faca:'No quadro “Para todas as linhas”, em “Local (onde as peças ficam)”, troque a 3ª lista (Área) de “Recebimento” para “Corredor A”.',
+   digite:[{campo:'Área',valor:'Corredor A'}],alvo:{css:'#rx_loc select.lp[data-n="3"]',texto:'',frame:null},semGuarda:true,
+   porque:'As 2 THEVA vão para a mesma prateleira das outras.',pronto:RXLOC('Corredor A')+'||'+ant.pronto},
+  {id:'c7p16b',faca:'Na 4ª lista que apareceu ao lado (Prateleira), escolha “CA.E1.P1”.',
+   digite:[{campo:'Prateleira',valor:'CA.E1.P1'}],alvo:{css:'#rx_loc select.lp[data-n="4"]',texto:'',frame:null},semGuarda:true,
+   porque:'As 2 THEVA vão para a mesma prateleira das outras.',pronto:RXLOC('CA.E1.P1')+'||'+ant.pronto},
+  {id:'c7p16c',faca:'Logo abaixo, no campo “Nota fiscal”, digite NF 004688.',
+   digite:[{campo:'Nota fiscal',valor:'NF 004688'}],alvo:{css:'#rx_nf',texto:'',frame:null},semGuarda:true,
+   porque:'A nota é opcional (a conta a pagar nasceu na aprovação da compra), mas aqui ela veio com a mercadoria: fica anotada nas unidades e no título.',
+   pronto:"/004688/.test((document.getElementById('rx_nf')||{}).value||'')||"+ant.pronto},
+  {id:'c7p16d',faca:'Na tabela, coluna “Recebimento”: digite a série de cada uma das 2 unidades do THEVA N2. O contorno mostra a próxima caixa vazia.',
+   digite:[{campo:'1ª unidade do THEVA N2',valor:'DEMO2-C181-001'},{campo:'2ª unidade do THEVA N2',valor:'DEMO2-C181-002'}],alvo:SERIE('THEVA N2'),semGuarda:true,
+   porque:'Cada caixa entra com a própria série.',pronto:RXSER('c181',['DEMO2-C181-001','DEMO2-C181-002'])+'||'+ant.pronto},
+  {id:'c7p16',faca:'Desça até o fim da tela e clique no botão verde “Dar entrada no estoque”.',digite:[]}],
  /* “Volte a ser você: seu nome › Entrar como… › bruno.pozzani” eram três cliques num passo só, com nomes que não existem mais */
  cAp17:[
   {id:'cAp17a',menu:'Canto superior direito (o nome do Rodolfo)',faca:'Volte a ser você: clique no nome “Rodolfo Liviero”, no canto de cima à direita.',digite:[],
@@ -124,6 +177,10 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* “Deixe 2 e clique…”: nada para digitar — o campo listado não tinha rótulo na tela */
+ c7p20:{digite:[],faca:'No quadro azul “Separar…”, confira que a quantidade do THEVA N2 é 2 e clique em “Confirmar separação”.'},
+ c7p05:{semGuarda:true,faca:'No quadro “O que muda”, na linha ADICIONA · THEVA N2, abra a listinha debaixo do preço (“tabela hoje…”) e escolha a opção que começa com “histórico da venda”.',
+   digite:[{campo:'Base de preço (THEVA N2)',valor:'histórico da venda R$ 8.253'}]},
  /* passo de olhar: contava sozinho assim que a tela abria (antes de a pessoa ler) */
  cAp99:{ver:true,faca:'Abra Base de dados › Produtos e leia a nota azul no alto da página. Depois clique em “Vi ✓”.'},
  /* a lista “Ativo” mostra o código na frente do nome (sem isso o campo ficava sem ✓/✗) */
