@@ -347,11 +347,22 @@ function faixaEscopo(){const db=S.db;const todas=db.at_propostas||[];const plan=
   const conta=`${N0(todas.length)} propostas e planos = ${N0(atual)} da operação atual + ${N0(plan.length)} do histórico da planilha (jan → 30/10/2026) · ${N0(cs.length)} atendimentos = ${N0(csAtual)} + ${N0(cs.length-csAtual)}`;
   return `<div data-v248 class="sub" style="font-size:12px;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.08)">${modoEscopo()==='atual'?`Mostrando a <b>operação atual</b> (os mesmos números da Central). ${conta}. ${b('tudo','Ver tudo')}`:`Mostrando <b>tudo</b>, com o histórico da planilha. ${conta}. ${b('atual','Ver só a operação atual')}`}</div>`}
 
+/* ---------- v249 · SAEM DO MENU AS 4 TELAS DE MONITORAMENTO (Bruno, 30/11/2026) ----------
+   Redes UniFi, Sistemas Savant, Energia e nobreaks e Eventos não fazem parte do Pós-venda do SYSTAAG. Saem do menu e da busca de
+   telas; quem chegar por um link antigo cai na Visão geral. */
+const FORA=['posunifi','possavant','posenergia','poseventos'];
+function tirarMonitoramento(){try{const sel=FORA.map(k=>'a[href="#/'+k+'"]').join(',');document.querySelectorAll(sel).forEach(a=>{if(!a.closest('#main'))a.remove()})}catch(e){}}
+try{const limpa=arr=>{if(!Array.isArray(arr))return;for(let i=arr.length-1;i>=0;i--){const it=arr[i];if(Array.isArray(it)&&FORA.includes(it[0]))arr.splice(i,1)}};
+  (typeof NAV!=='undefined'?NAV:[]).forEach(sec=>{if(sec&&sec.id==='pos')limpa(sec.items)});
+  T_(()=>{const C_=window.COP&&COP.NAV_POS;if(C_)limpa(C_.items)});
+  const _rn2=window.renderNav;window.renderNav=function(){const r=_rn2.apply(this,arguments);tirarMonitoramento();return r};
+  const vigia=()=>{try{const k=T_(()=>route().k,'');if(FORA.includes(k))location.hash='#/posvisao'}catch(e){}};window.addEventListener('hashchange',vigia);vigia()}catch(e){console.error('v249',e)}
+
 /* as regras do dia a dia valem para o que a equipe criar daqui para a frente */
 try{const _rm=window.renderMain;window.renderMain=function(){let k='',carregado=false;
   try{const db=S.db;carregado=!!(db&&!db.af113_zero&&!treino()&&db._v247&&db._v247.quando);if(carregado&&regrasCentral(db))T_(()=>save());
     k=T_(()=>route().k,'');memo=null;escopoLigado=carregado&&TELAS_ATUAL.has(k)&&modoEscopo()==='atual'}catch(e){escopoLigado=false}
-  const r=_rm.apply(this,arguments);
+  const r=_rm.apply(this,arguments);tirarMonitoramento();
   try{if(carregado&&TELAS_ATUAL.has(k)){const m=document.getElementById('main');if(m&&!m.querySelector('[data-v248]'))m.insertAdjacentHTML('afterbegin',faixaEscopo())}}catch(e){}
   return r}}catch(e){}
 })();
