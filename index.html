@@ -11571,7 +11571,12 @@ const FST = {
   get conferencias() { return ES.db.fin.conferencias; }, set conferencias(v) { ES.db.fin.conferencias = v; },
   get seq() { return ES.db.fin.seq; }, set seq(v) { ES.db.fin.seq = v; },
   get contas() { return ES.db.contas; }, set contas(v) { ES.db.contas = v; },
-  get lancamentos() { return ES.db.fin.lancamentos.concat(derived()); },
+  /* v248 (v904 da cópia de teste): a lista era refeita (concat + um Proxy novo por título pago) a CADA leitura — e as telas leem milhares de vezes por desenho.
+     Fica guardada enquanto nada muda (toda gravação e todo fim de tarefa invalida — v248-fin-rapido.js). */
+  get lancamentos() { const fl = ES.db.fin.lancamentos, el = ES.db.lancamentos, M = FST.__m;
+    if (M && M.v === (window.__finVer || 0) && M.fl === fl && M.nf === fl.length && M.el === el && M.ne === el.length) return M.out;
+    const out = fl.concat(derived()); FST.__m = { v: window.__finVer || 0, fl, nf: fl.length, el, ne: el.length, out };
+    if (!FST.__mt) { FST.__mt = true; setTimeout(() => { FST.__m = null; FST.__mt = false; }, 0); } return out; },
   set lancamentos(v) { const keep = new Set(v.map(x => x.id)); if (derived().some(d => !keep.has(d.id))) throw new RuleError('Lançamentos do ERP não se apagam aqui: estorne em A pagar / A receber.'); ES.db.fin.lancamentos = v.filter(x => x.fonte !== 'erp'); },
 };
 window.FST = FST; window.finMigrate = finMigrate; window.isGestor = isGestor;
@@ -30505,22 +30510,25 @@ const UNIS=()=>{const u=((S.db.cad&&S.db.cad.unidades_negocio)||S.db.unidades_ne
 const uniLb=u=>u==='Corporativo'?'Administração (Corporativo)':u;
 const CC_BASE=['Mazzini','Alameda 470','Alameda 334','Artur de Azevedo','Rio de Janeiro','César Valverde — Projetos Especiais','Rodolfo Liviero — Projetos Especiais','Admin/Financeiro','Comercial','Execução'];
 function todos(){return FST.lancamentos||[]}
+/* v248: cada filtro aceita vários valores (v914 da cópia de teste: escolher outro valor no mesmo filtro soma); f.ids = a lista exata de lançamentos de um número da DRE */
+const MV=v=>Array.isArray(v)?v:(v?[v]:[]);
 function passa(l,skip){const f=LX.f;skip=skip||{};
+ if(Array.isArray(f.ids)){let st=LX.__idsSet;if(!st||st.src!==f.ids){st=LX.__idsSet={src:f.ids,set:new Set(f.ids)}}if(!st.set.has(l.id))return false}
  if(f.ini&&l.data<f.ini)return false;if(f.fim&&l.data>f.fim)return false;
  if(f.q){const t=(l.favorecido+' '+l.descricao+' '+l.cdc+' '+(l.projeto||'')).toLowerCase();if(!t.includes(f.q.toLowerCase()))return false}
- if(f.conta&&l.conta!==f.conta&&l.contaDestino!==f.conta)return false;
- if(f.fav&&(l.favorecido||'')!==f.fav)return false;
- if(!skip.tipo&&f.tipo&&l.tipo!==f.tipo)return false;
- if(f.uni&&(f.uni==='__sem'?!!l.unidade:(l.unidade||'')!==f.uni))return false;
+ const cs=MV(f.conta);if(cs.length&&!cs.includes(l.conta)&&!cs.includes(l.contaDestino))return false;
+ const fv=MV(f.fav);if(fv.length&&!fv.includes(l.favorecido||''))return false;
+ const tp=MV(f.tipo);if(!skip.tipo&&tp.length&&!tp.includes(l.tipo))return false;
+ const us=MV(f.uni);if(!skip.uni&&us.length&&!us.some(u=>u==='__sem'?!l.unidade:(l.unidade||'')===u))return false;
  if(f.cc&&(f.cc==='__sem'?!!l.centro_custo:(l.centro_custo||'')!==f.cc))return false;
- if(f.obra){if(f.obra==='__com'){if(!l.obra_id)return false}else if(f.obra==='__sem'){if(l.obra_id)return false}else if(l.obra_id!==f.obra)return false}
- if(!skip.dre&&f.dre){const d=naDRE(l);if(f.dre==='sim'&&d!==true)return false;if(f.dre==='nao'&&d!==false)return false;if(f.dre==='transf'&&d!==null)return false}
- if(f.fonte&&(l.fonte||'manual')!==f.fonte)return false;
+ const os=MV(f.obra);if(os.length&&!os.some(o=>o==='__com'?!!l.obra_id:o==='__sem'?!l.obra_id:l.obra_id===o))return false;
+ const ds=MV(f.dre);if(!skip.dre&&ds.length){const d=naDRE(l);if(!ds.some(x=>x==='sim'?d===true:x==='nao'?d===false:x==='transf'?d===null:false))return false}
+ const fo=MV(f.fonte);if(fo.length&&!fo.includes(l.fonte||'manual'))return false;
  if(f.rev==='1'&&!l.revisao)return false;
- const FL=window.FIL;if(FL){if(!skip.filial&&f.filial&&FL.doLanc(l)!==f.filial)return false;if(f.tdesp&&FL.tipoDesp(l)!==f.tdesp)return false}
- if(f.cdc&&!(String(l.cdc||'')===f.cdc||String(l.cdc||'').startsWith(f.cdc+'.')))return false;
+ const FL=window.FIL;if(FL){const fi=MV(f.filial);if(!skip.filial&&fi.length&&!fi.includes(FL.doLanc(l)))return false;const td=MV(f.tdesp);if(td.length&&!td.includes(FL.tipoDesp(l)))return false}
+ const cd=MV(f.cdc);if(cd.length&&!cd.some(c=>String(l.cdc||'')===c||String(l.cdc||'').startsWith(c+'.')))return false;
  return true}
-const COLS=[['data','Data'],['conta','Banco'],['favorecido','Fornecedor / Cliente'],['descricao','Descrição'],['tdesp','Tipo · código'],['unidade','Unidade'],['filial','Filial'],['centro_custo','Centro de custo'],['obra','Obra'],['dre','DRE'],['valor','Valor (R$)']];
+const COLS=[['data','Data'],['conta','Banco'],['favorecido','Fornecedor / Cliente'],['descricao','Descrição'],['tdesp','Tipo · código'],['unidade','Unidade'],['filial','Filial'],/* v248 (v911): centro de custo saiu do Financeiro — a DRE se abre só por unidade de negócio */['obra','Obra'],['dre','DRE'],['valor','Valor (R$)']];
 function chave(l,k){if(k==='valor')return sinal(l)||+l.valor;if(k==='obra')return obraLb(obraDe(l.obra_id));if(k==='filial')return window.FIL?FIL.doLanc(l):'';if(k==='tdesp')return (window.FIL?FIL.tipoDesp(l):'')+' '+(l.cdc||'');if(k==='dre'){const d=naDRE(l);return d===null?2:d?0:1}return String(l[k]??'').toLowerCase()}
 function linhas(){const s=LX.sort;return todos().filter(l=>passa(l)).sort((a,b)=>{const x=chave(a,s.k),y=chave(b,s.k);if(x<y)return -1*s.d;if(x>y)return 1*s.d;return String(b.data).localeCompare(String(a.data))})}
 
@@ -30563,6 +30571,7 @@ const CSS=`<style id="lx_css">
 </style>`;
 function tela(tabsHtml){migrarContas();
  const f=LX.f;const L=linhas();
+ LX.__semUni=todos().filter(l=>passa(l,{uni:1})); /* v248: a mesma lista sem o filtro de unidade — os balões por unidade somam a partir dela */
  /* reconciliação (o que um gerente subtrairia está na tela) */
  const base=todos().filter(l=>passa(l,{tipo:1,dre:1}));
  const nT={entrada:0,saida:0,transferencia:0},vT={entrada:0,saida:0};base.forEach(l=>{nT[l.tipo]=(nT[l.tipo]||0)+1;if(vT[l.tipo]!=null)vT[l.tipo]+=+l.valor});
@@ -30584,7 +30593,6 @@ function tela(tabsHtml){migrarContas();
   ${F('Fornecedor / Cliente',sel('fav',favs,'Todos'),3)}
   ${F('Tipo',sel('tipo',[['entrada','Entrada'],['saida','Saída'],['transferencia','Transferência']]))}
   ${F('Unidade (depto.)',sel('uni',[...UNIS().map(u=>[u,uniLb(u)]),['__sem','— sem unidade —']],'Todas'))}
-  ${F('Centro de custo',sel('cc',[...ccs.map(c=>[c,semAcento(c)]),['__sem','— sem centro —']],'Todos'),3)}
   ${F('Obra',sel('obra',[['__com','Com obra'],['__sem','Sem obra'],...obs.map(o=>[o.id,obraLb(o)])],'Todas'),3)}
   ${F('DRE',sel('dre',[['sim','Na DRE'],['nao','Fora da DRE (pessoal)'],['transf','Transferências']],'Tudo'))}
   ${window.FIL?F('Filial',sel('filial',FIL.todas(),'Todas')):''}
@@ -30604,7 +30612,6 @@ function tela(tabsHtml){migrarContas();
  const btns=`<button class="btn-apple" onclick="FUI.novo()"><i class="bi bi-plus-lg me-1"></i>Novo lançamento</button><button class="btn-soft" onclick="FUI.importar()"><i class="bi bi-upload me-1"></i>Importar</button><button class="btn-soft" onclick="LX.excel()"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel</button>`;
  const bulk=`<div class="d-flex gap-2 flex-wrap align-items-center mb-2" style="font-size:13px"><span class="sub"><span id="lx_seln">${LX.sel.size}</span> selec.</span><span id="lx_bulk" style="${LX.sel.size?'display:inline-flex':'display:none'};gap:8px;flex-wrap:wrap">
   <select class="form-select form-select-sm" style="width:auto" onchange="LX.bulk('uni',this.value)"><option value="">Unidade…</option>${UNIS().map(u=>`<option value="${E(u)}">${E(uniLb(u))}</option>`).join('')}</select>
-  <select class="form-select form-select-sm" style="width:auto" onchange="LX.bulk('cc',this.value)"><option value="">Centro de custo…</option>${ccs.map(c=>`<option value="${E(c)}">${E(semAcento(c))}</option>`).join('')}</select>
   ${window.FIL?`<select class="form-select form-select-sm" style="width:auto" onchange="if(this.value){FIL.setLanc([...LX.sel].join(','),this.value);LX.sel.clear()}"><option value="">Filial…</option><option value="auto">Automática (pela obra)</option>${FIL.todas().map(x=>`<option>${E(x)}</option>`).join('')}</select>`:''}
   <select class="form-select form-select-sm" style="width:auto" onchange="LX.bulk('dre',this.value)"><option value="">DRE…</option><option value="sim">Na DRE</option><option value="nao">Fora da DRE</option></select></span>
   <span class="sub ms-auto">Mostrando <b>${nI(Math.min(L.length,LX.lim))}</b> de <b>${nI(L.length)}</b> · clique no título da coluna para ordenar</span></div>`;
@@ -30624,7 +30631,6 @@ function tela(tabsHtml){migrarContas();
    <td title="${E((l.cdc||'')+' '+(window.FIL?FIL.nomeCodigo(l.cdc):''))}">${E(window.FIL?FIL.tipoDesp(l):'')}<div class="sub mono" style="font-size:10.5px">${E(l.cdc||'—')}</div></td>
    <td><select class="lx-cell ${l.unidade?'':'vazio'}" onchange="LX.cell('${J(l.id)}','uni',this.value)">${uniOpts(l.unidade)}</select></td>
    <td>${window.FIL?`<select class="lx-cell ${FIL.ehExcecao(l)?'fw-bold':''}" title="${FIL.ehExcecao(l)?'Exceção do Financeiro — escolha Automática para voltar à filial da obra':l.obra_id?'Vem da proposta/obra':'Sem obra → Administrativo'}" onchange="FIL.setLanc('${J(l.id)}',this.value)"><option value="auto">Automática</option>${FIL.todas().map(x=>`<option value="${E(x)}" ${FIL.doLanc(l)===x?'selected':''}>${E(x==='Administrativo'?'Adm.':x)}</option>`).join('')}</select>`:''}</td>
-   <td><select class="lx-cell ${l.centro_custo||tr?'':'vazio'}" onchange="LX.cell('${J(l.id)}','cc',this.value)">${ccOpts(l.centro_custo)}</select></td>
    <td><select class="lx-cell" onchange="LX.cell('${J(l.id)}','obra',this.value)">${obOpts(l.obra_id)}</select></td>
    <td>${dreCell}</td>
    <td class="num"><b>${val}</b>${fx}</td>
@@ -30632,13 +30638,13 @@ function tela(tabsHtml){migrarContas();
  const allSel=L.length&&L.slice(0,LX.lim).every(l=>LX.sel.has(l.id));
  const tabela=`<div class="card p-0"><div class="lx-wrap"><table class="lx-t no-filter" id="lx_tbl" data-n="${L.length}" data-total="${Math.round(tot*100)/100}"><thead><tr><th style="width:2.5%;cursor:default"><input type="checkbox" class="form-check-input m-0" ${allSel?'checked':''} onchange="LX.selAll(this.checked)"></th>${th}<th style="width:3%;cursor:default"></th></tr></thead>
   <tbody>${rows||`<tr><td colspan="14" class="text-center sub" style="padding:28px">Nenhum lançamento com estes filtros. <a href="#" onclick="event.preventDefault();LX.limpar()">Limpar filtros</a></td></tr>`}</tbody>
-  <tfoot><tr><td></td><td colspan="10" style="text-align:right">Total do filtro · ${nI(L.length)} lançamentos</td><td class="num ${tot<0?'neg':'pos'}">${tot<0?'−':'+'}${n2(Math.abs(tot))}</td><td></td></tr></tfoot></table></div>
+  <tfoot><tr><td></td><td colspan="9" style="text-align:right">Total do filtro · ${nI(L.length)} lançamentos</td><td class="num ${tot<0?'neg':'pos'}">${tot<0?'−':'+'}${n2(Math.abs(tot))}</td><td></td></tr></tfoot></table></div>
   ${L.length>LX.lim?`<div class="p-2 text-center"><button class="btn-soft" onclick="LX.mais()">Mostrar mais ${nI(Math.min(300,L.length-LX.lim))}</button></div>`:''}</div>`;
  return CSS+tabsHtml+`<div class="lx">`+head(`Lançamentos <span class="chip info">${nI(L.length)}</span>`,'Uma linha por movimento, como na planilha. Filtre em cima; edite unidade, filial, centro, obra e DRE direto na linha.',btns)+filtros+recon+bulk+tabela+`</div>`}
 
 /* ---------- 7. Excel do que está filtrado ---------- */
-LX.excel=function(){const L=linhas();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const hdr=['Data','Banco','Fornecedor/Cliente','Descrição','Tipo de despesa','Código','Unidade','Filial','Centro de custo','Obra','Na DRE','Tipo','Valor (R$)','Moeda','Valor na moeda','Câmbio'];
- const out=[hdr.join(';')].concat(L.map(l=>{const d=naDRE(l);return [dB(l.data),l.conta+(l.contaDestino?' → '+l.contaDestino:''),l.favorecido,l.descricao,window.FIL?FIL.tipoDesp(l):'',l.cdc,l.unidade,window.FIL?FIL.doLanc(l):'',semAcento(l.centro_custo),obraLb(obraDe(l.obra_id)),d===null?'':d?'Sim':'Não',l.tipo,n2(sinal(l)||l.valor),l.moeda||'BRL',l.valor_moeda?n2(l.valor_moeda):'',l.cambio?n2(l.cambio):''].map(q).join(';')}));
+LX.excel=function(){const L=linhas();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const hdr=['Data','Banco','Fornecedor/Cliente','Descrição','Tipo de despesa','Código','Unidade','Filial','Obra','Na DRE','Tipo','Valor (R$)','Moeda','Valor na moeda','Câmbio'];
+ const out=[hdr.join(';')].concat(L.map(l=>{const d=naDRE(l);return [dB(l.data),l.conta+(l.contaDestino?' → '+l.contaDestino:''),l.favorecido,l.descricao,window.FIL?FIL.tipoDesp(l):'',l.cdc,l.unidade,window.FIL?FIL.doLanc(l):'',obraLb(obraDe(l.obra_id)),d===null?'':d?'Sim':'Não',l.tipo,n2(sinal(l)||l.valor),l.moeda||'BRL',l.valor_moeda?n2(l.valor_moeda):'',l.cambio?n2(l.cambio):''].map(q).join(';')}));
  const b=new Blob(['﻿'+out.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lancamentos_'+(LX.f.ini||'inicio')+'_'+(LX.f.fim||'fim')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(nI(L.length)+' lançamentos exportados')};
 
 /* ---------- 8. o formulário: DRE (padrão/sim/não) e moeda estrangeira ---------- */
@@ -30902,9 +30908,33 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v192-exportar.js"></script>
 <script src="v193-fechamento-semanal.js"></script>
 <script src="v194-pessoas-editor.js"></script><script src="v230-focal-planilha-data.js"></script><script src="v230-focal-planilha.js"></script><script src="v232-focal-fora-da-planilha.js"></script><!-- v194: editar pessoas (nome, cor, acesso, desligar, excluir) em Base › Usuários e permissões + ✎ no Quem é você -->
-<script src="v233-categorias.js"></script><script src="v234-nova-proposta.js"></script><script src="v235-nome-cliente.js"></script><script src="v236-guia-mostra.js"></script><script src="v239-guia-comercial.js"></script><script src="v241-financeiro-direto.js"></script><script src="v243-pagar-direto.js"></script><!-- v233/v234: tela nova de proposta + Categoria de estoque + Categoria comercial por produto (Base › Produtos › Categorias) -->
+<script src="v233-categorias.js"></script><script src="v234-nova-proposta.js"></script><script src="v235-nome-cliente.js"></script><script src="v236-guia-mostra.js"></script><script src="v239-guia-comercial.js"></script><!-- v233/v234: tela nova de proposta + Categoria de estoque + Categoria comercial por produto (Base › Produtos › Categorias) -->
+<!-- v248: o Financeiro aprovado na cópia de teste (menu Operacional · Análise · Cadastros e as telas novas), sem os números da planilha. Substitui v241/v243/v245 (as mesmas regras, escritas para as telas novas) -->
+<script src="v248-fin-plano-data.js"></script>
+<script src="v248-fin-plano-volta.js"></script>
+<script src="v248-fin-dre-realizado.js"></script>
+<script src="v248-fin-rapido.js"></script>
+<script src="v248-fin-saldos.js"></script>
+<script src="v248-fin-geral.js"></script>
+<script src="v248-fin-pagar-receber.js"></script>
+<script src="v248-fin-lancamentos.js"></script>
+<script src="v248-fin-familias.js"></script>
+<script src="v248-fin-plano-thais.js"></script>
+<script src="v248-fin-unidade.js"></script>
+<script src="v248-fin-menu.js"></script>
+<script src="v248-fin-integracao.js"></script>
+<script src="v248-fin-drill.js"></script>
+<script src="v248-fin-fixo-variavel.js"></script>
+<script src="v248-fin-laco-obra.js"></script>
+<script src="v248-fin-form-ligado.js"></script>
+<script src="v248-fin-direto.js"></script>
+<script src="v248-fin-pagar-direto.js"></script>
+<script src="v248-fin-fluxo-registros.js"></script>
+<script src="v248-fin-margem.js"></script>
+<script src="v248-fin-obra-simples.js"></script>
+<script src="v248-fin-falta.js"></script>
+<script src="v248-fin-telefone.js"></script>
 <script src="v244-fornecedor-na-cotacao.js"></script>
-<script src="v245-obra-simples.js"></script>
 <script src="v246-guia-capitulos.js"></script>
 <script src="v247-central.js"></script>
 <script src="v171-nuvem.js"></script>

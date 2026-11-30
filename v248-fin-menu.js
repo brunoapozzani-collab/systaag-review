@@ -1,0 +1,64 @@
+/* v912 · MENU DO FINANCEIRO ORGANIZADO (21/11/2026, escolha do Bruno: "Dia a dia / Análise")
+   DIA A DIA = o que a Thaís faz · ANÁLISE = o que se olha · CADASTROS = quase nunca.
+   Saem: Empréstimos e Contratos (apagados), Apontamento de obra (tudo se faz em Lançamentos), RH (vai para Pessoas). */
+(function(){
+'use strict';
+if(window.__v912)return; window.__v912=true;
+const T_=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
+const N=n=>(+n||0).toLocaleString('pt-BR');
+const GRUPOS=[
+ ['Operacional','',[
+   ['#/pagrec','A pagar e receber','bi-arrow-left-right'],
+   ['#/finlanc','Lançamentos','bi-clock-history'],
+   ['#/finlanc/revisao','Para revisão','bi-exclamation-circle','rev'],
+   ['#/nf','Notas fiscais','bi-receipt'],
+   ['#/impostos','Impostos','bi-percent','impostos'],
+   ['#/ffolha','Folha','bi-person-badge'],
+   ['#/fcontas/comissoes','Comissões','bi-award'] ]],
+ ['Análise','',[
+   ['#/fhoje','Geral','bi-grid','fhoje'],
+   ['#/fsaldos','Saldos das contas','bi-wallet2'],
+   ['#/fluxo','Fluxo de caixa','bi-calendar3'],
+   ['#/dre','DRE','bi-graph-up'],
+   ['#/fobras','Resultado por obra','bi-building'] ]],
+ ['Cadastros','',[
+   ['#/fcontas/contas','Contas bancárias','bi-bank'],
+   ['#/fcontas/dividas','Dívidas','bi-credit-card'],
+   ['#/fcativos','Ativos','bi-box-seam'] ]]
+];
+const TODOS=GRUPOS.flatMap(g=>g[2]).concat([['#/ffalta','O que falta','bi-list-check']]);
+const ABERTO={}; window.V912={tog:t=>{ const g=GRUPOS.find(x=>x[0]===t); const cur=ativo(); const ab=ABERTO[t]!==undefined?ABERTO[t]:(t==='Operacional'||(g&&g[2].some(x=>x[0]===cur))); ABERTO[t]=!ab; const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; build(); }};
+function ativo(){ const h=location.hash||''; let best=null; TODOS.forEach(it=>{ const r=it[0]; if((h===r||h.startsWith(r+'/'))&&(!best||r.length>best.length))best=r; }); return best; }
+function conta(k){ if(k==='rev')return T_(()=>V911.lista().length,0); const c=T_(()=>counts(),{})||{}; return c[k]||0; }
+function ehFin(){ const k=T_(()=>route().k,''); return T_(()=>SEC_OF[k],'')==='fin'; }
+function build(){ const sn=document.getElementById('subnav'); if(!sn||!ehFin())return;
+  if(sn.dataset.v912===location.hash&&sn.querySelector('.v912g'))return;
+  const h6=sn.querySelector('h6'); const cur=ativo();
+  const it=([href,lb,ic,ck])=>{ const n=ck?conta(ck):0; return `<a href="${href}" class="v912i ${href===cur?'on':''}"><i class="bi ${ic}" style="opacity:.7"></i><span>${lb}</span>${n?`<span class="cnt">${N(n)}</span>`:''}</a>`; };
+  const grpDe=GRUPOS.find(g=>g[2].some(x=>x[0]===cur)); if(grpDe&&ABERTO[grpDe[0]]===undefined)ABERTO[grpDe[0]]=true;
+  sn.innerHTML=(h6?h6.outerHTML:'<h6>Financeiro</h6>')+GRUPOS.map(([t,s,items])=>{ const ab=ABERTO[t]!==undefined?ABERTO[t]:t==='Operacional'; const tem=items.some(x=>x[0]===cur);
+    return `<button type="button" class="v912h" onclick="V912.tog('${t}')"><span>${t}</span><i class="bi bi-chevron-${ab?'down':'right'}"></i></button><div class="v912b" style="${ab?'':'display:none'}">${items.map(it).join('')}</div>${!ab&&tem?'':''}`; }).join('')
+    +`<div class="v912f"><a href="#/ffalta" class="v912i ${cur==='#/ffalta'?'on':''}"><i class="bi bi-list-check" style="opacity:.7"></i><span>O que falta</span></a></div>`;
+  sn.dataset.v912=location.hash; }
+function pes(){ const sn=document.getElementById('subnav'); if(!sn)return; const k=T_(()=>route().k,''); if(T_(()=>SEC_OF[k],'')!=='pes')return;
+  if(sn.querySelector('a[href="#/rh"]'))return; const ref=[...sn.querySelectorAll('a')].find(a=>a.textContent.trim()==='Pessoas'); const a=document.createElement('a'); a.href='#/rh'; a.className=(k==='rh'||k==='rhop'||k==='colaboradores')?'on':''; a.textContent='RH · folha e colaboradores'; if(ref&&ref.className)a.className=a.className; if(ref)ref.after(a); else sn.appendChild(a);
+  if(a.className==='on')sn.querySelectorAll('a.on').forEach(x=>{ if(x!==a)x.classList.remove('on'); }); }
+T_(()=>{ const st=document.createElement('style'); st.textContent='#subnav a.v912i{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;text-align:left!important}#subnav a.v912i .cnt{margin-left:auto}#subnav .v912h{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;cursor:pointer;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bs-emphasis-color,#111);background:rgba(127,127,127,.10);border-radius:8px;padding:9px 12px;margin:12px 0 4px}#subnav .v912h:hover{background:rgba(127,127,127,.18)}#subnav .v912h i{font-size:12px;opacity:.8}#subnav .v912b{margin-left:10px;padding-left:6px;border-left:2px solid rgba(127,127,127,.18)}#subnav .v912b a.v912i{font-size:13.5px;font-weight:400}#subnav .v912f{border-top:1px solid rgba(127,127,127,.2);margin:14px 0 0;padding-top:8px}'; document.head.appendChild(st); });
+const agenda=()=>{ [0,120,450].forEach(t=>setTimeout(()=>{ T_(()=>{ const sn=document.getElementById('subnav'); if(sn&&t)delete sn.dataset.v912; }); T_(build); T_(pes); },t)); };
+T_(()=>{ const rn=window.renderNav; if(typeof rn==='function'&&!rn.__v912){ const w=function(){ const r=rn.apply(this,arguments); const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; agenda(); return r; }; w.__v912=true; window.renderNav=w; } });
+T_(()=>{ const rm=window.renderMain; if(typeof rm==='function'&&!rm.__v912){ const w=function(){ const r=rm.apply(this,arguments); const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; agenda(); return r; }; w.__v912=true; window.renderMain=w; } });
+window.addEventListener('hashchange',()=>{ const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; agenda(); });
+/* o que saiu do Financeiro */
+const vai=(k,dest)=>{ SCREENS[k]=function(){ setTimeout(()=>{ location.hash=dest; },0); return '<div class="p-4 sub">…</div>'; }; };
+T_(()=>{ vai('fcemprest','#/fcativos'); vai('fccontratos','#/fcativos'); vai('apontamento','#/finlanc'); });
+T_(()=>{ const f=SCREENS.fcativos; if(f&&!f.__v912){ const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h; d.querySelectorAll('a[href^="#/fcemprest"],a[href^="#/fccontratos"],button[onclick*="fcemprest"],button[onclick*="fccontratos"]').forEach(e=>e.remove()); return d.innerHTML; },h); }; w.__v912=true; SCREENS.fcativos=w; } });
+/* links para o Apontamento em outras telas do Financeiro → Lançamentos */
+T_(()=>{ const st=document.createElement('style'); st.textContent='a[href^="#/apontamento"],a[href^="#/fcemprest"],a[href^="#/fccontratos"]{display:none!important}'; document.head.appendChild(st); });
+/* RH vai para Pessoas & Cultura */
+function rhParaPessoas(){ T_(()=>{ ['ffolha','fsaldos','pagrec','ffalta','nf','impostos','fcativos','fcontas','fobras'].forEach(k=>{ if(!SEC_OF[k]||SEC_OF[k]==='home')SEC_OF[k]='fin'; }); ['rh','rhop','colaboradores'].forEach(k=>{ SEC_OF[k]='pes'; if(window.OWNER)OWNER[k]='pes'; });
+  const pes=NAV.find(s=>s.id==='pes'); if(pes&&!pes.items.some(i=>i[0]==='rh'))pes.items.splice(pes.items.length-1,0,['rh','RH (folha e colaboradores)']);
+  if(typeof FS==='object'&&Array.isArray(FS.MENU)){ for(const k of ['rh','fobras','apontamento']){} const i=FS.MENU.findIndex(([k])=>k==='rh'); if(i>=0)FS.MENU.splice(i,1); } }); }
+T_(()=>{ LABEL.fhoje='Geral'; const m=FS.MENU.find(([k])=>k==='fhoje'); if(m)m[1]='Geral'; });
+rhParaPessoas(); setTimeout(rhParaPessoas,1500); setTimeout(rhParaPessoas,5000);
+agenda();
+})();
