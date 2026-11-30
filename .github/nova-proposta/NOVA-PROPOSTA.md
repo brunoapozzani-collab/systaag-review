@@ -158,3 +158,33 @@ Pedido do Bruno: no Pipeline do capítulo Comercial, ao clicar em “Me mostre o
 - capítulo Comercial inteiro, “Me mostre onde” antes de cada passo (43 passos + Voltar em 2 passos do Pipeline + filtro escondendo +
   outra tela + clique no “Feito!”): passos em que não apontou nada = 0; venda confirmada, R$ 100.000, 3 parcelas a receber;
 - todos os capítulos, no começo (nada feito) e no fim (tudo feito, como depois de Voltar): antes 183 de 454 sem alvo visível; agora 0 de 454 (cada passo, com o capítulo no começo e no fim).
+
+## 30/11/2026 — Passo 6 “Arquivos gerados” igual ao rascunho aprovado (v254)
+
+Bruno: “por que Arquivos gerados não é igual no SYSTAAG ao que temos aqui?” — no ar o passo 6 era o painel antigo (botão .pptx, CSV, tabela
+do Consolidado, link, Briefing) e quatro botões só mostravam um aviso, sem arquivo: “PDF sem preço”, “Excel interno”, “Contrato”, “Gerar briefing”.
+
+**Agora (`v254-arquivos-gerados.js`; `v234` chama `NPARQ.tela` no passo 6 e exporta os ajudantes em `NP._h`):**
+- **Conferência** “x de y ok” — Cliente, Nº da proposta, Consultor, Parceiro e RT, Obra de origem (upgrade/adicional/pós-venda), miscelânea de
+  cada opção (A, B… — `faltaParaMargem`), Nome na NF, Parcelas somam o total (títulos do Financeiro na venda; antes, o plano de pagamento — mostra
+  os dois números e a diferença), Plantas marcadas (tipos com o passo Plantas). Verde ok, âmbar falta; cada linha abre o passo e contorna o campo.
+  Tudo lido de `get('propostas',id)`; o “x de y” é contado das linhas mostradas.
+- **Documentos · <tipo>** por quem recebe (Cliente, Projetos, Operação/Técnicos, Estoque/Compras, Financeiro), a lista do rascunho por tipo:
+  Proposta para o cliente (.pdf, + “Ver como o cliente vê”), Apresentação (.pptx, gerador de hoje + anexar feita à mão), Contrato (.pdf),
+  Diagramas de ligação, Briefing Projetos, Escopo do projeto, Memorial acústico, Consolidado (o mesmo de hoje: tabela + PDF sem preço + Excel
+  interno + versões), Cronograma de diárias, Briefing de infraestrutura, Ordem de serviço, Lista para o Estoque (.xlsx), Lista de cabos (.xlsx),
+  Lista de materiais (.xlsx), Pedido de venda, Lista interna (.csv, gerador de hoje), Resumo para o Financeiro.
+  Cliente: só nome genérico (nomeCliente, v235), fotos mantidas, cliente/obra sem marca do catálogo; internos com marca e modelo.
+- **Envio ao cliente**: link seguro + histórico de versões (como antes).
+- PDF = jsPDF, Excel = SheetJS, em `vendor/` (carregados só ao gerar; CDN de reserva). Valores do motor (M.resumo, nomeCliente.ponte,
+  planoPagamento, M.calendario, M.serv); números pt-BR, datas dd/mm/aaaa. Gerar não grava nada na Base.
+
+**Prova (cópia local só leitura da Base real, escritas ao Supabase abortadas = 0, Base sem mudança):**
+- 1.564 propostas (580 sistema, 948 pós-venda, 18 projeto, 15 Focal, 2 acústica, 1 projeto+cabeamento; 314 vendidas em andamento):
+  “x de y ok” = linhas mostradas em 1.564 de 1.564 (12.545 linhas, 5.464 ok);
+- 10.111 arquivos gerados (todos os cartões de todas as propostas), 0 erro; 0 data fora de dd/mm/aaaa; total do cliente e do Financeiro = motor;
+- documentos do cliente: 0 marca e 0 código de modelo; 26 linhas com “modelo” que é palavra comum (Controladora, Adaptador, Receiver, Miscelânea —
+  produtos importados do Excel) listadas à parte;
+- .pptx e .csv (geradores de hoje) baixados numa cópia rotulada “TESTE v254” de cada tipo (10 arquivos); nenhum registro real mudou.
+- Aprender fazendo (Comercial): c1n11 aponta “Gerar .pptx” no cartão Apresentação; novos c1n18 (Gerar .pdf da Proposta para o cliente) e c1n19
+  (clicar na linha âmbar “Nome na NF” leva ao Pagamento e NF).
