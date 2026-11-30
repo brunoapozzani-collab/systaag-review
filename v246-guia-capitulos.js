@@ -124,6 +124,8 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* passo de olhar: contava sozinho assim que a tela abria (antes de a pessoa ler) */
+ cAp99:{ver:true,faca:'Abra Base de dados › Produtos e leia a nota azul no alto da página. Depois clique em “Vi ✓”.'},
  /* a lista “Ativo” mostra o código na frente do nome (sem isso o campo ficava sem ✓/✗) */
  c5p17b:{faca:'No formulário, em “Ativo” escolha a escada (AT-001) e em “Quem pegou” escolha Marcos. Depois clique em “Salvar”.',
    digite:[{campo:'Ativo',valor:'AT-001 · Escada de alumínio 7 degraus'},{campo:'Quem pegou',valor:'Marcos'}]},
@@ -136,6 +138,11 @@ const AJUSTE={
    digite:[{campo:'Fornecedor',valor:'FOCAL DISTRIBUIDORA DEMO'},{campo:'Prazo de entrega',valor:'7 dias'},{campo:'Condições de pagamento',valor:'28 dias'}]}
 };
 
+/* Base › Pessoas › coluna “Acesso (perfil do login)”: o rótulo é o título da COLUNA — o guia conferia a lista da 1ª linha da tabela
+   (✓ falso) — e os perfis mudaram de nome (“Consultor comercial” hoje é “Comercial”; “Técnico / Programador” é “Técnico”; “Diretoria” é “Gestor · Diretoria”). O nome agora é descritivo e o alvo é a lista da linha da pessoa. */
+[['cAp06','Mariana Costa','Comercial'],['cAp07','Carla Mendes','Projetos'],['cAp08','Marcos','Técnico'],['cAp09','Cleiton','Técnico'],['cAp10c','Izaque Ventura','Estoque e compras'],['cAp11c','Thaís Andreazzi','Financeiro'],['cAp12c','Rodolfo Liviero','Gestor · Diretoria']].forEach(([id,nome,perfil])=>{
+  AJUSTE[id]={semGuarda:true,faca:'Na tabela de pessoas, na linha de '+nome+', coluna “Acesso (perfil do login)”, abra a lista e escolha “'+perfil+'”.',
+    digite:[{campo:'Perfil de acesso de '+nome,valor:perfil}]}});
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;
   if(!caps.some(c=>(c.passos||[]).some(p=>p.id==='c5p05')))return false;
   /* espera as camadas que escrevem nos mesmos passos */
@@ -146,7 +153,7 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
       const lista=typeof TROCA[id]==='function'?TROCA[id](ant):TROCA[id];
       const novos=lista.map((n,k,a)=>k===a.length-1?Object.assign({},ant,n):Object.assign({tela:ant.tela,menu:ant.menu,secao:ant.secao},ant.ir?{ir:ant.ir}:{},n));
       c.passos.splice(i,1,...novos)});
-    c.passos.forEach(p=>{const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
+    c.passos.forEach(p=>{const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{if(k.slice(0,2)!=='__')p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
   return true}
 if(!aplica()){let n=0;const t=setInterval(()=>{if(aplica()||++n>100)clearInterval(t)},200)}
 })();
