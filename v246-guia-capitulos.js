@@ -22,8 +22,74 @@ const ser=(pre,a,b)=>{const o=[];for(let n=a;n<=b;n++)o.push(pre+String(n).padSt
 const S218=ser('DEMO-C218-',1,4),S181=ser('DEMO-C181-',5,9);
 const ORD=['1ª','2ª','3ª','4ª','5ª'];
 
+/* ───── janela de pergunta do sistema (#__dlg): clicar no botão → digitar na caixa → OK = três passos ───── */
+const DLG=re=>"(()=>{const d=document.getElementById('__dlg');return !!d&&"+re+".test(d.textContent||'')})()";
+const DLGV=(re,v)=>"(()=>{const d=document.getElementById('__dlg'),i=document.getElementById('__dlg_in');return !!d&&!!i&&"+re+".test(d.textContent||'')&&i.value.trim()==='"+v+"'})()";
+const pergunta=o=>ant=>[
+  {id:ant.id+'a',faca:o.clique,digite:[],alvo:o.alvo||ant.alvo,porque:o.pq1||ant.porque,pronto:DLG(o.re)+'||'+ant.pronto},
+  {id:ant.id+'b',faca:o.digita,digite:[{campo:o.campo,valor:o.valor}],alvo:{css:'#__dlg_in',texto:'',frame:null},semGuarda:true,porque:o.pq2||ant.porque,pronto:DLGV(o.re,o.valor)+'||'+ant.pronto},
+  {id:ant.id,faca:'Clique em “OK”, na mesma janela.',digite:[],alvo:{css:'#__dlg_ok',texto:'OK',frame:null}}];
+/* ───── Financeiro: a despesa do apontamento passa pelo gestor e pelo Financeiro (v184) antes de virar lançamento ───── */
+const PR1="((S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''))||{})";
+const ERR="(((S.db.fin&&S.db.fin.lancamentos)||[]).find(l=>l.obra_id==="+PR1+".obra_id&&l.cdc==='204.3'&&l.tipo==='saida'&&+l.valor===250&&!l.estorno_de))";
+const D250="(((S.db.fin&&S.db.fin.despAprov)||[]).find(x=>+x.valor===250&&x.lanc&&x.lanc.cdc==='204.3'&&x.obra_id==="+PR1+".obra_id&&x.status!=='recusada')||{})";
+const ST250=lista=>"("+JSON.stringify(lista)+".includes("+D250+".status)||!!"+ERR+")";
+const MENUU="!!document.querySelector('#uq-menu.open')";
+/* “Me mostre onde” fecha o menu do nome (clique fora); o passo reabre o menu para poder contornar “Trocar pessoa” */
+const ABREMENU="setTimeout(()=>{const m=document.getElementById('uq-menu');if(m&&!m.classList.contains('open')&&!document.getElementById('qv')){const p=document.querySelector('.userpill');if(p)p.click()}},90)";
+const QV="!!document.getElementById('qv')";
+const TILE=nome=>({css:'#qv button.qv-t',texto:nome,frame:null,exato:true});
+const SOU=u=>"((typeof me==='function'?me().login:S.user)==='"+u+"'&&S.user==='"+u+"')";
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* “Volte a ser você: seu nome › Entrar como… › bruno.pozzani” eram três cliques num passo só, com nomes que não existem mais */
+ cAp17:[
+  {id:'cAp17a',menu:'Canto superior direito (o nome do Rodolfo)',faca:'Volte a ser você: clique no nome “Rodolfo Liviero”, no canto de cima à direita.',digite:[],
+   alvo:{css:'.userpill',texto:'',frame:null},porque:'Você viu o sistema como o Rodolfo; agora volta ao seu usuário.',
+   pronto:'('+MENUU+'||'+QV+"||S.user==='bruno.pozzani')"},
+  {id:'cAp17b',menu:'Nome › Trocar pessoa',faca:'No menu que abriu, clique em “Trocar pessoa”.',digite:[],
+   alvo:{css:'#uq-switch',texto:'Trocar pessoa',frame:null},prepara:ABREMENU,porque:'Você viu o sistema como o Rodolfo; agora volta ao seu usuário.',
+   pronto:'('+QV+"||S.user==='bruno.pozzani')"},
+  {id:'cAp17',menu:'Nome › Trocar pessoa › Quem é você?',faca:'Na tela “Quem é você?”, clique em “Bruno Pozzani”.',digite:[],alvo:TILE('Bruno Pozzani')}],
+ /* Financeiro › Apontamento: desde a v184 a despesa NÃO vira lançamento na hora — o gestor aprova e o Financeiro confere, e quem
+    lançou não aprova a própria despesa. O passo antigo esperava o lançamento para sempre. */
+ c5p07:ant=>[
+  Object.assign({},ant,{id:'c5p07a',faca:'Preencha o apontamento com a despesa ERRADA (de propósito): em “Obra”, escolha na lista ao lado da caixa de filtro; apague o “1” de “Diárias”; deixe a Data de hoje. Depois clique em “Salvar apontamento”.',
+   porque:'Simula um erro real: uma alimentação de R$ 250,00 apontada na obra errada. Ela ainda NÃO é paga: vai para “Despesas a aprovar”.',
+   pronto:'(!!'+D250+'.id||!!'+ERR+')'}),
+  {id:'c5p07b',tela:null,menu:'Canto superior direito (seu nome)',faca:'Quem lançou não aprova a própria despesa. Entre como o diretor: clique no seu nome, no canto de cima à direita.',digite:[],
+   alvo:{css:'.userpill',texto:'',frame:null},porque:'A despesa precisa de duas pessoas: o gestor aprova e o Financeiro confere. O Rodolfo (Diretoria) pode fazer as duas coisas.',
+   pronto:'('+MENUU+'||'+QV+"||S.user==='rodolfo.liviero'||"+ST250(['financeiro','lancada'])+')'},
+  {id:'c5p07c',tela:null,menu:'Seu nome › Trocar pessoa',faca:'No menu que abriu, clique em “Trocar pessoa”.',digite:[],
+   alvo:{css:'#uq-switch',texto:'Trocar pessoa',frame:null},prepara:ABREMENU,porque:'No treino você troca de pessoa para ver o que cada uma vê e pode fazer.',
+   pronto:'('+QV+"||S.user==='rodolfo.liviero'||"+ST250(['financeiro','lancada'])+')'},
+  {id:'c5p07d',tela:null,menu:'Seu nome › Trocar pessoa › Quem é você?',faca:'Na tela “Quem é você?”, clique em “Rodolfo Liviero”.',digite:[],
+   alvo:TILE('Rodolfo Liviero'),porque:'Agora você é o Rodolfo, da Diretoria.',
+   pronto:"(S.user==='rodolfo.liviero'||"+ST250(['financeiro','lancada'])+')'},
+  {id:'c5p07e',tela:'#/despaprov',menu:'Financeiro › Despesas a aprovar',faca:'Abra Financeiro › Despesas a aprovar. No quadro “1 · Aguardando o gestor”, na linha “Diárias / alimentação · Marcos” (R$ 250,00), clique em “Aprovar”.',digite:[],
+   alvo:{css:'#main button[onclick^="V184.aprovar("]',texto:'',linha:'alimentação',exato:true,frame:null},porque:'1ª assinatura: o gestor responsável aprova a despesa. Ela desce para o quadro “2 · Aguardando a conferência do Financeiro”.',
+   pronto:ST250(['financeiro','lancada'])},
+  {id:'c5p07f',tela:'#/despaprov',menu:'Financeiro › Despesas a aprovar',faca:'Agora no quadro “2 · Aguardando a conferência do Financeiro”, na mesma despesa, clique em “Conferir e lançar”.',digite:[],
+   alvo:{css:'#main button[onclick^="V184.conferir("]',texto:'',linha:'alimentação',exato:true,frame:null},porque:'2ª assinatura: o Financeiro confere. Só agora a despesa vira lançamento e entra no custo real da obra.',
+   pronto:'!!'+ERR},
+  {id:'c5p07g',tela:null,menu:'Canto superior direito (o nome do Rodolfo)',faca:'Volte a ser você: clique no nome “Rodolfo Liviero”, no canto de cima à direita.',digite:[],
+   alvo:{css:'.userpill',texto:'',frame:null},porque:'O resto do capítulo é feito com o seu usuário.',
+   pronto:'(!!'+ERR+'&&('+MENUU+'||'+QV+'||'+SOU('bruno.pozzani')+'))'},
+  {id:'c5p07h',tela:null,menu:'Nome › Trocar pessoa',faca:'Clique em “Trocar pessoa”.',digite:[],
+   alvo:{css:'#uq-switch',texto:'Trocar pessoa',frame:null},prepara:ABREMENU,porque:'O resto do capítulo é feito com o seu usuário.',
+   pronto:'(!!'+ERR+'&&('+QV+'||'+SOU('bruno.pozzani')+'))'},
+  {id:'c5p07',tela:null,menu:'Nome › Trocar pessoa › Quem é você?',faca:'Na tela “Quem é você?”, clique em “Bruno Pozzani”.',digite:[],
+   alvo:TILE('Bruno Pozzani'),porque:'Pronto: a despesa errada virou lançamento, com as duas assinaturas. Agora vamos achá-la e estorná-la.',
+   pronto:'(!!'+ERR+'&&'+SOU('bruno.pozzani')+')'}],
+ c5p09:pergunta({re:'/Motivo do estorno/',campo:'Motivo',valor:'era de outra obra',
+   clique:'Na linha da alimentação (−250,00), clique em “Estornar” (ao lado do lápis, na última coluna).',digita:'Na janela “Motivo do estorno”, escreva: era de outra obra',
+   pq1:'Lançamento errado não se apaga: estorna-se. O sistema cria o movimento contrário e os dois ficam no histórico.'}),
+ /* Financeiro: “clique em Parcial…, digite e clique em OK” — três gestos, e o valor é digitado numa janela que só abre depois */
+ c5p04:pergunta({re:'/Quanto o cliente pagou agora/',campo:'Valor pago agora (R$)',valor:'20000',
+   clique:'Na linha da “Parcela 1/2” (R$ 35.000,00), clique em “Parcial…”.',digita:'Na janela “Quanto o cliente pagou agora? (R$)”, digite 20000.',
+   pq1:'O cliente pagou só uma parte da parcela: “Parcial…” registra o que entrou e deixa o resto em aberto.'}),
+ c5p06:pergunta({re:'/Quanto foi pago agora ao fornecedor/',campo:'Valor pago agora (R$)',valor:'12310',
+   clique:'Na linha “FOCAL DISTRIBUIDORA DEMO” (R$ 32.310,00), clique em “Parcial…”.',digita:'Na janela “Quanto foi pago agora ao fornecedor? (R$)”, digite 12310.'}),
  /* Separar: “troque a quantidade e clique em Confirmar” — o contorno ia direto no botão e separava as 10 (o passo travava) */
  c3p23:[
   {id:'c3p23a',faca:'No quadro azul “Separar 2 produto(s) para a proposta 1”, na linha do 300-ICW6, troque o número 10 para 8. (O THEVA N2 fica com 5.)',
@@ -58,6 +124,13 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* a lista “Ativo” mostra o código na frente do nome (sem isso o campo ficava sem ✓/✗) */
+ c5p17b:{faca:'No formulário, em “Ativo” escolha a escada (AT-001) e em “Quem pegou” escolha Marcos. Depois clique em “Salvar”.',
+   digite:[{campo:'Ativo',valor:'AT-001 · Escada de alumínio 7 degraus'},{campo:'Quem pegou',valor:'Marcos'}]},
+ /* Trocar de pessoa: o botão chama “Trocar pessoa” e abre a tela “Quem é você?” (o guia dizia “Entrar como…” e uma lista de logins) */
+ cAp14:{pronto:'('+MENUU+'||'+QV+"||S.user==='rodolfo.liviero')"},
+ cAp15:{menu:'Seu nome › Trocar pessoa',faca:'No menu que abriu, clique em “Trocar pessoa”.',alvo:{css:'#uq-switch',texto:'Trocar pessoa',frame:null},prepara:ABREMENU,pronto:'('+QV+"||S.user==='rodolfo.liviero')"},
+ cAp16:{menu:'Seu nome › Trocar pessoa › Quem é você?',faca:'Na tela “Quem é você?”, clique em “Rodolfo Liviero”.',alvo:TILE('Rodolfo Liviero'),pronto:"S.user==='rodolfo.liviero'"},
  /* o campo na tela chama “Condições de pagamento” (o guia dizia “Pagamento”: sem ✓/✗) */
  c3p14:{faca:'No orçamento aberto: escolha o Fornecedor, digite o “Prazo de entrega” e as “Condições de pagamento”, confira os itens (4 × R$ 2.115,00 + 5 × R$ 4.770,00 = R$ 32.310,00) e clique em “Salvar orçamento”, no fim do quadro.',
    digite:[{campo:'Fornecedor',valor:'FOCAL DISTRIBUIDORA DEMO'},{campo:'Prazo de entrega',valor:'7 dias'},{campo:'Condições de pagamento',valor:'28 dias'}]}
@@ -70,7 +143,8 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
   caps.forEach(c=>{if(c.__v246||!Array.isArray(c.passos))return;c.__v246=true;
     Object.keys(TROCA).forEach(id=>{const i=c.passos.findIndex(p=>p.id===id);if(i<0)return;const ant=c.passos[i];
       /* o último passo herda o que não foi reescrito (pronto, porque, tela…); os outros herdam tela/menu/secao/ir */
-      const novos=TROCA[id].map((n,k,a)=>k===a.length-1?Object.assign({},ant,n):Object.assign({tela:ant.tela,menu:ant.menu,secao:ant.secao,frame:ant.frame},ant.ir?{ir:ant.ir}:{},n));
+      const lista=typeof TROCA[id]==='function'?TROCA[id](ant):TROCA[id];
+      const novos=lista.map((n,k,a)=>k===a.length-1?Object.assign({},ant,n):Object.assign({tela:ant.tela,menu:ant.menu,secao:ant.secao},ant.ir?{ir:ant.ir}:{},n));
       c.passos.splice(i,1,...novos)});
     c.passos.forEach(p=>{const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
   return true}
