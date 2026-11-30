@@ -65,8 +65,22 @@ const RTMOT={css:'#rt_box select.rtmot:not(:has(> option[value="conferir"]:check
 const PV="((S.db.propostas||[]).find(function(p){return p.linha==='posvenda'&&/Revis[aã]o do [aá]udio da sala/i.test(p.nome||'')})||{})";
 const IRPV="'#/editor/'+"+PV+".id";
 const NAPV="(function(){var p="+PV+";if(p.id&&S.np&&S.np.passo&&S.np.passo[p.id]!=='pv')NP.go(p.id,'pv')})()";
+/* ───── Visão CEO: “Feche a gaveta (×) e clique no cartão…” — dois gestos; com a gaveta aberta o cartão fica atrás dela ───── */
+const GAV="!document.getElementById('v155-ov')";
+const fechaGaveta=ant=>[
+  {id:ant.id+'a',faca:'Feche a gaveta: clique no “✕” redondo, no canto de cima dela (ou aperte Esc).',digite:[],alvo:{css:'#v155-ov button.v155-x',texto:'',frame:null},
+   porque:'A gaveta mostra os registros por trás do número; fechada, você volta ao resumo.',pronto:'('+GAV+'||'+ant.pronto+')'},
+  {id:ant.id,faca:ant.faca.replace(/^Feche a gaveta( \(×\))? e, /,'').replace(/^./,function(c){return c.toUpperCase()})}];
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* o cartão “Caixa daqui a 30 dias” hoje abre a gaveta (v155); quem leva ao Fluxo de caixa é o botão azul dela */
+ c8p06:ant=>[
+  {id:'c8p06a',faca:'No Início, bloco “Financeiro”, clique no cartão “Caixa daqui a 30 dias”.',digite:[],alvo:ant.alvo,
+   porque:'Abre a gaveta do número: os registros que formam o caixa previsto.',
+   pronto:"((function(){var o=document.getElementById('v155-ov');return !!o&&/Caixa daqui a 30 dias/.test(o.textContent||'')})()||"+ant.pronto+')'},
+  {id:'c8p06',faca:'Na gaveta, clique no botão azul “Abrir na tela, já filtrado” (Financeiro › Fluxo de caixa).',digite:[],
+   alvo:{css:'#v155-ov button.v155-go',texto:'',frame:null}}],
+ c8p03:fechaGaveta,c8p04:fechaGaveta,c8p05:fechaGaveta,
  /* Novo atendimento: “Marcos — marcado” era uma caixinha de marcar listada como campo de digitar */
  c6p19:ant=>[
   {id:'c6p19a',faca:'No formulário “Novo atendimento”, marque a caixinha do técnico “Marcos”.',digite:[],
@@ -269,6 +283,8 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ c8p07:{semGuarda:true},
+ c8p08:{ver:true,faca:'Volte ao Início e, em “Comercial”, veja a barra “TAAG · São Paulo”: meta, realizado no ano, % e o que falta. Depois clique em “Vi ✓”.'},
  c6p13:{ver:true,ir:IRPV,prepara:NAPV,faca:'No ambiente “Sala de estar”, veja o quadro de diárias: o que for digitado ali é o que vale. Depois clique em “Vi ✓”.'},
  c6p14:{ir:IRPV,prepara:NAPV,semGuarda:true},
  c6p15:{ir:IRPV},
