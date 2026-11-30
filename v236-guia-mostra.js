@@ -52,10 +52,10 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
     porque:'É o PDF que vai para o cliente: capa, opções, valores, cronograma, pagamento e garantias — só nome genérico, sem custos.',
     pronto:"!!window.NPARQ&&NPARQ.feito('cliente',"+CEX+".id)"},
    {id:'c1n19',secao:'Comercial',tela:'#/editor',menu:'Comercial › Proposta › Arquivos gerados › Conferência',digite:[],
-    faca:'Na “Conferência”, clique na linha âmbar “Nome na NF: falta” — o sistema leva você ao passo e ao campo que resolve.',
-    alvo:{css:'.np .v254 .ck.n',texto:'Nome na NF',frame:null},prepara:NA('arq'),
-    porque:'Cada linha da Conferência é lida da proposta na Base; âmbar = falta. O “x de y ok” conta exatamente as linhas mostradas. O nome da NF fica no passo Pagamento e NF.',
-    pronto:"(()=>{const u=window.NPARQ&&NPARQ.ultimoIr();return !!u&&u.pid==="+CEX+".id&&u.passo==='pag'})()"});
+    faca:'Na “Conferência”, clique numa linha âmbar (com “!”) — o sistema leva você ao passo e ao campo que resolve.',
+    alvo:{css:'.np .v254 .ck.n',texto:'',frame:null},prepara:NA('arq'),
+    porque:'Cada linha da Conferência é lida da proposta na Base; âmbar = falta. O “x de y ok” conta exatamente as linhas mostradas. Aqui a proposta ainda não tem plantas nem plano de pagamento: essas linhas ficam âmbar até serem feitas.',
+    pronto:"(()=>{const u=window.NPARQ&&NPARQ.ultimoIr();return !!u&&u.pid==="+CEX+".id})()"});
   c.passos.forEach(p=>{const x=P[p.id];if(x){Object.keys(x).forEach(k=>{p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}
     /* passos dentro da proposta: “Me mostre onde” abre a proposta do CEX (a Opção B, nos passos dela) */
     if(p.tela==='#/editor'&&!p.ir)p.ir=/^c1n1[34]$/.test(p.id)?"'#/editor/'+"+CEXB+".id":IR});
