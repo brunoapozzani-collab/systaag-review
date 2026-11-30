@@ -61,8 +61,29 @@ const DAQUI=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{e
 const SAIDA2=(()=>{const o={campo:'Qual saída'};Object.defineProperty(o,'valor',{enumerable:true,get(){try{const s=document.getElementById('rt_sa');const x=s&&[...s.options].find(o=>/·\s*2 un\.\s*$/.test(o.text));if(x)return x.text.replace(/\s+/g,' ').trim()}catch(e){}return 'a que termina em “· 2 un.”'}});return o})();
 const NCONF="[...document.querySelectorAll('#rt_box select.rtmot')].filter(function(x){return x.value==='conferir'}).length";
 const RTMOT={css:'#rt_box select.rtmot:not(:has(> option[value="conferir"]:checked))',texto:'',frame:null};
+/* ───── Pós-venda: a proposta de serviço abre no passo “Cadastro” da tela nova de proposta ───── */
+const PV="((S.db.propostas||[]).find(function(p){return p.linha==='posvenda'&&/Revis[aã]o do [aá]udio da sala/i.test(p.nome||'')})||{})";
+const IRPV="'#/editor/'+"+PV+".id";
+const NAPV="(function(){var p="+PV+";if(p.id&&S.np&&S.np.passo&&S.np.passo[p.id]!=='pv')NP.go(p.id,'pv')})()";
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ /* Novo atendimento: “Marcos — marcado” era uma caixinha de marcar listada como campo de digitar */
+ c6p19:ant=>[
+  {id:'c6p19a',faca:'No formulário “Novo atendimento”, marque a caixinha do técnico “Marcos”.',digite:[],
+   alvo:{css:'form[id^="copf"] label.d-flex:has(> input[type="checkbox"])',texto:'Marcos',exato:true,frame:null},porque:'O atendimento entra na agenda do técnico marcado.',
+   pronto:"[].slice.call(document.querySelectorAll('form[id^=\"copf\"] label')).some(function(l){var i=l.querySelector('input[type=checkbox]');return !!i&&i.checked&&l.textContent.trim()==='Marcos'})||"+ant.pronto},
+  {id:'c6p19',faca:'Escolha a “Cobrança”, descreva os “Serviços a serem executados” e clique em “Criar atendimento”, no fim do formulário.',
+   digite:[{campo:'Cobrança',valor:'Cobrável'},{campo:'Serviços a serem executados',valor:'Revisar o áudio da sala e trocar o amplificador'}]}],
+ /* Pós-venda › proposta de serviço: “No passo Atendimento, em Novo ambiente, digite e clique em Criar” — a proposta abre no passo
+    Cadastro; eram três gestos e o contorno não mostrava o primeiro */
+ c6p12:ant=>[
+  {id:'c6p12a',ir:IRPV,faca:'Na proposta que abriu, clique no passo “2 Atendimento” (na fileira de passos, no alto).',digite:[],
+   alvo:{css:'#main button.step[onclick*="\'pv\'"]',texto:'Atendimento',frame:null},porque:'Na linha Pós-venda o passo “Atendimento” é onde entram as visitas, as peças e as diárias.',
+   pronto:'((function(){var p='+PV+";return !!p.id&&!!S.np&&!!S.np.passo&&S.np.passo[p.id]==='pv'&&/^#\\/editor\\//.test(location.hash)})()||"+ant.pronto+')'},
+  {id:'c6p12b',ir:IRPV,prepara:NAPV,faca:'Em “Novo ambiente”, na caixa “ex.: Sala de estar”, digite Sala de estar.',
+   digite:[{campo:'Novo ambiente',valor:'Sala de estar'}],alvo:{css:'#np-nb',texto:'',frame:null},semGuarda:true,porque:ant.porque,
+   pronto:'('+DOMV('#np-nb',"e.value.trim()==='Sala de estar'")+'||'+ant.pronto+')'},
+  {id:'c6p12',ir:IRPV,prepara:NAPV,faca:'Clique em “Criar”, ao lado da caixa.',digite:[],alvo:{css:'#main button[onclick*="A.addBloco("]',texto:'Criar',frame:null}}],
  /* Saídas › Retornar: três listas sem rótulo próprio + o botão num passo só (o contorno ia direto no “Confirmar”) */
  c4p19:ant=>[
   {id:'c4p19a',faca:'Na janela “Retornar uma saída”, em “Qual saída”, escolha a saída de 2 unidades (a opção que termina em “· 2 un.”).',
@@ -248,6 +269,9 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ c6p13:{ver:true,ir:IRPV,prepara:NAPV,faca:'No ambiente “Sala de estar”, veja o quadro de diárias: o que for digitado ali é o que vale. Depois clique em “Vi ✓”.'},
+ c6p14:{ir:IRPV,prepara:NAPV,semGuarda:true},
+ c6p15:{ir:IRPV},
  /* Checklist de campo: “Status” é o título da coluna (o guia conferia a lista de outra linha) */
  c4p11:{semGuarda:true,digite:[{campo:'Status da linha “Vistoria Inicial”',valor:'Finalizado'}]},
  c4p12:{semGuarda:true,digite:[{campo:'Status da linha “Cabeamento”',valor:'Finalizado'}]},
