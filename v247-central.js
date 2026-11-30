@@ -406,14 +406,39 @@ COP.v247.dash={set(c,v){const u=dashUi();u[c]=v||'';if(c==='mes'||c==='ano'||c==
 try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.posdash='pos';if(typeof OWNER==='object')OWNER.posdash='pos';
   if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.posdash=['propostas','at_atendimentos','at_fsr','at_relatorios'];TELAS_ATUAL.add('posdash');
   const pos=NAV.find(s=>s.id==='pos');if(pos&&!pos.items.some(([k])=>k==='posdash'))pos.items.push(['posdash','Dashboard de Atendimento']);
-  /* no menu: cada item da Central com um lugar visível */
-  const poeNoMenu=()=>{try{if(S.__dept!=='pos')return;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v251]'))return;const k=T_(()=>route().k,'');
-    const depois=(href,html)=>{const a=sn.querySelector('a[href="'+href+'"]');if(a)a.insertAdjacentHTML('afterend',html)};
-    const planos=k==='pospropostas'&&T_(()=>COP.ui.pospropostas.tipo==='SERVICE_PLAN',false);
-    depois('#/posfield',`<a data-v251 href="#/posdash" class="${k==='posdash'?'on':''}">Dashboard de Atendimento</a>`);
-    depois('#/pospropostas',`<a data-v251 href="#/pospropostas" class="${planos?'on':''}" onclick="COP.v247.irPlanos();return false">Planos de serviço</a><a data-v251 href="#/posatend" class="${k==='posatend'?'on':''}">Agendamento</a>`);
-    const orig=sn.querySelector('a[href="#/pospropostas"]:not([data-v251])');
-    if(orig){if(planos)orig.classList.remove('on');orig.addEventListener('click',()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})})}}catch(e){}};
+  /* v252 (Bruno, 30/11/2026): o menu do Pós-venda segue a ORDEM DO TRABALHO, com os nomes que a equipe já usa na Central.
+     O pedido tem duas portas (garantia começa num chamado; serviço pago começa numa proposta). O que não é do dia a dia fica
+     no grupo "Mais", fechado. As permissões e os contadores vêm do menu que o sistema já montou — aqui só muda a ordem. */
+  const PASSOS=[
+    {n:'1',t:'O pedido do cliente',itens:[['chamados','Chamados','garantia'],['pospropostas','Propostas AT','serviço pago'],['PLANOS','Planos de serviço','']]},
+    {n:'2',itens:[['posatend','Agendamento','']]},
+    {n:'3',itens:[['posfield','Field Service','']]},
+    {n:'4',itens:[['posrelos','Relatórios','']]},
+    {n:'5',t:'Os números',itens:[['posdash','Dashboard de Atendimento',''],['posgerencial','Relatórios gerenciais','']]}];
+  const MAIS=['posandamento','poscrono','posobras','posresultado','posusuarios','poscarteira','posconfat','poscentral'];
+  const NOVO_NOME={pospropostas:'Propostas AT',posrelos:'Relatórios'};Object.keys(NOVO_NOME).forEach(k=>{LABEL[k]=NOVO_NOME[k]});
+  const poeNoMenu=()=>{try{if(S.__dept!=='pos')return;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v252]'))return;const k=T_(()=>route().k,'');
+    const tem={};[...sn.querySelectorAll('a[href^="#/"]')].forEach(a=>{const key=a.getAttribute('href').slice(2);if(!tem[key])tem[key]={txt:(a.childNodes[0]&&a.childNodes[0].textContent||a.textContent).trim(),cnt:(a.querySelector('.cnt')||{}).outerHTML||''}});
+    if(!tem.posvisao&&!tem.pospropostas&&!tem.posfield)return;   /* menu ainda não montado */
+    if(tem.pospropostas){tem.posatend=tem.posatend||{txt:'Agendamento',cnt:''};tem.PLANOS={txt:'Planos de serviço',cnt:''}}
+    if(tem.posfield||tem.posgerencial)tem.posdash=tem.posdash||{txt:'Dashboard de Atendimento',cnt:''};
+    const planos=k==='pospropostas'&&T_(()=>COP.ui.pospropostas.tipo==='SERVICE_PLAN',false);const usados=new Set(['posvisao']);
+    const num=n=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;background:rgba(127,127,127,.18);margin-right:8px;flex:none">${n}</span>`;
+    const dica=d=>d?`<span class="sub" style="font-size:11px;margin-left:6px;font-weight:400;white-space:nowrap">${d}</span>`:'';
+    const link=(key,nome,d,pre)=>{usados.add(key);if(!tem[key])return '';const on=key==='PLANOS'?planos:(key===k&&!(key==='pospropostas'&&planos));
+      const href=key==='PLANOS'?'#/pospropostas':'#/'+key;const oc=key==='PLANOS'?' onclick="COP.v247.irPlanos();return false"':key==='pospropostas'?' onclick="COP.v247.irPropostas()"':'';
+      return `<a data-v252 href="${href}"${oc} class="${on?'on':''}" style="display:flex;align-items:center;padding-left:${pre?'10px':'36px'}"><span style="display:flex;align-items:center;white-space:nowrap">${pre||''}${nome}${dica(d)}</span>${tem[key].cnt}</a>`};
+    let h=`<h6>Pós-venda</h6>`+(tem.posvisao?`<a data-v252 href="#/posvisao" class="${k==='posvisao'?'on':''}">Visão geral</a>`:'')+
+      `<div class="sub" style="font-size:10px;letter-spacing:.06em;padding:10px 10px 2px;font-weight:700">O TRABALHO, PASSO A PASSO</div>`;
+    PASSOS.forEach(ps=>{const vis=ps.itens.filter(([key])=>tem[key]);ps.itens.forEach(([key])=>usados.add(key));if(!vis.length)return;
+      if(ps.t)h+=`<div style="display:flex;align-items:center;padding:8px 10px 2px;font-size:13px;font-weight:600">${num(ps.n)}${ps.t}</div>`+vis.map(([key,nome,d])=>link(key,nome,d,'')).join('');
+      else h+=vis.map(([key,nome,d])=>link(key,nome,d,num(ps.n))).join('')});
+    const resto=MAIS.filter(key=>tem[key]).concat(Object.keys(tem).filter(key=>!usados.has(key)&&!MAIS.includes(key)));
+    if(resto.length){const guia=T_(()=>!!(window.V148&&V148.ligado())||!!(window.GUIA&&GUIA.estado().on),false);const aberto=T_(()=>COP.ui.posnav&&COP.ui.posnav.Mais===true,false)||resto.includes(k)||guia;
+      h+=`<div class="sub" style="font-size:10px;letter-spacing:.06em;padding:12px 10px 2px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()"><span>MAIS</span><i class="bi bi-chevron-${aberto?'down':'right'}" style="font-size:10px"></i></div>`+
+        (aberto?resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}">${E(tem[key].txt)}${tem[key].cnt}</a>`).join(''):'')}
+    sn.innerHTML=h}catch(e){console.error('v252 menu',e)}};
+  COP.v247.irPropostas=()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})};
   COP.v247.irPlanos=()=>{T_(()=>{COP.ui.pospropostas=COP.ui.pospropostas||{};COP.ui.pospropostas.tipo='SERVICE_PLAN'});if(location.hash==='#/pospropostas')render();else location.hash='#/pospropostas'};
   const _rn3=window.renderNav;window.renderNav=function(){const r=_rn3.apply(this,arguments);poeNoMenu();return r};COP.v247._menu=poeNoMenu}catch(e){console.error('v251',e)}
 
