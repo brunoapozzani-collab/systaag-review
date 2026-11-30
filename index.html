@@ -12581,7 +12581,7 @@ if (typeof SCREEN_DEPS === 'object') Object.assign(SCREEN_DEPS, { apontamento: [
 /* da área de Obras: botão na ficha da obra */
 const _obras = SCREENS.obras; SCREENS.obras = function (arg) { let h = _obras.apply(this, arguments); if (typeof h !== 'string' || !arg || !get('obras', arg)) return h; return `<div class="mb-2 d-flex justify-content-end"><a class="btn-soft" href="#/apontamento/${arg}"><i class="bi bi-clock-history me-1"></i>Apontar diárias e despesas desta obra</a></div>` + h; };
 /* resultado por obra: viagem por tipo entra em "Frete, taxas e extras" e aparece separada */
-const viagemDaObra = oid => { const by = {}; TRAVEL.forEach(t => by[t.k] = 0); let total = 0; for (const l of S.db.fin.lancamentos) if (l.obra_id === oid && TRAVEL_CDC[l.cdc] && l.tipo === 'saida') { by[TRAVEL_CDC[l.cdc].k] += +l.valor; total += +l.valor; } return { by, total }; };
+const viagemDaObra = oid => { const by = {}; TRAVEL.forEach(t => by[t.k] = 0); let total = 0; for (const l of S.db.fin.lancamentos) if (l.obra_id === oid && (TRAVEL_CDC[l.cdc] || l.viagem) && l.tipo === 'saida') { /* v248: a despesa de viagem leva o código do plano (201.4…) e o tipo no campo "viagem" */ const tk = l.viagem || TRAVEL_CDC[l.cdc].k; if (by[tk] === undefined) by[tk] = 0; by[tk] += +l.valor; total += +l.valor; } return { by, total }; };
 const _fnObra = FN.obra; FN.obra = function (o) {
   const r = _fnObra.apply(this, arguments); if (!r) return r;
   const v = viagemDaObra(o.id); r.viagem = v;
@@ -12849,7 +12849,7 @@ FS.obraRow = function (o) {
   const recebido = r2(sum(T.filter(l => l.tipo === 'receber' && l.pago_em), l => +l.valor));
   const comprometido = r2(sum(T.filter(l => l.tipo === 'pagar' && !l.pago_em), l => +l.valor));
   const viagem = r && r.viagem ? r.viagem.total : 0;
-  const planilha = r2(sum(planilhaDaObra(o.id).filter(l => !TRAVEL_CDC[l.cdc]), l => +l.valor)); // saídas da planilha ligadas à obra fora da viagem (que FN.obra já soma)
+  const planilha = r2(sum(planilhaDaObra(o.id).filter(l => !(TRAVEL_CDC[l.cdc] || l.viagem)), l => +l.valor)); // saídas da planilha ligadas à obra fora da viagem (que FN.obra já soma)
   const contratado = r ? r2(r.v) : 0, custoPrev = r ? r2(r.custoV) : 0, custoReal = r ? r2(r.custoR + planilha) : planilha;
   const receitaR = r ? r2(r.receitaR) : 0;
   return { o, r, status: STATUS(o), unidade: unidadeDaObra(o), contratado, faturado, recebido, custoPrev, custoReal, comprometido, lucroPrev: r2(contratado - custoPrev), lucroReal: r2(receitaR - custoReal), margem: contratado ? (contratado - custoPrev) / contratado : 0, viagem, planilha };
@@ -13054,7 +13054,7 @@ FS.dre = function (m, uni) {
     if (!uni || uni === 'Corporativo') { L.fixas = FN.fixosMes(); const d = FN.dreAtual(); L.financeiro = d.dep + Math.abs(d.finres); }
   } else {
     const P = C.expandAll(FST).filter(p => p.data >= a && p.data <= b && p.tipo !== 'transferencia' && p.placement !== C.PARA_REVISAO && (!uni || (p.l.unidade || '') === uni));
-    for (const p of P) { const sv = p.tipo === 'entrada' ? p.valor : -p.valor; const k = p.dre; if (k === 'receita_bruta') L.receita += sv; else if (k === 'deducoes') L.deducoes -= sv; else if (k === 'cmv') L.cmv -= sv; else if (k === 'custos_servicos') { if (TRAVEL_CDC[p.cdc]) L.viagens -= sv; else if (/terceir|frete/i.test(p.categoria || '')) L.terceiros -= sv; else L.tecnicos -= sv; } else if (k === 'comerciais') { if (/\bRT\b/i.test(p.categoria || '')) L.rt -= sv; else L.comissao -= sv; } else if (['pessoal', 'administrativas', 'gerais'].includes(k)) L.fixas -= sv; else if (k === 'resultado_financeiro' || k === 'ir_csll') L.financeiro -= sv; }
+    for (const p of P) { const sv = p.tipo === 'entrada' ? p.valor : -p.valor; const k = p.dre; if (k === 'receita_bruta') L.receita += sv; else if (k === 'deducoes') L.deducoes -= sv; else if (k === 'cmv') L.cmv -= sv; else if (k === 'custos_servicos') { if (TRAVEL_CDC[p.cdc] || (p.l && p.l.viagem)) L.viagens -= sv; else if (/terceir|frete/i.test(p.categoria || '')) L.terceiros -= sv; else L.tecnicos -= sv; } else if (k === 'comerciais') { if (/\bRT\b/i.test(p.categoria || '')) L.rt -= sv; else L.comissao -= sv; } else if (['pessoal', 'administrativas', 'gerais'].includes(k)) L.fixas -= sv; else if (k === 'resultado_financeiro' || k === 'ir_csll') L.financeiro -= sv; }
   }
   Object.keys(L).forEach(k => { if (typeof L[k] === 'number') L[k] = r2(L[k]); });
   const recLiq = r2(L.receita - L.deducoes), diretos = r2(L.tecnicos + L.viagens + L.terceiros), variaveis = r2(L.comissao + L.rt), mc = r2(recLiq - L.cmv - diretos - variaveis), ebitda = r2(mc - L.fixas), res = r2(ebitda - L.financeiro);
@@ -13434,7 +13434,7 @@ FS.dre = function (m, uni) {
     FN.obras().forEach(r => {
       const o = r.o, uo = unidadeDaObra(o);
       (r.porProposta || []).forEach(x => { if (uni && x.unidade !== uni) return; L.receita += x.receitaR; L.cmv += x.equipC * x.av; L.comissao += x.com * x.av; L.rt += x.rt * x.av; L.terceiros += x.frete * x.av; L.tecnicos += x.moR; });
-      S.db.fin.lancamentos.forEach(l => { if (l.obra_id === o.id && l.tipo === 'saida' && TRAVEL_CDC[l.cdc] && (!uni || (l.unidade || uo) === uni)) L.viagens += +l.valor; });
+      S.db.fin.lancamentos.forEach(l => { if (l.obra_id === o.id && l.tipo === 'saida' && (TRAVEL_CDC[l.cdc] || l.viagem) && (!uni || (l.unidade || uo) === uni)) L.viagens += +l.valor; });
       if (!uni || uo === uni) L.terceiros += r.extrasR - (r.viagem ? r.viagem.total : 0);
     });
     FN.focal().filter(x => !x.obra).forEach(({ p, pl }) => { if (uni && unidadeDaProposta(p) !== uni) return; L.receita += pl.tot; L.cmv += pl.equipC; L.comissao += pl.com; L.rt += pl.rt; L.terceiros += pl.frete; });
@@ -13442,7 +13442,7 @@ FS.dre = function (m, uni) {
     if (!uni || uni === 'Corporativo') { L.fixas = FN.fixosMes(); const d = FN.dreAtual(); L.financeiro = d.dep + Math.abs(d.finres); }
   } else {
     const P = C.expandAll(FST).filter(p => p.data >= a && p.data <= b && p.tipo !== 'transferencia' && p.placement !== C.PARA_REVISAO && (!uni || (p.l.unidade || '') === uni));
-    for (const p of P) { const sv = p.tipo === 'entrada' ? p.valor : -p.valor; const k = p.dre; if (k === 'receita_bruta') L.receita += sv; else if (k === 'deducoes') L.deducoes -= sv; else if (k === 'cmv') L.cmv -= sv; else if (k === 'custos_servicos') { if (TRAVEL_CDC[p.cdc]) L.viagens -= sv; else if (/terceir|frete/i.test(p.categoria || '')) L.terceiros -= sv; else L.tecnicos -= sv; } else if (k === 'comerciais') { if (/\bRT\b/i.test(p.categoria || '')) L.rt -= sv; else L.comissao -= sv; } else if (['pessoal', 'administrativas', 'gerais'].includes(k)) L.fixas -= sv; else if (k === 'resultado_financeiro' || k === 'ir_csll') L.financeiro -= sv; }
+    for (const p of P) { const sv = p.tipo === 'entrada' ? p.valor : -p.valor; const k = p.dre; if (k === 'receita_bruta') L.receita += sv; else if (k === 'deducoes') L.deducoes -= sv; else if (k === 'cmv') L.cmv -= sv; else if (k === 'custos_servicos') { if (TRAVEL_CDC[p.cdc] || (p.l && p.l.viagem)) L.viagens -= sv; else if (/terceir|frete/i.test(p.categoria || '')) L.terceiros -= sv; else L.tecnicos -= sv; } else if (k === 'comerciais') { if (/\bRT\b/i.test(p.categoria || '')) L.rt -= sv; else L.comissao -= sv; } else if (['pessoal', 'administrativas', 'gerais'].includes(k)) L.fixas -= sv; else if (k === 'resultado_financeiro' || k === 'ir_csll') L.financeiro -= sv; }
   }
   Object.keys(L).forEach(k => { if (typeof L[k] === 'number') L[k] = r2(L[k]); });
   const recLiq = r2(L.receita - L.deducoes), diretos = r2(L.tecnicos + L.viagens + L.terceiros), variaveis = r2(L.comissao + L.rt), mc = r2(recLiq - L.cmv - diretos - variaveis), ebitda = r2(mc - L.fixas), res = r2(ebitda - L.financeiro);
@@ -13681,7 +13681,7 @@ const titulosAbertosDaObra = oid => S.db.lancamentos.filter(l => l.tipo === 'pag
 FX2.buckets = function (o, r) {
   const T = titulosAbertosDaObra(o.id); const sum = (arr, f) => arr.reduce((a, x) => a + (f ? f(x) : x), 0); const compr = f => r2(sum(T.filter(f), l => +l.valor));
   const cEquip = compr(l => l.origem === 'pedido' || /Fornecedor/i.test(l.categoria || '')), cCom = compr(l => /Comiss|RT/i.test(l.categoria || '')), cTrav = compr(l => TRAVEL.some(t => new RegExp(t.lb.split(' ')[0], 'i').test(l.categoria || ''))), cOut = r2(sum(T, l => +l.valor) - cEquip - cCom - cTrav);
-  const v = r.viagem || { total: 0, by: {} }; const planilha = r2(sum(S.db.fin.lancamentos.filter(l => l.obra_id === o.id && l.tipo === 'saida' && !TRAVEL_CDC[l.cdc]), l => +l.valor));
+  const v = r.viagem || { total: 0, by: {} }; const planilha = r2(sum(S.db.fin.lancamentos.filter(l => l.obra_id === o.id && l.tipo === 'saida' && !(TRAVEL_CDC[l.cdc] || l.viagem)), l => +l.valor));
   const B = [['Equipamentos (CMV)', r.equipC, r.equipR, cEquip], ['Mão de obra (técnicos)', r.moC, r.moR, 0], ['Viagem e obra (204.x)', 0, v.total, cTrav], ['Impostos', r.imp, r.imp * r.av, 0], ['Comissões e RT', r.com + r.rt, r.comR, cCom], ['Frete, extras e planilha', r.frete, r2(r.extrasR - v.total) + planilha, cOut]].map(([lb, orc, real, com]) => ({ lb, orc: r2(orc), real: r2(real), com: r2(com), ac: Math.max(0, r2(orc - real - com)), prev: r2(Math.max(orc, real + com)) }));
   const t = k => r2(sum(B, b => b[k]));
   return { B, orc: t('orc'), real: t('real'), com: t('com'), ac: t('ac'), prev: t('prev'), planilha };

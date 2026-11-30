@@ -33,6 +33,19 @@ const css=`
   body.v248fin main #lx_tbl{min-width:1040px}
   body.v248fin main .tblwrap:has(#lx_tbl),body.v248fin main div:has(> #lx_tbl){overflow-x:auto}
   body.v248fin main .card{max-width:100%}
+  /* A pagar e receber: cada conta vira um cartão — data e valor em cima, quem e o botão embaixo; unidade, obra e conta ficam no detalhe (toque na linha) */
+  body.v248fin .v907root .tblwrap table thead{display:none}
+  body.v248fin .v907root .tblwrap table,body.v248fin .v907root .tblwrap table tbody{display:block;width:100%}
+  body.v248fin .v907root .tblwrap table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;padding:11px 12px;border-bottom:1px solid rgba(127,127,127,.18);align-items:center}
+  body.v248fin .v907root .tblwrap table tbody td{display:block;padding:0!important;border:0!important;min-width:0}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(1){grid-column:1;grid-row:1;font-size:12.5px;opacity:.8}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(7){grid-column:2;grid-row:1}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(2){grid-column:1;grid-row:2;font-weight:600}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(8){grid-column:2;grid-row:2 / span 2;align-self:center}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(3){grid-column:1;grid-row:3}
+  body.v248fin .v907root .tblwrap table tbody td:nth-child(4),body.v248fin .v907root .tblwrap table tbody td:nth-child(5),body.v248fin .v907root .tblwrap table tbody td:nth-child(6){display:none}
+  body.v248fin .v907root .tblwrap table tbody td div{max-width:100%!important}
+  body.v248fin .v907root .tblwrap table tbody td button{padding:8px 14px!important;font-size:13.5px!important}
   body.v248fin main h4,body.v248fin main h5{overflow-wrap:anywhere}
 }
 @media (min-width:901px){ body.v248fin .v248fechar{display:none} }`;
