@@ -981,7 +981,7 @@ window.LZ=window.LZ||{apagar:function(id){if(confirm('Apagar este local?'))try{r
 /* v114 · in "Começar do zero" the CRM pane must open empty too. CRM_SEED is assigned by a <script>
    that runs before the end-of-body layer, so the wipe is armed here with a property setter and keyed
    off a plain localStorage flag (the store itself is LZString-compressed and not readable this early). */
-(function(){try{if(localStorage.getItem('systaag_zero')!=='1')return;var _v,K=['parceiros','contatos','interacoes','tarefas','justificativas','log','snapshots','negociacoes'];
+(function(){try{/* v247: fora do treino a marca de zero não vale — é retirada e nada é limpo */if(!window.__TREINO){try{if(localStorage.getItem('systaag_zero')==='1'){localStorage.removeItem('systaag_zero');window.__v247eraZero=true}}catch(e){}return}if(localStorage.getItem('systaag_zero')!=='1')return;var _v,K=['parceiros','contatos','interacoes','tarefas','justificativas','log','snapshots','negociacoes'];
  var wipe=function(o){if(o&&typeof o==='object')K.forEach(function(k){if(Array.isArray(o[k]))o[k]=[]});return o};
  ['CRM_SEED','CRM_RAW'].forEach(function(name){var box={v:undefined};
   Object.defineProperty(window,name,{configurable:true,get:function(){return box.v},set:function(x){box.v=wipe(x)}})})}catch(e){}})();
@@ -28629,8 +28629,14 @@ function aplicarZero(db){
 window.aplicarZero=aplicarZero;
 /* in zero mode the wipe is re-applied at every load, AFTER every migration of the page has run —
    otherwise the assembly layers quietly put their demo rows back and the system is no longer "do zero". */
-try{if(S.db.af113_zero){window.aplicarZero(S.db);try{save()}catch(e){}}}catch(e){}
+/* v247 (Bruno, 27/11 e 30/11/2026): FORA DO MODO TREINO O SISTEMA NUNCA FICA “DO ZERO”. Um aparelho cuja cópia local trazia a
+   marca de zero (um “Começar do zero” antigo) reaplicava a limpeza a cada abertura e mostrava a faixa “Sistema do zero”
+   com a empresa zerada (o Bruno viu isso no telefone). Agora, na base real, a marca é retirada e nada é apagado — a base
+   compartilhada volta inteira na leitura da nuvem; a limpeza só é reaplicada dentro do treino. */
+try{if(S.db.af113_zero){if(window.__TREINO){window.aplicarZero(S.db);try{save()}catch(e){}}else{delete S.db.af113_zero;window.__v247eraZero=true;try{localStorage.removeItem('systaag_zero')}catch(e){}try{save()}catch(e){}}}}catch(e){}
 MG.zerar=function(confirmado){
+  /* v247: zerar só existe dentro do Modo treino */
+  if(!window.__TREINO){try{toast('“Começar do zero” só existe no Modo treino (Aprender fazendo). A base real nunca é zerada.',true)}catch(e){}return}
   if(!confirmado){
     var d=document.createElement('div');d.id='mg-ask';d.className='card p-3 mg-ask';
     d.innerHTML='<b>Começar do zero?</b><div class="sub" style="font-size:12px">Apaga clientes, obras, propostas, unidades, pedidos, lançamentos, parceiros, fornecedores e pessoas. <b>Mantém</b> o catálogo (produtos, categorias, marcas), as listas fixas, o inventário SP/RJ com suas áreas, o seu usuário e a meta anual.<br>Os dados de demonstração voltam com <b>Resetar dados</b>.</div>'+
@@ -28640,7 +28646,7 @@ MG.zerar=function(confirmado){
   try{save()}catch(e){}
   location.reload()};
 /* the button, next to "Resetar dados" on Início and on Base › Mapa de entidades */
-function botaoZero(){return '<button class="btn-soft" onclick="MG.zerar()" title="Esvazia o sistema para seguir o Manual operacional desde o primeiro passo"><i class="bi bi-eraser me-1"></i>Começar do zero</button>'}
+function botaoZero(){/* v247: o botão só existe no treino */if(!window.__TREINO)return '';return '<button class="btn-soft" onclick="MG.zerar()" title="Esvazia o sistema para seguir o Manual operacional desde o primeiro passo"><i class="bi bi-eraser me-1"></i>Começar do zero</button>'}
 ['dbmapa','home'].forEach(function(k){var f=SCREENS[k];if(typeof f!=='function')return;SCREENS[k]=function(){var h=f.apply(this,arguments);if(typeof h!=='string')return h;
   if(h.indexOf('Resetar dados')>=0)return h.replace(/(<button class="btn-soft" onclick="reset\(\);render\(\)")/,botaoZero()+'$1');
   var i=h.indexOf('</h1>');if(i<0)return botaoZero()+h;var j=h.indexOf('</div>',i);return h.slice(0,j)+botaoZero()+h.slice(j)}});
@@ -28931,7 +28937,7 @@ if(typeof W.aplicarZero==='function'&&!W.aplicarZero.__af114){
    unwrapped function, so a page opened in zero mode still carries the demo geography and the full CRM.
    This one-time pass is what cleans it — and it must happen even if the wrapper could not be installed,
    which is exactly the failure that made the first v114 build report "107 locais ativos". */
-try{if(typeof S!=='undefined'&&S&&S.db&&S.db.af113_zero){  /* bare S — window.S is undefined (const) */
+try{if(typeof S!=='undefined'&&S&&S.db&&S.db.af113_zero&&window.__TREINO){  /* v247: só no treino · bare S — window.S is undefined (const) */
   /* 12/11/2026: no carregamento esvazia-se só a SEMENTE do CRM (CRM_SEED/CRM_RAW, refeita a cada carga). As tabelas do CRM
      (CRM_T: contatos, interações, ações…) já foram zeradas uma vez pelo aplicarZero; zerá-las de novo a cada carga apagava
      tudo o que a pessoa fez no CRM (no Modo treino: o contato Helena Prado sumia ao pular de capítulo ou recarregar). */
