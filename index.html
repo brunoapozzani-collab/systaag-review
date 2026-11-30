@@ -8896,7 +8896,8 @@ const ui=k=>C.ui[k]=C.ui[k]||{};
 const who=()=>P.role?P.role.name():'bruno.pozzani';
 const tecOpts=()=>[...new Set([...(S.db.at_usuarios||[]).filter(u=>u.active&&(u.role==='LIDER'||u.role==='TECNICO')).map(u=>u.name),...C.tecnicos().map(p=>p.nome),...C.pessoasAtivas().filter(p=>p.at).map(p=>p.nome),...TECH.filter(t=>(S.db.at_atendimentos||[]).some(c=>c.technicians.includes(t)))])].sort((a,b)=>a.localeCompare(b));
 /* custo/h de cada técnico: salário do RH ÷ 176 h; sem cadastro → R$ 20/h (emergencial ×2) */
-const tecRate=(name,emerg)=>{const f=(S.db.folha||[]).find(x=>C.norm(x.nome)===C.norm(name)||C.norm(x.nome).split(' ')[0]===C.norm(name).split(' ')[0]);const base=f&&f.salario?Math.round(f.salario*100/176):2000;return emerg?base*2:base};
+/* v247 (Bruno, 27/11/2026): custo técnico = regra da Central — R$ 20/h por técnico, R$ 40/h em emergência; não lê salário */
+const tecRate=(name,emerg)=>emerg?4000:2000;
 P.tecRate=tecRate;P.tecOpts=tecOpts;
 const veicOpts=()=>[...new Set([...(S.db.veiculos||[]).map(v=>v.nome||v.placa).filter(Boolean),...(S.db.at_atendimentos||[]).map(c=>c.vehicle).filter(Boolean)])];
 P.closeM=el=>{const d=el.closest('[data-pm]');if(d&&d.parentElement)d.parentElement.remove()};
@@ -30905,6 +30906,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v244-fornecedor-na-cotacao.js"></script>
 <script src="v245-obra-simples.js"></script>
 <script src="v246-guia-capitulos.js"></script>
+<script src="v247-central.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 </body></html>
