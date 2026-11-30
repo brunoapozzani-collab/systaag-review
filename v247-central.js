@@ -409,12 +409,10 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
   /* v252 (Bruno, 30/11/2026): o menu do Pós-venda segue a ORDEM DO TRABALHO, com os nomes que a equipe já usa na Central.
      O pedido tem duas portas (garantia começa num chamado; serviço pago começa numa proposta). O que não é do dia a dia fica
      no grupo "Mais", fechado. As permissões e os contadores vêm do menu que o sistema já montou — aqui só muda a ordem. */
-  const PASSOS=[
-    {n:'1',t:'O pedido do cliente',itens:[['chamados','Chamados','garantia'],['pospropostas','Propostas AT','serviço pago'],['PLANOS','Planos de serviço','']]},
-    {n:'2',itens:[['posatend','Agendamento','']]},
-    {n:'3',itens:[['posfield','Field Service','']]},
-    {n:'4',itens:[['posrelos','Relatórios','']]},
-    {n:'5',t:'Os números',itens:[['posdash','Dashboard de Atendimento',''],['posgerencial','Relatórios gerenciais','']]}];
+  /* v253 (Bruno, 30/11/2026): menu limpo, igual ao dos outros departamentos — lista simples, sem números nem legendas.
+     A ordem continua sendo a do trabalho: pedido → agendamento → campo → relatório. */
+  const GRUPOS=[['Operacional',[['chamados','Chamados','Pedido em garantia'],['pospropostas','Propostas AT','Serviço pago'],['PLANOS','Planos de serviço',''],['posatend','Agendamento',''],['posfield','Field Service',''],['posrelos','Relatórios','']]],
+    ['Gestão',[['posdash','Dashboard de Atendimento',''],['posgerencial','Relatórios gerenciais','']]]];
   const MAIS=['posandamento','poscrono','posobras','posresultado','posusuarios','poscarteira','posconfat','poscentral'];
   const NOVO_NOME={pospropostas:'Propostas AT',posrelos:'Relatórios'};Object.keys(NOVO_NOME).forEach(k=>{LABEL[k]=NOVO_NOME[k]});
   const poeNoMenu=()=>{try{if(S.__dept!=='pos')return;const sn=document.getElementById('subnav');if(!sn||sn.querySelector('[data-v252]'))return;const k=T_(()=>route().k,'');
@@ -423,19 +421,15 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
     if(tem.pospropostas){tem.posatend=tem.posatend||{txt:'Agendamento',cnt:''};tem.PLANOS={txt:'Planos de serviço',cnt:''}}
     if(tem.posfield||tem.posgerencial)tem.posdash=tem.posdash||{txt:'Dashboard de Atendimento',cnt:''};
     const planos=k==='pospropostas'&&T_(()=>COP.ui.pospropostas.tipo==='SERVICE_PLAN',false);const usados=new Set(['posvisao']);
-    const num=n=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;background:rgba(127,127,127,.18);margin-right:8px;flex:none">${n}</span>`;
-    const dica=d=>d?`<span class="sub" style="font-size:11px;margin-left:6px;font-weight:400;white-space:nowrap">${d}</span>`:'';
-    const link=(key,nome,d,pre)=>{usados.add(key);if(!tem[key])return '';const on=key==='PLANOS'?planos:(key===k&&!(key==='pospropostas'&&planos));
+    const link=(key,nome,d)=>{usados.add(key);if(!tem[key])return '';const on=key==='PLANOS'?planos:(key===k&&!(key==='pospropostas'&&planos));
       const href=key==='PLANOS'?'#/pospropostas':'#/'+key;const oc=key==='PLANOS'?' onclick="COP.v247.irPlanos();return false"':key==='pospropostas'?' onclick="COP.v247.irPropostas()"':'';
-      return `<a data-v252 href="${href}"${oc} class="${on?'on':''}" style="display:flex;align-items:center;padding-left:${pre?'10px':'36px'}"><span style="display:flex;align-items:center;white-space:nowrap">${pre||''}${nome}${dica(d)}</span>${tem[key].cnt}</a>`};
-    let h=`<h6>Pós-venda</h6>`+(tem.posvisao?`<a data-v252 href="#/posvisao" class="${k==='posvisao'?'on':''}">Visão geral</a>`:'')+
-      `<div class="sub" style="font-size:10px;letter-spacing:.06em;padding:10px 10px 2px;font-weight:700">O TRABALHO, PASSO A PASSO</div>`;
-    PASSOS.forEach(ps=>{const vis=ps.itens.filter(([key])=>tem[key]);ps.itens.forEach(([key])=>usados.add(key));if(!vis.length)return;
-      if(ps.t)h+=`<div style="display:flex;align-items:center;padding:8px 10px 2px;font-size:13px;font-weight:600">${num(ps.n)}${ps.t}</div>`+vis.map(([key,nome,d])=>link(key,nome,d,'')).join('');
-      else h+=vis.map(([key,nome,d])=>link(key,nome,d,num(ps.n))).join('')});
+      return `<a data-v252 href="${href}"${oc}${d?` title="${d}"`:''} class="${on?'on':''}">${nome}${tem[key].cnt}</a>`};
+    const h6=t=>`<h6 style="margin-top:14px">${t}</h6>`;
+    let h=`<h6>Pós-venda</h6>`+(tem.posvisao?`<a data-v252 href="#/posvisao" class="${k==='posvisao'?'on':''}">Visão geral</a>`:'');
+    GRUPOS.forEach(([g,itens])=>{const ls=itens.map(([key,nome,d])=>link(key,nome,d)).join('');if(ls)h+=h6(g)+ls});
     const resto=MAIS.filter(key=>tem[key]).concat(Object.keys(tem).filter(key=>!usados.has(key)&&!MAIS.includes(key)));
     if(resto.length){const guia=T_(()=>!!(window.V148&&V148.ligado())||!!(window.GUIA&&GUIA.estado().on),false);const aberto=T_(()=>COP.ui.posnav&&COP.ui.posnav.Mais===true,false)||resto.includes(k)||guia;
-      h+=`<div class="sub" style="font-size:10px;letter-spacing:.06em;padding:12px 10px 2px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()"><span>MAIS</span><i class="bi bi-chevron-${aberto?'down':'right'}" style="font-size:10px"></i></div>`+
+      h+=`<h6 style="margin-top:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}" style="font-size:10px"></i></h6>`+
         (aberto?resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}">${E(tem[key].txt)}${tem[key].cnt}</a>`).join(''):'')}
     sn.innerHTML=h}catch(e){console.error('v252 menu',e)}};
   COP.v247.irPropostas=()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})};
