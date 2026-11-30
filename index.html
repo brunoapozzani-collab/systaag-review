@@ -1866,8 +1866,8 @@ window.__PARC_TIPOS=function(){try{return Object.entries(IND_TIPOS)}catch(e){ret
 const FRENTES=[['taag','TAAG'],['acustica','Acústica'],['focal','Focal'],['posvenda','Pós-venda']];
 const CONS=['André','Renata','Edson','Isabela','Petrenko','Tito'];
 const ETAPAS_DEAL=[['desenvolver','Desenvolver proposta'],['desenvolvida','Proposta desenvolvida'],['aguardando','Aguardando apresentação'],['enviada','Proposta enviada'],['revisao','Revisão de proposta']];
-const APROV_LB={em_andamento:['Em andamento','info'],aguardando:['Aguardando aprovação','warn'],aprovada:['Aprovada','ok'],reprovada:['Reprovada','bad'],cancelada:['Cancelada',''],ajuste:['Ajuste solicitado','warn']};
-const aprovChip=p=>{const [l,c]=APROV_LB[p.aprov?.status||'em_andamento'];return `<span class="chip ${c}">${l}</span>`};
+const APROV_LB={em_andamento:['Em andamento','info'],em_analise:['Em análise','warn'],aguardando:['Aguardando aprovação','warn'],aprovada:['Aprovada','ok'],reprovada:['Reprovada','bad'],cancelada:['Cancelada',''],ajuste:['Ajuste solicitado','warn']};
+const aprovChip=p=>{const _st=p.aprov?.status||'em_andamento';const [l,c]=APROV_LB[_st]||[String(_st).replace(/_/g,' '),''];return `<span class="chip ${c}">${l}</span>`};
 const frenteLb=f=>(FRENTES.find(x=>x[0]===f)||[f,f])[1];
 const dias=d=>Math.round((new Date(today()+'T12:00:00')-new Date(String(d).slice(0,10)+'T12:00:00'))/864e5);const haDias=n=>n<=0?'hoje':n===1?'há 1 dia':`há ${n} dias`;
 const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data';
