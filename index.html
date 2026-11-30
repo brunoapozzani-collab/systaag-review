@@ -8947,7 +8947,8 @@ C.onMigrate.push(db=>{const td=C.today();
 
 /* ---------- rules (portal verbatim) ---------- */
 const MON=()=>S.db.at_monit||{savant:[],nb:[],ev:[],unifi:{hosts:[],offline:[]},links:{}};
-const props=()=>S.db.at_propostas||[],cards=()=>S.db.at_atendimentos||[],reps=()=>S.db.at_relatorios||[],users=()=>S.db.at_usuarios||[];
+/* v248: nas telas do dia a dia do Pós-venda vale a operação atual (o mesmo recorte da Central); o histórico da planilha fica a um clique */
+const props=()=>window.posEscopo?window.posEscopo.props(S.db.at_propostas||[]):(S.db.at_propostas||[]),cards=()=>window.posEscopo?window.posEscopo.cards(S.db.at_atendimentos||[]):(S.db.at_atendimentos||[]),reps=()=>S.db.at_relatorios||[],users=()=>S.db.at_usuarios||[];
 const propOf=id=>props().find(p=>p.id===id);
 const fsrOf=id=>(S.db.at_fsr||{})[id]||{status:'PENDENTE',checkin_at:null,checkout_at:null,report:'',pending_notes:'',updated_by:''};
 const ensureFsr=id=>{S.db.at_fsr=S.db.at_fsr||{};return S.db.at_fsr[id]=S.db.at_fsr[id]||{status:'PENDENTE',checkin_at:null,checkout_at:null,report:'',pending_notes:'',updated_by:''}};
@@ -8969,11 +8970,9 @@ P.obrasFinalizadas=obrasFinalizadas;
 
 /* ================= VISÃO GERAL ================= */
 SCREENS.posvisao=()=>{const m=MON(),SAV=m.savant,EV=m.ev,UN=m.unifi,LINKS=m.links;const off=SAV.filter(s=>s.status==='offline').length,fails=EV.filter(e=>e.type==='failure'),pr=priorities(),fin=obrasFinalizadas(),abertas=props().filter(p=>p.open_status==='EM ABERTO');const pctOn=SAV.length?Math.round((1-off/SAV.length)*100):0;
- return head('Visão geral do Pós-venda','Alertas críticos, clientes afetados, saúde dos sistemas e a carteira de assistência técnica em uma única tela.',btn('btn-apple',"COP.pos.go('posfila','posfila')",'Fila crítica','bi-exclamation-triangle'))
- +`<div class="row g-3 mb-3">${kpiL('Consoles UniFi offline',UN.hosts.filter(h=>h.status!=='connected').length,UN.hosts.length+' consoles','rd',"COP.pos.goMonit('unifi',{uniF:'offline'})")}${kpiL('Sistemas Savant',SAV.length,(SAV.length-off)+' online no snapshot','',"COP.pos.goMonit('savant',{savF:''})")}${kpiL('Savant offline',off,pctOn?(100-pctOn)+'% do portfólio':'—','rd',"COP.pos.goMonit('savant',{savF:'offline'})")}${kpiL('Falhas de energia',fails.length,new Set(fails.map(e=>e.client)).size+' clientes no recorte','',"COP.pos.goMonit('events',{enT:'failure',enC:''})")}${kpiL('Clientes 3 sistemas',Object.keys(LINKS).filter(k=>UN.hosts.some(h=>h.name===LINKS[k])).length,'Savant + nobreak + UniFi','gr',"COP.pos.goMonit('clients')")}${kpiL('Obras finalizadas',fin.length,'Chegam da Operação','gr',"location.hash='#/posobras'")}${kpiL('Propostas AT em aberto',abertas.length,props().length+' cadastradas','bl',"COP.pos.go('pospropostas','pospropostas',{status:'EM ABERTO'})")}${kpiL('Atendimentos pendentes',cards().filter(c=>fsrOf(c.id).status!=='CONCLUIDO').length,cards().length+' no total','bl',"COP.pos.go('posfield','posfield',{st:''})")}</div>`
- +(UN.offline.length?`<div class="card p-2 mb-3 d-flex align-items-center gap-2 flex-wrap"><span class="chip warn">Atenção</span><span>${UN.offline.length} dispositivos UniFi offline em ${new Set(UN.offline.map(d=>d.hostKey)).size} consoles.</span><a href="#/posmonit" onclick="COP.pos.goMonit('unifi',{uniF:'affected'});return false" style="font-weight:700">Ver dispositivos</a></div>`:'')
- +`<div class="row g-3"><div class="col-12 col-lg-7">${C.section('Prioridades operacionais <span class="chip bad ms-2">Agir agora</span>',pr.length?pr.slice(0,5).map(p=>`<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap" style="padding:8px 0;border-top:1px solid var(--bd)"><div class="d-flex gap-2 align-items-center">${lvl(p)}<div><b>${E(p.name)}</b><br><span class="sub">${E(p.system)}${p.kind==='combined'?' · sinais combinados':''}</span></div></div><span class="sub">${E(p.action)}</span></div>`).join('')+`<div class="mt-2"><a href="#/posfila">Ver a fila completa (${pr.length}) →</a></div>`:C.empty('Nenhuma prioridade aberta.','bi-check2-circle'))}</div>
- <div class="col-12 col-lg-5">${C.section('Saúde do portfólio <span class="chip ms-2">'+SAV.length+' sistemas</span>',`<div class="d-flex align-items-center gap-4 flex-wrap"><div style="width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--success) 0 ${pctOn}%,var(--danger) 0);display:grid;place-items:center;cursor:pointer" onclick="COP.pos.goMonit('savant')"><div style="width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center"><b style="font-size:22px">${pctOn}%</b></div></div><div style="display:grid;gap:8px;font-size:13px"><a href="#/posmonit" onclick="COP.pos.goMonit('savant',{savF:'online'});return false">${dot(1)}Online <b>${SAV.length-off}</b></a><a href="#/posmonit" onclick="COP.pos.goMonit('savant',{savF:'offline'});return false">${dot(0)}Offline <b>${off}</b></a><a href="#/posmonit" onclick="COP.pos.goMonit('savant',{savF:'linked'});return false"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut)"></span>Com nobreak identificado <b>${Object.keys(LINKS).length}</b></a></div></div>`)}</div></div>`};
+ /* v250 (Bruno, 30/11/2026): do antigo Dashboard só fica a Visão geral, sem o monitoramento (fila crítica, UniFi, Savant, energia, eventos) */
+ return head('Visão geral do Pós-venda','A carteira de assistência técnica em uma única tela.')
+ +`<div class="row g-3 mb-3">${/* v248 (Bruno, 30/11/2026): os 4 quadros de monitoramento (UniFi offline, Sistemas Savant, Savant offline, Falhas de energia) saíram desta tela */''}${kpiL('Obras finalizadas',fin.length,'Chegam da Operação','gr',"location.hash='#/posobras'")}${kpiL('Propostas AT em aberto',abertas.length,props().length+' cadastradas','bl',"COP.pos.go('pospropostas','pospropostas',{status:'EM ABERTO'})")}${kpiL('Atendimentos pendentes',cards().filter(c=>fsrOf(c.id).status!=='CONCLUIDO').length,cards().length+' no total','bl',"COP.pos.go('posfield','posfield',{st:''})")}</div>`};
 
 /* ================= FILA CRÍTICA ================= */
 SCREENS.posfila=()=>{const u=ui('posfila');const seg=u.seg||'all';const all=priorities(),list=all.filter(p=>(seg==='all'||p.kind===seg)&&C.match(u.busca||'',p.name,p.system,p.action));
@@ -9085,7 +9084,7 @@ const mine=(c,tec)=>!tec||c.technicians.some(t=>C.norm(t).split(' ')[0]===C.norm
 const visibleCards=()=>P.role.manage()?cards():cards().filter(c=>mine(c,P.role.name()));const visibleReports=()=>P.role.manage()?reps():reps().filter(r=>r.card_id?mine(cards().find(c=>c.id===r.card_id)||{technicians:[]},P.role.name()):r.created_by===P.role.name());const orders=()=>visibleCards().map(c=>({...c,p:propOf(c.proposal_id)||{},f:fsrOf(c.id)}));
 SCREENS.posfield=()=>{const u=ui('posfield');const tec=P.role.tec(u);const all=orders().filter(o=>mine(o,tec));const os=all.filter(o=>(!u.st||o.f.status===u.st)&&C.match(u.busca||'',o.p.name,o.p.client_name,o.p.address,o.p.proposal_number,o.services)).sort((a,b)=>b.start_date.localeCompare(a.start_date));const cnt=s=>all.filter(o=>o.f.status===s).length;
  return head('Field Service','Agenda, check-in, execução e conclusão dos atendimentos técnicos.',(P.role.manage()?`<div><div class="sub" style="font-size:11px">Técnico</div><select class="form-select form-select-sm" onchange="COP.ui.posfield.tec=this.value;render()"><option value="">Todos (gestão)</option>${tecOpts().map(t=>`<option${tec===t?' selected':''}>${E(t)}</option>`).join('')}</select></div>`:'')+btn('btn-soft',"location.hash='#/posrelos'",'Relatórios','bi-file-text')+btn('btn-soft',"location.hash='#/posatend'",'Atendimentos AT','bi-calendar'))
- +`<div class="row g-3 mb-3">${kpiL('Total de O.S.',all.length,tec?'atribuídas a '+E(tec):'','bl',"COP.ui.posfield.st='';render()")}${kpiL('Pendentes',cnt('PENDENTE'),'','',"COP.ui.posfield.st='PENDENTE';render()")}${kpiL('Em andamento',cnt('EM_ANDAMENTO'),'','rd',"COP.ui.posfield.st='EM_ANDAMENTO';render()")}${kpiL('Concluídas',cnt('CONCLUIDO'),'','gr',"COP.ui.posfield.st='CONCLUIDO';render()")}</div>`
+ +`<div class="row g-3 mb-3">${kpiL('Total de O.S.',all.length,tec?'atribuídas a '+E(tec):'','bl',"COP.ui.posfield.st='';render()")}${/* v248: como na Central, Pendentes e Em andamento contam os atendimentos até hoje; os agendados para depois aparecem ao lado, para a conta fechar */(()=>{const hj=C.today();const ate=s=>all.filter(o=>o.f.status===s&&o.start_date<=hj).length;const fut=all.filter(o=>o.start_date>hj&&o.f.status!=='CONCLUIDO').length;return kpiL('Pendentes',ate('PENDENTE'),fut?'até hoje · + '+fut+' agendada(s) para depois':'até hoje','',"COP.ui.posfield.st='PENDENTE';render()")+kpiL('Em andamento',ate('EM_ANDAMENTO'),'','rd',"COP.ui.posfield.st='EM_ANDAMENTO';render()")})()}${kpiL('Concluídas',cnt('CONCLUIDO'),'','gr',"COP.ui.posfield.st='CONCLUIDO';render()")}</div>`
  +C.filters('posfield',[{k:'busca',l:'Buscar',ph:'Cliente, obra, proposta ou serviço'},{k:'st',l:'Status',t:'select',opts:[['PENDENTE','Pendente'],['EM_ANDAMENTO','Em andamento'],['CONCLUIDO','Concluído']]}])
  +`<div class="sub mb-2">${os.length} ordem(ns) encontrada(s)</div>`+(os.length?`<div class="row g-3">${os.map(o=>`<div class="col-12 col-md-6"><div class="card p-3 h-100" style="cursor:pointer" onclick="COP.pos.osModal('${o.id}')"><div class="d-flex justify-content-between gap-2"><div><div class="sub" style="font-size:11px;letter-spacing:1px;font-weight:700">${E(o.p.proposal_number||'ATENDIMENTO')}</div><h6 class="m-0">${E(o.p.name||'')}</h6><span class="sub">${E(o.p.client_name||'')}</span></div>${pillFS(o.f.status)}</div><div class="row g-2 mt-1" style="font-size:12px"><div class="col-6"><span class="sub">AGENDAMENTO</span><br>${D(o.start_date)} · ${E(o.period)}</div><div class="col-6"><span class="sub">EQUIPE</span><br>${o.technicians.join(', ')||'Sem técnico'}</div><div class="col-6"><span class="sub">ENDEREÇO</span><br>${E(o.p.address||'Não informado')}</div><div class="col-6"><span class="sub">SERVIÇO</span><br>${E(o.services)}</div></div></div></div>`).join('')}</div>`:C.empty('Nenhuma ordem encontrada. Ajuste os filtros ou crie um atendimento.','bi-wrench'))};
 P.osModal=id=>{const o=orders().find(x=>x.id===id);if(!o)return;const f=o.f,tec=P.role.tec(ui('posfield')),isTec=P.role.operate(),isMine=isTec&&mine(o,tec),r=reps().find(x=>x.card_id===id);
@@ -10625,7 +10624,7 @@ document.addEventListener('input',kick,true);
    Cronograma semanal, Resultado do Pós-venda (centro de custos), portas da obra finalizada, técnico sem valores. */
 (function(){
 const P=COP.pos,C=COP;const E=C.esc,D=v=>C.fmtD(v),M=c=>((+c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const ui=k=>C.ui[k]=C.ui[k]||{};const props=()=>S.db.at_propostas||[],cards=()=>S.db.at_atendimentos||[],reps=()=>S.db.at_relatorios||[];
+const ui=k=>C.ui[k]=C.ui[k]||{};const props=()=>window.posEscopo?window.posEscopo.props(S.db.at_propostas||[]):(S.db.at_propostas||[]),cards=()=>window.posEscopo?window.posEscopo.cards(S.db.at_atendimentos||[]):(S.db.at_atendimentos||[]),reps=()=>S.db.at_relatorios||[];
 const fsrOf=id=>(S.db.at_fsr||{})[id]||{status:'PENDENTE',checkin_at:null,checkout_at:null};const propOf=id=>props().find(p=>p.id===id);
 const btn=(cls,on,label,icon)=>`<button class="${cls}" onclick="${on}">${icon?`<i class="bi ${icon} me-1"></i>`:''}${label}</button>`;
 const kpi=(label,value,sub,cls,on)=>`<div class="col-6 col-lg-3" style="cursor:pointer" onclick="${on||''}">${stat(label,value,sub,cls)}</div>`;
@@ -29709,7 +29708,7 @@ W.AFD={v:1,seq:W.AFD_focalSeq,dev:W.AFD_devCel};
    var pp=function(arg){
     var h=_pp.apply(this,arguments);if(arg||typeof h!=='string')return h;
     try{
-     var ps=db('at_propostas'),p0=P();
+     var ps=db('at_propostas'),p0=P();if(window.posEscopo)ps=window.posEscopo.props(ps);/* v248: mesmo recorte da tela */
      var tot=function(p){try{return (p0&&p0.calc)?(p0.calc(p).total||0):0}catch(e){return 0}};
      var soma=function(l){return l.reduce(function(a,p){return a+tot(p)},0)};
      var ap=ps.filter(function(p){return p.approval_status==='APROVADO'});
@@ -29717,15 +29716,16 @@ W.AFD={v:1,seq:W.AFD_focalSeq,dev:W.AFD_devCel};
      var re=ps.filter(function(p){return p.approval_status==='RECUSADO'});
      var vAp=soma(ap),vAn=soma(an),vRe=soma(re);
      var go=function(st){return "COP.ui.pospropostas={analise:'"+st+"'};render()"};
+     /* v248 (Bruno, 30/11/2026): o total soma TODAS as propostas da tela, como na Central; a faixa mostra a conta por situação */
+     var vTot=soma(ps);
      var ponte='<div class="col-12"><div class="card p-2 afe-port" style="font-size:12.5px">'+
-      '<b>Total do portfólio '+BR(vAp/100)+'</b> = resultado líquido das '+
-      '<a href="#/pospropostas" onclick="'+go('APROVADO')+';return false"><b>'+ap.length+' proposta(s) aprovada(s)</b></a> e planos. '+
-      'Fora da conta até o cliente aprovar: '+
-      '<a href="#/pospropostas" onclick="'+go('EM ANALISE')+';return false"><b>EM ANÁLISE '+an.length+'</b></a> (proposto '+BR(vAn/100)+') · '+
-      '<a href="#/pospropostas" onclick="'+go('RECUSADO')+';return false"><b>RECUSADO '+re.length+'</b></a> ('+BR(vRe/100)+').'+
+      '<b>Total do portfólio '+BR(vTot/100)+'</b> = resultado líquido de '+ps.length+' proposta(s) e planos: '+
+      '<a href="#/pospropostas" onclick="'+go('APROVADO')+';return false"><b>APROVADAS '+ap.length+'</b></a> ('+BR(vAp/100)+') + '+
+      '<a href="#/pospropostas" onclick="'+go('EM ANALISE')+';return false"><b>EM ANÁLISE '+an.length+'</b></a> ('+BR(vAn/100)+') + '+
+      '<a href="#/pospropostas" onclick="'+go('RECUSADO')+';return false"><b>RECUSADAS '+re.length+'</b></a> ('+BR(vRe/100)+').'+
       '</div></div>';
      var rx=/(<div class="lb">Total do portfólio<\/div><div class="v gr">)[^<]*(<\/div><div class="s">)Resultado líquido somado(<\/div><\/div><\/div>)/;
-     if(rx.test(h))h=h.replace(rx,'$1'+BR(vAp/100)+'$2'+'resultado líquido das '+ap.length+' aprovada(s) e planos'+'$3'+ponte);
+     if(rx.test(h))h=h.replace(rx,'$1'+BR(vTot/100)+'$2'+'resultado líquido de '+ps.length+' proposta(s) e planos'+'$3'+ponte);
      else h=insereNoTopo(h,ponte);
     }catch(e){console.error('AFE portfolio',e)}
     return h};
