@@ -167,6 +167,7 @@ const CSS=`<style id="guia124-css">
 #g124 .ft button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;background:rgba(120,120,128,.14);color:inherit}
 #g124 .ft button.pri{background:#2563eb;color:#fff}
 #g124.dir{left:auto;right:96px}
+#g124.fino{left:4px;right:auto;width:var(--g124fino,296px)}#g124.fino .faca{font-size:16px}#g124.fino .ft{padding:0 12px 14px;gap:6px}#g124.fino .bd{padding:12px 12px 6px}
 #g124.min .bd,#g124.min .ft,#g124.min .bar{display:none}
 #g124ring{position:fixed;z-index:2147482999;pointer-events:none;border:3px solid #2563eb;border-radius:12px;box-shadow:0 0 0 6px rgba(37,99,235,.18);transition:all .15s;animation:g124r 1.3s infinite}
 @keyframes g124r{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.25)}50%{box-shadow:0 0 0 12px rgba(37,99,235,.05)}}
@@ -194,7 +195,7 @@ function total(){return CAPS().reduce((a,c)=>a+(c.passos||[]).length,0)}
 function feitosAntes(){let n=0;for(let i=0;i<ST.cap;i++)n+=(CAPS()[i].passos||[]).length;return n+ST.passo}
 function desenha(){
   if(!ST.on){if(box)box.style.display='none';if(ring)ring.style.display='none';return}
-  ensure();box.style.display='';const lado=box.classList.contains('dir');box.className=(ST.min?'min':'')+(lado?' dir':'');posiciona();
+  ensure();box.style.display='';const lado=box.classList.contains('dir'),fino=box.classList.contains('fino');box.className=(ST.min?'min':'')+(lado?' dir':'')+(fino?' fino':'');/* v246: mantém o modo estreito entre redesenhos */posiciona();
   const c=cap();if(!c){box.innerHTML='';return}
   const p=passo();const pct=Math.round(feitosAntes()/Math.max(1,total())*100);
   const hd=`<div class="hd" title="Arraste para mover · duplo clique volta ao canto"><span class="grip">⋮⋮</span><span>Aprender fazendo · Capítulo ${ST.cap+1} de ${CAPS().length} · ${E(c.depto||'')}</span><button class="x" title="${ST.min?'Abrir':'Minimizar'}" onclick="GUIA.min()">${ST.min?'▴':'▾'}</button><button class="x" title="Fechar o guia (o progresso fica guardado)" onclick="GUIA.fechar()">×</button></div><div class="bar"><i style="width:${pct}%"></i></div>`;
@@ -229,9 +230,24 @@ function anel(){
   ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px'}
 /* the panel never covers what the learner must click: if the target sits under it, it moves to the other side */
 const cobre=(r,b)=>!(r.left>b.right+8||r.left+r.width<b.left-8||r.top>b.bottom+8||r.top+r.height<b.top-8);
-function desvia(r){if(!box||!r||ST.pos)return;if(!cobre(r,box.getBoundingClientRect()))return;const dir=box.classList.contains('dir');box.classList.toggle('dir',!dir);
+function desvia(r){if(!box||!r||ST.pos)return;if(box.classList.contains('fino'))return;/* v246: no modo estreito quem decide é ajeita() */if(!cobre(r,box.getBoundingClientRect()))return;const dir=box.classList.contains('dir');box.classList.toggle('dir',!dir);
   /* e2e fix (29/10): a target that sits under BOTH positions made the panel flip on every tick; then it stays where it was */
   if(cobre(r,box.getBoundingClientRect()))box.classList.toggle('dir',dir)}
+/* v246: O PAINEL NÃO FICA EM CIMA DE UM CAMPO QUE O PASSO MANDA PREENCHER. Visto clicando como aprendiz: com o botão “Salvar” à
+   esquerda, o painel ia para a direita e tapava “Departamento”/“Vínculo” da ficha (até o contorno vermelho do campo errado ficava
+   escondido). Agora, a cada conferência, o painel escolhe entre três lugares o que tapa menos: esquerda, direita ou — se os dois
+   tapam o botão do passo ou um campo ainda por preencher — estreito, em cima do menu da esquerda (que não é usado enquanto se
+   preenche a tela certa). Quem arrastou o painel (ST.pos) continua mandando. */
+function ajeita(p){try{if(!box||ST.pos||ST.min||ST.lista)return;const cl=box.classList;
+  const campos=(p&&CHK&&CHK.id===p.id&&(!p.tela||sameScreen(p.tela)))?CHK.rows.filter(r=>r.el&&r.ok!==true&&r.el.isConnected&&!r.el.ownerDocument.defaultView.frameElement).map(r=>r.el.getBoundingClientRect()).filter(r=>r.width>2&&r.bottom>0&&r.top<innerHeight):[];
+  if(!campos.length){if(cl.contains('fino'))cl.remove('fino');return}
+  const h=acha(p.alvo);const ra=h?rectDe(h):null;
+  const m=document.getElementById('main');const ml=m?m.getBoundingClientRect().left:0;const cabe=ml>=250;
+  const nota=()=>{const b=box.getBoundingClientRect();let n=ra&&cobre(ra,b)?100:0;campos.forEach(r=>{const x=r.left+r.width/2,y=r.top+r.height/2;if(x>b.left&&x<b.right&&y>b.top&&y<b.bottom)n++});return n};
+  const era={dir:cl.contains('dir'),fino:cl.contains('fino')};
+  const ops=[{dir:era.dir,fino:false},{dir:!era.dir,fino:false}];if(cabe)ops.push({dir:false,fino:true});
+  let best=null;for(const o of ops){cl.toggle('fino',o.fino);cl.toggle('dir',o.dir&&!o.fino);if(o.fino)box.style.setProperty('--g124fino',Math.max(240,Math.min(360,ml-8))+'px');const n=nota();if(!best||n<best.n)best={o,n};if(n===0)break}
+  cl.toggle('fino',best.o.fino);cl.toggle('dir',best.o.dir&&!best.o.fino)}catch(e){}}
 /* o relógio: confere o passo, anda sozinho quando ficou pronto, segue o alvo na tela */
 let ultimo='';
 function tick(){if(!ST.on)return;try{const m=document.getElementById('mg-ask');if(m)desvia(m.getBoundingClientRect())}catch(e){}const p=passo();
@@ -239,7 +255,7 @@ function tick(){if(!ST.on)return;try{const m=document.getElementById('mg-ask');i
   if(p){entra(p);const pr=evalPronto(p)||!!LATCH[p.id];
     try{CF=pr?null:conferePasso(p);if(CF&&CF.corr&&evalPronto(CF.corr))CF.corr=null}catch(e){CF=null}
     try{const h=(p.digite||[]).length&&!pr&&!CF?acha(p.alvo):null;CHK=h?confereCampos(p,h):null}catch(e){CHK=null}
-    if(TENTOU&&TENTOU!==p.id)TENTOU=null;contorna();
+    if(TENTOU&&TENTOU!==p.id)TENTOU=null;contorna();ajeita(p);
     if(REVER===p.id){/* voltou a um passo já feito (fora do treino, ou sem foto): fica parado até “Seguir” */}
     else if(pr||okDesde){if(!okDesde){okDesde=Date.now();LATCH[p.id]=1;fotoProxima();desenha()}else{olhaAdiante();if(Date.now()-okDesde>1100)avanca()}}
     const sig=ST.cap+'|'+ST.passo+'|'+hashNow()+'|'+pr+'|'+(CF?CF.msg+(CF.corr?1:0):'')+'|'+(TENTOU||'')+'|'+(CHK?CHK.rows.map(r=>r.ok+':'+(r.agora||'')).join(','):'');if(sig!==ultimo){ultimo=sig;desenha()}}
@@ -351,7 +367,7 @@ function achaTexto(a){for(const {d,f} of docs(a)){const tx=sa(a.texto);let best=
 function marcaTela(){const e=[...document.querySelectorAll('#subnav a.on,#rail button.on')].find(visivel);return e?{h:{el:e,f:null},alvo:{el:e,f:null,diz:''}}:null}
 const txt=el=>String((el&&(el.innerText||el.value))||'').replace(/\s+/g,' ').trim().slice(0,80);
 /* andar e voltar */
-function avanca(){const p=passo();okDesde=0;if(p){ST.feitos[p.id]=1;LATCH[p.id]=1}REVER=null;FOCO=null;ST.passo++;mostrar=false;sv(ST);desenha()}
+function avanca(){const p=passo();okDesde=0;try{if(box)box.classList.remove('fino')}catch(e){}/* v246 */if(p){ST.feitos[p.id]=1;LATCH[p.id]=1}REVER=null;FOCO=null;ST.passo++;mostrar=false;sv(ST);desenha()}
 function proximo(){const c=cap();return c&&c.passos?c.passos[ST.passo+1]||null:null}
 /* o passo seguinte, se já foi feito enquanto o guia confirmava este, fica valendo (passos que olham a tela: aba aberta, janela aberta) */
 function olhaAdiante(){const c=cap();if(!c)return;for(let k=ST.passo+1;k<=ST.passo+2;k++){const q=c.passos[k];if(!q)break;if(!LATCH[q.id]&&evalPronto(q)){LATCH[q.id]=1}else if(!LATCH[q.id])break}}
