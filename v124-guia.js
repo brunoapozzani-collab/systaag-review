@@ -44,7 +44,7 @@ function acha0(alvo){if(!alvo)return null;
 /* on the wrong screen: the menu control that leads there — the sub-menu link if its section is open, else the
    section's button on the left rail */
 function caminho(tela){if(!tela)return null;const k=String(tela).replace(/^#\/?/,'').split('/')[0];if(!k)return null;
-  const a=[...document.querySelectorAll('#subnav a[href^="#/'+k+'"]')].find(visivel);if(a)return {el:a,f:null};
+  /* v246: só o item da tela pedida — “#/obras” casava com “#/obrascompras” e o contorno ia para o menu errado */const a=[...document.querySelectorAll('#subnav a[href^="#/'+k+'"]')].filter(x=>{const h=x.getAttribute('href')||'';return h==='#/'+k||h.indexOf('#/'+k+'/')===0||h.indexOf('#/'+k+'?')===0}).find(visivel);if(a)return {el:a,f:null};
   let lb=null;try{const sec=SEC_OF[k];const n=(NAV||[]).find(x=>x.id===sec);lb=n&&n.label}catch(e){}
   if(!lb)return null;const b=[...document.querySelectorAll('#rail button')].find(x=>x.title===lb&&visivel(x));return b?{el:b,f:null}:null}
 /* ───────── v126 · conferir os campos ANTES de salvar (30/10) ─────────
@@ -220,7 +220,7 @@ function anel(){
   if(CF&&CF.corr&&!evalPronto(p))p=CF.corr;
   /* e2e fix (29/10): on the wrong screen the learner must use the side menu, which is on the LEFT — the panel (bottom-left)
      covered the lower rail buttons (e.g. "Base de dados"). While the screen is wrong, the panel stays on the right. */
-  if(FOCO&&FOCO.id===p.id&&mostrar){const hf=acha(FOCO.alvo);if(hf){const r=rectDe(hf);desvia(r);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}}
+  if(FOCO&&FOCO.id===p.id&&mostrar){/* v246: em outra tela, só o alvo exato */const hf=acha(p.tela&&!sameScreen(p.tela)&&FOCO.alvo&&FOCO.alvo.css&&!FOCO.alvo.el?Object.assign({},FOCO.alvo,{exato:true}):FOCO.alvo);if(hf){const r=rectDe(hf);desvia(r);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}}
   if(p.tela&&!sameScreen(p.tela)){if(box&&!box.classList.contains('dir'))box.classList.add('dir');
     const c=mostrar?caminho(p.tela):null;if(!c){ring.style.display='none';return}const r=rectDe(c);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}
   /* e2e fix (29/10): the panel kept off the target only after "Me mostre onde"; a learner who clicks without asking found the
@@ -302,17 +302,20 @@ async function rola(h,alvo){let x=h;for(let i=0;i<5;i++){if(alvo){const n=acha(a
 /* leva até o alvo q.alvo: abre a tela, prepara (painel, filtro, aba), procura, rola */
 async function chega(q){if(!q||!q.alvo)return null;
   if(!navega(q)&&!(await vai(q)))return null;
-  if(navega(q)&&q.tela&&!sameScreen(q.tela)){const h0=acha(q.alvo);if(h0){await rola(h0,q.alvo);return acha(q.alvo)||h0}const m=caminho(q.tela);return m||null}
+  if(navega(q)&&q.tela&&!sameScreen(q.tela)){/* v246: em OUTRA tela só vale o alvo exato (css + texto). Sem isso a busca solta pelo texto (“Cliente Exemplo”) contornava um quadro qualquer do Início em vez do caminho no menu */const h0=acha(q.alvo&&q.alvo.css?Object.assign({},q.alvo,{exato:true}):q.alvo);if(h0){await rola(h0,q.alvo);return acha(q.alvo)||h0}const m=caminho(q.tela);return m||null}
   if(q.prepara){roda(q.prepara);await dorme(150)}
   let h=await espera(()=>acha(q.alvo),q.prepara?2000:900);
   if(!h&&/^#\/pipeline/.test(hashNow())&&limpaFiltros())h=await espera(()=>acha(q.alvo),1500);
+  /* v246: passo dentro da ficha de UM registro (q.irAbre: obra, proposta no Estoque…) e a pessoa está na LISTA ou em outra ficha:
+     “Me mostre onde” abre a ficha certa (q.ir) e procura de novo — antes o contorno ficava preso no menu */
+  if(!h&&q.irAbre&&q.ir){const d=destino(q);if(d&&d!==hashNow()){location.hash=d;await espera(()=>hashNow()===d&&document.getElementById('main'),3000);await dorme(400);if(q.prepara){roda(q.prepara);await dorme(150)}h=await espera(()=>acha(q.alvo),2000)}}
   if(!h)return null;await rola(h,q.alvo);return acha(q.alvo)||h}
 function aponta(id,alvo){FOCO=alvo?{id,alvo}:null;mostrar=true;setTimeout(anel,30);setTimeout(anel,400)}
 /* fim do capítulo: o próximo clique é o botão do próprio painel (“Próximo: …” / “Terminei a história”) */
 function fimCap(){mostrar=true;desenha();const b=box&&box.querySelector('.ft button.pri');if(b&&ring){const r=b.getBoundingClientRect();ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px'}
   ULTIMO={ok:!!b,como:'fim',texto:b?txt(b):''};return ULTIMO}
 /* passo que É abrir a tela (o alvo é o botão do menu, ou o passo confere o endereço da tela): o guia não abre por você — contorna o caminho */
-const navega=q=>!!q&&(/location\.hash\s*=/.test((q.alvo&&q.alvo.css)||'')||(!!q.pronto&&!!q.tela&&q.tela.length>3&&String(q.pronto).includes(q.tela)));
+const navega=q=>!!q&&!q.irAbre&&(/location\.hash\s*=/.test((q.alvo&&q.alvo.css)||'')||(!!q.pronto&&!!q.tela&&q.tela.length>3&&String(q.pronto).includes(q.tela)));
 async function mostra236(){mostrar=true;let p=passo();if(!p)return fimCap();
   /* o passo acabou de ser feito (o guia ainda ia seguir): segue já e mostra o próximo */
   if(REVER!==p.id&&(evalPronto(p)||LATCH[p.id])&&!(CF&&CF.corr)){avanca();p=passo();if(!p)return fimCap();

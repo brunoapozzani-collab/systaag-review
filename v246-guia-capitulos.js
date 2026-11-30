@@ -55,8 +55,96 @@ const PRADO="((S.db.parceiros||[]).find(function(x){return x.nome==='PRADO ARQUI
 const RAFC="((window.CRM_T||{}).contatos||[]).some(function(c){return /RAFAEL LIMA/i.test(c.nome||'')&&+c.parceiro_id===+"+PRADO+".crm_id})";
 const CRMF=(css,texto,extra)=>Object.assign({css:css,texto:texto||'',frame:'crmFrame'},extra||{});
 const NOCRM="/^#\\/crm/.test(location.hash)";
+/* data “daqui a N dias” escrita por extenso (dd/mm/aaaa), calculada na hora — assim o campo de data ganha ✓/✗ de verdade */
+const DAQUI=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const x=new Date();x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()}});return o};
+/* Retornar uma saída: a lista “Qual saída” mostra data · proposta · quantidade — o guia lê na tela a opção de 2 unidades */
+const SAIDA2=(()=>{const o={campo:'Qual saída'};Object.defineProperty(o,'valor',{enumerable:true,get(){try{const s=document.getElementById('rt_sa');const x=s&&[...s.options].find(o=>/·\s*2 un\.\s*$/.test(o.text));if(x)return x.text.replace(/\s+/g,' ').trim()}catch(e){}return 'a que termina em “· 2 un.”'}});return o})();
+const NCONF="[...document.querySelectorAll('#rt_box select.rtmot')].filter(function(x){return x.value==='conferir'}).length";
+const RTMOT={css:'#rt_box select.rtmot:not(:has(> option[value="conferir"]:checked))',texto:'',frame:null};
+/* ───── Pós-venda: a proposta de serviço abre no passo “Cadastro” da tela nova de proposta ───── */
+const PV="((S.db.propostas||[]).find(function(p){return p.linha==='posvenda'&&/Revis[aã]o do [aá]udio da sala/i.test(p.nome||'')})||{})";
+const IRPV="'#/editor/'+"+PV+".id";
+const NAPV="(function(){var p="+PV+";if(p.id&&S.np&&S.np.passo&&S.np.passo[p.id]!=='pv')NP.go(p.id,'pv')})()";
+/* ───── Visão CEO: “Feche a gaveta (×) e clique no cartão…” — dois gestos; com a gaveta aberta o cartão fica atrás dela ───── */
+const GAV="!document.getElementById('v155-ov')";
+const fechaGaveta=ant=>[
+  {id:ant.id+'a',faca:'Feche a gaveta: clique no “✕” redondo, no canto de cima dela (ou aperte Esc).',digite:[],alvo:{css:'#v155-ov button.v155-x',texto:'',frame:null},
+   porque:'A gaveta mostra os registros por trás do número; fechada, você volta ao resumo.',pronto:'('+GAV+'||'+ant.pronto+')'},
+  {id:ant.id,faca:ant.faca.replace(/^Feche a gaveta( \(×\))? e, /,'').replace(/^./,function(c){return c.toUpperCase()})}];
+/* ───── Pessoas › Avaliação de desempenho: cada caixa e cada botão num passo ───── */
+const QS=sel=>sel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const DOMQ=(sel,teste)=>"(function(){var e=document.querySelector('"+QS(sel)+"');return !!e&&("+teste+")})()";
+/* último dia do quadrimestre de hoje (n=0) ou do próximo (n=1), por extenso */
+const FIMQ=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const h=new Date();const fim=new Date(h.getFullYear(),(Math.floor(h.getMonth()/4)+1+n)*4,0);return String(fim.getDate()).padStart(2,'0')+'/'+String(fim.getMonth()+1).padStart(2,'0')+'/'+fim.getFullYear()}});return o};
+const ORDM=['1ª','2ª','3ª','4ª'];
+function avdLinhas(ant,pre,sel,itens,n,pq){const out=[];itens.forEach((m,i)=>{
+  out.push({id:ant.id+pre+(i+1)+'t',faca:'Na linha '+(i+1)+', na caixa “Meta”, escreva: '+m[0]+' — e saia da caixa (Tab).',digite:[{campo:ORDM[i]+' meta',valor:m[0]}],alvo:{css:sel(i,'t'),texto:'',frame:null},semGuarda:true,porque:pq,
+    pronto:DOMQ(sel(i,'t'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
+  out.push({id:ant.id+pre+(i+1)+'i',faca:'Na mesma linha, na caixa do indicador (“como se mede”), escreva: '+m[1]+' — e saia da caixa.',digite:[{campo:'Indicador da '+ORDM[i]+' meta',valor:m[1]}],alvo:{css:sel(i,'ind'),texto:'',frame:null},semGuarda:true,porque:'Meta sem indicador é vaga: o indicador diz como se mede.',
+    pronto:DOMQ(sel(i,'ind'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
+  out.push({id:ant.id+pre+(i+1)+'p',faca:'Ainda na linha '+(i+1)+', no campo de data (prazo), ponha a data do quadro abaixo.',digite:[FIMQ('Prazo da '+ORDM[i]+' meta',n)],alvo:{css:sel(i,'prazo'),texto:'',frame:null},semGuarda:true,porque:'Toda meta tem prazo: aqui, o último dia do quadrimestre.',
+    pronto:DOMQ(sel(i,'prazo'),"!!e.value")+'||'+ant.pronto})});return out}
+const avdPick=(ant,fn,escolhas,nomes,rot)=>escolhas.map((v,i,a)=>{const sel='#avd-sheet button[onclick="AVD.'+fn+'('+i+','+v+')"]';
+  const p={id:i===a.length-1?ant.id:ant.id+'r'+(i+1),faca:'Na '+ORDM[i]+' linha do bloco “'+rot+'”, clique em “'+nomes[v]+'”.',digite:[],alvo:{css:sel,texto:nomes[v],frame:null}};
+  if(i<a.length-1){p.porque=ant.porque;p.pronto=DOMQ(sel,"e.classList.contains('s"+v+"')")+'||'+ant.pronto}return p});
 const SEP1="(()=>{const pr=(S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''));if(!pr)return false;const u=S.db.unidades.filter(x=>x.proposta_id===pr.id&&x.estado==='separado');return u.filter(x=>x.produto_id==='c218').length===8&&u.filter(x=>x.produto_id==='c181').length===5})()";
 const TROCA={
+ cPp12:ant=>[
+  {id:'cPp12a',faca:'Feche a folha da Carla: clique no “×”, no canto de cima dela.',digite:[],alvo:{css:'#avd-sheet .avd-x',texto:'',frame:null},
+   porque:'A avaliação está fechada e guardada; a folha pode ser reaberta pela linha da Carla.',pronto:'(!AVD._aberta()||'+ant.pronto+')'},
+  {id:'cPp12',faca:'No alto da tela, clique na aba “Calibração”.',digite:[],alvo:{css:'#main .avd-tabs button[onclick="AVD.tab(\'calib\')"]',texto:'Calibração',frame:null}}],
+ /* Pessoas › Avaliação: “Escreva as 3 metas, cada uma com indicador e prazo, e clique…” — dez gestos num passo, sem nada para copiar */
+ cPp06:ant=>avdLinhas(ant,'m',(i,k)=>"#avd-sheet input[oninput=\"AVD.dm("+i+",'"+k+"',this.value)\"]",
+   [['Entregar 8 projetos executivos no prazo','projetos entregues'],['Zerar o retrabalho de projeto em obra','retrabalhos por obra'],['Concluir o curso de automação','certificado do curso']],0,
+   'São 3 metas por quadrimestre — nem mais, nem menos.').concat([
+  {id:'cPp06',faca:'Com as 3 linhas preenchidas, clique em “Registrar metas”.',digite:[]}]),
+ cPp08:ant=>avdPick(ant,'pickR',[0,1,1],['Superou','Atingiu','Abaixo'],'1 · Entregas e metas'),
+ cPp09:ant=>avdPick(ant,'pickB',[0,1,1,1],['Referência','Adequado','Precisa desenvolver'],'2 · Comportamento e cultura'),
+ cPp10:ant=>avdLinhas(ant,'n',(i,k)=>'#avd-sheet input[data-f="novas"][data-i="'+i+'"][data-j="'+k+'"]',
+   [['Entregar 10 projetos executivos no prazo','projetos entregues'],['Padronizar o caderno de detalhes','caderno publicado'],['Treinar um projetista júnior','horas de mentoria']],1,
+   'No bloco 3 já nascem as 3 metas do próximo quadrimestre.').concat([
+  {id:'cPp10h',faca:'Em “PDI · uma habilidade a desenvolver”, escreva: Gestão de prazos — e saia da caixa.',digite:[{campo:'PDI · uma habilidade a desenvolver',valor:'Gestão de prazos'}],
+   alvo:{css:'#avd-sheet input[data-f="pdi_hab"]',texto:'',frame:null},semGuarda:true,porque:'O PDI é uma habilidade só, com uma ação concreta.',
+   pronto:DOMQ('#avd-sheet input[data-f="pdi_hab"]',"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto},
+  {id:'cPp10',faca:'Em “Ação concreta (curso, mentoria, projeto)”, escreva: Curso de planejamento do catálogo de Treinamentos — e saia da caixa. O rodapé passa a dizer “Tudo preenchido”.',
+   digite:[{campo:'Ação concreta (curso, mentoria, projeto)',valor:'Curso de planejamento do catálogo de Treinamentos'}],alvo:{css:'#avd-sheet input[data-f="pdi_acao"]',texto:'',frame:null},semGuarda:true}]),
+ /* o cartão “Caixa daqui a 30 dias” hoje abre a gaveta (v155); quem leva ao Fluxo de caixa é o botão azul dela */
+ c8p06:ant=>[
+  {id:'c8p06a',faca:'No Início, bloco “Financeiro”, clique no cartão “Caixa daqui a 30 dias”.',digite:[],alvo:ant.alvo,
+   porque:'Abre a gaveta do número: os registros que formam o caixa previsto.',
+   pronto:"((function(){var o=document.getElementById('v155-ov');return !!o&&/Caixa daqui a 30 dias/.test(o.textContent||'')})()||"+ant.pronto+')'},
+  {id:'c8p06',faca:'Na gaveta, clique no botão azul “Abrir na tela, já filtrado” (Financeiro › Fluxo de caixa).',digite:[],
+   alvo:{css:'#v155-ov button.v155-go',texto:'',frame:null}}],
+ c8p03:fechaGaveta,c8p04:fechaGaveta,c8p05:fechaGaveta,
+ /* Novo atendimento: “Marcos — marcado” era uma caixinha de marcar listada como campo de digitar */
+ c6p19:ant=>[
+  {id:'c6p19a',faca:'No formulário “Novo atendimento”, marque a caixinha do técnico “Marcos”.',digite:[],
+   alvo:{css:'form[id^="copf"] label.d-flex:has(> input[type="checkbox"])',texto:'Marcos',exato:true,frame:null},porque:'O atendimento entra na agenda do técnico marcado.',
+   pronto:"[].slice.call(document.querySelectorAll('form[id^=\"copf\"] label')).some(function(l){var i=l.querySelector('input[type=checkbox]');return !!i&&i.checked&&l.textContent.trim()==='Marcos'})||"+ant.pronto},
+  {id:'c6p19',faca:'Escolha a “Cobrança”, descreva os “Serviços a serem executados” e clique em “Criar atendimento”, no fim do formulário.',
+   digite:[{campo:'Cobrança',valor:'Cobrável'},{campo:'Serviços a serem executados',valor:'Revisar o áudio da sala e trocar o amplificador'}]}],
+ /* Pós-venda › proposta de serviço: “No passo Atendimento, em Novo ambiente, digite e clique em Criar” — a proposta abre no passo
+    Cadastro; eram três gestos e o contorno não mostrava o primeiro */
+ c6p12:ant=>[
+  {id:'c6p12a',ir:IRPV,faca:'Na proposta que abriu, clique no passo “2 Atendimento” (na fileira de passos, no alto).',digite:[],
+   alvo:{css:'#main button.step[onclick*="\'pv\'"]',texto:'Atendimento',frame:null},porque:'Na linha Pós-venda o passo “Atendimento” é onde entram as visitas, as peças e as diárias.',
+   pronto:'((function(){var p='+PV+";return !!p.id&&!!S.np&&!!S.np.passo&&S.np.passo[p.id]==='pv'&&/^#\\/editor\\//.test(location.hash)})()||"+ant.pronto+')'},
+  {id:'c6p12b',ir:IRPV,prepara:NAPV,faca:'Em “Novo ambiente”, na caixa “ex.: Sala de estar”, digite Sala de estar.',
+   digite:[{campo:'Novo ambiente',valor:'Sala de estar'}],alvo:{css:'#np-nb',texto:'',frame:null},semGuarda:true,porque:ant.porque,
+   pronto:'('+DOMV('#np-nb',"e.value.trim()==='Sala de estar'")+'||'+ant.pronto+')'},
+  {id:'c6p12',ir:IRPV,prepara:NAPV,faca:'Clique em “Criar”, ao lado da caixa.',digite:[],alvo:{css:'#main button[onclick*="A.addBloco("]',texto:'Criar',frame:null}}],
+ /* Saídas › Retornar: três listas sem rótulo próprio + o botão num passo só (o contorno ia direto no “Confirmar”) */
+ c4p19:ant=>[
+  {id:'c4p19a',faca:'Na janela “Retornar uma saída”, em “Qual saída”, escolha a saída de 2 unidades (a opção que termina em “· 2 un.”).',
+   digite:[SAIDA2],alvo:{css:'#rt_sa',texto:'',frame:null},semGuarda:true,porque:'Há duas saídas no cliente: a de 13 unidades (fica lá) e a de 2 caixas, que é a que voltou.',
+   pronto:"(function(){var s=document.getElementById('rt_sa');var o=s&&s.options[s.selectedIndex];return !!o&&/·\\s*2 un\\.\\s*$/.test(o.text)})()||"+ant.pronto},
+  {id:'c4p19b',faca:'Na 1ª caixa 300-ICW6, abra a lista e troque “Não voltou — continua no cliente” por “Voltou do cliente — conferir”.',
+   digite:[{campo:'Por que a 1ª caixa voltou',valor:'Voltou do cliente — conferir'}],alvo:RTMOT,semGuarda:true,porque:'Cada unidade diz por que voltou: “conferir” manda a caixa para a Doca em conferência.',
+   pronto:'('+NCONF+'>=1)||'+ant.pronto},
+  {id:'c4p19c',faca:'Faça o mesmo na 2ª caixa 300-ICW6: escolha “Voltou do cliente — conferir”.',
+   digite:[{campo:'Por que a 2ª caixa voltou',valor:'Voltou do cliente — conferir'}],alvo:RTMOT,semGuarda:true,porque:'As duas caixas voltaram inteiras, sem uso.',
+   pronto:'('+NCONF+'>=2)||'+ant.pronto},
+  {id:'c4p19',faca:'Clique em “Confirmar”.',digite:[]}],
  /* CRM › Criar oportunidade: “Cliente” é uma bolinha (o guia a listava como campo de digitar) e a lista do cliente só aparece
     depois de marcá-la; “Cliente (lista)” e “Observação” não eram os rótulos da tela */
  c1p18:ant=>[
@@ -160,7 +248,7 @@ const TROCA={
  /* Financeiro › Apontamento: desde a v184 a despesa NÃO vira lançamento na hora — o gestor aprova e o Financeiro confere, e quem
     lançou não aprova a própria despesa. O passo antigo esperava o lançamento para sempre. */
  c5p07:ant=>[
-  Object.assign({},ant,{id:'c5p07a',faca:'Preencha o apontamento com a despesa ERRADA (de propósito): em “Obra”, escolha na lista ao lado da caixa de filtro; apague o “1” de “Diárias”; deixe a Data de hoje. Depois clique em “Salvar apontamento”.',
+  Object.assign({},ant,{id:'c5p07a',faca:'Preencha o apontamento com a despesa ERRADA (de propósito): em “Obra”, escolha na lista ao lado da caixa de filtro; deixe “Diárias” em branco e a Data de hoje. Depois clique em “Salvar apontamento”.',
    porque:'Simula um erro real: uma alimentação de R$ 250,00 apontada na obra errada. Ela ainda NÃO é paga: vai para “Despesas a aprovar”.',
    pronto:'(!!'+D250+'.id||!!'+ERR+')'}),
   {id:'c5p07b',tela:null,menu:'Canto superior direito (seu nome)',faca:'Quem lançou não aprova a própria despesa. Entre como o diretor: clique no seu nome, no canto de cima à direita.',digite:[],
@@ -230,6 +318,21 @@ const TROCA={
    alvo:{css:'#main button.btn-apple[onclick*="A.receberPedido"]',texto:'Dar entrada no estoque',frame:null}}]
 };
 const AJUSTE={
+ /* escolher numa lista sem dizer o valor no quadro de copiar */
+ cPp03:{semGuarda:true,digite:[{campo:'Gestor da área “Projetos”',valor:'Rodolfo Liviero'}]},
+ c8p07:{semGuarda:true},
+ c8p08:{ver:true,faca:'Volte ao Início e, em “Comercial”, veja a barra “TAAG · São Paulo”: meta, realizado no ano, % e o que falta. Depois clique em “Vi ✓”.'},
+ c6p13:{ver:true,ir:IRPV,prepara:NAPV,faca:'No ambiente “Sala de estar”, veja o quadro de diárias: o que for digitado ali é o que vale. Depois clique em “Vi ✓”.'},
+ c6p14:{ir:IRPV,prepara:NAPV,semGuarda:true},
+ c6p15:{ir:IRPV},
+ /* Checklist de campo: “Status” é o título da coluna (o guia conferia a lista de outra linha) */
+ c4p11:{semGuarda:true,digite:[{campo:'Status da linha “Vistoria Inicial”',valor:'Finalizado'}]},
+ c4p12:{semGuarda:true,digite:[{campo:'Status da linha “Cabeamento”',valor:'Finalizado'}]},
+ c4p26:{semGuarda:true,digite:[{campo:'Status de cada linha que falta (15)',valor:'Finalizado'}]},
+ c4p15:{digite:[],faca:'No quadro azul “Separar…”, confira que a quantidade do 300-ICW6 é 2 e clique em “Confirmar separação”.'},
+ /* o guia mostrava “hoje + 25 dias (ex.: 23/11/2026)” — um exemplo velho, sem conferência. Agora mostra a data certa do dia */
+ c2p07:{faca:'Mude o “Prazo de entrega” para daqui a 25 dias (a data exata está no quadro abaixo), escreva o “Motivo da alteração” e clique em “Salvar”.',
+   digite:[DAQUI('Prazo de entrega',25),{campo:'Motivo da alteração',valor:'Arquitetura pediu mais prazo para o executivo'}]},
  /* “Deixe 2 e clique…”: nada para digitar — o campo listado não tinha rótulo na tela */
  c7p20:{digite:[],faca:'No quadro azul “Separar…”, confira que a quantidade do THEVA N2 é 2 e clique em “Confirmar separação”.'},
  c7p05:{semGuarda:true,faca:'No quadro “O que muda”, na linha ADICIONA · THEVA N2, abra a listinha debaixo do preço (“tabela hoje…”) e escolha a opção que começa com “histórico da venda”.',
@@ -258,8 +361,11 @@ const RENOMEIA={
  c1p02:{'Tipo de parceria':'Tipo de parceria (define a RT)'},
  c1p05:{'Telefone':'Telefone / WhatsApp'},
  c1p15:{'Resumo da ação':'Resumo da ação (o que foi feito e o resultado)','Sugestão de ação':'Sugestão de ação (o que deverá fazer?)'},
+ c4p08:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p09:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p23:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},c4p24:{'Diárias':'Diárias (0,5 · 1 · 1,5)'},
  c1p11:{'Sigla':'Sigla (3–4 letras)','Arquitetura':'Arquitetura (parceiro que trouxe o cliente)'}
 };
+/* telas de UM registro (“#/obras/”, “#/ocprop/”…): “Me mostre onde” abre a ficha certa em vez de parar no menu */
+const IRS={'#/obras/':"'#/obras/'+"+PR1+".obra_id",'#/ocprop/':"'#/ocprop/'+"+PR1+".id",'#/apontamento/':"'#/apontamento/'+"+PR1+".obra_id",'#/prjobras/{obra}':"'#/prjobras/'+"+PR1+".obra_id",'#/obras/{obra}':"'#/obras/'+"+PR1+".obra_id"};
 function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false;
   if(!caps.some(c=>(c.passos||[]).some(p=>p.id==='c5p05')))return false;
   /* espera as camadas que escrevem nos mesmos passos */
@@ -273,7 +379,7 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
     if(c.passos.some(p=>p.id==='c1p05n1')){
       if(typeof c.objetivo==='string')c.objetivo=c.objetivo.replace('ligar um arquiteto ao escritório dele','guardar as pessoas do escritório como contatos dele');
       if(Array.isArray(c.aprendeu))c.aprendeu=c.aprendeu.map(a=>/Arquiteto e escritório são parceiros diferentes/.test(a)?'Pessoa é contato, não parceiro: quem trabalha num escritório já cadastrado entra como contato dele (CRM › Parceiros › “Novo contato”).':a)}
-    c.passos.forEach(p=>{const rn=RENOMEIA[p.id];if(rn&&Array.isArray(p.digite))p.digite=p.digite.map(d=>rn[d.campo]?Object.assign({},d,{campo:rn[d.campo]}):d);
+    c.passos.forEach(p=>{if(!p.ir&&p.tela&&IRS[p.tela]){p.ir=IRS[p.tela];p.irAbre=true}const rn=RENOMEIA[p.id];if(rn&&Array.isArray(p.digite))p.digite=p.digite.map(d=>rn[d.campo]?Object.assign({},d,{campo:rn[d.campo]}):d);
       const x=AJUSTE[p.id];if(x){Object.keys(x).forEach(k=>{if(k.slice(0,2)!=='__')p[k]=x[k]});if(x.ver)p.pronto="GUIA.vi('"+p.id+"')"}})});
   return true}
 if(!aplica()){let n=0;const t=setInterval(()=>{if(aplica()||++n>100)clearInterval(t)},200)}

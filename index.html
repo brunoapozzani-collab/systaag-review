@@ -1017,7 +1017,7 @@ const S={db:null,eventos:[],changed:new Set()};
 const uid=(p)=>p+'_'+Math.random().toString(36).slice(2,8);
 const BRL=v=>'R$ '+(Math.round(v)).toLocaleString('pt-BR');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};/* v161: o dia de hoje no fuso de quem usa (antes era UTC: depois das 21h de Brasília já era amanhã) */
-const dplus=(d)=>{const x=new Date();x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+const dplus=(d)=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};/* v246: mesmo conserto da v161 em today() — “daqui a N dias” no fuso de quem usa (antes era UTC: depois das 21h de Brasília, dplus(0) já era amanhã e “hoje + 25 dias” caía um dia depois do que a pessoa digitava) */
 var ETAPAS=/*SEED*/[['Estrutural','Cabeamento'],['Estrutural','Rec. caixas acústicas'],['Estrutural','Quadro de automação'],['Estrutural','Keypads'],['Estrutural','Rack'],['Áudio e Vídeo','Instalação'],['Áudio e Vídeo','Programação'],['Áudio e Vídeo','Calibração'],['Áudio e Vídeo','Entrega técnica']]/*/SEED*/;
 const DOCS=['Estudo de pontos','Diagrama de equipamentos','Projeto executivo','Levantamento de cargas','Detalhe do quadro','Lista de cabos','Planta de forro','Detalhe das TVs','Medidas dos equipamentos','Detalhe do móvel','Bayface do rack','Keypads'];
 
