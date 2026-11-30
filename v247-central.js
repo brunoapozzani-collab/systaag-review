@@ -347,10 +347,10 @@ function faixaEscopo(){const db=S.db;const todas=db.at_propostas||[];const plan=
   const conta=`${N0(todas.length)} propostas e planos = ${N0(atual)} da operação atual + ${N0(plan.length)} do histórico da planilha (jan → 30/10/2026) · ${N0(cs.length)} atendimentos = ${N0(csAtual)} + ${N0(cs.length-csAtual)}`;
   return `<div data-v248 class="sub" style="font-size:12px;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.08)">${modoEscopo()==='atual'?`Mostrando a <b>operação atual</b> (os mesmos números da Central). ${conta}. ${b('tudo','Ver tudo')}`:`Mostrando <b>tudo</b>, com o histórico da planilha. ${conta}. ${b('atual','Ver só a operação atual')}`}</div>`}
 
-/* ---------- v249 · SAEM DO MENU AS 4 TELAS DE MONITORAMENTO (Bruno, 30/11/2026) ----------
-   Redes UniFi, Sistemas Savant, Energia e nobreaks e Eventos não fazem parte do Pós-venda do SYSTAAG. Saem do menu e da busca de
-   telas; quem chegar por um link antigo cai na Visão geral. */
-const FORA=['posunifi','possavant','posenergia','poseventos'];
+/* ---------- v249/v250 · DO ANTIGO DASHBOARD SÓ FICA A VISÃO GERAL (Bruno, 30/11/2026) ----------
+   Fila crítica, Clientes consolidados, Redes UniFi, Sistemas Savant, Energia e nobreaks e Eventos saem do menu do Pós-venda.
+   Quem chegar por um link antigo cai na Visão geral. */
+const FORA=['posfila','posclientes','posunifi','possavant','posenergia','poseventos','posmonit'];
 function tirarMonitoramento(){try{const sel=FORA.map(k=>'a[href="#/'+k+'"]').join(',');document.querySelectorAll(sel).forEach(a=>{if(!a.closest('#main'))a.remove()})}catch(e){}}
 try{const limpa=arr=>{if(!Array.isArray(arr))return;for(let i=arr.length-1;i>=0;i--){const it=arr[i];if(Array.isArray(it)&&FORA.includes(it[0]))arr.splice(i,1)}};
   (typeof NAV!=='undefined'?NAV:[]).forEach(sec=>{if(sec&&sec.id==='pos')limpa(sec.items)});
