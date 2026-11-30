@@ -26023,7 +26023,7 @@ function sync() {
     const h = clientesParecidos(n.cliente_nome, n.codinome);
     if (h.length > 1) { if (!n._cli_duvida) { n._cli_duvida = true; msgs.push(`negócio ${n.codinome}: "${n.cliente_nome}" pode ser ${h.map(c => c.sigla).join(' ou ')} — ligue o negócio ao cliente certo (nada foi criado)`); } return; }
     let c = h[0] || null;
-    if (!c) { const sig = siglaLivre(n.codinome); const id = A.novoCliente({ nome: String(n.cliente_nome).trim(), sigla: sig, arquiteto: (n.cadeia || {}).arquiteto || '' }); c = cliOf(id); msgs.push(`negócio ${n.codinome}: cliente "${c.nome}" criado na Base (sigla ${c.sigla})`); }
+    if (!c) { const sig = siglaLivre(n.codinome); const id = A.novoCliente({ nome: String(n.cliente_nome).trim(), sigla: sig, arquiteto: (n.cadeia || {}).arquiteto || '' }); c = cliOf(id); /* v254b: o cliente criado pode não aparecer em cliOf (ex.: cópia só leitura) — antes isso quebrava a gravação inteira com “reading 'nome'” */ if (!c) return; msgs.push(`negócio ${n.codinome}: cliente "${c.nome}" criado na Base (sigla ${c.sigla})`); }
     else msgs.push(`negócio ${n.codinome}: ligado ao cliente ${c.sigla} · ${c.nome} que já estava na Base`);
     n.cliente_id = c.id; n.cliente_nome = c.nome;
   });
