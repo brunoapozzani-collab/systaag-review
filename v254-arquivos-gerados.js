@@ -41,7 +41,7 @@ const grupo=p=>{const g=T(()=>H().grupoDe(p),[p])||[p];return g.length?g:[p]};
 const letra=(q,i)=>T(()=>H().letraDe(q,i),String.fromCharCode(65+i));
 const clienteNome=p=>{const o=obraDe(p);const cid=p.cliente_id||(o&&o.cliente_id);const c=cid?T(()=>get('clientes',cid),null):null;return (c&&c.nome)||T(()=>cliente(p.id),'')||p.cliente_nome||''};
 /* no que o cliente recebe, o nome do cliente e da obra também saem sem marca do catálogo (ex.: “Cliente X (Focal)” → “Cliente X”) */
-const semMarca=t=>T(()=>window.nomeCliente.ambiente(String(t||''),[]),String(t||''));
+const semMarca=t=>T(()=>String(window.nomeCliente.ambiente(String(t||''),[])).replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim(),String(t||''));
 const consultores=p=>(p.consultores||[]).filter(Boolean);
 const resumo=p=>T(()=>M.resumo(p),null)||{tot:0,e:{venda:0,custo:0,misc:0},s:{venda:0,custo:0},mg:null};
 const total=p=>+T(()=>M.total(p),resumo(p).tot)||0;
@@ -106,9 +106,11 @@ const docsDe=p=>{const t=tipo(p);return DOCS.filter(d=>d.tipos==='*'||d.tipos.in
 
 /* ───── bibliotecas (vendor/, com o CDN de reserva) ───── */
 const LIBS={pdf:{ok:()=>!!(window.jspdf&&window.jspdf.jsPDF),src:['vendor/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']},
- xlsx:{ok:()=>!!window.XLSX,src:['vendor/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']}};
+ xlsx:{ok:()=>!!window.XLSX,src:['vendor/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']},
+ /* v254b: o PowerPoint também vem junto com o sistema (antes só do CDN, na hora do clique) */
+ pptx:{ok:()=>!!window.PptxGenJS,src:['vendor/pptxgen.bundle.js','https://cdnjs.cloudflare.com/ajax/libs/PptxGenJS/3.12.0/pptxgen.bundle.js']}};
 const carregaJS=src=>new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();err(new Error('não carregou '+src))};document.head.appendChild(s)});
-async function lib(k){const L=LIBS[k];if(L.ok())return;for(const src of L.src){try{await carregaJS(src);if(L.ok())return}catch(e){}}throw new Error('Não deu para carregar o gerador de '+(k==='pdf'?'PDF':'Excel')+'. Confira a internet e tente de novo.')}
+async function lib(k){const L=LIBS[k];if(L.ok())return;for(const src of L.src){try{await carregaJS(src);if(L.ok())return}catch(e){}}throw new Error('Não deu para carregar o gerador de '+({pdf:'PDF',xlsx:'Excel',pptx:'PowerPoint'}[k])+'. Confira a internet e tente de novo.')}
 
 /* ───── PDF: uma folha A4 simples (título, carimbo, textos, tabelas), só com o jsPDF ───── */
 /* o jsPDF escreve em WinAnsi: o que não existe nela vira um equivalente */
@@ -136,7 +138,7 @@ function folha(titulo,sub){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:
 /* carimbo da obra (todos os documentos internos e o do cliente) */
 function carimbo(F,p,extra){const o=obraDe(p);F.pares([['Cliente',clienteNome(p)],['Obra',o?('Obra '+(o.numero||'')+' · '+(o.nome||'')).trim():'—'],['Endereço',o&&o.endereco||''],['Proposta','#'+(p.numero||'')+(p.opcao?' · Opção '+p.opcao:'')+' · '+TIPON(p)],['Consultor',consultores(p).join(', ')||'—'],['Data',hoje()],...(extra||[])]);F.linha()}
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
-const arq=(p,nome,ext)=>slug(nome)+'_'+slug(p.numero||p.id)+'_'+hoje().split('/').reverse().join('-')+'.'+ext;
+const arq=(p,nome,ext)=>slug(nome)+'_'+slug(p.numero||p.id)+'_'+hoje().replace(/\//g,'-')+'.'+ext;   /* data dd-mm-aaaa no nome do arquivo */
 
 /* foto do produto (fica no documento do cliente): dataURL guardado ou endereço; se não carregar, segue sem ela */
 async function fotoDe(pr){const f=pr&&(pr.fotos||[])[0];const src=f&&(typeof f==='string'?f:(f.url||f.src||f.data));if(!src)return null;if(/^data:image\/(png|jpe?g)/i.test(src))return src;
@@ -256,15 +258,35 @@ G.consolidado_xlsx=async p=>{const R=resumo(p);const rows=[];blocos(p).filter(b=
   return xls(p,'Excel-interno',[['Linhas',[...cab(p),['Ambiente','Modelo','Marca','Tipo','Qtd','Preço unit.','Miscelânea','Total da linha','Custo unit.','Custo total','Nº proposta'],...rows]],
    ['Resumo',[...cab(p),['Equipamentos (com misc)',Math.round((R.e&&R.e.venda||0)*100)/100],['Mão de obra',Math.round((R.s&&R.s.venda||0)*100)/100],['Total',Math.round((R.tot||0)*100)/100],['Margem TAAG',Math.round((R.margem||0)*100)/100],['Margem %',R.mg==null?'':Math.round(R.mg*10000)/100]]]])};
 /* os geradores de hoje (só disparam o download — o arquivo é o mesmo de sempre) */
-G.pptx=async p=>{await window.__gerarPPT(p.id);return {nome:'(apresentação .pptx — gerador de hoje)',externo:true}};
-G.csv=async p=>{exportProposta(p.id);return {nome:'(lista interna .csv — gerador de hoje)',externo:true}};
+/* v254b (Bruno, 30/11: “Gerar .pptx não funciona” no ar). O gerador de hoje (__gerarPPT) baixa o arquivo sozinho alguns segundos
+   depois do clique — o navegador já não liga o download ao clique e pode barrá-lo (“vários downloads automáticos”), e a biblioteca
+   vinha só do CDN. Agora: a biblioteca vem de vendor/; o arquivo é pego como Blob (o mesmo conteúdo do gerador de hoje) e baixado
+   por nós, e o cartão mostra o link “⬇ Baixar” — clicar nele é um clique novo, que o navegador nunca barra. */
+G.pptx=async p=>{await lib('pptx');const P=window.PptxGenJS.prototype;const wf=P.writeFile;let cap=null;let aviso='';
+  const t0=window.toast;window.toast=function(m,bad){if(bad)aviso=String(m);return t0.apply(this,arguments)};
+  P.writeFile=async function(o){const nome=(o&&(o.fileName||o))||'Apresentacao.pptx';const blob=await this.write({outputType:'blob'});cap={nome:String(nome),blob};return cap.nome};
+  /* o gerador de hoje anota a apresentação no histórico da proposta (put) ANTES de escrever o arquivo: se uma regra de gravação recusar
+     essa anotação, o arquivo não saía. Agora a anotação é secundária — o arquivo sai sempre, e o cartão diz se a anotação falhou. */
+  const put0=window.put;let nota='';if(typeof put0==='function')window.put=function(t,row){try{return put0.apply(this,arguments)}catch(e){if(t==='propostas'&&row&&row.id===p.id){nota=String(e&&e.message||e);return row}throw e}};
+  try{await window.__gerarPPT(p.id)}catch(e){throw new Error('A apresentação não foi gerada: '+String(e&&e.message||e))}finally{P.writeFile=wf;window.toast=t0;if(typeof put0==='function')window.put=put0}
+  if(!cap)throw new Error('A apresentação não foi gerada'+(aviso?': '+aviso:'.'));if(nota)cap.nota='o arquivo saiu, mas o histórico de apresentações não foi anotado: '+nota;return cap};
+/* lista interna (.csv): marca e modelo; números pt-BR (vírgula decimal, como o Excel em português abre) e o total da linha com a miscelânea dela */
+G.csv=async p=>{const R=resumo(p);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Ambiente','Produto','Marca','Qtd','Unitário','Miscelânea','Total da linha','Nº proposta']];
+  blocos(p).forEach(b=>(b.itens||[]).forEach(l=>{const pr=prod(l.produto_id)||{};rows.push([b.nome,pr.nome||l.produto_id,pr.marca||'',nq(l.qtd),n2(l.preco_unit),n2(l.misc),n2(linhaTot(l)),l.numero_proposta||p.numero||''])}));
+  rows.push([],['Equipamentos (com miscelânea)','','','','','',n2(R.e&&R.e.venda),''],['Mão de obra','','','','','',n2(R.s&&R.s.venda),''],['Total da proposta','','','','','',n2(R.tot),'']);
+  const csv='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');return {nome:arq(p,'Lista-interna','csv'),blob:new Blob([csv],{type:'text/csv;charset=utf-8'}),texto:rows.map(r=>r.join(' | ')).join('\n')}};
 
 /* baixar */
 function baixa(f){if(!f||f.externo||!f.blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* o que foi gerado nesta sessão (só na memória da página — o Aprender fazendo confere por aqui; nada vai para a Base) */
-const FEITOS={};
+const FEITOS={},ARQS={};
 async function gera(pid,docId,soGerar){const p=prop(pid);if(!p)throw new Error('Proposta não encontrada.');const g=G[docId];if(!g)throw new Error('Documento desconhecido: '+docId);
-  const f=await g(p);if(!soGerar){baixa(f);FEITOS[docId+':'+pid]=Date.now()}return f}
+  const f=await g(p);if(!f||!f.blob||!f.blob.size)throw new Error('O arquivo saiu vazio.');
+  if(!soGerar){baixa(f);FEITOS[docId+':'+pid]=Date.now();const k=pid+'|'+docId;if(ARQS[k])try{URL.revokeObjectURL(ARQS[k].url)}catch(e){}ARQS[k]={nome:f.nome,url:URL.createObjectURL(f.blob),n:f.blob.size,quando:new Date(),nota:f.nota||''}}return f}
+/* o que aparece no cartão depois de gerar: o link do arquivo (um clique novo baixa de novo) ou o erro, no próprio cartão */
+const kb=n=>(n<1024?n+' B':(Math.round(n/102.4)/10).toLocaleString('pt-BR')+' KB');
+function linhaArq(pid,docId){const a=ARQS[pid+'|'+docId];return a?`<div class="arq-ok">✓ Gerado às ${String(a.quando.getHours()).padStart(2,'0')}:${String(a.quando.getMinutes()).padStart(2,'0')} · <a href="${a.url}" download="${E(a.nome)}">⬇ Baixar ${E(a.nome)}</a> <span style="color:#64748b">(${kb(a.n)})</span>${a.nota?`<div style="color:#92400e">${E(a.nota)}</div>`:''}</div>`:''}
+function marcaCartao(pid,docId,html){const c=document.querySelector('.np .v254 .doc[data-card="'+(docId==='consolidado_xlsx'?'consolidado':docId)+'"]');if(!c)return;let d=c.querySelector('.arq-st[data-doc="'+docId+'"]');if(!d){d=document.createElement('div');d.className='arq-st';d.dataset.doc=docId;c.insertBefore(d,c.querySelector('.bt'))}d.innerHTML=html}
 
 /* ═════════════ a tela ═════════════ */
 const CSS=`.np .v254 .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:12px}
@@ -279,6 +301,7 @@ const CSS=`.np .v254 .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 
 .np .v254 .doc .who{font-size:11.5px;font-weight:600;color:#7c3aed}.np .v254 .doc .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .np .v254 .doc details{font-size:12px}.np .v254 .doc details .tbl{font-size:11.5px}
 @media (max-width:1100px){.np .v254 .docs{grid-template-columns:1fr 1fr}}@media (max-width:720px){.np .v254 .docs,.np .v254 .checks{grid-template-columns:1fr}}
+.np .v254 .arq-ok{font-size:12px;color:#166534}.np .v254 .arq-ok a{font-weight:600}.np .v254 .arq-err{font-size:12px;color:#b42318;font-weight:600}
 .np .v254-alvo{outline:3px solid #f59e0b!important;outline-offset:3px;border-radius:6px;transition:outline-color .3s}`;
 const css=()=>{if(!document.getElementById('v254-css')){const s=document.createElement('style');s.id='v254-css';s.textContent=CSS;document.head.appendChild(s)}};
 
@@ -291,7 +314,8 @@ function cartao(p,d){const pid=J(p.id);const bt=[];
   if(d.id==='pptx')bt.push(`<button class="btn2" onclick="__pptPick(${pid})">📎 Anexar apresentação feita à mão</button>`);
   const ppts=d.id==='pptx'&&(p.ppts||[]).length?`<table class="tbl" style="font-size:12px;margin-top:4px"><tbody>${p.ppts.map((x,i)=>`<tr><td>${E(x.nome)}</td><td>${E(dt(x.data))}</td><td>${E(x.por||'')}</td><td style="text-align:right"><button class="lnk" style="color:#dc2626" onclick="run(()=>A.removerPPT(${pid},${i}),'Removido')">remover</button></td></tr>`).join('')}</tbody></table>`:'';
   const tab=d.id==='consolidado'?`<details><summary>ver a tabela do consolidado</summary><div class="sub" style="margin:4px 0">Blocos e linhas com "ocultar" não aparecem. Cada linha carrega o número da proposta.</div>${consolidadoTabela(p)}</details>`:'';
-  return `<div class="doc" data-card="${d.id}"><span class="ty">.${d.ext}${d.cli?' · nome genérico':d.id==='pptx'?'':' · interno'}</span><b>${E(d.nome)}</b><p>${E(d.d)}</p><span class="who">para: ${E(d.g)}</span>${tab}${ppts}<div class="bt">${bt.join('')}</div></div>`}
+  const feitos=[d.id].concat(d.id==='consolidado'?['consolidado_xlsx']:[]).map(x=>{const h=linhaArq(p.id,x);return h?`<div class="arq-st" data-doc="${x}">${h}</div>`:''}).join('');
+  return `<div class="doc" data-card="${d.id}"><span class="ty">.${d.ext}${d.cli?' · nome genérico':d.id==='pptx'?'':' · interno'}</span><b>${E(d.nome)}</b><p>${E(d.d)}</p><span class="who">para: ${E(d.g)}</span>${tab}${ppts}${feitos}<div class="bt">${bt.join('')}</div></div>`}
 function envio(p){const vs=p.versoes||[];const num=String(p.numero||'');
   return `<div class="ccard"><div class="section-t" style="font-weight:700;margin-bottom:6px">🔗 Envio ao cliente</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
   <div><div style="font-size:12px;color:#64748b">Link seguro para o cliente</div><div class="mono" style="font-size:12.5px">systaag.taagbrasil.com.br/p/${E(num)}-${E(p.opcao||'A')} · senha ${E(num.slice(-4))}</div><div style="font-size:12px;color:#64748b;margin-top:2px">Rastreamento: envio e primeira visualização por versão.</div></div>
@@ -304,8 +328,7 @@ function tela(p0){css();const p=prop(p0.id)||p0;const ck=conferencia(p.id);const
   <div class="ccard" data-conf="1"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:15px">✅ Conferência</div><span class="stat ${ok===ck.length?'ok':'wait'}" data-conta="${ok}/${ck.length}">${ok} de ${ck.length} ok</span></div>
    <div class="checks">${ck.map((c,i)=>`<button type="button" class="ck ${c.ok?'y':'n'}" data-ok="${c.ok?1:0}" title="Abrir ${E(T(()=>h.PASSOS[c.passo].t,c.passo))}" onclick="NPARQ.ir(${J(c.pid)},'${c.passo}',${J(c.campo)})"><i>${c.ok?'✓':'!'}</i>${E(c.txt)}</button>`).join('')}</div></div>
   <div style="font-weight:800;font-size:15px;margin:18px 0 0">📄 Documentos · ${E(TIPON(p))}</div>${docs}
-  ${envio(p)}
-  ${T(()=>h.navbar(p),'')}</div>`}
+  ${envio(p)}</div>`}/* a linha “← anterior / Próximo →” é da moldura da tela (v234), uma só — v254b: aqui ela saía de novo */
 
 /* levar ao passo e ao campo que resolve */
 let ULTIMO_IR=null;
@@ -313,8 +336,9 @@ function ir(pid,passo,campo){ULTIMO_IR={pid,passo,campo,quando:Date.now()};const
   if(atual!==pid){location.hash='#/editor/'+pid;setTimeout(vai,500)}else vai()}
 function marca(campo){if(!campo)return null;let el=null;for(const c of String(campo).split(',')){try{el=[...document.querySelectorAll(c.trim())].find(e=>e.getBoundingClientRect().width>0);if(el)break}catch(e){}}
   if(!el)return null;try{el.scrollIntoView({block:'center'});el.classList.add('v254-alvo');setTimeout(()=>el.classList.remove('v254-alvo'),2600);if(/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!el.disabled)el.focus()}catch(e){}return el}
-async function baixar(pid,docId,btn){const t0=btn&&btn.textContent;try{if(btn){btn.disabled=true;btn.textContent='gerando…'}const f=await gera(pid,docId);if(!f.externo)try{toast('Gerado: '+f.nome)}catch(e){}}
-  catch(e){try{toast(String(e.message||e),true)}catch(_){}}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
+async function baixar(pid,docId,btn){const t0=btn&&btn.textContent;try{if(btn){btn.disabled=true;btn.textContent='gerando…'}marcaCartao(pid,docId,'<div style="color:#64748b">gerando…</div>');
+  const f=await gera(pid,docId);marcaCartao(pid,docId,linhaArq(pid,docId));try{toast('Gerado: '+f.nome)}catch(e){}}
+  catch(e){const m=String(e&&e.message||e);marcaCartao(pid,docId,'<div class="arq-err">✗ '+E(m)+'</div>');try{toast(m,true)}catch(_){}}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
 
 window.NPARQ={tela,conferencia,docsDe,DOCS,GRUPOS,gera,baixar,ir,marca,G,lib,feito:(doc,pid)=>!!FEITOS[doc+':'+pid],ultimoIr:()=>ULTIMO_IR};
 })();
