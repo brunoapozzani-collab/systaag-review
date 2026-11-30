@@ -99,9 +99,12 @@ function acharObra(db,c,p){const todas=vivas(db).filter(o=>o.cliente_id===c.id&&
   return o?{o,como:'obra pelo local/endereço'}:{o:null,como:'várias obras',cand}}
 
 /* ---------- §3 pares com a planilha ---------- */
-function parear(db,itens){const livres=(db.propostas||[]).filter(ehPlanilha).filter(s=>s.at.proposal_type==='AT'&&String(s.at.technical_delivery_date||'')>='2026-09-01'&&!s.at.par_central);
-  const usados=new Set();const pares=[];
-  itens.filter(x=>x.p.proposal_type==='AT'&&x.data<=CORTE).sort((a,b)=>a.data<b.data?-1:1).forEach(x=>{
+function parear(db,itens){const todas=(db.propostas||[]).filter(ehPlanilha).filter(s=>s.at.proposal_type==='AT'&&String(s.at.technical_delivery_date||'')>='2026-09-01');
+  const usados=new Set();const pares=[];const feito=new Set();
+  /* rodar de novo mantém os pares que já existem */
+  itens.forEach(x=>{const s=todas.find(s=>s.at.par_central===PID(x.p.id));if(s){usados.add(s.id);feito.add(x.p.id);pares.push({x,s,d:0})}});
+  const livres=todas.filter(s=>!s.at.par_central);
+  itens.filter(x=>!feito.has(x.p.id)&&x.p.proposal_type==='AT'&&x.data<=CORTE).sort((a,b)=>a.data<b.data?-1:1).forEach(x=>{
     const v=x.p.proposal_value_cents||0;
     const cands=livres.filter(s=>!usados.has(s.id)&&s.cliente_id&&s.cliente_id===x.cliente.id&&(s.at.proposal_value_cents||0)===v)
       .map(s=>({s,d:dias(String(s.at.technical_delivery_date).slice(0,10),x.data)})).filter(y=>v>0?y.d<=7:y.d===0).sort((a,b)=>a.d-b.d);
@@ -112,7 +115,7 @@ function parear(db,itens){const livres=(db.propostas||[]).filter(ehPlanilha).fil
 function carregar(db){if(!D)throw new Error('Escolha primeiro o arquivo do pacote da Central.');const F=estado(db);
   db.propostas=db.propostas||[];db.at_atendimentos=db.at_atendimentos||[];db.at_fsr=db.at_fsr||{};db.at_relatorios=db.at_relatorios||[];db.at_usuarios=db.at_usuarios||[];db.at_listas=db.at_listas||{};
   const cr=F.criados=F.criados||{clientes:[],obras:[],propostas:[],cards:[],fsr:[],relatorios:[]};const tem=(k,id)=>{if(!cr[k].includes(id))cr[k].push(id)};
-  F.flags=[];const flag=(tipo,x)=>F.flags.push(Object.assign({tipo},x));
+  const antigas=F.flags||[];F.flags=[];const flag=(tipo,x)=>F.flags.push(Object.assign({tipo},x));
   const l=db.at_listas;l.grupos=Array.isArray(l.grupos)?l.grupos:[];['CORTESIA','LEVANTAMENTO','RETORNO','EMERGENCIAL','GARANTIA','OBRAS'].forEach(g=>{if(!l.grupos.includes(g))l.grupos.push(g)});
   /* clientes */
   const ix=indiceClientes(db);const cliDe={};let nCli=(db.clientes||[]).filter(c=>/^CLI-CT/.test(c.id)).length;
@@ -159,7 +162,7 @@ function carregar(db){if(!D)throw new Error('Escolha primeiro o arquivo do pacot
     const ex=byId[id];
     const reg=ex||{id,blocos:[],ajuste:0,rt:0,bonificacao:0,negociacao:0,margem_taag:30,misc_pct:0,porte:'M',distancia:'capital',consultores:[],produto:'sistema',linha:'posvenda'};
     Object.assign(reg,{numero:p.proposal_number,nome:p.name,cliente_nome:x.cliente.nome,sigla:x.cliente.sigla||'',cliente_id:x.cliente.id,obra_id:x.obra.id,linha:'posvenda',fonte:FONTE,sem_itens:true,valor_venda:0,
-      aprov:{status:p.approval_status==='APROVADO'?'aprovada':'em_analise',hist:[{em:D.quando,por:'Central do Pós-venda',acao:'proposta trazida da Central (cópia de 27/11/2026)'}]},
+      aprov:{status:p.approval_status==='APROVADO'?'aprovada':'em_analise',hist:[{em:D.quando,por:'Central do Pós-venda',acao:'proposta trazida da Central (lida em '+fmtD(D.quando)+')'}]},
       fin:{confirmada:false,historico:true,obs:'Proposta do Pós-venda trazida da Central. Recebimento é do Financeiro.'}},extra);
     reg.at=at;if(!ex){db.propostas.push(reg);byId[id]=reg;tem('propostas',id)}
     if(par){par.s.at.par_central=id}
@@ -179,6 +182,9 @@ function carregar(db){if(!D)throw new Error('Escolha primeiro o arquivo do pacot
   const relBy={};db.at_relatorios.forEach(r=>relBy[r.id]=r);
   D.relatorios.forEach(r=>{const id=RID(r.id);const q=Object.assign({},r,{id,card_id:r.card_id?CID(r.card_id):'',contact_phone:'',contact_email:'',origem:FONTE,central_id:r.id,photos:(r.photos||[]).map(x=>Object.assign({},x))});
     if(relBy[id])Object.assign(relBy[id],q);else{db.at_relatorios.push(q);relBy[id]=q;tem('relatorios',id)}});
+  /* rodar de novo não apaga as listas de conferência da primeira carga: ficam enquanto o caso continuar em aberto */
+  antigas.forEach(f=>{if(f.tipo==='cliente_novo'&&(db.clientes||[]).some(c=>c.id===f.id&&c.origem===FONTE&&!c.merged_into)&&!F.flags.some(g=>g.tipo==='cliente_novo'&&g.id===f.id))F.flags.push(f);
+    if(f.tipo==='local_a_definir'&&!F.flags.some(g=>g.tipo==='local_a_definir'&&g.pid===f.pid)){const pr=byId[f.pid];const o=pr&&(db.obras||[]).find(x=>x.id===pr.obra_id);if(o&&o.localADefinir)F.flags.push(f)}});
   /* pessoas: uma pessoa = um registro, e o cadastro de pessoas é da Base (Usuários e permissões). A carga não cria ninguém:
      só mostra quem trabalha na Central e ainda não está no Pós-venda do SYSTAAG. */
   const nomesAT=(db.at_usuarios||[]).map(u=>norm(u.name));const prim=s=>norm(s).split(' ')[0];
@@ -271,7 +277,7 @@ function telaCentral(){const db=S.db;const F=db._v247||{};const car=!!F.quando;c
       ${gestor()?`<div class="mt-2"><input type="file" id="v247-arq" accept=".js,.json" class="form-control form-control-sm" style="max-width:420px" onchange="COP.v247.ui.arquivo(this)"></div>`:''}</div>`;
   if(!car){const e=u.ensaio;
     return cab+`<div class="card p-3 mb-3" style="border-left:4px solid #fd7e14"><h6 class="mb-1">A Central ainda não foi carregada na Base</h6>
-      <div>O pacote traz ${N0(D.propostas.length)} propostas, ${N0(D.cards.length)} atendimentos e ${N0(D.relatorios.length)} relatórios (18/09 → 26/11/2026).</div>
+      <div>O pacote traz ${N0(D.propostas.length)} propostas, ${N0(D.cards.length)} atendimentos e ${N0(D.relatorios.length)} relatórios, lidos da Central em ${fmtD(D.quando)}.</div>
       <div class="mt-2 d-flex gap-2 flex-wrap"><button class="btn btn-outline-secondary btn-sm" onclick="COP.v247.ui.ensaiar()">Ensaiar (não grava nada)</button>
       ${gestor()?`<button class="btn btn-primary btn-sm" onclick="COP.v247.ui.carregar()">Carregar a Central na Base</button>`:'<span class="sub">Só um Gestor carrega.</span>'}</div></div>`+
      (e?`<div class="card p-3 mb-3"><h6>Ensaio (nada foi gravado)</h6>
@@ -289,10 +295,10 @@ function telaCentral(){const db=S.db;const F=db._v247||{};const car=!!F.quando;c
   const linhas=r.linhas.map(l=>`<tr><td>${E(nomeTela(l.tela))}</td><td>${E(l.nome)}</td><td class="mono text-end">${fmtV(l.central,l.unidade)}</td><td class="mono text-end">${fmtV(l.systaag,l.unidade)}</td><td class="text-center">${l.ok?ok:nok}</td></tr>`).join('');
   const nomeCampo={proposal_value_cents:'valor da proposta',additional_value_cents:'adicional',discount_value_cents:'desconto',recognized_value_cents:'receita reconhecida',technical_cost_cents:'custo técnico',displacement_cost_cents:'deslocamento',total_general_cents:'total geral','total na tela':'total geral na tela'};
   return cab+
-   `<div class="row g-3 mb-3">${tile('PROPOSTAS DA CENTRAL',N0(tot),'18/09 → 26/11/2026','',"location.hash='#/pospropostas'")}${tile('TOTAL DO PORTFÓLIO',fmtV((r.linhas.find(l=>l.nome==='Total do portfólio')||{}).systaag,'BRL'),'resultado líquido (regra da Central)','gr',"location.hash='#/posgerencial'")}${tile('NÚMEROS IGUAIS',N0(okN)+' de '+N0(r.linhas.length),'telas da Central × Base',okN===r.linhas.length?'gr':'rd')}${tile('PROPOSTA POR PROPOSTA',N0(r.difs.length)+' diferenças','em '+N0(r.conferidos)+' valores conferidos',r.difs.length?'rd':'gr')}</div>
+   `<div class="row g-3 mb-3">${tile('PROPOSTAS DA CENTRAL',N0(tot),'lidas em '+fmtD(F.quando),'',"location.hash='#/pospropostas'")}${tile('TOTAL DO PORTFÓLIO',fmtV((r.linhas.find(l=>l.nome==='Total do portfólio')||{}).systaag,'BRL'),'resultado líquido (regra da Central)','gr',"location.hash='#/posgerencial'")}${tile('NÚMEROS IGUAIS',N0(okN)+' de '+N0(r.linhas.length),'telas da Central × Base',okN===r.linhas.length?'gr':'rd')}${tile('PROPOSTA POR PROPOSTA',N0(r.difs.length)+' diferenças','em '+N0(r.conferidos)+' valores conferidos',r.difs.length?'rd':'gr')}</div>
     <div class="card p-3 mb-3" style="border-left:4px solid #198754"><div>${eq1}</div><div class="mt-1">${eq2}</div><div class="mt-1">${eq3}</div>
-    <div class="sub mt-1" style="font-size:12px">Carregado em ${fmtD(String(F.em||'').slice(0,10))}${F.por?' por '+E(F.por):''}. Os números da Central são os do dia da cópia (27/11/2026). A bonificação é a registrada na Central; o custo técnico é horas do relatório × técnicos × R$ 20/h (R$ 40/h em emergência).</div></div>
-    <div class="card p-3 mb-3"><h6>Tela por tela: Central × SYSTAAG</h6><div class="table-responsive"><table class="table table-sm mb-0"><tr><th>Tela da Central</th><th>Número</th><th class="text-end">Central (27/11)</th><th class="text-end">SYSTAAG</th><th></th></tr>${linhas}</table></div>
+    <div class="sub mt-1" style="font-size:12px">Carregado em ${fmtD(String(F.em||'').slice(0,10))}${F.por?' por '+E(F.por):''}. Os números da Central são os do dia em que ela foi lida (${fmtD(F.quando)}). A bonificação é a registrada na Central; o custo técnico é horas do relatório × técnicos × R$ 20/h (R$ 40/h em emergência).</div></div>
+    <div class="card p-3 mb-3"><h6>Tela por tela: Central × SYSTAAG</h6><div class="table-responsive"><table class="table table-sm mb-0"><tr><th>Tela da Central</th><th>Número</th><th class="text-end">Central (${fmtD(F.quando).slice(0,5)})</th><th class="text-end">SYSTAAG</th><th></th></tr>${linhas}</table></div>
     <div class="sub mt-2" style="font-size:12px">"Valor dos atendimentos concluídos" é R$ 0,00 porque ninguém preencheu o valor de cobrança na Central — não quer dizer que nada foi cobrado.</div></div>`+
    lista('Diferenças proposta por proposta',r.difs,d=>`<tr><td>${E(d.numero||d.cid)}</td><td>${E(d.nome||'')}</td><td>${E(nomeCampo[d.campo]||d.campo)}</td><td class="mono">${d.central===''?'':BRL(d.central)}</td><td class="mono">${d.systaag===''?'':BRL(d.systaag)}</td></tr>`,'número · cliente · valor · Central · SYSTAAG')+
    lista('Até 30/10 sem par na planilha (a equipe confere: é o mesmo trabalho com outro valor, ou a planilha não tem?)',por('sem_par'),f=>`<tr class="rowlink" style="cursor:pointer" onclick="location.hash='#/pospropostas/${E(f.pid)}'"><td>${E(f.numero)}</td><td>${E(f.nome)}</td><td>${fmtD(f.data)}</td><td class="mono">${BRL(f.valor)}</td></tr>`,'não somam venda até serem conferidas')+
@@ -304,7 +310,7 @@ function telaCentral(){const db=S.db;const F=db._v247||{};const car=!!F.quando;c
    lista('Texto cortado no pacote',por('texto_cortado'),f=>`<tr><td>${E(f.nome)}</td><td>${fmtD(f.data)}</td><td class="sub">o campo "serviços" deste atendimento veio cortado; o texto inteiro está na Central</td></tr>`)+
    `<div class="card p-3 mb-3"><h6>O que o pacote não trouxe</h6><div>${N0(r.rels.reduce((n,x)=>n+(x.photos||[]).length,0))} fotos dos relatórios (só o nome e a descrição entraram) · documentos das pessoas · telefones dos contatos · a lista "Obras finalizadas" da Programação · o monitoramento (Savant, UniFi, energia).</div></div>`+
    (gestor()?`<div class="mb-3"><button class="btn btn-outline-danger btn-sm" onclick="COP.v247.ui.desfazer()">Desfazer a carga</button> <span class="sub" style="font-size:12px">tira exatamente o que entrou; antes, a Base vai para Base › Zona de risco</span></div>`:'')+
-   `<div class="sub" style="font-size:12px">Fonte: ${E(fonte)} · a Central é só lida · para atualizar no dia da virada, gera-se uma nova cópia (v247-central-data.js) e a carga reaplica sem duplicar.</div>`}
+   `<div class="sub" style="font-size:12px">Fonte: ${E(fonte)} · a Central é só lida · para atualizar no dia da virada, lê-se a Central de novo e a carga reaplica sem duplicar.</div>`}
 
 window.COP=window.COP||{};
 COP.v247={ensaio,executar,reverter,numeros,contaCentral,FONTE,lerArquivo,temPacote:()=>!!D,ui:{
