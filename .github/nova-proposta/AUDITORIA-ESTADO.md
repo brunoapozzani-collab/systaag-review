@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 03:54 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 04:36 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -25,12 +25,12 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 
 | Fatia | Estado | Checagens | Com problema | Resultado |
 |---|---|---|---|---|
-| sistema · rascunho | rodando | 149 | 9 | `aud-sistema-rascunho.json` |
-| sistema · enviada | rodando | 157 | 7 | `aud-sistema-enviada.json` |
+| sistema · rascunho | feita | 470 | 27 | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 464 | 25 | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | `aud-sistema-vendida.json` |
 | adicional · rascunho | na fila |  |  | `aud-adicional-rascunho.json` |
-| adicional · enviada | rodando |  |  | `aud-adicional-enviada.json` |
-| adicional · vendida | na fila |  |  | `aud-adicional-vendida.json` |
+| adicional · enviada | rodando | 255 | 18 | `aud-adicional-enviada.json` |
+| adicional · vendida | rodando |  |  | `aud-adicional-vendida.json` |
 | projeto · rascunho | na fila |  |  | `aud-projeto-rascunho.json` |
 | projeto · enviada | na fila |  |  | `aud-projeto-enviada.json` |
 | projeto · vendida | na fila |  |  | `aud-projeto-vendida.json` |
