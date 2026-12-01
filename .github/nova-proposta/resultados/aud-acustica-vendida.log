@@ -1,0 +1,25 @@
+propostas de teste: 27 nesta rodada: 1 foto 21 MB
+== TESTE-v254-acustica-vendida cad,acu,plan,val,pag,arq,mais
+  passo cad · 35 elementos 21:28:21
+  passo cad pronto · 37 linhas · 26 com problema
+  passo acu · 30 elementos 21:31:57
+  passo acu pronto · 68 linhas · 43 com problema
+  passo plan · 20 elementos 21:33:33
+  passo plan pronto · 89 linhas · 56 com problema
+  passo val · 24 elementos 21:34:27
+  passo val pronto · 114 linhas · 69 com problema
+  passo pag · 51 elementos 21:35:33
+  passo pag pronto · 166 linhas · 106 com problema
+  passo arq · 39 elementos 21:38:08
+  passo arq pronto · 206 linhas · 128 com problema
+  passo mais/proposta · 120 elementos 21:40:00
+  passo mais/proposta pronto · 327 linhas · 219 com problema
+  passo mais/docs · 26 elementos 21:45:20
+  passo mais/docs pronto · 354 linhas · 236 com problema
+  passo mais/raiox · 27 elementos 21:46:48
+  passo mais/raiox pronto · 382 linhas · 252 com problema
+  passo mais/fechamento · 58 elementos 21:48:24
+  passo mais/fechamento pronto · 441 linhas · 293 com problema
+  passo mais/cliente · 22 elementos 21:50:55
+  passo mais/cliente pronto · 464 linhas · 311 com problema
+linhas 467 problemas 313 escritas abortadas 0
