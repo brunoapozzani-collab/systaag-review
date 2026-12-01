@@ -342,3 +342,14 @@ async function baixar(pid,docId,btn){const t0=btn&&btn.textContent;try{if(btn){b
 
 window.NPARQ={tela,conferencia,docsDe,DOCS,GRUPOS,gera,baixar,ir,marca,G,lib,feito:(doc,pid)=>!!FEITOS[doc+':'+pid],ultimoIr:()=>ULTIMO_IR};
 })();
+/* v254e (01/12/2026) · CLIQUE QUE SE PERDIA NA TELA DA PROPOSTA
+   A auditoria achou: digitar num campo e, sem sair dele, clicar num botão (ex.: um passo) não fazia nada — 0 de 8. Ao apertar o mouse,
+   o campo perde o foco, a mudança é gravada e a tela se redesenha antes de o mouse soltar: o clique cai num botão que já não existe.
+   Agora: se o botão apertado foi trocado pelo redesenho, o clique vai para o botão equivalente (mesma ação) na tela nova — uma vez só. */
+(function(){if(window.__v254e)return;window.__v254e=true;let pend=null;
+  const sig=b=>b&&(b.getAttribute('onclick')||b.getAttribute('href')||'');
+  /* lembra o botão apertado; se a tela se redesenhar antes de soltar (ex.: gravação do campo que perdeu o foco), o clique vai para o equivalente */
+  document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('.np button, .np a[href], .np [onclick]');pend=null;const s=sig(b);if(b&&s)pend={s,el:b,t:Date.now()}},true);
+  document.addEventListener('click',e=>{if(pend&&pend.el.isConnected&&(e.target===pend.el||pend.el.contains(e.target)))pend=null},true);
+  document.addEventListener('pointerup',()=>{if(!pend)return;const p=pend;setTimeout(()=>{if(pend!==p)return;pend=null;if(p.el.isConnected||Date.now()-p.t>8000)return;
+    const n=[...document.querySelectorAll('.np button, .np a[href], .np [onclick]')].find(x=>sig(x)===p.s);if(n)n.click()},120)},true)})();
