@@ -7,8 +7,9 @@
      propostas dela que ainda estavam vendida/em obra passam a concluída. Venda sem obra: a própria proposta fica concluída.
    · Antes da conversa, sai sozinho o que a Planilha Mestra (Painel de Controle) já diz que acabou: status "concluido"
      → obra concluída; "cancelada" → propostas perdidas (motivo: obra cancelada no Painel). O Painel vence (regra de 13/09).
-   · (30/11 22:28) a tela de revisão "uma por uma" foi REMOVIDA a pedido dele — só complicava. Fica o botão
-     "Concluída" direto em cada linha de Obras & Compras.
+   · (30/11 22:28) a tela de revisão "uma por uma" foi REMOVIDA a pedido dele — só complicava.
+   · (30/11 22:35) é POR PROPOSTA, não por obra: o cartão de cima sai de Obras & Compras e o botão "Concluída" fica em
+     cada linha de proposta da lista de baixo.
    · Os botões "Criar cotação do que falta" saem de Obras & Compras (a cotação é feita de dentro da proposta);
      o menu Cotações continua, para as cotações que já existem.
    · Cada fechamento guarda o "antes" (V262.reabrir desfaz), sem botão na tela.
@@ -107,28 +108,40 @@
     return out;
   };
 
-  /* ---------- o botão Concluída (direto na linha de Obras & Compras) ----------
-     30/11 22:28 — ele: a tela de revisão, o placar e os botões "Revisar" "só complicaram" → removidos.
-     Fica só um botão "Concluída" em cada linha; confirma e a linha some. */
-  V.concluir=function(key){
-    var a=alvo(key);if(!a.r)return;var nome=a.t==='obras'?a.r.nome:nomeVenda(a.r);
-    var faz=function(){run(function(){if(a.t==='obras')fecharObra(a.r.id,'concluida','revisao');else fecharVenda(a.r.id)},'Concluída — saiu de Obras & Compras')};
-    var msg='<b>'+E(nome)+'</b> está concluída?<div class="sub mt-1">A obra fecha como na Entrega Técnica e sai desta lista.</div>';
+  /* ---------- o botão Concluída — POR PROPOSTA (30/11 22:35) ----------
+     ele: "it should be by proposal not by obra … the top should be deleted … we already have one by one (proposal) on the
+     bottom". O cartão de cima (por obra) some de Obras & Compras; cada linha de PROPOSTA da lista de baixo ganha "Concluída".
+     Concluir = a proposta passa a concluída (sai da lista e do A COMPRAR). A obra não é tocada. Guarda o "antes". */
+  V.concluirProposta=function(pid){
+    var p=get('propostas',pid);if(!p)return;
+    var nome='nº '+p.numero+' — '+(p.nome||'');
+    var faz=function(){run(function(){var x=get('propostas',pid);if(!x||ABERTA.indexOf(x.estado)<0)return;
+      x.revisaoCompras={d:'concluida',em:hoje(),por:quem()||'—',origem:'proposta',antes:{propostas:[{id:x.id,estado:x.estado}]}};
+      x.estado='concluida';x.concluida_em=hoje();put('propostas',x,'proposta concluída (Obras & Compras, com o Estoque)')},'Proposta concluída — saiu de Obras & Compras')};
+    var msg='<b>'+E(nome)+'</b> está concluída?<div class="sub mt-1">A proposta sai desta lista e do A COMPRAR. A obra continua como está.</div>';
     if(typeof window.confirmModal==='function')window.confirmModal(msg,faz);else if(confirm('Concluir '+nome+'?'))faz();
   };
   /* a tela de revisão não existe mais: quem tiver o endereço antigo cai em Obras & Compras */
   SCREENS.revisarobras=function(){setTimeout(function(){location.hash='#/obrascompras'},0);return ''};
   window.addEventListener('v172-pronta',function(){setTimeout(function(){T(function(){if(route().k==='obrascompras')render()})},300)});
 
-  /* ---------- Obras & Compras: o botão de cotação vira "Concluída" ---------- */
-  var reBtn=/<td><button class="btn-apple" onclick="FI\.cotar\('([^']+)'\)"><i class="bi bi-cart me-1"><\/i>Criar cotação do que falta<\/button><\/td>/g;
-  function ajusta(h){
-    if(typeof h!=='string'||h.indexOf('id="fi_falta"')<0)return h;
-    h=h.replace(reBtn,function(m,key){return '<td class="text-end"><button class="btn-soft" onclick="V262.concluir(\''+J(key)+'\')"><i class="bi bi-check2-circle me-1"></i>Concluída</button></td>'});
-    h=h.replace(/ O botão abre a cotação já preenchida com os itens, o fornecedor padrão da marca, a obra, a unidade e a proposta\./,'');
-    h=h.replace(/(<h6 class="mb-0">(?:<i class="bi bi-cart me-1"><\/i>)?A comprar — )crie a cotação do que falta/,'$1o que falta');
+  /* ---------- Obras & Compras: sem o cartão de cima; botão Concluída em cada proposta ---------- */
+  function semCartao(h){var a=h.indexOf('<div class="card p-3 mb-3" id="fi_falta"');if(a<0)return h;
+    var b=h.indexOf('</tbody></table></div></div>',a);if(b<0)return h;return h.slice(0,a)+h.slice(b+'</tbody></table></div></div>'.length)}
+  function botoes(h){
+    h=h.replace('<th>Progresso</th></tr>','<th>Progresso</th><th></th></tr>');
+    var re=/<tr class="rowlink" onclick="location\.hash='#\/ocprop\/([^']+)'"( style="background:rgba\(127,127,127,\.05\)")?>/g,out='',last=0,m;
+    while((m=re.exec(h))){var fim=h.indexOf('</tr>',m.index);if(fim<0)break;
+      var cel=m[2]?'<td></td>':'<td class="text-end"><button type="button" class="btn-soft" style="white-space:nowrap" onclick="event.stopPropagation();V262.concluirProposta(\''+J(m[1])+'\')"><i class="bi bi-check2-circle me-1"></i>Concluída</button></td>';
+      out+=h.slice(last,fim)+cel;last=fim;re.lastIndex=fim}
+    return out+h.slice(last);
+  }
+  function ajusta(h,k){
+    if(typeof h!=='string')return h;
+    h=semCartao(h);   /* o cartão por obra não tem mais propósito em nenhuma tela */
+    if(k==='obrascompras')h=botoes(h);
     return h;
   }
   ['obrascompras','epainel','oc'].forEach(function(k){var f=SCREENS[k];if(typeof f!=='function')return;
-    SCREENS[k]=function(){if(k==='obrascompras')T(function(){V.aplicaMestra()});return ajusta(f.apply(this,arguments))}});
+    SCREENS[k]=function(){if(k==='obrascompras')T(function(){V.aplicaMestra()});return ajusta(f.apply(this,arguments),k)}});
 })();
