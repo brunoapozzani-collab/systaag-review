@@ -12,11 +12,19 @@
      mandava revisar um executivo que a própria tela mostrava “bloqueado”. Agora há um passo antes: registrar a data do aceite
      no PORTÃO do cartão roxo — o executivo destrava e ganha prazo; e “+ revisão” fica apagado enquanto o executivo ainda nem
      começou (portão fechado, sem revisão, status aguardando). Obras que já estão no executivo continuam como estão.
-   Nada é gravado na Base por esta camada: só o texto/conferência do guia e o comportamento do botão.
+   · o lápis (Editar) da lista de entregáveis era BRANCO NO BRANCO — o botão de ícone (.iconbtn) usa a cor da barra preta do
+     topo. Valia para ~40 botões de ícone dentro das telas (editar, remover, apagar…). Agora, fora da barra do topo, o ícone usa a
+     cor do texto da tela (claro e escuro) e o fundo ao passar o mouse aparece.
+   Nada é gravado na Base por esta camada: só o texto/conferência do guia, o comportamento do botão e a cor dos ícones.
    ===================================================================================================== */
 (function(){
 'use strict';
 if(window.__v265p)return;window.__v265p=true;
+
+/* ───── 0. botões de ícone visíveis fora da barra do topo ───── */
+try{const st=document.createElement('style');st.id='v265-iconbtn';
+  st.textContent='.iconbtn:not(header .iconbtn){color:var(--tx)}.iconbtn:not(header .iconbtn):hover{color:var(--tx);background:rgba(127,127,127,.16)}';
+  document.head.appendChild(st)}catch(e){}
 
 const EXEC='Infraestrutura / projeto executivo';
 const revNum=e=>+String((e&&e.rev)||'').replace(/\D/g,'')||0;
