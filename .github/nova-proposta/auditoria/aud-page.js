@@ -5,7 +5,9 @@
 if(window.__AUD)return;
 const A_={};window.__AUD=A_;
 const T=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
-A_.toasts=[];(function(){const t=window.toast;window.toast=function(m,bad){A_.toasts.push({m:String(m).replace(/<[^>]+>/g,'').slice(0,220),bad:!!bad,t:Date.now()});return t.apply(this,arguments)}})();
+A_.toasts=[];A_.sujo=true;/* só volta a foto inteira se algo gravou (put/save) desde a última volta — a maioria dos cliques não grava */
+(function(){const p0=window.put;if(typeof p0==='function')window.put=function(){A_.sujo=true;return p0.apply(this,arguments)};const s0=window.save;if(typeof s0==='function')window.save=function(){A_.sujo=true;return s0.apply(this,arguments)}})();
+(function(){const t=window.toast;window.toast=function(m,bad){A_.toasts.push({m:String(m).replace(/<[^>]+>/g,'').slice(0,220),bad:!!bad,t:Date.now()});return t.apply(this,arguments)}})();
 const TIPOS=['sistema','projeto','projeto_cabeamento','cabeamento','upgrade','adicional','acustica','focal','posvenda'];
 const ESTADOS=['rascunho','enviada','vendida'];
 const FONTE={sistema:'mt_S3',projeto:'env_1tHmbg8wmdNJ',projeto_cabeamento:'pr_ic8n8j',cabeamento:'pr_ic8n8j',upgrade:'mt_S3',adicional:'mt_S3',acustica:'mt_A2',focal:'mt_F2',posvenda:'at26-104383'};
@@ -25,7 +27,7 @@ A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).f
 /* foto de tudo menos o catálogo (produtos, com as fotos, é o grosso e nenhum botão da tela muda produto — conferido a cada volta pelo tamanho e pela assinatura) */
 const sigP=()=>{const a=S.db.produtos||[];let h=a.length;for(let i=0;i<a.length;i+=37){const x=a[i];h=(h*31+String(x&&x.preco).length+String(x&&x.nome).length)|0}return h};
 A_.snap=function(){try{A_._pane=edPane}catch(e){A_._pane='proposta'}const o={};Object.keys(S.db).forEach(k=>{if(k!=='produtos')o[k]=S.db[k]});A_._s=JSON.stringify(o);A_._pj=JSON.stringify(S.db.produtos);A_._sig=sigP();A_._np=JSON.stringify(S.np||{});return A_._s.length+A_._pj.length};
-A_.restaura=function(){const o=JSON.parse(A_._s);if(sigP()!==A_._sig){o.produtos=JSON.parse(A_._pj);A_.prodMudou=(A_.prodMudou||0)+1}Object.keys(S.db).forEach(k=>{if(!(k in o)&&k!=='produtos')delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
+A_.restaura=function(){if(!A_.sujo&&!document.querySelector('#np-ov')){if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}try{edPane=A_._pane}catch(e){}S.deal=null;A_.toasts.length=0;A_.leves=(A_.leves||0)+1;return true}A_.sujo=false;A_.cheias=(A_.cheias||0)+1;const o=JSON.parse(A_._s);if(sigP()!==A_._sig){o.produtos=JSON.parse(A_._pj);A_.prodMudou=(A_.prodMudou||0)+1}Object.keys(S.db).forEach(k=>{if(!(k in o)&&k!=='produtos')delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
   if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}
   try{edPane=A_._pane}catch(e){}S.deal=null;document.querySelectorAll('#np-ov,.modal.show,.modal-backdrop').forEach(e=>e.remove());A_.toasts.length=0;return true};
 /* o que está na tela: contagem de blocos que só podem existir uma vez */
@@ -60,6 +62,6 @@ A_.esperado=function(pid){const p=get('propostas',pid);const R=M.resumo(p);const
 A_.passos=pid=>NP.TIPOS[NP.tipoDe(get('propostas',pid))].passos.slice();
 A_.ir=function(pid,passo,pane){const pa=String(passo).split('/');passo=pa[0];pane=pane||pa[1];if(location.hash!=='#/editor/'+pid)location.hash='#/editor/'+pid;S.np.passo[pid]=passo;if(pane)try{edPane=pane}catch(e){}try{renderMain()}catch(e){}return true};
 /* espera a tela parar de mudar (a troca de endereço redesenha um instante depois) */
-A_.estavel=async function(ms){let n=document.querySelector('.np'),t=performance.now(),fim=performance.now()+(ms||2500);while(performance.now()<fim){await new Promise(r=>setTimeout(r,80));const m=document.querySelector('.np');if(m!==n){n=m;t=performance.now()}else if(performance.now()-t>350)return true}return false};
+A_.estavel=async function(ms){let n=document.querySelector('.np'),t=performance.now(),fim=performance.now()+(ms||1200);while(performance.now()<fim){await new Promise(r=>setTimeout(r,60));const m=document.querySelector('.np');if(m!==n){n=m;t=performance.now()}else if(performance.now()-t>220)return true}return false};
 A_.panes=()=>[...document.querySelectorAll('.np button[onclick^="NP.pane("]')].map(b=>(b.getAttribute('onclick').match(/NP\.pane\('([^']+)'\)/)||[])[1]).filter(Boolean);
 })();
