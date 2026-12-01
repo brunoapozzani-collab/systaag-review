@@ -15,20 +15,21 @@ na build de produção, corrigir cada defeito real num PR pequeno (merge + deplo
   localmente (`node build.mjs`, igual à Vercel) — com os CDNs reais.
 - Postar uma linha ao Bruno a cada fatia que termina; atualizar este arquivo e o Excel.
 
-## PRÓXIMA SESSÃO — pedido aberto do Bruno (01/12, noite)
-1. **Gravação de um campo congela a tela (defeito real, corrigir num PR próprio, merge, deploy, provar com tempo antes/depois).**
-   Medido na build de produção (cópia TESTE, \`run(()=>A.setObra(id,'endereco',…))\`): **3,4–4,5 s por gravação** com 3 navegadores de
-   auditoria rodando (≈1,5–2 s sozinho). Perfil (CPU, ms próprios numa gravação): \`compute\` (bloco app/be8d3a1be3c8.js) 862 · \`mirror\`
-   (v123-flow.js) 547 · \`scoreRec\` 467 + \`dbJson\` 306 (v123-partners.js) · v124-fixes.js (vários) ~490 · \`FX1.equipReal\` 182 ·
-   \`syncCliente\` (index.html) 171 · \`vinculos\` (v123-flow.js) 157 · v124-diretoria \`opr\` 86. São sincronizações sobre a base inteira
-   que rodam dentro de \`window.save\` (cada camada embrulha o save) a cada gravação.
-   Pedido do Bruno: a gravação só mexe no registro que mudou; a sincronização sobre todas as propostas não roda a cada campo.
-   Caminho sugerido: (a) fazer \`mirror\`/\`vinculos\`/\`scoreRec\`/\`syncCliente\`/\`compute\` trabalharem só nos registros sujos (o \`put\`
-   sabe tabela+id: marcar \`S.__sujos\`), ou (b) adiar essas sincronizações para o ocioso (requestIdleCallback, no máx. 1×/30 s) e
-   rodar já ao trocar de tela e no pagehide; a gravação local (systaag_erp1z) e a fila da nuvem continuam por registro.
-   Provar com o \`h/profsave.cjs\` (scratchpad) ou equivalente: tempo de uma gravação antes/depois, e a auditoria da Base (0 problema) de novo.
-2. **Fatias da tela:** a fila foi reiniciada às 21h (contêiner reiniciou de novo); 15 feitas na tabela acima; as demais (inclusive Acústica,
-   agora com o Acoustaag Pro trocado por página vazia no teste, e as refeitas) seguem na fila — ver “Comandos” para recomeçar.
+## Sessão de 01/12 (noite) — session_01VRdCzykkBaMyh5mUsgVuwX (assumiu da session_01VRdCzwRv3hT9bFd21CtD2y)
+Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trabalho `W=/tmp/claude-0/-home-user-systaag-review/ebae30d7-3c49-5211-9a3a-2cee5479fca0/scratchpad`.
+1. **Gravação congelando a tela — FEITO, no ar.** PR #20 (`ee50338`, merge `4e02921`), deploy de produção `dpl_7cejqceKAcRFpvA5186xwzBQZn7r`
+   (READY, alias systaag-review-tau.vercel.app). Medido na build de produção, proposta TESTE, navegador sozinho:
+   **antes** cada campo ≈2,0 s de tela presa (1,1–1,6 s na hora — `save` 0,26–0,42 s + redesenho — e mais ≈0,8 s logo depois: compressão +
+   comparação da nuvem); **depois** 0,16–0,23 s por campo (`save` 11–19 ms); a sincronização completa roda uma vez quando a pessoa para
+   (3 s sem tecla/clique; máx. 60 s), em partes de 0,3–0,6 s, ao trocar de tela e ao sair da aba. Provas: ponto fixo (rodar tudo de novo
+   depois do adiado não muda nenhuma tabela), gravação local = memória, troca de tela e pagehide descarregam, 0 erro, 0 escrita.
+   Medidor: `h/profsave.cjs` e `h/prova.cjs` (pasta W). Observação fora do escopo: há uma rotina que muda `negociacoes[].planilha.linha`
+   na memória sem gravar (igual na build antiga; vai para o disco na próxima gravação).
+2. **Fatias:** os resultados das 15 feitas se perderam com a pasta da sessão anterior; as 14 mantidas foram **recuperadas do Excel**
+   (`auditoria/recuperar.py`, contagens iguais à tabela) e têm trava em `$W/trava`. Rodando na build com a correção (`COMMIT=4e02921`) as 13:
+   adicional · rascunho, acústica × 3 e as 9 refeitas (sistema · rascunho/enviada, adicional · enviada, projeto + cabeamento · enviada,
+   Venda Focal × 3, Cabeamento · rascunho/enviada). Resultado de cada fatia terminada é copiado para `.github/nova-proposta/resultados/`
+   (commitado) — depois de um reinício: `cp .github/nova-proposta/resultados/aud-* $W/`, criar a trava de cada uma e rodar a fila.
 
 ## Base real — FEITA
 1.564 propostas (todas), só leitura, na build no ar: cada passo desenhado, Conferência (x de y = linhas), vista do cliente, e **todos** os
