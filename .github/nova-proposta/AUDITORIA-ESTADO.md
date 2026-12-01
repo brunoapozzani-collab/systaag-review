@@ -116,11 +116,15 @@ Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são
     o executor tenta mais uma vez e registra “2ª tentativa”. As fatias sistema · rascunho/enviada/vendida começaram antes desta correção —
     **refazer as três no fim** (apagar \`trava/sistema-*\` e rodar a fila de novo).
 13. **Cartão de documento sem download** (Briefing/Cronograma numa fatia): 8 de 8 cliques diretos baixam — o executor agora tenta mais uma vez.
-14. **“Failed to load resource” ao escolher Acústica** (7 Mais › Proposta): é o Acoustaag Pro (\`acoustaag-pro.vercel.app\`), que este contêiner
+14. **Acoustaag Pro** (\`acoustaag-pro.vercel.app\`, carregado dentro das propostas de Acústica): liberado na rede deste ambiente em 01/12, mas responde
+    **403** (proteção de login da Vercel). O executor conta essas falhas como “ambiente” e não como defeito da tela.
+    (Antes:) **“Failed to load resource” ao escolher Acústica** (7 Mais › Proposta): é o Acoustaag Pro (\`acoustaag-pro.vercel.app\`), que este contêiner
     não alcança — limite do ambiente de teste, não defeito da tela.
 15. **Navegação do próprio teste** (o \`__AUD.ir\` agora é assíncrono e espera a troca de endereço terminar de redesenhar). Parado, nenhuma proposta
     se redesenha sozinha (rascunho, enviada e reais, 10 s cada) — os cliques “perdidos” eram do teste. **Refazer no fim** as fatias que rodaram
     antes desta correção: sistema · rascunho, sistema · enviada, adicional · enviada (e as que estavam rodando quando ela entrou).
+16. **Reinício do contêiner/worker** mata o servidor (4103) e as faixas: recomeçar o servidor, apagar as travas das fatias que não têm “linhas” no .log
+    e rodar \`fila.sh\` de novo (3–4 faixas).
 11. **Tempo**: ~5–8 s por elemento (cada gravação roda as sincronizações do sistema sobre 1.564 propostas); 3 fatias ao mesmo tempo; uma
     fatia leva ~25–60 min. `timeout` por fatia: 5.400 s.
 

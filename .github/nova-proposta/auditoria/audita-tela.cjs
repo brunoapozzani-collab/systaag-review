@@ -23,10 +23,11 @@ let abortados=0;await ctx.route(/supabase\.co/,r=>{const m=r.request().method();
 if(process.env.CDN_LOCAL){/* só se a máquina do teste não alcança os CDNs: o mesmo arquivo, servido daqui */
   const L=LIBS+'/';await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/,r=>r.fulfill({status:200,contentType:'text/javascript',body:fs.readFileSync(L+'@supabase/supabase-js/dist/umd/supabase.js','utf8')}))}
 const p=await ctx.newPage();const ev=[];let marca=0;
-p.on('console',m=>{if(m.type()==='error')ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
+/* falha ao carregar o Acoustaag Pro (outro sistema, protegido por login da Vercel; daqui responde 403) é limite do ambiente de teste, não defeito da tela */
+let ambiente=0;p.on('console',m=>{if(m.type()!=='error')return;const u=(m.location()||{}).url||'';if(/acoustaag-pro\.vercel\.app/.test(u)||(/Failed to load resource/.test(m.text())&&/acoustaag/.test(u))){ambiente++;return}ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
 p.on('pageerror',e=>ev.push({t:'pageerror',m:String(e&&e.stack||e).slice(0,400),k:marca}));
 p.on('dialog',d=>d.dismiss().catch(()=>{}));
-p.on('requestfailed',r=>{const u=r.url();if(!/supabase\.co/.test(u))ev.push({t:'requestfailed',m:'pedido falhou: '+u.slice(0,160)+' '+((r.failure()||{}).errorText||''),k:marca})});
+p.on('requestfailed',r=>{const u=r.url();if(!/supabase\.co|acoustaag-pro\.vercel\.app/.test(u))ev.push({t:'requestfailed',m:'pedido falhou: '+u.slice(0,160)+' '+((r.failure()||{}).errorText||''),k:marca})});
 let downs=[];p.on('download',d=>downs.push(d));
 let chooser=0;p.on('filechooser',fc=>{chooser++});
 const rows=[];const R=(o)=>rows.push(Object.assign({passo:'',elemento:'',tipo:'',estado:'',esperado:'',resultado:'',ok:true,defeito:'',correcao:'',commit:COMMIT},o));
