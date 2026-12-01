@@ -72,6 +72,8 @@
   V.aplicaMestra=function(){
     if(mestraFeita||treino())return 0;
     if(!(S.db.obras||[]).length||!props().length)return 0;   /* base ainda não chegou: tenta na próxima tela */
+    /* só depois da primeira leitura da nuvem (v172): antes disso as gravações não sobem e a sincronização as apaga */
+    if(window.NUVEM_BASE&&!window.__v172pronto)return 0;
     mestraFeita=true;var n=0;
     /* só as obras que estão na lista de compras (o pedido dele: tirar desta tela o que o Painel já fechou) */
     var naLista={};T(function(){FI.faltaPorDestino().forEach(function(x){if(x.oid)naLista[x.oid]=1})});
@@ -191,6 +193,7 @@
     h=h.replace(/(<div class="card p-3 mb-3" id="fi_falta"[^>]*>)/,'$1'+btn);
     return h;
   }
+  window.addEventListener('v172-pronta',function(){setTimeout(function(){T(function(){var k=route().k;if(k==='obrascompras'||k==='revisarobras')render()})},300)});
   ['obrascompras','epainel','oc'].forEach(function(k){var f=SCREENS[k];if(typeof f!=='function')return;
     SCREENS[k]=function(){if(k==='obrascompras')T(function(){V.aplicaMestra()});return ajusta(f.apply(this,arguments))}});
 })();
