@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 20:19 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 21:19 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -25,7 +25,13 @@ Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trab
    depois do adiado não muda nenhuma tabela), gravação local = memória, troca de tela e pagehide descarregam, 0 erro, 0 escrita.
    Medidor: `h/profsave.cjs` e `h/prova.cjs` (pasta W). Observação fora do escopo: há uma rotina que muda `negociacoes[].planilha.linha`
    na memória sem gravar (igual na build antiga; vai para o disco na próxima gravação).
-2. **Fatias:** os resultados das 15 feitas se perderam com a pasta da sessão anterior; as 14 mantidas foram **recuperadas do Excel**
+2. **Digitação cortada pelo redesenho da nuvem — FEITO, no ar.** Provado à mão (`h/redesenho.cjs`): com a pessoa digitando no endereço
+   da obra, um registro que chega de outro computador redesenhava a tela 3×, cortava o texto (“…abcd”), tirava o foco e as letras seguintes
+   viravam atalhos (tela Hoje) — igual na build anterior ao PR #20. PR #21 (v268, merge `8a022ec`), deploy `dpl_DAxgSYNLwdVfJuU6eqPQUu7K2hD6`
+   no alias. Depois: 0 redesenho durante a digitação, texto inteiro gravado, dado de fora aplicado. O clique num botão de passo não se perdia.
+   O executor contava “o elemento sumiu” (redesenho da nuvem) como clique — corrigido (`c138e88`); as fatias em curso foram reiniciadas.
+3. **Fatias:** as que começaram depois das 21h10 rodam na build com o v268 (porta 4106, `COMMIT=8a022ec`); sistema · rascunho/enviada e
+   adicional · rascunho rodam na `4e02921`. Os resultados das 15 feitas se perderam com a pasta da sessão anterior; as 14 mantidas foram **recuperadas do Excel**
    (`auditoria/recuperar.py`, contagens iguais à tabela) e têm trava em `$W/trava`. Rodando na build com a correção (`COMMIT=4e02921`) as 13:
    adicional · rascunho, acústica × 3 e as 9 refeitas (sistema · rascunho/enviada, adicional · enviada, projeto + cabeamento · enviada,
    Venda Focal × 3, Cabeamento · rascunho/enviada). Resultado de cada fatia terminada é copiado para `.github/nova-proposta/resultados/`
@@ -50,10 +56,10 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
-| sistema · rascunho | rodando | 37 | 0 | — | `aud-sistema-rascunho.json` |
-| sistema · enviada | rodando | 39 | 0 | — | `aud-sistema-enviada.json` |
+| sistema · rascunho | rodando | 384 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 402 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
-| adicional · rascunho | rodando | 37 | 0 | — | `aud-adicional-rascunho.json` |
+| adicional · rascunho | rodando | 385 | 2 | 1 clique perdido (defeito do PR #16 / tempo do teste); 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-rascunho.json` |
 | adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
 | adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
