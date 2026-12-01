@@ -458,7 +458,57 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
        #subnav .pos-mais{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
        #subnav .pos-mais i{font-size:10px}`;document.head.appendChild(st)}
   }catch(e){console.error('v258 menu',e)}};
-  COP.v247.irPropostas=()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})};
+  /* ───────── v261 · CONFERÊNCIA CAMPO A CAMPO (Bruno, 30/11/2026) ─────────
+   Não basta os totais baterem: cada proposta, cada atendimento e cada relatório tem de ter o mesmo conteúdo
+   campo a campo. Esta função compara o pacote da Central com o que está na Base e devolve três listas:
+   diferenças (campo que mudou), ausentes (registro que só existe de um lado) e nao_trazidos (campo que a
+   Central tem e o SYSTAAG não guarda — decisão de projeto, não erro). */
+const IGN_P=new Set(['id','photos']);
+const IGN_C=new Set(['id','proposal_id']);
+const IGN_R=new Set(['id','card_id','contact_phone','contact_email','photos','created_by_user_id','updated_by']);
+/* campos do cartão que a carga realmente copia — os outros entram em "não trazidos" */
+const CARD_OK=['start_date','end_date','period','vehicle','services','reason','technicians','created_at','created_by','billing_amount_cents'];
+const nz=v=>{if(v===null||v===undefined)return '';if(Array.isArray(v))return v.map(nz).join('|');
+  if(typeof v==='object')return JSON.stringify(v);
+  const s=String(v).trim();return s==='null'||s==='undefined'?'':s};
+const igual=(a,b)=>{const x=nz(a),y=nz(b);if(x===y)return true;
+  const nx=Number(String(x).replace(',','.')),ny=Number(String(y).replace(',','.'));
+  if(isFinite(nx)&&isFinite(ny)&&x!==''&&y!=='')return Math.abs(nx-ny)<0.005;
+  /* datas: "2026-11-30 09:00:00" e "2026-11-30T09:00" são a mesma hora */
+  const dx=String(x).replace('T',' ').replace(/:00$/,''),dy=String(y).replace('T',' ').replace(/:00$/,'');
+  return dx===dy};
+function conferirTudo(d){const db=S.db;if(!d)throw new Error('Sem o pacote da Central para comparar.');
+  const difs=[],ausentes=[],naoTrazidos={};
+  const marcaNT=(tipo,campo)=>{const k=tipo+'·'+campo;naoTrazidos[k]=(naoTrazidos[k]||0)+1};
+  const idxP={},idxC={},idxR={};
+  (db.at_propostas||[]).forEach(p=>{const a=p&&(p.at||p);if(a&&a.central_id)idxP[a.central_id]=a});
+  (db.at_atendimentos||[]).forEach(c=>{if(c&&c.central_id)idxC[c.central_id]=c});
+  (db.at_relatorios||[]).forEach(r=>{if(r&&r.central_id)idxR[r.central_id]=r});
+  (d.propostas||[]).forEach(p=>{const a=idxP[p.id];
+    if(!a){ausentes.push({tipo:'proposta',numero:p.proposal_number||'',nome:p.client_name||'',onde:'só na Central'});return}
+    Object.keys(p).forEach(k=>{if(IGN_P.has(k))return;
+      if(!(k in a)){if(nz(p[k])!=='')marcaNT('proposta',k);return}
+      if(!igual(p[k],a[k]))difs.push({tipo:'proposta',registro:(p.proposal_number||p.id),nome:p.client_name||'',campo:k,central:nz(p[k]).slice(0,120),systaag:nz(a[k]).slice(0,120)})})});
+  Object.keys(idxP).forEach(cid=>{if(!(d.propostas||[]).some(p=>p.id===cid))ausentes.push({tipo:'proposta',numero:(idxP[cid].proposal_number||''),nome:idxP[cid].client_name||'',onde:'só no SYSTAAG'})});
+  (d.cards||[]).forEach(c=>{const a=idxC[c.id];
+    if(!a){ausentes.push({tipo:'atendimento',numero:c.id,nome:'',onde:'só na Central'});return}
+    Object.keys(c).forEach(k=>{if(IGN_C.has(k))return;
+      if(CARD_OK.indexOf(k)<0){if(nz(c[k])!=='')marcaNT('atendimento',k);return}
+      if(!igual(c[k],a[k]))difs.push({tipo:'atendimento',registro:c.id,nome:a.services||'',campo:k,central:nz(c[k]).slice(0,120),systaag:nz(a[k]).slice(0,120)})})});
+  Object.keys(idxC).forEach(cid=>{if(!(d.cards||[]).some(c=>c.id===cid))ausentes.push({tipo:'atendimento',numero:cid,nome:'',onde:'só no SYSTAAG'})});
+  (d.relatorios||[]).forEach(r=>{const a=idxR[r.id];
+    if(!a){ausentes.push({tipo:'relatório',numero:r.os_title||r.id,nome:r.client_name||'',onde:'só na Central'});return}
+    Object.keys(r).forEach(k=>{if(IGN_R.has(k))return;
+      if(!(k in a)){if(nz(r[k])!=='')marcaNT('relatório',k);return}
+      if(!igual(r[k],a[k]))difs.push({tipo:'relatório',registro:r.os_title||r.id,nome:r.client_name||'',campo:k,central:nz(r[k]).slice(0,120),systaag:nz(a[k]).slice(0,120)})});
+    const nC=(r.photos||[]).length,nS=(a.photos||[]).length;
+    if(nC!==nS)difs.push({tipo:'relatório',registro:r.os_title||r.id,nome:r.client_name||'',campo:'fotos (quantidade)',central:String(nC),systaag:String(nS)})});
+  Object.keys(idxR).forEach(rid=>{if(!(d.relatorios||[]).some(r=>r.id===rid))ausentes.push({tipo:'relatório',numero:(idxR[rid].os_title||rid),nome:idxR[rid].client_name||'',onde:'só no SYSTAAG'})});
+  return {difs,ausentes,naoTrazidos,
+    resumo:{propostas:(d.propostas||[]).length,atendimentos:(d.cards||[]).length,relatorios:(d.relatorios||[]).length,
+      diferencas:difs.length,ausentes:ausentes.length,camposNaoTrazidos:Object.keys(naoTrazidos).length}}}
+COP.v247.conferirTudo=(d)=>conferirTudo(d||D);
+COP.v247.irPropostas=()=>{T_(()=>{if(COP.ui.pospropostas&&COP.ui.pospropostas.tipo==='SERVICE_PLAN'){COP.ui.pospropostas.tipo='';if(location.hash==='#/pospropostas')setTimeout(render,0)}})};
   COP.v247.irPlanos=()=>{T_(()=>{COP.ui.pospropostas=COP.ui.pospropostas||{};COP.ui.pospropostas.tipo='SERVICE_PLAN'});if(location.hash==='#/pospropostas')render();else location.hash='#/pospropostas'};
   const _rn3=window.renderNav;window.renderNav=function(){const r=_rn3.apply(this,arguments);poeNoMenu();return r};COP.v247._menu=poeNoMenu}catch(e){console.error('v251',e)}
 
