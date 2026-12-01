@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 12:22 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 12:50 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -37,7 +37,7 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 | acustica · rascunho | na fila |  |  | `aud-acustica-rascunho.json` |
 | acustica · enviada | na fila |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | na fila |  |  | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · rascunho | rodando |  |  | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 24 | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | feita | 413 | 26 | `aud-focal-rascunho.json` |
@@ -49,9 +49,9 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 | posvenda · rascunho | feita | 246 | 0 | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | `aud-posvenda-enviada.json` |
 | posvenda · vendida | feita | 238 | 0 | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | rodando | 104 | 2 | `aud-upgrade-rascunho.json` |
-| upgrade · enviada | rodando |  |  | `aud-upgrade-enviada.json` |
-| upgrade · vendida | rodando |  |  | `aud-upgrade-vendida.json` |
+| upgrade · rascunho | rodando | 243 | 2 | `aud-upgrade-rascunho.json` |
+| upgrade · enviada | rodando | 157 | 0 | `aud-upgrade-enviada.json` |
+| upgrade · vendida | feita | 431 | 1 | `aud-upgrade-vendida.json` |
 
 Pasta de trabalho desta sessão (some se o contêiner for trocado): `/tmp/claude-0/-home-user-systaag-review/b19809b8-6e9a-534c-9878-4a3afafd1885/scratchpad` (resultados `aud-<tipo>-<estado>.json/.log`, `fatias.log`,
 build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeça as fatias que não estiverem “feita” (comandos abaixo).
