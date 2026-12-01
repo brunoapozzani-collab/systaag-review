@@ -53,10 +53,10 @@ function crmRefresh(){try{const db=S.db;if(!db||!db.crm||!window.CRM_SEED||!wind
   save();return true}catch(e){console.error('v140 crm',e);return false}}
 
 /* ───── §2 Metas 2026 ───── */
-const META26={taag_sp:33000000,taag_rj:5000000,acustica:5000000,focal:5000000,posvenda:3000000};
+const META26={taag_sp:28200000,taag_rj:4100000,acustica:520000,focal:1200000,posvenda:2000000};/* v268 (01/12/2026): meta proposta do Planejamento de Vendas 2026 (Renata) — antes 33M/5M/5M/5M/3M */
 const REAL26={taag_sp:15324668.37,taag_rj:2328201.95,acustica:242100,focal:840647,posvenda:0,fonte:'planilha METAS 2026 (02/11/2026) — vendas de 2026 que ainda não estão como propostas no sistema'};
 function metas(){try{const db=S.db;if(!db)return;db.metas=db.metas||{};db.meta=db.meta||{};
-  if(!db.metas._v140){Object.assign(db.metas,META26);db.metas._v140=1;db.metas.ano=2026;db.meta.ano=2026;/* v142: as vendas da METAS entram como propostas — nada de realizado fora do sistema */try{log('metas','v140','Metas 2026 carregadas do quadro do Bruno: SP 33M · RJ 5M · Acústica 5M · FPBN 5M · AT 3M = 51M')}catch(e){}}
+  if(!db.metas._v140){Object.assign(db.metas,META26);db.metas._v140=1;db.metas._v268={em:'base nova'};db.metas.ano=2026;db.meta.ano=2026;/* v142: as vendas da METAS entram como propostas — nada de realizado fora do sistema */try{log('metas','v140','Metas 2026 carregadas: SP 28,2M · RJ 4,1M · Acústica 520 mil · Focal 1,2M · Pós-venda 2,0M = 36,02M')}catch(e){}}
   recalc(false)}catch(e){console.error('v140 metas',e)}}
 function recalc(doSave){const m=S.db.metas;m.taag_sp=+m.taag_sp||0;m.taag_rj=+m.taag_rj||0;m.taag=m.taag_sp+m.taag_rj;m.empresa=m.taag+(+m.acustica||0)+(+m.focal||0)+(+m.posvenda||0);S.db.meta.valor=m.empresa;if(doSave!==false){try{save()}catch(e){}}}
 window.V140_meta=function(k,v){S.db.metas[k]=+String(v).replace(/\./g,'').replace(',','.')||0;recalc(true);try{log('metas',k,String(v))}catch(e){}renderMain()};
