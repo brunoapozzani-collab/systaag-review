@@ -129,10 +129,10 @@
   function semCartao(h){var a=h.indexOf('<div class="card p-3 mb-3" id="fi_falta"');if(a<0)return h;
     var b=h.indexOf('</tbody></table></div></div>',a);if(b<0)return h;return h.slice(0,a)+h.slice(b+'</tbody></table></div></div>'.length)}
   function botoes(h){
-    h=h.replace('<th>Progresso</th></tr>','<th>Progresso</th><th></th></tr>');
-    var re=/<tr class="rowlink" onclick="location\.hash='#\/ocprop\/([^']+)'"( style="background:rgba\(127,127,127,\.05\)")?>/g,out='',last=0,m;
-    while((m=re.exec(h))){var fim=h.indexOf('</tr>',m.index);if(fim<0)break;
-      var cel=m[2]?'<td></td>':'<td class="text-end"><button type="button" class="btn-soft" style="white-space:nowrap" onclick="event.stopPropagation();V262.concluirProposta(\''+J(m[1])+'\')"><i class="bi bi-check2-circle me-1"></i>Concluída</button></td>';
+    /* o botão vai DENTRO da primeira célula (embaixo do nº da proposta): numa coluna própria ele ficava escondido na rolagem lateral */
+    var re=/<tr class="rowlink" onclick="location\.hash='#\/ocprop\/([^']+)'"><td style="padding-left:28px">/g,out='',last=0,m;
+    while((m=re.exec(h))){var fim=h.indexOf('</td>',m.index);if(fim<0)break;
+      var cel='<div class="mt-1"><button type="button" class="btn-soft" style="font-size:12px;padding:3px 10px;white-space:nowrap" onclick="event.stopPropagation();V262.concluirProposta(\''+J(m[1])+'\')"><i class="bi bi-check2-circle me-1"></i>Concluída</button></div>';
       out+=h.slice(last,fim)+cel;last=fim;re.lastIndex=fim}
     return out+h.slice(last);
   }
