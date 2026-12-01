@@ -105,6 +105,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       if(er.length){prob.push('erro no console/página');res+=' · ERRO: '+er.map(x=>x.m.slice(0,140)).join(' | ')}
       if(rep.length){prob.push('repetido');res+=' · repetido: '+rep.join(', ')}
       if(docBtn){const docId=(el.oc.match(/'([a-z_]+)',this\)/)||[])[1]||(/__gerarPPT/.test(el.oc)?'pptx':'csv');
+        if(!downs.length){/* o redesenho atrasado do teste pode engolir o clique: tenta mais uma vez (registrado) */await p.evaluate(()=>__AUD.estavel(1500));if(await p.evaluate(k=>__AUD.marca(k),el.key)){try{await p.click('[data-aud]',{timeout:2500})}catch(e){}for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}res+=' · 2ª tentativa'}
         if(!downs.length){prob.push('documento não baixou');res+=' · NENHUM arquivo baixado'}
         for(const dd of downs){const c=await confereArquivo(dd,esp,CLI[docId]?true:(totalExiste[docId]?false:'sem-total'));res+=' · arquivo '+c.nome+' ('+c.n+' bytes'+(c.paginas?', '+c.paginas+' pág.':'')+(c.slides?', '+c.slides+' slides':'')+(c.abas?', '+c.abas+' abas':'')+')'+(c.prob.length?' PROBLEMA: '+c.prob.join('; '):' abre ok');if(!c.ok)prob.push('arquivo com problema')}}
       /* aviso vermelho é regra de negócio (ex.: venda fechada não muda) — não é defeito; erro, tela vazia, repetição e arquivo ruim são */

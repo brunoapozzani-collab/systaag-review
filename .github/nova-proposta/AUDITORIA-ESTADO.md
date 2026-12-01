@@ -114,6 +114,9 @@ Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são
 12. **Clique em botão de passo engolido pelo redesenho atrasado** da volta de endereço do próprio teste (12 de 12 cliques reais funcionam):
     o executor tenta mais uma vez e registra “2ª tentativa”. As fatias sistema · rascunho/enviada/vendida começaram antes desta correção —
     **refazer as três no fim** (apagar \`trava/sistema-*\` e rodar a fila de novo).
+13. **Cartão de documento sem download** (Briefing/Cronograma numa fatia): 8 de 8 cliques diretos baixam — o executor agora tenta mais uma vez.
+14. **“Failed to load resource” ao escolher Acústica** (7 Mais › Proposta): é o Acoustaag Pro (\`acoustaag-pro.vercel.app\`), que este contêiner
+    não alcança — limite do ambiente de teste, não defeito da tela.
 11. **Tempo**: ~5–8 s por elemento (cada gravação roda as sincronizações do sistema sobre 1.564 propostas); 3 fatias ao mesmo tempo; uma
     fatia leva ~25–60 min. `timeout` por fatia: 5.400 s.
 
