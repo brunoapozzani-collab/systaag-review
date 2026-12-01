@@ -58,6 +58,10 @@
   V.desmarcar=function(){var n=T(function(){return (S.opSel&&(S.opSel.length||Object.keys(S.opSel).length))||0},0);
     var faz=function(){S.opSel=null;S.opF=null;renderMain()};
     if(typeof window.confirmModal==='function')window.confirmModal('Desmarcar '+(n?N(n)+' produto(s) marcados':'todos os produtos marcados')+'?<div class="sub mt-1">Só tira as marcas das caixas — nada é apagado.</div>',faz);else if(confirm('Desmarcar tudo?'))faz()};
-  var g=SCREENS.ocprop;if(typeof g==='function')SCREENS.ocprop=function(){var h=g.apply(this,arguments);if(typeof h!=='string')return h;
-    return h.replace(/onclick="S\.opSel=null;S\.opF=null;renderMain\(\)">Limpar seleção<\/button>/g,'onclick="V264.desmarcar()">Desmarcar tudo</button>')};
+  /* outras camadas re-embrulham a tela da proposta depois de nós: troca o botão na tela já desenhada (observador do #main) */
+  function trocaBotao(){T(function(){var m=document.getElementById('main');if(!m)return;
+    [].slice.call(m.querySelectorAll('button')).forEach(function(b){if(b.dataset.v264||!/^\s*Limpar seleção\s*$/.test(b.textContent||''))return;
+      if(!/S\.opSel=null/.test(b.getAttribute('onclick')||''))return;b.dataset.v264='1';b.textContent='Desmarcar tudo';b.setAttribute('onclick','V264.desmarcar()')})})}
+  var obs=new MutationObserver(function(){trocaBotao()});
+  var liga=function(){var m=document.getElementById('main');if(m){obs.observe(m,{childList:true,subtree:true});trocaBotao()}else setTimeout(liga,500)};liga();
 })();
