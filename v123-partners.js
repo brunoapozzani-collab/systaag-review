@@ -449,7 +449,7 @@ function boot(){let ch=false;W('m tipos',()=>{if(migrateTipos())ch=true});W('m l
  if(sweepAll())ch=true;syncIndTipos();if(ch)sv()}
 W('boot',boot);wrapAll();setTimeout(()=>W('rewrap',wrapAll),0);
 /* S.db may be replaced (import, reset, reload of the store): the sweeps re-attach on every render; save only when something moved */
-(function(){const f=window.render;if(typeof f!=='function')return;const g=function(){W('render sweep',()=>{if(!F().tipos)boot();if(sweepAll())sv()});return f.apply(this,arguments)};g.__v123=true;window.render=g;try{render=g}catch(e){}})();
+(function(){const f=window.render;if(typeof f!=='function')return;const varre=()=>W('render sweep',()=>{if(!F().tipos)boot();if(sweepAll())sv()});/* v267: na mesma tela, a varredura da Base inteira espera a pessoa parar */const g=function(){if(!(window.__SINC&&__SINC.adia('parceiros',varre,'tela')))varre();return f.apply(this,arguments)};g.__v123=true;window.render=g;try{render=g}catch(e){}})();
 window.__V123_partners_v=1;
 try{render()}catch(e){}
 })();
