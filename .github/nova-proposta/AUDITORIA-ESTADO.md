@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 21:19 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 21:26 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -56,21 +56,21 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
-| sistema · rascunho | rodando | 384 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-rascunho.json` |
-| sistema · enviada | rodando | 402 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-enviada.json` |
+| sistema · rascunho | feita | 470 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 464 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
-| adicional · rascunho | rodando | 385 | 2 | 1 clique perdido (defeito do PR #16 / tempo do teste); 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-rascunho.json` |
-| adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
-| adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
+| adicional · rascunho | feita | 471 | 2 | 1 executor: foto tirada antes da sincronização (rótulo do nome na NF oscila; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-rascunho.json` |
+| adicional · enviada | rodando |  |  |  | `aud-adicional-enviada.json` |
+| adicional · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
 | acustica · rascunho | na fila |  |  |  | `aud-acustica-rascunho.json` |
-| acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
+| acustica · enviada | rodando |  |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | na fila |  |  |  | `aud-projeto_cabeamento-enviada.json` |
-| projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
+| projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | na fila |  |  |  | `aud-focal-rascunho.json` |
 | focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
 | focal · vendida | na fila |  |  |  | `aud-focal-vendida.json` |
@@ -81,8 +81,8 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
 | posvenda · vendida | feita | 238 | 0 | — | `aud-posvenda-vendida.json` |
 | upgrade · rascunho | feita | 471 | 2 | 2 clique perdido (defeito do PR #16 / tempo do teste) | `aud-upgrade-rascunho.json` |
-| upgrade · enviada | feita | 493 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-upgrade-enviada.json` |
-| upgrade · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-upgrade-vendida.json` |
+| upgrade · enviada | feita | 493 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-enviada.json` |
+| upgrade · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-vendida.json` |
 
 Pasta de trabalho desta sessão (some se o contêiner for trocado): `/tmp/claude-0/-home-user-systaag-review/b19809b8-6e9a-534c-9878-4a3afafd1885/scratchpad` (resultados `aud-<tipo>-<estado>.json/.log`, `fatias.log`,
 build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeça as fatias que não estiverem “feita” (comandos abaixo).
