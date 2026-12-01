@@ -111,6 +111,9 @@ Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são
 9. **Trava v197** (“N exclusões de uma vez — BLOQUEADAS”): apareceu quando a foto voltava inteira depois de cliques que gravam; numa cópia
    só leitura nada sai, mas o executor registra o que a trava prendeu (`__AUD.presos`) — se aparecer de novo, investigar antes de ignorar.
 10. **PDF medido antes do pdf.js** (ele toma o buffer) e o leitor da Base em lotes (o navegador não aguenta 12 mil arquivos de uma vez).
+12. **Clique em botão de passo engolido pelo redesenho atrasado** da volta de endereço do próprio teste (12 de 12 cliques reais funcionam):
+    o executor tenta mais uma vez e registra “2ª tentativa”. As fatias sistema · rascunho/enviada/vendida começaram antes desta correção —
+    **refazer as três no fim** (apagar \`trava/sistema-*\` e rodar a fila de novo).
 11. **Tempo**: ~5–8 s por elemento (cada gravação roda as sincronizações do sistema sobre 1.564 propostas); 3 fatias ao mesmo tempo; uma
     fatia leva ~25–60 min. `timeout` por fatia: 5.400 s.
 

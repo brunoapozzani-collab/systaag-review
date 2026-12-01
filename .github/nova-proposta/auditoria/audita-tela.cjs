@@ -94,7 +94,10 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       let res=acao;const prob=[];if(/^NÃO clicou/.test(acao))prob.push('não foi possível clicar');
       /* botão de passo e linha da Conferência: tem de cair no passo que diz */
       const vaiPara=(el.oc.match(/(?:NP\.go|NPARQ\.ir)\([^,]+,\s*'([a-z]+)'/)||[])[1];
-      if(vaiPara){const agora=await p.evaluate(id=>{const m=location.hash.match(/^#\/editor\/([^/?]+)/);const q=m?m[1]:id;return (S.np.passo||{})[q]||''},pid);res+=' → passo '+agora;if(agora!==vaiPara)prob.push('não levou ao passo '+vaiPara)}
+      if(vaiPara){const agora=await p.evaluate(id=>{const m=location.hash.match(/^#\/editor\/([^/?]+)/);const q=m?m[1]:id;return (S.np.passo||{})[q]||''},pid);res+=' → passo '+agora;
+        /* o redesenho atrasado da volta de endereço do próprio teste pode engolir o clique: tenta de novo uma vez (registrado) */
+        if(agora!==vaiPara){await p.evaluate(()=>__AUD.estavel(1500));if(await p.evaluate(k=>__AUD.marca(k),el.key)){try{await p.click('[data-aud]',{timeout:2500})}catch(e){}await p.evaluate(()=>__AUD.estavel(700))}
+          const ag2=await p.evaluate(id=>{const m=location.hash.match(/^#\/editor\/([^/?]+)/);const q=m?m[1]:id;return (S.np.passo||{})[q]||''},pid);res+=' · 2ª tentativa → passo '+ag2;if(ag2!==vaiPara)prob.push('não levou ao passo '+vaiPara)}}
       if(st.hash!==h0)res+=' → abriu '+st.hash+(st.main>20?'':' (TELA VAZIA)');if(st.hash!==h0&&st.main<=20)prob.push('a tela de destino abriu vazia');
       if(st.ov)res+=' → abriu a janela';if(chooser)res+=' → seletor de arquivo';
       if(ruins.length)res+=' · aviso: '+ruins.join(' | ').slice(0,160);
