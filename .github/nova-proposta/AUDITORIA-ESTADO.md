@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 12:06 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 12:21 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -44,13 +44,13 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 | focal · enviada | feita | 433 | 22 | `aud-focal-enviada.json` |
 | focal · vendida | feita | 391 | 4 | `aud-focal-vendida.json` |
 | cabeamento · rascunho | feita | 499 | 29 | `aud-cabeamento-rascunho.json` |
-| cabeamento · enviada | rodando | 404 | 9 | `aud-cabeamento-enviada.json` |
+| cabeamento · enviada | rodando | 518 | 11 | `aud-cabeamento-enviada.json` |
 | cabeamento · vendida | feita | 425 | 0 | `aud-cabeamento-vendida.json` |
 | posvenda · rascunho | feita | 246 | 0 | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | `aud-posvenda-enviada.json` |
-| posvenda · vendida | rodando |  |  | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | rodando |  |  | `aud-upgrade-rascunho.json` |
-| upgrade · enviada | na fila |  |  | `aud-upgrade-enviada.json` |
+| posvenda · vendida | feita | 238 | 0 | `aud-posvenda-vendida.json` |
+| upgrade · rascunho | rodando | 37 | 1 | `aud-upgrade-rascunho.json` |
+| upgrade · enviada | rodando |  |  | `aud-upgrade-enviada.json` |
 | upgrade · vendida | na fila |  |  | `aud-upgrade-vendida.json` |
 
 Pasta de trabalho desta sessão (some se o contêiner for trocado): `/tmp/claude-0/-home-user-systaag-review/b19809b8-6e9a-534c-9878-4a3afafd1885/scratchpad` (resultados `aud-<tipo>-<estado>.json/.log`, `fatias.log`,
