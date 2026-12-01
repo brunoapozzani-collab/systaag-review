@@ -65,6 +65,8 @@ window.__SINC={
   /* a gravação local da base inteira também espera a pessoa parar */
   adiaGravacao(){if(cheio){salvouCheio=true;return false}if(!ativo)return false;agenda();return true},
   ativo:()=>ativo,
+  /* ms desde a última tecla/clique/rolagem da pessoa (v268: a nuvem não redesenha a tela no meio da digitação) */
+  quietoHa:()=>Date.now()-ultimaAtividade,
   /* roda fn com tudo na hora (dados que chegam da nuvem: as sincronizações entram na foto, como antes) */
   semAdiar(fn){const c0=cheio;cheio=true;try{return fn()}finally{cheio=c0}},
   /* houve gravação pedida há pouco (ainda pode não ter sido comparada para a nuvem) */
