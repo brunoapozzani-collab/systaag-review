@@ -56,7 +56,9 @@
     return new Promise(function(ok,ko){var s=document.createElement('script');s.src='/v263-izaque-3011-data.js?t='+Date.now();
       s.onload=function(){window.IZAQUE_3011?ok(window.IZAQUE_3011):ko(new Error('dados não carregaram'))};s.onerror=function(){ko(new Error('dados não carregaram'))};document.head.appendChild(s)})};
 
-  V.carregar=async function(seco){
+  V.carregar=async function(seco,maxRemover){
+    /* a base compartilhada bloqueia mais de 150 exclusões numa passada (v197): removemos no máximo 140 por rodada */
+    var cap=maxRemover==null?140:maxRemover,removidasNesta=0;
     if(window.NUVEM_BASE&&!window.__v172pronto)throw new Error('a base da nuvem ainda não carregou');
     var D=await V.dados(),cat=catalogo(),R={propostas:0,linhas:0,produtosNovos:[],unidadesNovas:0,unidadesRemovidas:0,semProposta:[],numeroDuplo:[],sobraEnviada:[]};
     var izBy={};D.forEach(function(r){(izBy[r[0]]=izBy[r[0]]||[]).push(r)});
@@ -98,7 +100,7 @@
               origem:V.FONTE,lote_import:V.LOTE,verificado:false,responsavel:T(function(){return S.user},'')||'bruno.pozzani',
               hist:[{em:hoje(),por:'importação',tipo:'saida',titulo:'Enviado para o cliente ('+V.FONTE+')'}]};
             S.db.unidades.push(u);undo.unidades.push(id)}
-          else if(m.d<0){var tira=m.nossas.slice(0,-m.d);tira.forEach(function(u){undo.removidas.push(u);var i=S.db.unidades.indexOf(u);if(i>=0)S.db.unidades.splice(i,1)})}
+          else if(m.d<0){var tira=m.nossas.slice(0,Math.max(0,Math.min(-m.d,cap-removidasNesta)));removidasNesta+=tira.length;tira.forEach(function(u){undo.removidas.push(u);var i=S.db.unidades.indexOf(u);if(i>=0)S.db.unidades.splice(i,1)})}
         });
         if(!seco){undo.propostas.push({id:p.id,antes:p.estoqueIzaque||null});p.estoqueIzaque={fonte:V.FONTE,em:hoje(),linhas:linhas};put('propostas',p,'Estoque: lista e progresso da planilha do Izaque (30/11)')}
       });
