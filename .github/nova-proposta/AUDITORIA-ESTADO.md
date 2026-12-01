@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 10:42 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 11:05 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -41,11 +41,11 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 | projeto_cabeamento · enviada | feita | 522 | 24 | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | feita | 413 | 26 | `aud-focal-rascunho.json` |
-| focal · enviada | rodando | 346 | 20 | `aud-focal-enviada.json` |
-| focal · vendida | rodando | 258 | 2 | `aud-focal-vendida.json` |
-| cabeamento · rascunho | rodando |  |  | `aud-cabeamento-rascunho.json` |
-| cabeamento · enviada | na fila |  |  | `aud-cabeamento-enviada.json` |
-| cabeamento · vendida | na fila |  |  | `aud-cabeamento-vendida.json` |
+| focal · enviada | feita | 433 | 22 | `aud-focal-enviada.json` |
+| focal · vendida | feita | 391 | 4 | `aud-focal-vendida.json` |
+| cabeamento · rascunho | rodando | 37 | 1 | `aud-cabeamento-rascunho.json` |
+| cabeamento · enviada | rodando | 39 | 1 | `aud-cabeamento-enviada.json` |
+| cabeamento · vendida | rodando | 63 | 0 | `aud-cabeamento-vendida.json` |
 | posvenda · rascunho | na fila |  |  | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | na fila |  |  | `aud-posvenda-enviada.json` |
 | posvenda · vendida | na fila |  |  | `aud-posvenda-vendida.json` |
@@ -66,6 +66,8 @@ build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeç
 | Gravação (abertura) | “uma-obra … reading 'nome'” | guarda | c0fcc37 |
 | Modo cliente + .pptx | cliente “… (Focal)” mostrava a marca | marca do catálogo sai do nome do cliente/obra (sem parênteses vazios) | c0fcc37 |
 | 7 Mais › Documentos · botão antigo “Gerar apresentação (.pptx)” | mesmo caminho que falhou no ar (biblioteca só do CDN; histórico gravado antes do arquivo) | gerador antigo carrega de \`vendor/\` e o histórico não impede o arquivo | 8644169 (PR #15) |
+| Tela da proposta · clique depois de digitar | digitar num campo e clicar num botão (ex.: um passo) não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique) | o clique vai para o botão equivalente da tela nova — 16 de 16 | 395d3aa (PR #16) |
+| (anotado, não corrigido) gravação de campo | a gravação segura a tela ~1,5–2 s (sincronizações sobre todas as propostas) | — | — |
 | 7 Mais · link “Obra” / telas da Operação | aba aberta há tempo: “Maximum call stack size exceeded” (v157 e v161 reembrulhavam Obras/Painel a cada visita: 22–25 camadas) | `semLegado` (v157) guarda as marcas do que embrulha: 1 camada | e3c4b2c (PR #14) |
 
 ## Comandos
