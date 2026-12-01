@@ -233,8 +233,10 @@ const ehAT=p=>p&&p.fonte===FONTE;
 /* ---------- Operação não muda ----------
    As obras legado e as "local a definir" são do Pós-venda (clientes antigos, fora do Painel de Controle): não entram nas contas
    nem nas listas da Operação, que seguem iguais ao Painel. Elas aparecem no Pós-venda (Carteira, Obras finalizadas) e no cliente. */
-function semLegado(fn){return function(arg){if(arg)return fn.apply(this,arguments);const all=S.db.obras;if(!Array.isArray(all))return fn.apply(this,arguments);
-  S.db.obras=all.filter(o=>!o.legadoAT);try{return fn.apply(this,arguments)}finally{S.db.obras=all}}}
+/* v254c (01/12/2026): o embrulho guarda as marcas do que embrulha (como o semFundidas da v161) — sem isso cada visita às telas da Operação
+   somava mais uma camada (v161 e v157 se reembrulhavam) e, numa aba aberta por muito tempo, a pilha estourava (“Maximum call stack size exceeded”) */
+function semLegado(fn){const w=function(arg){if(arg)return fn.apply(this,arguments);const all=S.db.obras;if(!Array.isArray(all))return fn.apply(this,arguments);
+  S.db.obras=all.filter(o=>!o.legadoAT);try{return fn.apply(this,arguments)}finally{S.db.obras=all}};Object.keys(fn).forEach(k=>{try{w[k]=fn[k]}catch(e){}});return w}
 function protegerOperacao(){try{Object.keys(SCREENS).forEach(k=>{const f=SCREENS[k];if(typeof f!=='function'||f.__v157o)return;
     if(!(k==='obras'||(typeof SEC_OF==='object'&&SEC_OF[k]==='ope')))return;const w=semLegado(f);w.__v157o=1;SCREENS[k]=w})}catch(e){console.error('v157 operação',e)}}
 protegerOperacao();
