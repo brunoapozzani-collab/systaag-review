@@ -21,15 +21,17 @@ A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).f
     if(['upgrade','adicional','cabeamento'].includes(t))c.tipo=t;if(t==='projeto_cabeamento')c.tipo='projeto_cabeamento';
     c.estado=e;if(e==='vendida'){c.vendida_em='2026-11-30';/* venda real sempre tem o registro do Financeiro (as 1.034 vendidas da Base têm) */if(!c.fin)c.fin=clone((get('propostas','mt_S3')||{}).fin||{confirmada:false,comissao_pct:0,rt_pct:0,parcelas:1,sinal_pct:100})}else{delete c.vendida_em}
     c.fechamento=c.fechamento&&Object.keys(c.fechamento).length?c.fechamento:clone(fech);
-    const o0=src.obra_id?get('obras',src.obra_id):null;if(o0){const o=clone(o0);o.id='TESTE-obra-'+t+'-'+e;o.nome='TESTE v254 obra ('+t+' · '+e+')';o.numero=String(990001+out.length);o.prj_files=[];S.db.obras.push(o);c.obra_id=o.id}
+    /* a obra de teste nasce pela ação do próprio sistema (A.novaObra), como a de um usuário — nada copiado de uma obra real */
+    const o0=src.obra_id?get('obras',src.obra_id):null;const cid=(o0&&o0.cliente_id)||c.cliente_id;
+    if(cid){try{const oid=A.novaObra(cid,'TESTE v254 obra ('+t+' · '+e+')','Rua Teste, 1 — São Paulo/SP');c.obra_id=oid}catch(err){c.obra_id=null;A_.obraErro=(A_.obraErro||[]).concat(t+'/'+e+': '+err.message)}}
     S.db.propostas.push(c);out.push(id)}));
   return out};
 /* foto de tudo menos o catálogo (produtos, com as fotos, é o grosso e nenhum botão da tela muda produto — conferido a cada volta pelo tamanho e pela assinatura) */
 const sigP=()=>{const a=S.db.produtos||[];let h=a.length;for(let i=0;i<a.length;i+=37){const x=a[i];h=(h*31+String(x&&x.preco).length+String(x&&x.nome).length)|0}return h};
-A_.snap=function(){try{A_._pane=edPane}catch(e){A_._pane='proposta'}const o={};Object.keys(S.db).forEach(k=>{if(k!=='produtos')o[k]=S.db[k]});A_._s=JSON.stringify(o);A_._pj=JSON.stringify(S.db.produtos);A_._sig=sigP();A_._np=JSON.stringify(S.np||{});return A_._s.length+A_._pj.length};
-A_.restaura=function(){if(!A_.sujo&&!document.querySelector('#np-ov')){if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}try{edPane=A_._pane}catch(e){}S.deal=null;A_.toasts.length=0;A_.leves=(A_.leves||0)+1;return true}A_.sujo=false;A_.cheias=(A_.cheias||0)+1;const o=JSON.parse(A_._s);if(sigP()!==A_._sig){o.produtos=JSON.parse(A_._pj);A_.prodMudou=(A_.prodMudou||0)+1}Object.keys(S.db).forEach(k=>{if(!(k in o)&&k!=='produtos')delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
+A_.snap=function(){try{A_._pane=edPane}catch(e){A_._pane='proposta'}A_._ui={};Object.keys(S).forEach(k=>{if(k==='db'||k==='np')return;try{A_._ui[k]=JSON.stringify(S[k])}catch(e){}});const o={};Object.keys(S.db).forEach(k=>{if(k!=='produtos')o[k]=S.db[k]});A_._s=JSON.stringify(o);A_._pj=JSON.stringify(S.db.produtos);A_._sig=sigP();A_._np=JSON.stringify(S.np||{});return A_._s.length+A_._pj.length};
+A_.restaura=function(){if(!A_.sujo&&!document.querySelector('#np-ov')){if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}try{edPane=A_._pane}catch(e){}A_.uiVolta();S.deal=null;A_.toasts.length=0;A_.leves=(A_.leves||0)+1;return true}A_.sujo=false;A_.cheias=(A_.cheias||0)+1;const o=JSON.parse(A_._s);if(sigP()!==A_._sig){o.produtos=JSON.parse(A_._pj);A_.prodMudou=(A_.prodMudou||0)+1}Object.keys(S.db).forEach(k=>{if(!(k in o)&&k!=='produtos')delete S.db[k]});Object.keys(o).forEach(k=>{S.db[k]=o[k]});
   if(S.np&&typeof S.np==='object'){const n=JSON.parse(A_._np);Object.keys(S.np).forEach(k=>delete S.np[k]);Object.assign(S.np,n)}
-  try{edPane=A_._pane}catch(e){}S.deal=null;document.querySelectorAll('#np-ov,.modal.show,.modal-backdrop').forEach(e=>e.remove());A_.toasts.length=0;return true};
+  try{edPane=A_._pane}catch(e){}A_.uiVolta();S.deal=null;document.querySelectorAll('#np-ov,.modal.show,.modal-backdrop').forEach(e=>e.remove());A_.toasts.length=0;return true};
 /* o que está na tela: contagem de blocos que só podem existir uma vez */
 A_.dups=function(){/* a janela por cima (Modo cliente, comparar, kits) tem a sua própria moldura: fica fora da contagem da tela */const fora=e=>!e.closest('#np-ov,.modal');const q=s=>[...document.querySelectorAll(s)].filter(fora).length;const vis=s=>[...document.querySelectorAll(s)].filter(e=>fora(e)&&e.getBoundingClientRect().width>0).length;
   const cards=[...document.querySelectorAll('.np .v254 .doc')].map(d=>d.dataset.card);const dupCards=cards.filter((x,i)=>cards.indexOf(x)!==i);
@@ -65,5 +67,7 @@ A_.ir=function(pid,passo,pane){const pa=String(passo).split('/');passo=pa[0];pan
 A_.estavel=async function(ms){let n=document.querySelector('.np'),t=performance.now(),fim=performance.now()+(ms||1200);while(performance.now()<fim){await new Promise(r=>setTimeout(r,60));const m=document.querySelector('.np');if(m!==n){n=m;t=performance.now()}else if(performance.now()-t>220)return true}return false};
 /* o que a trava v197 prendeu (a nuvem guarda os registros presos neste navegador): por tabela */
 A_.presos=function(){try{const p=JSON.parse(localStorage.getItem('systaag_nuvem_presos')||'[]');const u=p[p.length-1];if(!u)return null;const t={};(u.regs||[]).forEach(r=>{t[r.tabela]=(t[r.tabela]||0)+1});return {n:u.n,quando:u.quando,tabelas:t}}catch(e){return null}};
+/* estado de tela fora da base (ex.: S.kitPr = seletor de kit aberto) volta ao de antes */
+A_.uiVolta=function(){if(!A_._ui)return;if(S.kitPr!==undefined&&!('kitPr' in A_._ui))S.kitPr=null;Object.keys(A_._ui).forEach(k=>{try{S[k]=A_._ui[k]===undefined?undefined:JSON.parse(A_._ui[k])}catch(e){}})};
 A_.panes=()=>[...document.querySelectorAll('.np button[onclick^="NP.pane("]')].map(b=>(b.getAttribute('onclick').match(/NP\.pane\('([^']+)'\)/)||[])[1]).filter(Boolean);
 })();

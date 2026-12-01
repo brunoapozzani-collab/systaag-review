@@ -26,6 +26,7 @@ const p=await ctx.newPage();const ev=[];let marca=0;
 p.on('console',m=>{if(m.type()==='error')ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
 p.on('pageerror',e=>ev.push({t:'pageerror',m:String(e&&e.stack||e).slice(0,400),k:marca}));
 p.on('dialog',d=>d.dismiss().catch(()=>{}));
+p.on('requestfailed',r=>{const u=r.url();if(!/supabase\.co/.test(u))ev.push({t:'requestfailed',m:'pedido falhou: '+u.slice(0,160)+' '+((r.failure()||{}).errorText||''),k:marca})});
 let downs=[];p.on('download',d=>downs.push(d));
 let chooser=0;p.on('filechooser',fc=>{chooser++});
 const rows=[];const R=(o)=>rows.push(Object.assign({passo:'',elemento:'',tipo:'',estado:'',esperado:'',resultado:'',ok:true,defeito:'',correcao:'',commit:COMMIT},o));
