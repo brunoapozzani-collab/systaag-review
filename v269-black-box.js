@@ -108,9 +108,7 @@ function enfeitaEditor(h,id){try{if(typeof h!=='string'||h.indexOf(ANCORA)<0||h.
  const i=h.indexOf(ANCORA);return h.slice(0,i)+cartao(p)+h.slice(i)}catch(e){console.error('v269 editor',e);return h}}
 function embrulha(nome){const f=SCREENS[nome];if(typeof f!=='function'||f.__v269)return;
  SCREENS[nome]=function(id){return enfeitaEditor(f.apply(this,arguments),id)};SCREENS[nome].__v269=true;Object.keys(f).forEach(k=>{try{SCREENS[nome][k]=f[k]}catch(e){}})}
-embrulha('editor');embrulha('np');
-/* telas que chegam depois (v234 troca SCREENS.editor ao carregar) */
-setTimeout(()=>{embrulha('editor');embrulha('np')},0);
+/* 01/12 (Bruno): nada de cartão grande na página — o black box é uma bolha pequena no painel da margem (ver bolha()) */
 
 /* ───── a ★ ao lado do nome real, nas telas internas ───── */
 const ROTAS=/^#\/(editor|np|cotacoes|cotacao|obrascompras|compras|estoque|epainel|obra|obras|cortarrolo|consolidado|blackbox|produtos|base)/;
@@ -124,8 +122,25 @@ function cartaoNaTela(){const r=location.hash||'';if(!/^#\/(editor|np)\//.test(r
  const h3=[...document.querySelectorAll('#main h3')].find(x=>/^Nesta proposta ·/.test(x.textContent.trim()));if(!h3)return;
  const p=T(()=>get('propostas',r.split('/')[2].split('?')[0]),null);if(!p||vendida(p)||['focal','acustica','posvenda'].includes(p.linha))return;
  h3.insertAdjacentHTML('beforebegin',cartao(p))}
+/* ───── a bolha (01/12, Bruno: "um bubble pequeno, como os kits — para a miscelânea escolhem cabo ou amplificador") ─────
+   Fica no painel da margem, no lugar do texto "De onde vêm". Cabo / Amplificador abre a escolha igual à dos kits. */
+function bolha(){const r=location.hash||'';if(!/^#\/(editor|np)\//.test(r))return;const ml=document.querySelector('.meter .mlight');if(!ml||ml.dataset.bbx)return;
+ const p=T(()=>get('propostas',r.split('/')[2].split('?')[0]),null);if(!p||vendida(p)||['focal','acustica','posvenda'].includes(p.linha))return;
+ const ja=linhasBB(p);const venda=ja.reduce((a,x)=>a+(+x.l.qtd||0)*(+x.l.preco_unit||0)+(+x.l.misc||0),0);
+ const custo=ja.reduce((a,x)=>a+(+x.l.qtd||0)*(+x.l.custo_unit||+T(()=>x.pr.custo,0)||0),0);
+ ml.dataset.bbx='1';ml.classList.add('bbx-bub');
+ ml.innerHTML=`<div class="bbx-bt"><b>★ Black box</b><span>para a miscelânea</span></div>
+  <div class="bbx-bb"><button onclick="V269.escolher(${J(p.id)},'Cabo')">🧵 Cabo</button><button onclick="V269.escolher(${J(p.id)},'Amplificador')">🔊 Amplificador</button></div>
+  ${ja.length?`<div class="bbx-bs">${N0(ja.length)} linha${ja.length===1?'':'s'} ★ · sobra ${RS(venda-custo)}</div>`:''}`}
+V.escolher=function(pid,tipo){const p=get('propostas',pid);const bl=T(()=>blocosDe(p),[]);const L=V.lista().filter(x=>V.tipo(x)===tipo);
+ const sel=UI.sel[pid]&&bl.find(b=>b.id===UI.sel[pid])?UI.sel[pid]:(bl[0]&&bl[0].id);
+ const html=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>${tipo==='Cabo'?'🧵 Black box · Cabos':'🔊 Black box · Amplificadores'}</h2><button class="btn2" onclick="NP.fecha()">fechar</button></div>
+  <p style="color:#64748b;font-size:13px">O cliente vê este produto; a obra recebe outro ${tipo.toLowerCase()} mais barato. Preço e custo da Tabela de preços. <a href="#/blackbox" onclick="NP.fecha()">editar a lista</a></p>
+  ${bl.length?`<div class="frm" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div><label>Em qual sistema</label><select onchange="V269.sel(${J(pid)},this.value)">${bl.map(b=>`<option value="${E(b.id)}"${b.id===sel?' selected':''}>${E(b.nome)}</option>`).join('')}</select></div></div>`:'<p style="color:#b45309">Crie um sistema primeiro (escolha um kit ou "Novo ambiente").</p>'}
+  ${L.map(x=>`<div class="ccard" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · margem <b style="color:#16a34a">${PC(margem(x))}</b></div></div><div style="text-align:right"><b class="mono">${RS(x.preco)}</b><div><button class="btn2 pri" ${bl.length?'':'disabled'} onclick="V269.add(${J(pid)},${J(x.id)});NP.fecha()">usar</button></div></div></div></div>`).join('')||'<p>Nenhum produto nesta lista.</p>'}`;
+ try{NP.fecha()}catch(e){}const d=document.createElement('div');d.id='np-ov';d.className='np-ov';d.innerHTML=`<div class="box np">${html}</div>`;d.onclick=e=>{if(e.target===d)NP.fecha()};document.body.appendChild(d)};
 function marca(){const r=location.hash||'';if(!ROTAS.test(r))return;const naProposta=/^#\/(editor|np)/.test(r);
- try{cartaoNaTela()}catch(e){console.error('v269 cartão',e)}
+ try{bolha()}catch(e){console.error('v269 bolha',e)}
  const els=document.querySelectorAll('#main b, #main td, #main strong, #main a, #main span, .np b, table b, table td');
  els.forEach(el=>{if(el.dataset.bbx||el.childElementCount>0||el.closest('.bbx-np,.bbx-page,.bbx-chip,[data-cliente],.modo-cliente'))return;
   const p=achar(el.textContent);if(!p)return;el.dataset.bbx='1';
@@ -153,6 +168,10 @@ const css=document.createElement('style');css.textContent=`
 .bbx-page{max-width:980px}.bbx-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px}
 .bbx-h{margin:10px 0 6px;font-weight:700}.bbx-in{margin-top:12px}
 .bbx-res{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer}.bbx-res:hover{background:#fefce8}
+.bbx-bub{border:1px solid #facc15!important;background:#fffbeb!important;color:#0f172a!important;border-radius:14px!important;padding:10px 12px!important}
+.bbx-bt{display:flex;gap:6px;align-items:baseline;font-size:13px}.bbx-bt span{color:#92400e;font-size:12px}
+.bbx-bb{display:flex;gap:6px;margin-top:8px}.bbx-bb button{flex:1;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 8px;font-size:12.5px;font-weight:600;cursor:pointer}.bbx-bb button:hover{border-color:#eab308;background:#fef9c3}
+.bbx-bs{margin-top:6px;font-size:12px;color:#475569}
 .bbx-vazio{padding:8px 10px;color:#64748b;font-size:12.5px}`;
 document.head.appendChild(css);
 })();
