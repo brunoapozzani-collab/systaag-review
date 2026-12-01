@@ -27,7 +27,7 @@ if(process.env.CDN_LOCAL){/* só se a máquina do teste não alcança os CDNs: o
 await ctx.route(/acoustaag-pro\.vercel\.app/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>Acoustaag Pro — fora do alcance do teste</body></html>'}));
 const p=await ctx.newPage();const ev=[];let marca=0;
 /* falha ao carregar o Acoustaag Pro (outro sistema, protegido por login da Vercel; daqui responde 403) é limite do ambiente de teste, não defeito da tela */
-let ambiente=0;p.on('console',m=>{if(m.type()!=='error')return;const u=(m.location()||{}).url||'';if(/acoustaag-pro\.vercel\.app/.test(u)||(/Failed to load resource/.test(m.text())&&/acoustaag/.test(u))){ambiente++;return}ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
+let ambiente=0;p.on('console',m=>{if(m.type()!=='error')return;const u=(m.location()||{}).url||'';if(/acoustaag-pro\.vercel\.app/.test(u)||(/Failed to load resource/.test(m.text())&&/acoustaag|cwryfxpblobmrrmrhjxv\.supabase\.co/.test(u))){ambiente++;return}/* 02/12: a base da Acústica (outro Supabase, só leitura) não abre deste contêiner (ERR_TUNNEL) — ambiente */ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
 p.on('pageerror',e=>ev.push({t:'pageerror',m:String(e&&e.stack||e).slice(0,400),k:marca}));
 p.on('dialog',d=>d.dismiss().catch(()=>{}));
 p.on('requestfailed',r=>{const u=r.url();if(!/supabase\.co|acoustaag-pro\.vercel\.app/.test(u))ev.push({t:'requestfailed',m:'pedido falhou: '+u.slice(0,160)+' '+((r.failure()||{}).errorText||''),k:marca})});
