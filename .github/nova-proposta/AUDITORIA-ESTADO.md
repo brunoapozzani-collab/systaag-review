@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 10:42 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 15:36 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -21,37 +21,46 @@ cartões de documento gerados e **abertos** com leitor independente (pdf.js, She
 0 problema, 0 escrita.** Resultado: `aud-pop-0a1200.json` + `aud-pop-1200.json` (pasta de trabalho) e no Excel.
 
 ## Tela — 27 fatias (tipo × estado), propostas TESTE
-Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a correção do “Obra” (e3c4b2c). Estado agora:
+**Situação (01/12, fim da tarde):** 20 de 27 feitas; 0 defeito real sem explicação — todo “com problema” cai numa das classes da coluna
+Achados: (1) clique perdido = o defeito corrigido no PR #16 (ou o tempo do próprio teste antes dele); (2) executor (campo achado pelo valor,
+estado de tela, volta da foto) — corrigido no executor; (3) nome da cópia TESTE com “focal” — corrigido; (4) ambiente: Acoustaag Pro.
+**Faltam rodar (7):** adicional · rascunho, acústica · rascunho / enviada / vendida, projeto + cabeamento · rascunho, upgrade · rascunho / enviada.
+**Refazer no fim (rodaram antes do PR #16 e/ou das correções do executor):** sistema · rascunho, sistema · enviada, adicional · enviada,
+projeto + cabeamento · enviada, Venda Focal · rascunho / enviada / vendida, Cabeamento · rascunho / enviada — para cada uma: apagar
+\`$W/trava/<tipo>-<estado>\`, mover \`aud-<tipo>-<estado>.*\` para \`velhos/\` e rodar a fila.
+**Limites do ambiente de teste (não são defeitos):** propostas de Acústica carregam o Acoustaag Pro (\`acoustaag-pro.vercel.app\`); daqui ele
+responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor registra como “ambiente”. O endereço oficial não abre deste contêiner
+(permissão negada); a conferência é na build de produção servida localmente.
 
-| Fatia | Estado | Checagens | Com problema | Resultado |
-|---|---|---|---|---|
-| sistema · rascunho | feita | 470 | 27 | `aud-sistema-rascunho.json` |
-| sistema · enviada | feita | 492 | 26 | `aud-sistema-enviada.json` |
-| sistema · vendida | feita | 430 | 0 | `aud-sistema-vendida.json` |
-| adicional · rascunho | na fila |  |  | `aud-adicional-rascunho.json` |
-| adicional · enviada | feita | 493 | 28 | `aud-adicional-enviada.json` |
-| adicional · vendida | feita | 431 | 1 | `aud-adicional-vendida.json` |
-| projeto · rascunho | feita | 306 | 0 | `aud-projeto-rascunho.json` |
-| projeto · enviada | feita | 306 | 0 | `aud-projeto-enviada.json` |
-| projeto · vendida | feita | 296 | 0 | `aud-projeto-vendida.json` |
-| acustica · rascunho | na fila |  |  | `aud-acustica-rascunho.json` |
-| acustica · enviada | na fila |  |  | `aud-acustica-enviada.json` |
-| acustica · vendida | na fila |  |  | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | na fila |  |  | `aud-projeto_cabeamento-rascunho.json` |
-| projeto_cabeamento · enviada | feita | 522 | 24 | `aud-projeto_cabeamento-enviada.json` |
-| projeto_cabeamento · vendida | feita | 426 | 1 | `aud-projeto_cabeamento-vendida.json` |
-| focal · rascunho | feita | 413 | 26 | `aud-focal-rascunho.json` |
-| focal · enviada | rodando | 346 | 20 | `aud-focal-enviada.json` |
-| focal · vendida | rodando | 258 | 2 | `aud-focal-vendida.json` |
-| cabeamento · rascunho | rodando |  |  | `aud-cabeamento-rascunho.json` |
-| cabeamento · enviada | na fila |  |  | `aud-cabeamento-enviada.json` |
-| cabeamento · vendida | na fila |  |  | `aud-cabeamento-vendida.json` |
-| posvenda · rascunho | na fila |  |  | `aud-posvenda-rascunho.json` |
-| posvenda · enviada | na fila |  |  | `aud-posvenda-enviada.json` |
-| posvenda · vendida | na fila |  |  | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | na fila |  |  | `aud-upgrade-rascunho.json` |
-| upgrade · enviada | na fila |  |  | `aud-upgrade-enviada.json` |
-| upgrade · vendida | na fila |  |  | `aud-upgrade-vendida.json` |
+| Fatia | Estado | Checagens | Com problema | Achados | Resultado |
+|---|---|---|---|---|---|
+| sistema · rascunho | na fila |  |  |  | `aud-sistema-rascunho.json` |
+| sistema · enviada | na fila |  |  |  | `aud-sistema-enviada.json` |
+| sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
+| adicional · rascunho | na fila |  |  |  | `aud-adicional-rascunho.json` |
+| adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
+| adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
+| projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
+| projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
+| projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
+| acustica · rascunho | na fila |  |  |  | `aud-acustica-rascunho.json` |
+| acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
+| acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
+| projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · enviada | feita | 522 | 29 | 22 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
+| focal · rascunho | rodando | 192 | 14 | 12 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-rascunho.json` |
+| focal · enviada | rodando | 202 | 11 | 9 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-enviada.json` |
+| focal · vendida | rodando |  |  |  | `aud-focal-vendida.json` |
+| cabeamento · rascunho | na fila |  |  |  | `aud-cabeamento-rascunho.json` |
+| cabeamento · enviada | na fila |  |  |  | `aud-cabeamento-enviada.json` |
+| cabeamento · vendida | feita | 425 | 0 | — | `aud-cabeamento-vendida.json` |
+| posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
+| posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
+| posvenda · vendida | feita | 238 | 0 | — | `aud-posvenda-vendida.json` |
+| upgrade · rascunho | feita | 471 | 2 | 2 clique perdido (defeito do PR #16 / tempo do teste) | `aud-upgrade-rascunho.json` |
+| upgrade · enviada | feita | 493 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-upgrade-enviada.json` |
+| upgrade · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-upgrade-vendida.json` |
 
 Pasta de trabalho desta sessão (some se o contêiner for trocado): `/tmp/claude-0/-home-user-systaag-review/b19809b8-6e9a-534c-9878-4a3afafd1885/scratchpad` (resultados `aud-<tipo>-<estado>.json/.log`, `fatias.log`,
 build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeça as fatias que não estiverem “feita” (comandos abaixo).
@@ -66,6 +75,8 @@ build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeç
 | Gravação (abertura) | “uma-obra … reading 'nome'” | guarda | c0fcc37 |
 | Modo cliente + .pptx | cliente “… (Focal)” mostrava a marca | marca do catálogo sai do nome do cliente/obra (sem parênteses vazios) | c0fcc37 |
 | 7 Mais › Documentos · botão antigo “Gerar apresentação (.pptx)” | mesmo caminho que falhou no ar (biblioteca só do CDN; histórico gravado antes do arquivo) | gerador antigo carrega de \`vendor/\` e o histórico não impede o arquivo | 8644169 (PR #15) |
+| Tela da proposta · clique depois de digitar | digitar num campo e clicar num botão (ex.: um passo) não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique) | o clique vai para o botão equivalente da tela nova — 16 de 16 | 395d3aa (PR #16) |
+| (anotado, não corrigido) gravação de campo | a gravação segura a tela ~1,5–2 s (sincronizações sobre todas as propostas) | — | — |
 | 7 Mais · link “Obra” / telas da Operação | aba aberta há tempo: “Maximum call stack size exceeded” (v157 e v161 reembrulhavam Obras/Painel a cada visita: 22–25 camadas) | `semLegado` (v157) guarda as marcas do que embrulha: 1 camada | e3c4b2c (PR #14) |
 
 ## Comandos
@@ -123,6 +134,7 @@ Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são
 15. **Navegação do próprio teste** (o \`__AUD.ir\` agora é assíncrono e espera a troca de endereço terminar de redesenhar). Parado, nenhuma proposta
     se redesenha sozinha (rascunho, enviada e reais, 10 s cada) — os cliques “perdidos” eram do teste. **Refazer no fim** as fatias que rodaram
     antes desta correção: sistema · rascunho, sistema · enviada, adicional · enviada (e as que estavam rodando quando ela entrou),
+    Venda Focal · enviada e · vendida, Cabeamento · rascunho e · enviada, projeto + cabeamento · enviada (rodaram antes do PR #16 e/ou da chave de campo),
     e Venda Focal · rascunho (o nome da cópia TESTE tinha “focal” e virava “marca”; corrigido: nome sem o tipo, campo achado pela ação).
 16. **Reinício do contêiner/worker** mata o servidor (4103) e as faixas: recomeçar o servidor, apagar as travas das fatias que não têm “linhas” no .log
     e rodar \`fila.sh\` de novo (3–4 faixas).

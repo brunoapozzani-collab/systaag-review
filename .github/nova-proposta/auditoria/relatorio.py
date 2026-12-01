@@ -23,6 +23,8 @@ DEF = [
  ('6 Arquivos gerados','Lista interna (.csv)','todos','todos','números pt-BR; total da linha = motor','ponto decimal (3800.5) e total da linha sem a miscelânea','gerador próprio do cartão: vírgula decimal, total com miscelânea, totais no fim','c0fcc37'),
  ('6 Arquivos gerados','nome dos arquivos','todos','todos','data dd/mm/aaaa','data 2026-11-30 no nome (e a tela reescrevia para 30/11/2026 só no texto)','data dd-mm-aaaa no nome','c0fcc37'),
  ('(gravação)','console ao abrir / gravar','todos','todos','sem erro',"“uma-obra TypeError … reading 'nome'” ao gravar durante a abertura",'a gravação não quebra quando o cliente do negócio não resolve','c0fcc37'),
+ ('todos os passos','clique num botão logo depois de digitar num campo','todos','todos','o botão faz o que diz','não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique)','o clique vai para o botão equivalente da tela nova — 16 de 16','395d3aa'),
+ ('todos os passos','gravação de um campo','todos','todos','tela responde na hora','a gravação segura a tela ~1,5–2 s (sincronizações do sistema sobre todas as propostas) — anotado, não corrigido','—','—'),
  ('7 Mais › Documentos','botão antigo “Gerar apresentação (.pptx)”','todos','todos','baixa o .pptx','o mesmo caminho que falhou no ar: biblioteca só do CDN e histórico gravado antes do arquivo','gerador antigo carrega de vendor/; histórico não impede o arquivo','8644169'),
  ('7 Mais › Raio-X / Detalhes / Fechamento','link “Obra” (e as telas da Operação)','todos','todos','abre a obra',
   'numa aba aberta há tempo: “Maximum call stack size exceeded” — a cada visita às Obras/Painel a v157 e a v161 reembrulhavam a tela (22–25 camadas em 6 voltas)',
