@@ -86,8 +86,8 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(800));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;const hA=await p.evaluate(()=>location.hash);try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){/* o clique levou a outra tela ou abriu algo e o elemento saiu: clicou */const mudou=await p.evaluate(h=>location.hash!==h||!!document.querySelector('#np-ov'),hA).catch(()=>true);if(mudou){acao='clicado';break}}}
         if(acao!=='clicado'){try{if(await p.evaluate(k=>{const e=__AUD.acha(k);if(e){e.click();return true}return false},el.key))acao='clicado (direto)'}catch(_){}}}
       const docBtn=/NPARQ\.baixar/.test(el.oc)||/__gerarPPT|exportProposta/.test(el.oc);
-      await p.waitForTimeout(docBtn?1500:800);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
-      await p.evaluate(()=>__AUD.estavel(1500));const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
+      await p.waitForTimeout(docBtn?1500:250);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
+      await p.evaluate(()=>__AUD.estavel(700));const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
       const er=ev.splice(0);const ruins=st.toasts.filter(t=>t.bad).map(t=>t.m);
       const rep=[];if(st.dups.np>1)rep.push('tela '+st.dups.np+'×');if(st.dups.nav>1)rep.push('navegação '+st.dups.nav+'×');if(st.dups.dupCards.length)rep.push('cartão repetido');if(st.dups.dupToasts.length)rep.push('aviso repetido');
       let res=acao;const prob=[];if(/^NÃO clicou/.test(acao))prob.push('não foi possível clicar');
