@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 23:06 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 23:07 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -66,7 +66,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
 | acustica · rascunho | na fila |  |  |  | `aud-acustica-rascunho.json` |
-| acustica · enviada | parou — refazer | 540 | 465 | 465 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-acustica-enviada.json` |
+| acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | feita | 467 | 313 | 313 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-enviada.json` |
