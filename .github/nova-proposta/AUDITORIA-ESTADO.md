@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 15:36 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 20:19 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -14,6 +14,22 @@ na build de produção, corrigir cada defeito real num PR pequeno (merge + deplo
 - O navegador do contêiner não pode abrir o endereço oficial (permissão negada); a conferência é feita na build de produção servida
   localmente (`node build.mjs`, igual à Vercel) — com os CDNs reais.
 - Postar uma linha ao Bruno a cada fatia que termina; atualizar este arquivo e o Excel.
+
+## Sessão de 01/12 (noite) — session_01VRdCzykkBaMyh5mUsgVuwX (assumiu da session_01VRdCzwRv3hT9bFd21CtD2y)
+Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trabalho `W=/tmp/claude-0/-home-user-systaag-review/ebae30d7-3c49-5211-9a3a-2cee5479fca0/scratchpad`.
+1. **Gravação congelando a tela — FEITO, no ar.** PR #20 (`ee50338`, merge `4e02921`), deploy de produção `dpl_7cejqceKAcRFpvA5186xwzBQZn7r`
+   (READY, alias systaag-review-tau.vercel.app). Medido na build de produção, proposta TESTE, navegador sozinho:
+   **antes** cada campo ≈2,0 s de tela presa (1,1–1,6 s na hora — `save` 0,26–0,42 s + redesenho — e mais ≈0,8 s logo depois: compressão +
+   comparação da nuvem); **depois** 0,16–0,23 s por campo (`save` 11–19 ms); a sincronização completa roda uma vez quando a pessoa para
+   (3 s sem tecla/clique; máx. 60 s), em partes de 0,3–0,6 s, ao trocar de tela e ao sair da aba. Provas: ponto fixo (rodar tudo de novo
+   depois do adiado não muda nenhuma tabela), gravação local = memória, troca de tela e pagehide descarregam, 0 erro, 0 escrita.
+   Medidor: `h/profsave.cjs` e `h/prova.cjs` (pasta W). Observação fora do escopo: há uma rotina que muda `negociacoes[].planilha.linha`
+   na memória sem gravar (igual na build antiga; vai para o disco na próxima gravação).
+2. **Fatias:** os resultados das 15 feitas se perderam com a pasta da sessão anterior; as 14 mantidas foram **recuperadas do Excel**
+   (`auditoria/recuperar.py`, contagens iguais à tabela) e têm trava em `$W/trava`. Rodando na build com a correção (`COMMIT=4e02921`) as 13:
+   adicional · rascunho, acústica × 3 e as 9 refeitas (sistema · rascunho/enviada, adicional · enviada, projeto + cabeamento · enviada,
+   Venda Focal × 3, Cabeamento · rascunho/enviada). Resultado de cada fatia terminada é copiado para `.github/nova-proposta/resultados/`
+   (commitado) — depois de um reinício: `cp .github/nova-proposta/resultados/aud-* $W/`, criar a trava de cada uma e rodar a fila.
 
 ## Base real — FEITA
 1.564 propostas (todas), só leitura, na build no ar: cada passo desenhado, Conferência (x de y = linhas), vista do cliente, e **todos** os
@@ -34,10 +50,10 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
-| sistema · rascunho | na fila |  |  |  | `aud-sistema-rascunho.json` |
-| sistema · enviada | na fila |  |  |  | `aud-sistema-enviada.json` |
+| sistema · rascunho | rodando | 37 | 0 | — | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 39 | 0 | — | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
-| adicional · rascunho | na fila |  |  |  | `aud-adicional-rascunho.json` |
+| adicional · rascunho | rodando | 37 | 0 | — | `aud-adicional-rascunho.json` |
 | adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
 | adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
@@ -47,11 +63,11 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
-| projeto_cabeamento · enviada | feita | 522 | 29 | 22 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · enviada | na fila |  |  |  | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
-| focal · rascunho | rodando | 192 | 14 | 12 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-rascunho.json` |
-| focal · enviada | rodando | 202 | 11 | 9 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-enviada.json` |
-| focal · vendida | rodando |  |  |  | `aud-focal-vendida.json` |
+| focal · rascunho | na fila |  |  |  | `aud-focal-rascunho.json` |
+| focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
+| focal · vendida | na fila |  |  |  | `aud-focal-vendida.json` |
 | cabeamento · rascunho | na fila |  |  |  | `aud-cabeamento-rascunho.json` |
 | cabeamento · enviada | na fila |  |  |  | `aud-cabeamento-enviada.json` |
 | cabeamento · vendida | feita | 425 | 0 | — | `aud-cabeamento-vendida.json` |

@@ -102,7 +102,13 @@ function aplicar(regs,primeira){if(!regs.length)return 0;var db=S.db,n=0;var tab
   if(primeira){/* nuvem é a verdade: numa tabela que a nuvem tem, o que só existe aqui sai */Object.keys(tabelasNuvem).forEach(function(t){var arr=db[t];if(!Array.isArray(arr))return;var antes=arr.length;db[t]=arr.filter(function(x){return x&&tabelasNuvem[t][String(x.id)]});n+=antes-db[t].length})}
   return n}
 var _tR=0;
-function redesenha(){clearTimeout(_tR);_tR=setTimeout(function(){try{var aberto=document.querySelector('.modal.show,.modal[style*="display: block"],dialog[open],#qv');if(aberto){_tR=setTimeout(redesenha,4000);return}if(typeof window.render==='function')window.render();var f=document.getElementById('crmFrame');if(f&&f.contentWindow&&f.contentWindow.systaagReload&&f.contentWindow.systaagReady&&f.contentWindow.systaagReady())f.contentWindow.systaagReload()}catch(e){console.error('v172 redesenha',e)}},900)}
+/* v268 (02/12/2026): dado que chega de outro computador NÃO redesenha a tela enquanto a pessoa está digitando num campo (ou mexeu
+   na tela há menos de 1,5 s). Antes o redesenho trocava o campo no meio da digitação: o texto digitado sumia, o foco ia para a
+   página e as letras seguintes viravam atalhos (ex.: a pessoa ia parar na tela Hoje). Redesenha assim que ela sai do campo/para. */
+function digitando(){try{var a=document.activeElement;if(a&&a!==document.body&&(a.isContentEditable||/^(TEXTAREA|SELECT)$/.test(a.tagName)||(a.tagName==='INPUT'&&!/^(button|submit|reset|checkbox|radio|file|range|color|image|hidden)$/i.test(a.type||''))))return true;
+  return !!(window.__SINC&&__SINC.quietoHa&&__SINC.quietoHa()<1500)}catch(e){return false}}
+function redesenha(){clearTimeout(_tR);_tR=setTimeout(function(){try{var aberto=document.querySelector('.modal.show,.modal[style*="display: block"],dialog[open],#qv');if(aberto){_tR=setTimeout(redesenha,4000);return}
+    if(digitando()){_tR=setTimeout(redesenha,1500);return}if(typeof window.render==='function')window.render();var f=document.getElementById('crmFrame');if(f&&f.contentWindow&&f.contentWindow.systaagReload&&f.contentWindow.systaagReady&&f.contentWindow.systaagReady())f.contentWindow.systaagReload()}catch(e){console.error('v172 redesenha',e)}},900)}
 var sincronizando=null;
 function sincroniza(primeira){if(sincronizando)return sincronizando;var m=meta();var desde=primeira?null:m.desde;if(desde){var d=new Date(Date.parse(desde)-5000);desde=isNaN(d)?null:d.toISOString()}
   sincronizando=lerNuvem(desde).then(function(regs){online=true;ultimoErro='';
