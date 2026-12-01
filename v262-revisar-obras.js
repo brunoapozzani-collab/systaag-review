@@ -142,6 +142,20 @@
     if(k==='obrascompras')h=botoes(h);
     return h;
   }
+  /* (30/11 22:50) ele: "Hide them" — propostas SEM NENHUM PRODUTO (na maioria Pós-venda AT 104xxx/106xxx/110-xxx e linhas
+     do Painel sem itens) não entram em Obras & Compras: não há o que comprar nem enviar. Nada é apagado — só esta tela não as mostra.
+     Truque: durante a montagem da tela, S.db.propostas fica sem essas propostas; depois volta igual. A ponte aparece no topo. */
+  var semProdutos=function(p){return T(function(){var t=tPropostaB(p.id);return !((t.rows||[]).length)},false)};
+  V.vazias=function(){return props().filter(function(p){return ABERTA.indexOf(p.estado)>=0&&semProdutos(p)})};
+  function semVazias(f,self,args){
+    var todas=S.db.propostas,vaz=V.vazias(),fora={};vaz.forEach(function(p){fora[p.id]=1});
+    var ativas=todas.filter(function(p){return ABERTA.indexOf(p.estado)>=0}).length;
+    var h;try{S.db.propostas=todas.filter(function(p){return !fora[p.id]});h=f.apply(self,args)}finally{S.db.propostas=todas}
+    if(typeof h==='string'&&vaz.length){
+      var ponte='<div class="sub mb-2" style="font-size:12.5px">'+N(ativas)+' propostas em andamento = <b>'+N(ativas-vaz.length)+' com produtos</b> (abaixo) + '+N(vaz.length)+' sem nenhum produto (Pós-venda AT e linhas do Painel sem itens), que não aparecem aqui.</div>';
+      var i=h.indexOf('<div class="row g-3 mb-3">');h=i>=0?h.slice(0,i)+ponte+h.slice(i):ponte+h}
+    return h;
+  }
   ['obrascompras','epainel','oc'].forEach(function(k){var f=SCREENS[k];if(typeof f!=='function')return;
-    SCREENS[k]=function(){if(k==='obrascompras')T(function(){V.aplicaMestra()});return ajusta(f.apply(this,arguments),k)}});
+    SCREENS[k]=function(){if(k==='obrascompras')T(function(){V.aplicaMestra()});var h=k==='obrascompras'?semVazias(f,this,arguments):f.apply(this,arguments);return ajusta(h,k)}});
 })();
