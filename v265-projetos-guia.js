@@ -65,7 +65,7 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
   ant.porque='A revisão R01 fica registrada e contada: 3 revisões vêm vendidas na proposta — da 4ª em diante o contador marca “cobrável”.';
   ant.pronto="(+String(("+OBRA+".entregaveis.find(e=>e.nome==='"+EXEC+"')||{}).rev||'').replace(/\\D/g,'')||0)>=1";
   const gate={id:'c2p09g',tela:ant.tela,menu:'Projetos › Projetos por obra › a obra › Fluxo de projetos (cartão roxo)',ir:ant.ir,irAbre:ant.irAbre,secao:ant.secao,
-    faca:'No cartão roxo, na linha “PORTÃO · Aceite da arquitetura — anteprojeto”, escreva a data de hoje no campo de data (a data está no quadro abaixo).',
+    faca:'No cartão roxo, na linha “PORTÃO · Aceite da arquitetura — anteprojeto”, clique no campo de data e digite a data de hoje — dia, mês e ano, só os números (a data está no quadro abaixo). Ou escolha “hoje” no calendário.',
     digite:[HOJE],semGuarda:true,
     alvo:{css:'#main input[type="date"][onchange*="\'arq1\'"]',texto:'',frame:null},
     porque:'Sem o aceite dos pontos pela arquitetura o executivo não começa. Com a data registrada o portão abre (cadeado verde) e o executivo ganha o prazo de 10 a 15 dias.',
