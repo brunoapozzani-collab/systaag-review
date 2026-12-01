@@ -7800,8 +7800,12 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
     grava uma vez: 1,5 s depois de abrir, ou meio segundo depois de cada ação; e sempre antes de a página fechar/recarregar. */
  (function(){const grava=window.save;let sujo=false,t=null,carregou=document.readyState==='complete';
   const flush=function(){clearTimeout(t);t=null;if(!sujo||window.__semGravar)return;sujo=false;grava()};
-  window.save=function(){if(window.__semGravar)return;sujo=true;if(window.__gravarJa){flush();return}if(!t)t=setTimeout(flush,carregou?500:60000)};
+  /* v267 (01/12/2026): a gravação da base inteira (comprimir + a nuvem comparar registro a registro, ~0,5 s) espera a pessoa parar:
+     1,5 s sem gravar, no ocioso do navegador (no máximo 10 s depois da primeira mudança); fechar/esconder a página grava na hora. */
+  let primeira=0;const agenda=function(){t=setTimeout(function(){if(window.requestIdleCallback)requestIdleCallback(flush,{timeout:1500});else flush()},carregou?1500:60000)};
+  window.save=function(){if(window.__semGravar)return;sujo=true;if(window.__gravarJa){flush();return}if(!t){primeira=Date.now();agenda()}else if(carregou&&Date.now()-primeira<10000){clearTimeout(t);agenda()}};
   window.save.agora=flush;
+  window.__saveNucleo=window.save;/* v267: o núcleo (marca “mudou” e grava quando a pessoa para) — a gravação leve chama só ele */
   window.addEventListener('load',function(){carregou=true;clearTimeout(t);t=null;if(sujo)t=setTimeout(flush,1500)});
   window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',flush);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
@@ -30961,6 +30965,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v265-painel-reais.js"></script>
 <script src="v265-projetos-guia.js"></script>
 <script src="v266-datas-digitar.js"></script>
+<script src="v267-gravar-leve.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 </body></html>

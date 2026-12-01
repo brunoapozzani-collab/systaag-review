@@ -449,7 +449,7 @@ function boot(){let ch=false;W('m tipos',()=>{if(migrateTipos())ch=true});W('m l
  if(sweepAll())ch=true;syncIndTipos();if(ch)sv()}
 W('boot',boot);wrapAll();setTimeout(()=>W('rewrap',wrapAll),0);
 /* S.db may be replaced (import, reset, reload of the store): the sweeps re-attach on every render; save only when something moved */
-(function(){const f=window.render;if(typeof f!=='function')return;const g=function(){W('render sweep',()=>{if(!F().tipos)boot();if(sweepAll())sv()});return f.apply(this,arguments)};g.__v123=true;window.render=g;try{render=g}catch(e){}})();
+(function(){const f=window.render;if(typeof f!=='function')return;const sw=()=>W('render sweep',()=>{if(!F().tipos)boot();if(sweepAll())sv()});const g=function(){/* v267: fora da abertura, a varredura geral vai para o ocioso / troca de tela */if(!(window.V267&&V267.adia('parceiros',sw)))sw();return f.apply(this,arguments)};g.__v123=true;window.render=g;try{render=g}catch(e){}})();
 window.__V123_partners_v=1;
 try{render()}catch(e){}
 })();
