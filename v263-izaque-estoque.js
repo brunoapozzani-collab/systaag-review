@@ -51,9 +51,10 @@
     if(k.length>=6){var hit=(S.db.produtos||[]).filter(function(x){var m=mdl(x.nome);return m.length>=6&&(m===k||m.indexOf(k)===0||k.indexOf(m)===0)});if(hit.length===1)return hit[0]}
     return null}
   function cliOf(p){return z(T(function(){return get('clientes',p.cliente_id).nome},'')||p.cliente_nome||String(p.nome||'').split(' — ')[0])}
-  V.dados=async function(){if(window.IZAQUE_3011)return window.IZAQUE_3011;
-    var t=await fetch('/v263-izaque-3011-data.js',{cache:'no-store'}).then(function(r){return r.text()});
-    return (window.IZAQUE_3011=JSON.parse(t.slice(t.indexOf('=[')+1,t.lastIndexOf(']')+1)))};
+  V.dados=function(){if(window.IZAQUE_3011)return Promise.resolve(window.IZAQUE_3011);
+    /* a publicação reescreve o arquivo como JavaScript (não é JSON): carrega como <script> */
+    return new Promise(function(ok,ko){var s=document.createElement('script');s.src='/v263-izaque-3011-data.js?t='+Date.now();
+      s.onload=function(){window.IZAQUE_3011?ok(window.IZAQUE_3011):ko(new Error('dados não carregaram'))};s.onerror=function(){ko(new Error('dados não carregaram'))};document.head.appendChild(s)})};
 
   V.carregar=async function(seco){
     if(window.NUVEM_BASE&&!window.__v172pronto)throw new Error('a base da nuvem ainda não carregou');
