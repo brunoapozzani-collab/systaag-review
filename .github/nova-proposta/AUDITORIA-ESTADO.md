@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 14:12 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 15:36 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -43,15 +43,15 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
-| acustica · rascunho | rodando | 164 | 156 | 137 ambiente: Acoustaag Pro fora do alcance; 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-acustica-rascunho.json` |
-| acustica · enviada | rodando | 39 | 31 | 24 ambiente: Acoustaag Pro fora do alcance; 7 clique perdido (defeito do PR #16 / tempo do teste) | `aud-acustica-enviada.json` |
+| acustica · rascunho | na fila |  |  |  | `aud-acustica-rascunho.json` |
+| acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
-| projeto_cabeamento · enviada | rodando |  |  |  | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · enviada | feita | 522 | 29 | 22 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
-| focal · rascunho | na fila |  |  |  | `aud-focal-rascunho.json` |
-| focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
-| focal · vendida | na fila |  |  |  | `aud-focal-vendida.json` |
+| focal · rascunho | rodando | 192 | 14 | 12 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-rascunho.json` |
+| focal · enviada | rodando | 202 | 11 | 9 clique perdido (defeito do PR #16 / tempo do teste); 2 nome da cópia TESTE com “focal” | `aud-focal-enviada.json` |
+| focal · vendida | rodando |  |  |  | `aud-focal-vendida.json` |
 | cabeamento · rascunho | na fila |  |  |  | `aud-cabeamento-rascunho.json` |
 | cabeamento · enviada | na fila |  |  |  | `aud-cabeamento-enviada.json` |
 | cabeamento · vendida | feita | 425 | 0 | — | `aud-cabeamento-vendida.json` |
