@@ -122,7 +122,8 @@ Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são
     não alcança — limite do ambiente de teste, não defeito da tela.
 15. **Navegação do próprio teste** (o \`__AUD.ir\` agora é assíncrono e espera a troca de endereço terminar de redesenhar). Parado, nenhuma proposta
     se redesenha sozinha (rascunho, enviada e reais, 10 s cada) — os cliques “perdidos” eram do teste. **Refazer no fim** as fatias que rodaram
-    antes desta correção: sistema · rascunho, sistema · enviada, adicional · enviada (e as que estavam rodando quando ela entrou).
+    antes desta correção: sistema · rascunho, sistema · enviada, adicional · enviada (e as que estavam rodando quando ela entrou),
+    e Venda Focal · rascunho (o nome da cópia TESTE tinha “focal” e virava “marca”; corrigido: nome sem o tipo, campo achado pela ação).
 16. **Reinício do contêiner/worker** mata o servidor (4103) e as faixas: recomeçar o servidor, apagar as travas das fatias que não têm “linhas” no .log
     e rodar \`fila.sh\` de novo (3–4 faixas).
 11. **Tempo**: ~5–8 s por elemento (cada gravação roda as sincronizações do sistema sobre 1.564 propostas); 3 fatias ao mesmo tempo; uma
