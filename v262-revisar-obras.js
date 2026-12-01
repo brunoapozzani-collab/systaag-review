@@ -136,10 +136,43 @@
       out+=h.slice(last,fim)+cel;last=fim;re.lastIndex=fim}
     return out+h.slice(last);
   }
+  /* ---------- (30/11 23:04) Reabrir + concluir sozinho as 100% enviadas ----------
+     ele: "yes i want the reabrir. I also want you to press for me the concluidas so that i don't have to press it the
+     ones that are obviously concluidas. if izaque wants to reopen them he is more than welcome to do so".
+     · "obviamente concluída" = tudo o que a proposta deve já está no cliente (no cliente ≥ vendido > 0, pela planilha do Izaque).
+     · Obras & Compras ganha a aba "Concluídas": as propostas fechadas aqui (à mão ou por estarem 100% enviadas), cada uma
+       com "Reabrir" — volta ao estado de antes e à lista. */
+  V.concluirEnviadas=function(seco){
+    var lista=props().filter(function(p){if(ABERTA.indexOf(p.estado)<0)return false;var t=T(function(){return tPropostaB(p.id)},null);return t&&t.req>0&&t.cliente>=t.req});
+    if(seco)return lista.map(function(p){return p.numero});
+    lista.forEach(function(x){x.revisaoCompras={d:'concluida',em:hoje(),por:'Claude, a pedido do Bruno',origem:'100% enviado',antes:{propostas:[{id:x.id,estado:x.estado}]}};
+      x.estado='concluida';x.concluida_em=hoje();put('propostas',x,'proposta concluída — 100% enviada ao cliente (planilha do Izaque 30/11)')});
+    save();T(function(){render()});return lista.length};
+  V.reabrirProposta=function(pid){var p=get('propostas',pid);if(!p)return;
+    var faz=function(){run(function(){var x=get('propostas',pid);var a=T(function(){return x.revisaoCompras.antes.propostas[0].estado},'')||'em_obra';
+      x.estado=a;delete x.concluida_em;delete x.revisaoCompras;put('propostas',x,'proposta reaberta (Obras & Compras)')},'Reaberta — voltou para Obras & Compras')};
+    if(typeof window.confirmModal==='function')window.confirmModal('Reabrir a proposta <b>nº '+E(p.numero)+'</b>? Ela volta para a lista de Obras & Compras.',faz);else faz()};
+  V.concluidas=function(){return props().filter(function(p){return p.estado==='concluida'&&p.revisaoCompras&&p.revisaoCompras.d==='concluida'})
+    .sort(function(a,b){return String(b.revisaoCompras.em).localeCompare(String(a.revisaoCompras.em))||String(a.numero).localeCompare(String(b.numero))})};
+  function abaConcluidas(h){
+    var L=V.concluidas(),ativa=T(function(){return S.ocTab==='concluidas'},false);
+    var btn='<button type="button" class="'+(ativa?'btn-apple':'btn-soft')+'" onclick="S.ocTab=\'concluidas\';renderMain()"><i class="bi bi-check2-all me-1"></i>Concluídas ('+N(L.length)+')</button>';
+    h=h.replace(/(<i class="bi bi-cart me-1"><\/i>Produto a comprar<\/button>)/,'$1'+btn);
+    if(!ativa)return h;
+    /* com a aba Concluídas ativa, a tela original não sabe o que mostrar: "Por obra" e "Produto a comprar" voltam ao normal */
+    h=h.replace(/class="btn-apple"(\s+onclick="S\.ocTab='(obra|comprar)')/g,'class="btn-soft"$1');
+    var i=h.indexOf('id="ocLista"');var j=i>=0?h.indexOf('<div class="card p-3">',i):-1;if(j<0)return h;
+    var ORI={'100% enviado':'100% enviada ao cliente — fechada automaticamente','proposta':'fechada à mão','revisao':'fechada à mão'};
+    var rows=L.map(function(p){var r=p.revisaoCompras;var cli=T(function(){return get('clientes',p.cliente_id).nome},'')||p.cliente_nome||'';
+      return '<tr><td><a href="#/ocprop/'+E(p.id)+'">'+E(p.numero)+'</a> <span class="sub">'+E(p.nome||cli)+'</span></td><td>'+E(dBRx(r.em))+'</td><td class="sub">'+E(ORI[r.origem]||r.origem||'')+(r.por?' · '+E(r.por):'')+'</td>'+
+        '<td class="text-end"><button type="button" class="btn-soft" style="font-size:12px;padding:3px 10px" onclick="V262.reabrirProposta(\''+J(p.id)+'\')"><i class="bi bi-arrow-counterclockwise me-1"></i>Reabrir</button></td></tr>'}).join('')||'<tr><td colspan="4" class="sub">Nenhuma proposta concluída por aqui ainda.</td></tr>';
+    var corpo='<div class="card p-3"><div class="sub mb-2">Propostas concluídas em Obras & Compras. "Reabrir" devolve a proposta para a lista.</div><div class="tblwrap"><table class="tbl"><thead><tr><th>Proposta</th><th>Concluída em</th><th>Como</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+    return h.slice(0,j)+corpo;
+  }
   function ajusta(h,k){
     if(typeof h!=='string')return h;
     h=semCartao(h);   /* o cartão por obra não tem mais propósito em nenhuma tela */
-    if(k==='obrascompras')h=botoes(h);
+    if(k==='obrascompras'){h=botoes(h);h=abaConcluidas(h)}
     return h;
   }
   /* (30/11 22:50) ele: "Hide them" — propostas SEM NENHUM PRODUTO (na maioria Pós-venda AT 104xxx/106xxx/110-xxx e linhas
