@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 13:44 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 14:12 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -34,26 +34,26 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
-| sistema · rascunho | feita | 470 | 27 | 25 clique perdido (defeito do PR #16 / tempo do teste); 1 executor: campo/estado de tela; 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-rascunho.json` |
-| sistema · enviada | feita | 492 | 26 | 25 clique perdido (defeito do PR #16 / tempo do teste); 1 ambiente: Acoustaag Pro fora do alcance | `aud-sistema-enviada.json` |
+| sistema · rascunho | na fila |  |  |  | `aud-sistema-rascunho.json` |
+| sistema · enviada | na fila |  |  |  | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
 | adicional · rascunho | na fila |  |  |  | `aud-adicional-rascunho.json` |
-| adicional · enviada | feita | 493 | 28 | 27 clique perdido (defeito do PR #16 / tempo do teste); 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-enviada.json` |
+| adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
 | adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
-| acustica · rascunho | rodando | 37 | 29 | 26 ambiente: Acoustaag Pro fora do alcance; 3 clique perdido (defeito do PR #16 / tempo do teste) | `aud-acustica-rascunho.json` |
-| acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
+| acustica · rascunho | rodando | 164 | 156 | 137 ambiente: Acoustaag Pro fora do alcance; 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-acustica-rascunho.json` |
+| acustica · enviada | rodando | 39 | 31 | 24 ambiente: Acoustaag Pro fora do alcance; 7 clique perdido (defeito do PR #16 / tempo do teste) | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | rodando | 274 | 15 | 15 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
-| projeto_cabeamento · enviada | feita | 522 | 24 | 23 clique perdido (defeito do PR #16 / tempo do teste); 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · enviada | rodando |  |  |  | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
-| focal · rascunho | feita | 413 | 26 | 16 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela; 3 nome da cópia TESTE com “focal” | `aud-focal-rascunho.json` |
-| focal · enviada | feita | 433 | 22 | 19 clique perdido (defeito do PR #16 / tempo do teste); 3 nome da cópia TESTE com “focal” | `aud-focal-enviada.json` |
-| focal · vendida | feita | 391 | 4 | 4 nome da cópia TESTE com “focal” | `aud-focal-vendida.json` |
-| cabeamento · rascunho | feita | 499 | 29 | 22 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela | `aud-cabeamento-rascunho.json` |
-| cabeamento · enviada | feita | 521 | 11 | 11 clique perdido (defeito do PR #16 / tempo do teste) | `aud-cabeamento-enviada.json` |
+| focal · rascunho | na fila |  |  |  | `aud-focal-rascunho.json` |
+| focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
+| focal · vendida | na fila |  |  |  | `aud-focal-vendida.json` |
+| cabeamento · rascunho | na fila |  |  |  | `aud-cabeamento-rascunho.json` |
+| cabeamento · enviada | na fila |  |  |  | `aud-cabeamento-enviada.json` |
 | cabeamento · vendida | feita | 425 | 0 | — | `aud-cabeamento-vendida.json` |
 | posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
