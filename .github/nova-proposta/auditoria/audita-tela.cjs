@@ -83,7 +83,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       const h0=await p.evaluate(()=>location.hash);let acao='';
       if(el.dis){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'desligado quando não se aplica',resultado:'desligado',ok:true}));continue}
       if(['select','input','textarea'].includes(el.tag)){acao=await p.evaluate(k=>__AUD.campo(k),el.key);if(acao==='arquivo'){await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2000})}catch(e){}acao='abre o seletor de arquivo'}}
-      else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(800));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;const hA=await p.evaluate(()=>location.hash);try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){/* o clique levou a outra tela ou abriu algo e o elemento saiu: clicou */const mudou=await p.evaluate(h=>location.hash!==h||!!document.querySelector('#np-ov'),hA).catch(()=>true);if(mudou){acao='clicado';break}}}
+      else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(800));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;const hA=await p.evaluate(()=>location.hash);try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){/* o clique levou a outra tela ou abriu algo e o elemento saiu: clicou */const mudou=await p.evaluate(h=>location.hash!==h||!!document.querySelector('#np-ov')||!document.querySelector('[data-aud]'),hA).catch(()=>true);if(mudou){acao='clicado';break}}}
         if(acao!=='clicado'){try{if(await p.evaluate(k=>{const e=__AUD.acha(k);if(e){e.click();return true}return false},el.key))acao='clicado (direto)'}catch(_){}}}
       const docBtn=/NPARQ\.baixar/.test(el.oc)||/__gerarPPT|exportProposta/.test(el.oc);
       await p.waitForTimeout(docBtn?1500:250);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
@@ -97,6 +97,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       if(st.hash!==h0)res+=' → abriu '+st.hash+(st.main>20?'':' (TELA VAZIA)');if(st.hash!==h0&&st.main<=20)prob.push('a tela de destino abriu vazia');
       if(st.ov)res+=' → abriu a janela';if(chooser)res+=' → seletor de arquivo';
       if(ruins.length)res+=' · aviso: '+ruins.join(' | ').slice(0,160);
+      if(er.some(x=>/v197/.test(x.m))){const pr=await p.evaluate(()=>__AUD.presos());res+=' · trava v197 prendeu '+(pr?pr.n+' registros: '+JSON.stringify(pr.tabelas):'?')}
       if(er.length){prob.push('erro no console/página');res+=' · ERRO: '+er.map(x=>x.m.slice(0,140)).join(' | ')}
       if(rep.length){prob.push('repetido');res+=' · repetido: '+rep.join(', ')}
       if(docBtn){const docId=(el.oc.match(/'([a-z_]+)',this\)/)||[])[1]||(/__gerarPPT/.test(el.oc)?'pptx':'csv');

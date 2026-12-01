@@ -19,7 +19,7 @@ A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).f
     const c=clone(src);c.id=id;c.numero='TESTE-'+t.slice(0,6)+'-'+e.slice(0,3);c.nome='TESTE v254 — não é proposta real ('+t+' · '+e+')';
     delete c.opcao_de;delete c.negociacao_id;c.opcao='A';c.opcoes=['A'];c.versoes=[];c.apresentacoes=[];c.ppts=[];
     if(['upgrade','adicional','cabeamento'].includes(t))c.tipo=t;if(t==='projeto_cabeamento')c.tipo='projeto_cabeamento';
-    c.estado=e;if(e==='vendida'){c.vendida_em='2026-11-30'}else{delete c.vendida_em}
+    c.estado=e;if(e==='vendida'){c.vendida_em='2026-11-30';/* venda real sempre tem o registro do Financeiro (as 1.034 vendidas da Base têm) */if(!c.fin)c.fin=clone((get('propostas','mt_S3')||{}).fin||{confirmada:false,comissao_pct:0,rt_pct:0,parcelas:1,sinal_pct:100})}else{delete c.vendida_em}
     c.fechamento=c.fechamento&&Object.keys(c.fechamento).length?c.fechamento:clone(fech);
     const o0=src.obra_id?get('obras',src.obra_id):null;if(o0){const o=clone(o0);o.id='TESTE-obra-'+t+'-'+e;o.nome='TESTE v254 obra ('+t+' · '+e+')';o.numero=String(990001+out.length);o.prj_files=[];S.db.obras.push(o);c.obra_id=o.id}
     S.db.propostas.push(c);out.push(id)}));
@@ -63,5 +63,7 @@ A_.passos=pid=>NP.TIPOS[NP.tipoDe(get('propostas',pid))].passos.slice();
 A_.ir=function(pid,passo,pane){const pa=String(passo).split('/');passo=pa[0];pane=pane||pa[1];if(location.hash!=='#/editor/'+pid)location.hash='#/editor/'+pid;S.np.passo[pid]=passo;if(pane)try{edPane=pane}catch(e){}try{renderMain()}catch(e){}return true};
 /* espera a tela parar de mudar (a troca de endereço redesenha um instante depois) */
 A_.estavel=async function(ms){let n=document.querySelector('.np'),t=performance.now(),fim=performance.now()+(ms||1200);while(performance.now()<fim){await new Promise(r=>setTimeout(r,60));const m=document.querySelector('.np');if(m!==n){n=m;t=performance.now()}else if(performance.now()-t>220)return true}return false};
+/* o que a trava v197 prendeu (a nuvem guarda os registros presos neste navegador): por tabela */
+A_.presos=function(){try{const p=JSON.parse(localStorage.getItem('systaag_nuvem_presos')||'[]');const u=p[p.length-1];if(!u)return null;const t={};(u.regs||[]).forEach(r=>{t[r.tabela]=(t[r.tabela]||0)+1});return {n:u.n,quando:u.quando,tabelas:t}}catch(e){return null}};
 A_.panes=()=>[...document.querySelectorAll('.np button[onclick^="NP.pane("]')].map(b=>(b.getAttribute('onclick').match(/NP\.pane\('([^']+)'\)/)||[])[1]).filter(Boolean);
 })();
