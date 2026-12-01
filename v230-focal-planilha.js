@@ -35,6 +35,7 @@ V230.plano=function(){
     vistos[k]=1;
     let est=u.estado;
     if(n==='patrimonio'){if(est==='livre'||est==='consignado')est='patrimonio'}
+    else if(n==='consignado'){if(est==='livre'||est==='patrimonio')est='consignado'} /* v270: consignado nunca vira livre */
     else if(est==='patrimonio'||est==='consignado')est='livre';
     const v=D.vinculo[k]||null;const jaVinc=v&&u.proposta_planilha===v[0];
     if(u.natureza!==n||u.estado!==est||(v&&!jaVinc))muda.push({u,n,est,v:jaVinc?null:v})});

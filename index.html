@@ -3852,7 +3852,7 @@ if(typeof IO!=='undefined')IO.est=(IO.est||'')+'<br><b>Sessão 15 (censo do SysT
 
 /* ===== SESSION 16 — ONE VOCABULARY. Every unit is in exactly one bucket; every screen shows the same tuple. ===== */
 const BUCKET={livre:'livre',separado:'alocado',montagem:'alocado',kit:'alocado',showroom:'travado',patrimonio:'travado',consignado:'travado',backup:'travado',assistencia:'travado',manutencao:'travado',entregue:'cliente',baixado:'baixado'};
-const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(BUCKET[u.estado]||'travado');
+const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(u.natureza==='consignado'||u.natureza==='patrimonio')?'travado':(BUCKET[u.estado]||'travado'); /* v270: consignado e patrimônio NUNCA são livres para vender (Bruno, 01/12) */
 const LBL={total:'Total',livre:'Livre',reservado:'Reservado',alocado:'Alocado',travado:'Travado',cliente:'No cliente',aguardando:'Aguardando',acomprar:'A comprar'};
 const CLS={livre:'ok',reservado:'warn',alocado:'info',travado:'',cliente:'pur',aguardando:'info',acomprar:'bad'};
 const DEF={livre:'no galpão, sem dono e sem promessa',reservado:'quantidade prometida a uma proposta (nenhuma unidade tem dono)',alocado:'unidade com dono: separada, em montagem ou em kit',travado:'estoque da empresa, não vendável: showroom, patrimônio, consignado, backup, assistência, manutenção',cliente:'saiu para o cliente',aguardando:'comprado, ainda não chegou',acomprar:'demanda que nem o livre nem o comprado cobrem'};
@@ -30967,6 +30967,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v267-gravacao-leve.js"></script>
 <script src="v268-metas-2026-revisadas.js"></script>
 <script src="v269-black-box.js"></script>
+<script src="v270-consignado-nao-e-livre.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 </body></html>
