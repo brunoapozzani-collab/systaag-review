@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 21:26 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 21:28 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -57,7 +57,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
 | sistema · rascunho | feita | 470 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-rascunho.json` |
-| sistema · enviada | rodando | 464 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-enviada.json` |
+| sistema · enviada | feita | 492 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
 | adicional · rascunho | feita | 471 | 2 | 1 executor: foto tirada antes da sincronização (rótulo do nome na NF oscila; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-rascunho.json` |
 | adicional · enviada | rodando |  |  |  | `aud-adicional-enviada.json` |
@@ -67,7 +67,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
 | acustica · rascunho | na fila |  |  |  | `aud-acustica-rascunho.json` |
 | acustica · enviada | rodando |  |  |  | `aud-acustica-enviada.json` |
-| acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
+| acustica · vendida | rodando |  |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | na fila |  |  |  | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
