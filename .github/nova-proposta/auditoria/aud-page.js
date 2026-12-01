@@ -16,14 +16,14 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* as propostas de teste: uma por tipo × estado, cada uma com a sua obra de teste (nada aponta para obra, negócio ou opção reais) */
 A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).fechamento||{});const out=[];
   TIPOS.forEach(t=>ESTADOS.forEach(e=>{const src=get('propostas',FONTE[t]);if(!src)return;const id='TESTE-v254-'+t+'-'+e;if(get('propostas',id))return;
-    const c=clone(src);c.id=id;c.numero='TESTE-'+t.slice(0,6)+'-'+e.slice(0,3);c.nome='TESTE v254 — não é proposta real ('+t+' · '+e+')';
+    const c=clone(src);c.id=id;c.numero='TESTE-'+t.slice(0,6)+'-'+e.slice(0,3);c.nome='TESTE v254 — não é proposta real (nº '+(out.length+1)+')';/* sem o nome do tipo: “focal” no nome vira “marca” na vista do cliente */
     delete c.opcao_de;delete c.negociacao_id;c.opcao='A';c.opcoes=['A'];c.versoes=[];c.apresentacoes=[];c.ppts=[];
     if(['upgrade','adicional','cabeamento'].includes(t))c.tipo=t;if(t==='projeto_cabeamento')c.tipo='projeto_cabeamento';
     c.estado=e;if(e==='vendida'){c.vendida_em='2026-11-30';/* venda real sempre tem o registro do Financeiro (as 1.034 vendidas da Base têm) */if(!c.fin)c.fin=clone((get('propostas','mt_S3')||{}).fin||{confirmada:false,comissao_pct:0,rt_pct:0,parcelas:1,sinal_pct:100})}else{delete c.vendida_em}
     c.fechamento=c.fechamento&&Object.keys(c.fechamento).length?c.fechamento:clone(fech);
     /* a obra de teste nasce pela ação do próprio sistema (A.novaObra), como a de um usuário — nada copiado de uma obra real */
     const o0=src.obra_id?get('obras',src.obra_id):null;const cid=(o0&&o0.cliente_id)||c.cliente_id;
-    if(cid){try{const oid=A.novaObra(cid,'TESTE v254 obra ('+t+' · '+e+')','Rua Teste, 1 — São Paulo/SP');c.obra_id=oid}catch(err){c.obra_id=null;A_.obraErro=(A_.obraErro||[]).concat(t+'/'+e+': '+err.message)}}
+    if(cid){try{const oid=A.novaObra(cid,'TESTE v254 obra nº '+(out.length+1),'Rua Teste, 1 — São Paulo/SP');c.obra_id=oid}catch(err){c.obra_id=null;A_.obraErro=(A_.obraErro||[]).concat(t+'/'+e+': '+err.message)}}
     S.db.propostas.push(c);out.push(id)}));
   return out};
 /* foto de tudo menos o catálogo (produtos, com as fotos, é o grosso e nenhum botão da tela muda produto — conferido a cada volta pelo tamanho e pela assinatura) */
@@ -42,7 +42,7 @@ const SEL='.np button, .np a[href], .np [onclick]:not(button):not(a), .np select
 A_.vis=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none'};
 /* cada elemento tem uma chave estável (tipo + texto + ação + quantos iguais vieram antes): achar de novo não depende da posição */
 const desc=e=>({tag:e.tagName.toLowerCase(),type:e.type||'',txt:(e.innerText||e.value||e.placeholder||e.title||'').replace(/\s+/g,' ').trim().slice(0,70),oc:(e.getAttribute('onclick')||e.getAttribute('onchange')||e.getAttribute('href')||'').slice(0,200),dis:!!e.disabled});
-const lista=()=>{const vis=[...document.querySelectorAll(SEL)].filter(A_.vis);const n={};return vis.map((e,i)=>{const d=desc(e);const base=d.tag+'|'+(d.txt.replace(/^✓ Gerado.*$/,'')||'')+'|'+d.oc;n[base]=(n[base]||0)+1;d.key=base+'#'+n[base];d.i=i;d.el=e;return d})};
+const lista=()=>{const vis=[...document.querySelectorAll(SEL)].filter(A_.vis);const n={};return vis.map((e,i)=>{const d=desc(e);/* campo: a chave é a ação (onchange), não o valor — o valor muda com o próprio teste */const base=d.tag+'|'+(['input','select','textarea'].includes(d.tag)?d.type:(d.txt.replace(/^✓ Gerado.*$/,'')||''))+'|'+d.oc;n[base]=(n[base]||0)+1;d.key=base+'#'+n[base];d.i=i;d.el=e;return d})};
 A_.elementos=function(){return lista().map(d=>{const o=Object.assign({},d);delete o.el;o.oc=o.oc.slice(0,90);return o})};
 A_.acha=function(key){const d=lista().find(x=>x.key===key);return d?d.el:null};
 A_.el=function(i){return lista()[i]?lista()[i].el:null};
