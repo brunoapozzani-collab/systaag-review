@@ -110,7 +110,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
         for(const dd of downs){const c=await confereArquivo(dd,esp,CLI[docId]?true:(totalExiste[docId]?false:'sem-total'));res+=' · arquivo '+c.nome+' ('+c.n+' bytes'+(c.paginas?', '+c.paginas+' pág.':'')+(c.slides?', '+c.slides+' slides':'')+(c.abas?', '+c.abas+' abas':'')+')'+(c.prob.length?' PROBLEMA: '+c.prob.join('; '):' abre ok');if(!c.ok)prob.push('arquivo com problema')}}
       /* aviso vermelho é regra de negócio (ex.: venda fechada não muda) — não é defeito; erro, tela vazia, repetição e arquivo ruim são */
       R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:docBtn?'baixa o arquivo certo, que abre':st.hash!==h0?'abre a tela de destino':'faz o que diz, sem erro',resultado:res,ok:!prob.length,defeito:prob.join('; ')}));
-      if(st.hash!==h0)await p.evaluate(h=>{location.hash=h},h0);
+      /* a volta ao editor fica com o __AUD.ir do próximo elemento (que espera a troca de endereço terminar) */
     }
     fs.writeFileSync(SAIDA,JSON.stringify({rows,abortados},null,0));console.log('  passo',s,'pronto ·',rows.length,'linhas ·',rows.filter(r=>!r.ok).length,'com problema');
   }

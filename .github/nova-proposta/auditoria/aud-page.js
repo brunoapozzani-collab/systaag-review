@@ -62,7 +62,10 @@ A_.esperado=function(pid){const p=get('propostas',pid);const R=M.resumo(p);const
   const modelos=[...new Set([...prods.values()].map(x=>nomeCliente.modelo(x)).filter(m=>/\d/.test(m)&&m.length>=3))];
   return {tot2:'R$ '+n2(R.tot),tot2n:n2(R.tot),tot0:'R$ '+Math.round(Math.abs(X?X.total:R.tot)).toLocaleString('pt-BR'),totNum:Math.round(R.tot*100)/100,marcas,modelos,tipo:NP.tipoDe(p),estado:p.estado}};
 A_.passos=pid=>NP.TIPOS[NP.tipoDe(get('propostas',pid))].passos.slice();
-A_.ir=function(pid,passo,pane){const pa=String(passo).split('/');passo=pa[0];pane=pane||pa[1];if(location.hash!=='#/editor/'+pid)location.hash='#/editor/'+pid;S.np.passo[pid]=passo;if(pane)try{edPane=pane}catch(e){}try{renderMain()}catch(e){}return true};
+/* abre o passo e só volta depois que a troca de endereço (se houve) terminou de redesenhar — senão o redesenho atrasado engole o próximo clique */
+A_.ir=async function(pid,passo,pane){const pa=String(passo).split('/');passo=pa[0];pane=pane||pa[1];
+  if(location.hash!=='#/editor/'+pid){await new Promise(res=>{let ok=false;const h=()=>{if(ok)return;ok=true;window.removeEventListener('hashchange',h);setTimeout(res,350)};window.addEventListener('hashchange',h);location.hash='#/editor/'+pid;setTimeout(h,1500)})}
+  S.np.passo[pid]=passo;if(pane)try{edPane=pane}catch(e){}try{renderMain()}catch(e){}await A_.estavel(1000);return true};
 /* espera a tela parar de mudar (a troca de endereço redesenha um instante depois) */
 A_.estavel=async function(ms){let n=document.querySelector('.np'),t=performance.now(),fim=performance.now()+(ms||1200);while(performance.now()<fim){await new Promise(r=>setTimeout(r,60));const m=document.querySelector('.np');if(m!==n){n=m;t=performance.now()}else if(performance.now()-t>220)return true}return false};
 /* o que a trava v197 prendeu (a nuvem guarda os registros presos neste navegador): por tabela */
