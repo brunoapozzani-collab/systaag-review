@@ -132,12 +132,39 @@ function bolha(){const r=location.hash||'';if(!/^#\/(editor|np)\//.test(r))retur
  ml.innerHTML=`<div class="bbx-bt"><b>★ Black box</b><span>para a miscelânea</span></div>
   <div class="bbx-bb"><button onclick="V269.escolher(${J(p.id)},'Cabo')">🧵 Cabo</button><button onclick="V269.escolher(${J(p.id)},'Amplificador')">🔊 Amplificador</button></div>
   ${ja.length?`<div class="bbx-bs">${N0(ja.length)} linha${ja.length===1?'':'s'} ★ · sobra ${RS(venda-custo)}</div>`:''}`}
+/* passo 2 (01/12, Bruno: "o black box vai para a obra; só trocamos por outro produto do estoque — escolhemos o produto e onde ele vai"):
+   quem monta a proposta escolhe o produto REAL do estoque e o sistema. A linha leva o preço do black box (o cliente paga ele)
+   e fica "atendida com" o produto real — o mesmo campo do Ret/Troc (l.substituto), que Estoque, Cotação e A comprar já leem. */
+const livres=id=>T(()=>unidades().filter(u=>u.produto_id===id&&bucketOf(u)==='livre').length,0);
+function reais(bb){const t=V.tipo(bb);const ja=new Set(V.ids());const re=t==='Cabo'?/cabo|bobina/i:/amplif/i;
+ return prods().filter(p=>!ja.has(p.id)&&p.id!==bb.id&&(String(p.tipo_generico||'').trim()===t||(!p.tipo_generico&&re.test(p.nome||''))))
+  .map(p=>({p,n:livres(p.id)})).sort((a,b)=>(b.n>0)-(a.n>0)||(+a.p.custo||0)-(+b.p.custo||0)||modelo(a.p).localeCompare(modelo(b.p),'pt-BR'))}
+V.passo2=function(pid,bbId){const p=get('propostas',pid);const bb=get('produtos',bbId);const bl=T(()=>blocosDe(p),[]);if(!bl.length){alert('Crie um sistema primeiro.');return}
+ const sel=UI.sel[pid]&&bl.find(b=>b.id===UI.sel[pid])?UI.sel[pid]:bl[0].id;const R=reais(bb);UI.q2='';
+ const linhas=R.map(({p:x,n})=>`<div class="ccard bbx-r" data-q="${E((modelo(x)+' '+(x.marca||'')).toLowerCase())}" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · custo ${RS(x.custo)} · ${n?`<b style="color:#16a34a">${N0(n)} no estoque</b>`:'sem estoque (vai para A comprar)'}</div></div><button class="btn2 pri" onclick="V269.colocar(${J(pid)},${J(bbId)},${J(x.id)})">esta vai</button></div></div>`).join('');
+ const html=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>★ ${E(modelo(bb))}</h2><button class="btn2" onclick="V269.escolher(${J(pid)},${J(V.tipo(bb))})">← voltar</button></div>
+  <p style="color:#64748b;font-size:13px">O cliente vê e paga <b>${E(modelo(bb))}</b> (${RS(bb.preco)}). Escolha o ${V.tipo(bb).toLowerCase()} do estoque que vai para a obra, e onde.</p>
+  <div class="frm" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div><label>Onde vai (sistema)</label><select onchange="V269.sel(${J(pid)},this.value)">${bl.map(b=>`<option value="${E(b.id)}"${b.id===sel?' selected':''}>${E(b.nome)}</option>`).join('')}</select></div>
+  <div><label>Buscar produto real</label><input placeholder="nome ou marca…" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#np-ov .bbx-r').forEach(e=>e.style.display=e.dataset.q.includes(q)?'':'none')"></div></div>
+  ${linhas||`<p>Nenhum ${V.tipo(bb).toLowerCase()} na Base.</p>`}`;
+ try{NP.fecha()}catch(e){}const d=document.createElement('div');d.id='np-ov';d.className='np-ov';d.innerHTML=`<div class="box np">${html}</div>`;d.onclick=e=>{if(e.target===d)NP.fecha()};document.body.appendChild(d)};
+V.colocar=function(pid,bbId,realId){const p=get('propostas',pid);const bl=T(()=>blocosDe(p),[]);const bid=UI.sel[pid]&&bl.find(b=>b.id===UI.sel[pid])?UI.sel[pid]:bl[0].id;
+ const b=bl.find(x=>x.id===bid);const antes=new Set((b.itens||[]).map(l=>l.id));
+ try{run(()=>A.addLinha(pid,bid,bbId,1),'★ Black box acrescentado')}catch(e){console.error('v269 colocar',e);return}
+ const p2=get('propostas',pid);const b2=T(()=>blocosDe(p2).find(x=>x.id===bid),null);if(!b2)return;
+ let l=(b2.itens||[]).find(x=>!antes.has(x.id)&&x.produto_id===bbId);
+ if(!l)l=(b2.itens||[]).find(x=>x.produto_id===bbId&&!x.substituto)||null;
+ if(l&&!l.substituto){l.substituto=realId;l.bb_real=true;try{put('propostas',p2,'★ black box '+modelo(get('produtos',bbId))+' → na obra: '+modelo(get('produtos',realId)))}catch(e){try{save()}catch(_){}}}
+ else if(l&&l.substituto&&l.substituto!==realId){/* mesmo black box já existe neste sistema com outro produto real: linha nova separada */
+  l.qtd=Math.max(0,(+l.qtd||0)-1);b2.itens.push({id:uid('l'),produto_id:bbId,qtd:1,preco_unit:l.preco_unit,custo_unit:l.custo_unit,misc:0,substituto:realId,bb_real:true});b2.itens=b2.itens.filter(x=>+x.qtd>0);
+  try{put('propostas',p2,'★ black box com outro produto real')}catch(e){try{save()}catch(_){}}}
+ try{NP.fecha()}catch(e){}rer()};
 V.escolher=function(pid,tipo){const p=get('propostas',pid);const bl=T(()=>blocosDe(p),[]);const L=V.lista().filter(x=>V.tipo(x)===tipo);
  const sel=UI.sel[pid]&&bl.find(b=>b.id===UI.sel[pid])?UI.sel[pid]:(bl[0]&&bl[0].id);
  const html=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>${tipo==='Cabo'?'🧵 Black box · Cabos':'🔊 Black box · Amplificadores'}</h2><button class="btn2" onclick="NP.fecha()">fechar</button></div>
-  <p style="color:#64748b;font-size:13px">O cliente vê este produto; a obra recebe outro ${tipo.toLowerCase()} mais barato. Preço e custo da Tabela de preços. <a href="#/blackbox" onclick="NP.fecha()">editar a lista</a></p>
+  <p style="color:#64748b;font-size:13px">1) escolha o black box que o cliente vê · 2) escolha o ${tipo.toLowerCase()} do estoque que vai para a obra e onde. Preço e custo da Tabela de preços. <a href="#/blackbox" onclick="NP.fecha()">editar a lista</a></p>
   ${bl.length?`<div class="frm" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div><label>Em qual sistema</label><select onchange="V269.sel(${J(pid)},this.value)">${bl.map(b=>`<option value="${E(b.id)}"${b.id===sel?' selected':''}>${E(b.nome)}</option>`).join('')}</select></div></div>`:'<p style="color:#b45309">Crie um sistema primeiro (escolha um kit ou "Novo ambiente").</p>'}
-  ${L.map(x=>`<div class="ccard" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · margem <b style="color:#16a34a">${PC(margem(x))}</b></div></div><div style="text-align:right"><b class="mono">${RS(x.preco)}</b><div><button class="btn2 pri" ${bl.length?'':'disabled'} onclick="V269.add(${J(pid)},${J(x.id)});NP.fecha()">usar</button></div></div></div></div>`).join('')||'<p>Nenhum produto nesta lista.</p>'}`;
+  ${L.map(x=>`<div class="ccard" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · margem <b style="color:#16a34a">${PC(margem(x))}</b></div></div><div style="text-align:right"><b class="mono">${RS(x.preco)}</b><div><button class="btn2 pri" ${bl.length?'':'disabled'} onclick="V269.passo2(${J(pid)},${J(x.id)})">usar</button></div></div></div></div>`).join('')||'<p>Nenhum produto nesta lista.</p>'}`;
  try{NP.fecha()}catch(e){}const d=document.createElement('div');d.id='np-ov';d.className='np-ov';d.innerHTML=`<div class="box np">${html}</div>`;d.onclick=e=>{if(e.target===d)NP.fecha()};document.body.appendChild(d)};
 function marca(){const r=location.hash||'';if(!ROTAS.test(r))return;const naProposta=/^#\/(editor|np)/.test(r);
  try{bolha()}catch(e){console.error('v269 bolha',e)}
