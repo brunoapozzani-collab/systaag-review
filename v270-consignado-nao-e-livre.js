@@ -31,6 +31,21 @@ function aplica(){try{
   try{renderMain()}catch(e){}
 }catch(e){console.error('v270',e)}}
 window.V270={erradas,aplica};
+/* v272 · a porta do cartão ESTOQUE VENDÁVEL abre SÓ as vendáveis (272 un.), nunca o Estoque inteiro com consignado.
+   Outra camada reescrevia o clique para location.hash='#/estoque' e o painel listava os 416 produtos do estoque todo.
+   Escuta em window (fase de captura) para vir antes das portas genéricas. */
+window.addEventListener('click',function(ev){try{
+  if(ev.button||!/^#\/epainel/.test(location.hash||''))return;
+  const t=ev.target;if(!t||!t.closest)return;const m=document.getElementById('main');if(!m||!m.contains(t))return;
+  const card=t.closest('.card');if(!card||!/^ESTOQUE VENDÁVEL/i.test((card.innerText||'').trim()))return;
+  if(!window.V156||typeof V156.estoque!=='function')return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();V156.estoque('vendavel');
+  /* a lista de produtos do Estoque é montada SÓ com as unidades vendáveis: a Qtd de cada linha soma 272, sem consignado */
+  setTimeout(function(){try{S.estCat=null;S.estSit='vendavel';renderMain()}catch(e){}},250);
+}catch(e){console.error('v272 porta vendável',e)}},true);
+(function liga(n){const f0=window.__fMatch;if(typeof f0!=='function'){if(n<60)setTimeout(()=>liga(n+1),500);return}if(f0.__v272)return;
+  const W=function(u,f){if(f==='vendavel'){let s='';try{s=situacao(u)}catch(e){}return ['livre','reservado','sem_proposito','alocado'].indexOf(s)>=0&&u.natureza!=='consignado'&&u.natureza!=='patrimonio'}return f0.apply(this,arguments)};W.__v272=true;window.__fMatch=W})(0);
+
 if(!window.NUVEM_CONFIG||!window.NUVEM_CONFIG.url){setTimeout(aplica,2500)}
 else if(window.__v172pronto)setTimeout(aplica,800);
 else window.addEventListener('v172-pronta',()=>setTimeout(aplica,800),{once:true});
