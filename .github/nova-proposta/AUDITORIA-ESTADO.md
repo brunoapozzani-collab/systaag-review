@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 17:29 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 20:19 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -50,10 +50,10 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 
 | Fatia | Estado | Checagens | Com problema | Achados | Resultado |
 |---|---|---|---|---|---|
-| sistema · rascunho | rodando |  |  |  | `aud-sistema-rascunho.json` |
-| sistema · enviada | rodando |  |  |  | `aud-sistema-enviada.json` |
+| sistema · rascunho | rodando | 37 | 0 | — | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 39 | 0 | — | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
-| adicional · rascunho | rodando |  |  |  | `aud-adicional-rascunho.json` |
+| adicional · rascunho | rodando | 37 | 0 | — | `aud-adicional-rascunho.json` |
 | adicional · enviada | na fila |  |  |  | `aud-adicional-enviada.json` |
 | adicional · vendida | feita | 431 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
@@ -63,7 +63,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | acustica · enviada | na fila |  |  |  | `aud-acustica-enviada.json` |
 | acustica · vendida | na fila |  |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
-| projeto_cabeamento · enviada | feita | 522 | 29 | 22 clique perdido (defeito do PR #16 / tempo do teste); 7 executor: campo/estado de tela | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · enviada | na fila |  |  |  | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: Acoustaag Pro fora do alcance | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | na fila |  |  |  | `aud-focal-rascunho.json` |
 | focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
