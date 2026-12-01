@@ -37,11 +37,12 @@ for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
     for r in d.get('rows', []):
         ws.append([passo(r['passo']), r['elemento'], TIPO.get(r['tipo'], r['tipo']), r['estado'], r['esperado'], r['resultado'], 'sim' if r['ok'] else 'NÃO',
                    r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques']); n_tela += 1
-pop = os.path.join(pasta, 'aud-pop.json')
-pd = {}
-if os.path.exists(pop):
-    pd = json.load(open(pop))
-    for l in pd.get('linhas', []):
+pd = {'n':0,'arquivos':0,'abortados':0}
+for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base em partes (cada parte retoma de onde a anterior parou)
+    try: d = json.load(open(pop))
+    except Exception: continue
+    pd['n'] += d.get('n',0); pd['arquivos'] += d.get('arquivos',0); pd['abortados'] += d.get('abortados',0)
+    for l in d.get('linhas', []):
         ws.append([l['passo'], l['elemento'], TIPO.get(l['tipo'], l['tipo']), 'vendida em andamento' if l['estado']=='vendida' else l['estado'], l['esperado'], l['resultado'],
                    'sim' if l['ok'] else 'NÃO', l.get('defeito',''), '', 'c0fcc37', l['pid'], 'Base real · só leitura']); n_pop += 1
 # defeitos
@@ -57,7 +58,7 @@ wr.append([])
 wr.append(['Parte', 'Conferências', 'OK', 'Com problema'])
 wr.append(['Tela (cada passo, botão, link, campo, cartão; propostas TESTE por tipo × estado)', n_tela, ok_t, n_tela-ok_t])
 wr.append(['Base real (todas as propostas, só leitura; cada documento gerado e aberto)', n_pop, ok_p, n_pop-ok_p])
-if pd:
+if pd['n']:
     wr.append([]); wr.append(['Base real: propostas conferidas', pd.get('n')]); wr.append(['Base real: arquivos gerados e abertos', pd.get('arquivos')]); wr.append(['Escritas na Base (abortadas)', pd.get('abortados')])
 wr.append([]); wr.append(['Build conferida', 'produção (node build.mjs), servida só leitura; CDNs reais; escritas ao Supabase abortadas'])
 for sh in (ws, wd):
