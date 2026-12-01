@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 23:07 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 23:08 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -71,11 +71,11 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
-| focal · rascunho | rodando | 192 | 2 | 2 nome da cópia TESTE com “focal” | `aud-focal-rascunho.json` |
-| focal · enviada | rodando | 87 | 0 | — | `aud-focal-enviada.json` |
-| focal · vendida | rodando |  |  |  | `aud-focal-vendida.json` |
-| cabeamento · rascunho | na fila |  |  |  | `aud-cabeamento-rascunho.json` |
-| cabeamento · enviada | na fila |  |  |  | `aud-cabeamento-enviada.json` |
+| focal · rascunho | rodando |  |  |  | `aud-focal-rascunho.json` |
+| focal · enviada | na fila |  |  |  | `aud-focal-enviada.json` |
+| focal · vendida | na fila |  |  |  | `aud-focal-vendida.json` |
+| cabeamento · rascunho | rodando |  |  |  | `aud-cabeamento-rascunho.json` |
+| cabeamento · enviada | rodando |  |  |  | `aud-cabeamento-enviada.json` |
 | cabeamento · vendida | feita | 425 | 0 | — | `aud-cabeamento-vendida.json` |
 | posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
