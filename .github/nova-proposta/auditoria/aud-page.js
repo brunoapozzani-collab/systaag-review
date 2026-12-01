@@ -16,7 +16,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* as propostas de teste: uma por tipo × estado, cada uma com a sua obra de teste (nada aponta para obra, negócio ou opção reais) */
 A_.criaFixtures=function(){const fech=clone((get('propostas','pr_ic8n8j')||{}).fechamento||{});const out=[];
   TIPOS.forEach(t=>ESTADOS.forEach(e=>{const src=get('propostas',FONTE[t]);if(!src)return;const id='TESTE-v254-'+t+'-'+e;if(get('propostas',id))return;
-    const c=clone(src);c.id=id;c.numero='TESTE-'+t.slice(0,6)+'-'+e.slice(0,3);c.nome='TESTE v254 — não é proposta real (nº '+(out.length+1)+')';/* sem o nome do tipo: “focal” no nome vira “marca” na vista do cliente */
+    const c=clone(src);c.id=id;c.numero='TESTE-'+(out.length+1)+'-'+e.slice(0,3);/* 02/12: sem o tipo no número — “focal” no número (impresso no PDF/.pptx do cliente) virava “marca” */c.nome='TESTE v254 — não é proposta real (nº '+(out.length+1)+')';/* sem o nome do tipo: “focal” no nome vira “marca” na vista do cliente */
     delete c.opcao_de;delete c.negociacao_id;c.opcao='A';c.opcoes=['A'];c.versoes=[];c.apresentacoes=[];c.ppts=[];
     if(['upgrade','adicional','cabeamento'].includes(t))c.tipo=t;if(t==='projeto_cabeamento')c.tipo='projeto_cabeamento';
     c.estado=e;if(e==='vendida'){c.vendida_em='2026-11-30';/* venda real sempre tem o registro do Financeiro (as 1.034 vendidas da Base têm) */if(!c.fin)c.fin=clone((get('propostas','mt_S3')||{}).fin||{confirmada:false,comissao_pct:0,rt_pct:0,parcelas:1,sinal_pct:100})}else{delete c.vendida_em}
