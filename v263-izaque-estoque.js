@@ -80,7 +80,7 @@
         g.rows.forEach(function(r){if(/MISCEL/i.test(r[2]))return;var pid=prodDe(r[2],'');if(!pid)return;linhas.push({pid:pid,qtd:+r[4]||0,st:r[6],modelo:r[2],tipo:r[5]})});
         R.propostas++;R.linhas+=linhas.length;
         /* enviado ao cliente por produto (só peças; cabo/bobina não vira unidade) */
-        var env={},deve={};linhas.forEach(function(l){var med=T(function(){return isMedido(l.pid)},false)||/bobina|rolo|^m$/.test(l.tipo||'');if(med)return;if(CONTA[l.st])deve[l.pid]=(deve[l.pid]||0)+l.qtd;if(l.st==='E')env[l.pid]=(env[l.pid]||0)+l.qtd});
+        var env={},deve={};linhas.forEach(function(l){var med=T(function(){return isMedido(l.pid)},false);   /* rolo/bobina de produto contado por peça também vira unidade (Izaque conta rolos) */if(med)return;if(CONTA[l.st])deve[l.pid]=(deve[l.pid]||0)+l.qtd;if(l.st==='E')env[l.pid]=(env[l.pid]||0)+l.qtd});
         var mexe=[];
         Object.keys(deve).forEach(function(pid){
           var us=(S.db.unidades||[]).filter(function(u){return u.proposta_id===p.id&&u.produto_id===pid&&u.estado==='entregue'});
@@ -105,16 +105,18 @@
     });
     if(!seco){
       Object.keys(novosProd).forEach(function(k){var np=novosProd[k];if(!get('produtos',np.id)){S.db.produtos.push(np);undo.produtos.push(np.id)}});
-      try{localStorage.setItem('systaag_undo_izaque3011',JSON.stringify(undo))}catch(e){console.error('v263 undo',e)}
+      try{var all=JSON.parse(localStorage.getItem('systaag_undo_izaque3011_lista')||'[]');all.push(undo);localStorage.setItem('systaag_undo_izaque3011_lista',JSON.stringify(all))}catch(e){console.error('v263 undo',e)}
       save();T(function(){render()});
     }
     R.produtosNovos=R.produtosNovos.length;return R;
   };
 
-  V.desfazer=function(){var u=JSON.parse(localStorage.getItem('systaag_undo_izaque3011')||'null');if(!u)throw new Error('sem desfazer guardado');
-    var cria=new Set(u.unidades);S.db.unidades=S.db.unidades.filter(function(x){return !cria.has(x.id)});
-    (u.removidas||[]).forEach(function(x){if(!get('unidades',x.id))S.db.unidades.push(x)});
-    var np=new Set(u.produtos);S.db.produtos=S.db.produtos.filter(function(x){return !np.has(x.id)});
-    (u.propostas||[]).forEach(function(s){var p=get('propostas',s.id);if(!p)return;if(s.antes)p.estoqueIzaque=s.antes;else delete p.estoqueIzaque;put('propostas',p,'desfeito: carga Izaque 30/11')});
+  /* desfaz todas as rodadas, da última para a primeira (a 1ª rodada de 30/11 ficou em 'systaag_undo_izaque3011') */
+  V.desfazer=function(){var L=JSON.parse(localStorage.getItem('systaag_undo_izaque3011_lista')||'[]');var um=JSON.parse(localStorage.getItem('systaag_undo_izaque3011')||'null');if(um)L.unshift(um);if(!L.length)throw new Error('sem desfazer guardado');
+    L.reverse().forEach(function(u){
+      var cria=new Set(u.unidades);S.db.unidades=S.db.unidades.filter(function(x){return !cria.has(x.id)});
+      (u.removidas||[]).forEach(function(x){if(!get('unidades',x.id))S.db.unidades.push(x)});
+      var np=new Set(u.produtos);S.db.produtos=S.db.produtos.filter(function(x){return !np.has(x.id)});
+      (u.propostas||[]).forEach(function(s){var p=get('propostas',s.id);if(!p)return;if(s.antes)p.estoqueIzaque=s.antes;else delete p.estoqueIzaque;put('propostas',p,'desfeito: carga Izaque 30/11')})});
     save();T(function(){render()});return true};
 })();
