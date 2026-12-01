@@ -73,7 +73,10 @@
     if(mestraFeita||treino())return 0;
     if(!(S.db.obras||[]).length||!props().length)return 0;   /* base ainda não chegou: tenta na próxima tela */
     mestraFeita=true;var n=0;
+    /* só as obras que estão na lista de compras (o pedido dele: tirar desta tela o que o Painel já fechou) */
+    var naLista={};T(function(){FI.faltaPorDestino().forEach(function(x){if(x.oid)naLista[x.oid]=1})});
     (S.db.obras||[]).forEach(function(o){
+      if(!naLista[o.id])return;
       if(o.merged_into||o.inativo)return;var st=norm(o.statusPlanilha);
       if(st!=='concluido'&&st!=='cancelada')return;
       if(!abertasDaObra(o.id).length)return;
