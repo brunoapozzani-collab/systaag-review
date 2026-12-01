@@ -1,0 +1,122 @@
+# Auditoria da tela nova de proposta — estado e passagem de bastão
+
+Atualizado: 01/12/2026 03:34 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+(passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
+na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
+
+## Regras (valem para qualquer sessão que continue)
+- **Só leitura nos registros reais.** Rodar sempre numa cópia que NÃO é o endereço oficial: o `nuvem-config.js` deixa toda cópia fora de
+  systaag-review-tau.vercel.app só leitura, e os scripts ainda abortam (e contam) toda escrita ao Supabase. Tem de dar 0.
+- **Escrita só nas cópias rotuladas “TESTE v254 — não é proposta real”** que o próprio teste cria (`aud-page.js › criaFixtures`).
+- **Nunca chamar `load()`; nunca deixar dado de semente/teste sincronizar** com a Base compartilhada.
+- **Cada defeito real = um PR pequeno**, merge quando os checks (Vercel) ficarem verdes, confirmar o deploy em produção (commit no alias
+  systaag-review-tau.vercel.app). Branch de trabalho: `claude/wizardly-euler-gdpndc` (só ela recebe push).
+- O navegador do contêiner não pode abrir o endereço oficial (permissão negada); a conferência é feita na build de produção servida
+  localmente (`node build.mjs`, igual à Vercel) — com os CDNs reais.
+- Postar uma linha ao Bruno a cada fatia que termina; atualizar este arquivo e o Excel.
+
+## Base real — FEITA
+1.564 propostas (todas), só leitura, na build no ar: cada passo desenhado, Conferência (x de y = linhas), vista do cliente, e **todos** os
+cartões de documento gerados e **abertos** com leitor independente (pdf.js, SheetJS, JSZip, texto). **16.965 conferências, 12.273 arquivos,
+0 problema, 0 escrita.** Resultado: `aud-pop-0a1200.json` + `aud-pop-1200.json` (pasta de trabalho) e no Excel.
+
+## Tela — 27 fatias (tipo × estado), propostas TESTE
+Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a correção do “Obra” (e3c4b2c). Estado agora:
+
+| Fatia | Estado | Checagens | Com problema | Resultado |
+|---|---|---|---|---|
+| sistema · rascunho | rodando | 37 | 0 | `aud-sistema-rascunho.json` |
+| sistema · enviada | rodando | 39 | 2 | `aud-sistema-enviada.json` |
+| sistema · vendida | rodando | 84 | 0 | `aud-sistema-vendida.json` |
+| adicional · rascunho | na fila |  |  | `aud-adicional-rascunho.json` |
+| adicional · enviada | na fila |  |  | `aud-adicional-enviada.json` |
+| adicional · vendida | na fila |  |  | `aud-adicional-vendida.json` |
+| projeto · rascunho | na fila |  |  | `aud-projeto-rascunho.json` |
+| projeto · enviada | na fila |  |  | `aud-projeto-enviada.json` |
+| projeto · vendida | na fila |  |  | `aud-projeto-vendida.json` |
+| acustica · rascunho | na fila |  |  | `aud-acustica-rascunho.json` |
+| acustica · enviada | na fila |  |  | `aud-acustica-enviada.json` |
+| acustica · vendida | na fila |  |  | `aud-acustica-vendida.json` |
+| projeto_cabeamento · rascunho | na fila |  |  | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · enviada | na fila |  |  | `aud-projeto_cabeamento-enviada.json` |
+| projeto_cabeamento · vendida | na fila |  |  | `aud-projeto_cabeamento-vendida.json` |
+| focal · rascunho | na fila |  |  | `aud-focal-rascunho.json` |
+| focal · enviada | na fila |  |  | `aud-focal-enviada.json` |
+| focal · vendida | na fila |  |  | `aud-focal-vendida.json` |
+| cabeamento · rascunho | na fila |  |  | `aud-cabeamento-rascunho.json` |
+| cabeamento · enviada | na fila |  |  | `aud-cabeamento-enviada.json` |
+| cabeamento · vendida | na fila |  |  | `aud-cabeamento-vendida.json` |
+| posvenda · rascunho | na fila |  |  | `aud-posvenda-rascunho.json` |
+| posvenda · enviada | na fila |  |  | `aud-posvenda-enviada.json` |
+| posvenda · vendida | na fila |  |  | `aud-posvenda-vendida.json` |
+| upgrade · rascunho | na fila |  |  | `aud-upgrade-rascunho.json` |
+| upgrade · enviada | na fila |  |  | `aud-upgrade-enviada.json` |
+| upgrade · vendida | na fila |  |  | `aud-upgrade-vendida.json` |
+
+Pasta de trabalho desta sessão (some se o contêiner for trocado): `/tmp/claude-0/-home-user-systaag-review/b19809b8-6e9a-534c-9878-4a3afafd1885/scratchpad` (resultados `aud-<tipo>-<estado>.json/.log`, `fatias.log`,
+build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeça as fatias que não estiverem “feita” (comandos abaixo).
+
+## Defeitos achados e corrigidos (no ar)
+| Onde | Defeito | Correção | Commit (merge no ar) |
+|---|---|---|---|
+| 6 Arquivos gerados · Gerar .pptx | não baixava no ar (biblioteca só do CDN; download segundos depois do clique, o navegador podia barrar; o gerador gravava o histórico antes do arquivo e uma gravação recusada impedia o arquivo) | PowerPoint em `vendor/`; arquivo pego e baixado por nós + link “⬇ Baixar” no cartão; histórico não bloqueia; erro no cartão | c0fcc37 (PR #13) |
+| 6 Arquivos gerados · rodapé | linha “← Pagamento e NF / Próximo: Mais →” duas vezes | o passo 6 não desenha a sua | c0fcc37 |
+| Lista interna .csv | ponto decimal; total da linha sem miscelânea | vírgula decimal; total com miscelânea | c0fcc37 |
+| Nome dos arquivos | data 2026-11-30 | data dd-mm-aaaa | c0fcc37 |
+| Gravação (abertura) | “uma-obra … reading 'nome'” | guarda | c0fcc37 |
+| Modo cliente + .pptx | cliente “… (Focal)” mostrava a marca | marca do catálogo sai do nome do cliente/obra (sem parênteses vazios) | c0fcc37 |
+| 7 Mais · link “Obra” / telas da Operação | aba aberta há tempo: “Maximum call stack size exceeded” (v157 e v161 reembrulhavam Obras/Painel a cada visita: 22–25 camadas) | `semLegado` (v157) guarda as marcas do que embrulha: 1 camada | e3c4b2c (PR #14) |
+
+## Comandos
+Pasta de trabalho `W` (qualquer; ex.: o scratchpad). Bibliotecas de leitura dos arquivos, uma vez:
+```bash
+mkdir -p $W/libs && cd $W/libs && npm init -y >/dev/null && npm i pdf-parse@1.1.1 xlsx@0.18.5 jszip@3 @supabase/supabase-js@2
+```
+Build de produção (como a Vercel) servida só leitura:
+```bash
+cd /home/user/systaag-review && node build.mjs && rm -rf $W/prod && cp -r dist $W/prod && (nohup node .github/rebuild/serve.mjs $W/prod 4103 >/dev/null 2>&1 &)
+```
+Uma fatia só (ex.: Venda Focal · vendida):
+```bash
+cd $W && LIBS=$W/libs/node_modules COMMIT=<commit no ar> node /home/user/systaag-review/.github/nova-proposta/auditoria/audita-tela.cjs http://localhost:4103/ aud-focal-vendida.json focal vendida > aud-focal-vendida.log 2>&1
+```
+Todas as que faltam, em fila (3–4 faixas; cada fatia que já tem trava em `$W/trava` é pulada — apague a trava de uma fatia para refazê-la):
+```bash
+cd /home/user/systaag-review/.github/nova-proposta/auditoria && for i in 1 2 3 4; do DIR=$W URL=http://localhost:4103/ LIBS=$W/libs/node_modules COMMIT=<commit no ar> nohup ./fila.sh >/dev/null 2>&1 & sleep 2; done
+```
+Base real inteira (em lotes; `DESDE=<n>` retoma):
+```bash
+cd $W && LOTE=40 node /home/user/systaag-review/.github/nova-proposta/auditoria/audita-populacao.cjs http://localhost:4103/ aud-pop-0.json
+```
+Estado das fatias (tabela para este arquivo) e relatório Excel (lê tudo o que já existe em `$W`):
+```bash
+python3 /home/user/systaag-review/.github/nova-proposta/auditoria/estado.py $W
+python3 /home/user/systaag-review/.github/nova-proposta/auditoria/relatorio.py $W /home/user/systaag-review/.github/nova-proposta/auditoria-tela-nova-proposta.xlsx
+```
+Os tipos que não existem na Base (Cabeamento, Upgrade, Proposta adicional) são cópias TESTE de propostas reais com o `tipo` trocado.
+
+## Armadilhas do executor (já corrigidas — não desfazer)
+1. **Volta do estado de tela só em valores simples.** `S.changed` é um Set do sistema; transformá-lo em objeto quebra toda gravação
+   (“S.changed.clear is not a function”). `aud-page.js › snap/uiVolta` só guarda texto/número/lista/objeto comum.
+2. **Seletor de kit aberto entre cliques** (`S.kitPr`): se não voltar, os “Usar Kit” do passo 7 › Documentos “somem ao reabrir”.
+3. **A obra de teste nasce pela ação do sistema** (`A.novaObra`, a “Nova obra” do usuário) — uma obra clonada de outra quebra telas da
+   Operação e confunde a auditoria.
+4. **“vendida” de teste precisa do registro do Financeiro** (`fin`), como toda venda real (as 1.034 vendidas da Base têm) — sem ele a
+   Visão CEO dá “comissao_pct of undefined”.
+5. **Elementos achados por chave estável** (tipo + texto + ação + n-ésimo igual), não por posição: o cartão ganha o link “⬇ Baixar” depois
+   de gerar e desloca os índices. Elemento não achado ao reabrir conta como problema.
+6. **Clique que troca a tela** (o elemento some): conta como clicado se o endereço mudou, abriu janela ou o elemento saiu da tela.
+7. **Esperar a tela parar** (`__AUD.estavel`) antes de marcar e clicar — a troca de endereço redesenha um instante depois.
+8. **Volta da foto só quando algo gravou** (embrulho em put/save marca “sujo”); a foto não inclui o catálogo (produtos).
+9. **Trava v197** (“N exclusões de uma vez — BLOQUEADAS”): apareceu quando a foto voltava inteira depois de cliques que gravam; numa cópia
+   só leitura nada sai, mas o executor registra o que a trava prendeu (`__AUD.presos`) — se aparecer de novo, investigar antes de ignorar.
+10. **PDF medido antes do pdf.js** (ele toma o buffer) e o leitor da Base em lotes (o navegador não aguenta 12 mil arquivos de uma vez).
+11. **Tempo**: ~5–8 s por elemento (cada gravação roda as sincronizações do sistema sobre 1.564 propostas); 3 fatias ao mesmo tempo; uma
+    fatia leva ~25–60 min. `timeout` por fatia: 5.400 s.
+
+## Entrega
+Relatório: `.github/nova-proposta/auditoria-tela-nova-proposta.xlsx` (abas Resumo · Conferências (uma linha por conferência: passo,
+elemento, tipo, estado, esperado, resultado, OK, defeito, correção, commit, proposta, origem; com filtros) · Defeitos e correções).
+Ao terminar as 27 fatias: refazer o Excel, PR final com o relatório e este arquivo, merge, confirmar o deploy, e responder ao Bruno com a
+tabela e a seção de responsabilidade (o que a prova anterior não pegou e por quê: rodou numa build sem foto (SEM_FOTO) e com a biblioteca do
+PowerPoint servida localmente, o navegador de teste aceita todo download, e não havia conferência de repetição na tela).
