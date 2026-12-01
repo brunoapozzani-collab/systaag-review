@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 01/12/2026 05:23 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 01/12/2026 05:25 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -33,10 +33,10 @@ Recomeçadas do zero às 03:34 de 01/12 com o executor corrigido e a build com a
 | adicional · vendida | feita | 431 | 1 | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | `aud-projeto-enviada.json` |
-| projeto · vendida | rodando | 269 | 0 | `aud-projeto-vendida.json` |
+| projeto · vendida | feita | 296 | 0 | `aud-projeto-vendida.json` |
 | acustica · rascunho | rodando | 37 | 33 | `aud-acustica-rascunho.json` |
 | acustica · enviada | rodando |  |  | `aud-acustica-enviada.json` |
-| acustica · vendida | na fila |  |  | `aud-acustica-vendida.json` |
+| acustica · vendida | rodando |  |  | `aud-acustica-vendida.json` |
 | projeto_cabeamento · rascunho | na fila |  |  | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | na fila |  |  | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | na fila |  |  | `aud-projeto_cabeamento-vendida.json` |
