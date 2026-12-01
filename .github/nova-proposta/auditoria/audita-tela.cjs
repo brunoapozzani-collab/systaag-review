@@ -26,6 +26,7 @@ const p=await ctx.newPage();const ev=[];let marca=0;
 p.on('console',m=>{if(m.type()==='error')ev.push({t:'console',m:m.text().slice(0,300),k:marca})});
 p.on('pageerror',e=>ev.push({t:'pageerror',m:String(e&&e.stack||e).slice(0,400),k:marca}));
 p.on('dialog',d=>d.dismiss().catch(()=>{}));
+p.on('requestfailed',r=>{const u=r.url();if(!/supabase\.co/.test(u))ev.push({t:'requestfailed',m:'pedido falhou: '+u.slice(0,160)+' '+((r.failure()||{}).errorText||''),k:marca})});
 let downs=[];p.on('download',d=>downs.push(d));
 let chooser=0;p.on('filechooser',fc=>{chooser++});
 const rows=[];const R=(o)=>rows.push(Object.assign({passo:'',elemento:'',tipo:'',estado:'',esperado:'',resultado:'',ok:true,defeito:'',correcao:'',commit:COMMIT},o));
@@ -74,7 +75,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
     const d0=await p.evaluate(()=>__AUD.dups());const e0=ev.splice(0);const abriu=await p.evaluate(()=>!!document.querySelector('.np')&&!/Este passo não abriu/.test(document.querySelector('.np').innerText));
     const rep=[];if(d0.np!==1)rep.push('tela '+d0.np+'×');if(d0.hero!==1)rep.push('cabeçalho '+d0.hero+'×');if(d0.steps!==1)rep.push('passos '+d0.steps+'×');if(d0.nav!==1)rep.push('navegação '+d0.nav+'×');if(d0.intro>1)rep.push('título '+d0.intro+'×');if(d0.v254>1)rep.push('Arquivos '+d0.v254+'×');if(d0.dupCards.length)rep.push('cartão repetido '+d0.dupCards.join(','));if(d0.dupToasts.length)rep.push('aviso repetido');
     R(Object.assign({},base,{passo:s,elemento:'(o passo inteiro)',esperado:'abre, sem erro, nada repetido',resultado:(abriu?'abriu':'NÃO abriu')+(rep.length?' · repetido: '+rep.join(', '):'')+(e0.length?' · erro: '+e0.map(x=>x.m.slice(0,100)).join(' | '):''),ok:abriu&&!rep.length&&!e0.length,defeito:!abriu?'passo não abre':rep.length?'repetido na tela':e0.length?'erro no console':''}));
-    const els=await p.evaluate(()=>__AUD.elementos());
+    const els=await p.evaluate(()=>__AUD.elementos());console.log('  passo',s,'·',els.length,'elementos',new Date().toLocaleTimeString('pt-BR'));
     for(const el of els){
       await p.evaluate(()=>__AUD.restaura());marca++;await p.evaluate(([id,s])=>__AUD.ir(id,s),[pid,s]);await p.evaluate(()=>__AUD.estavel());ev.length=0;downs=[];chooser=0;
       const same=await p.evaluate(k=>!!__AUD.acha(k),el.key);
@@ -83,11 +84,11 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       const h0=await p.evaluate(()=>location.hash);let acao='';
       if(el.dis){R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:'desligado quando não se aplica',resultado:'desligado',ok:true}));continue}
       if(['select','input','textarea'].includes(el.tag)){acao=await p.evaluate(k=>__AUD.campo(k),el.key);if(acao==='arquivo'){await p.evaluate(k=>__AUD.marca(k),el.key);try{await p.click('[data-aud]',{timeout:2000})}catch(e){}acao='abre o seletor de arquivo'}}
-      else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(1200));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){}}
+      else{acao='NÃO clicou (o elemento foi trocado)';for(let t=0;t<3;t++){await p.evaluate(()=>__AUD.estavel(800));if(!await p.evaluate(k=>__AUD.marca(k),el.key))break;const hA=await p.evaluate(()=>location.hash);try{await p.click('[data-aud]',{timeout:2500});acao='clicado';break}catch(e){/* o clique levou a outra tela ou abriu algo e o elemento saiu: clicou */const mudou=await p.evaluate(h=>location.hash!==h||!!document.querySelector('#np-ov')||!document.querySelector('[data-aud]'),hA).catch(()=>true);if(mudou){acao='clicado';break}}}
         if(acao!=='clicado'){try{if(await p.evaluate(k=>{const e=__AUD.acha(k);if(e){e.click();return true}return false},el.key))acao='clicado (direto)'}catch(_){}}}
       const docBtn=/NPARQ\.baixar/.test(el.oc)||/__gerarPPT|exportProposta/.test(el.oc);
-      await p.waitForTimeout(docBtn?1500:800);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
-      await p.evaluate(()=>__AUD.estavel(1500));const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
+      await p.waitForTimeout(docBtn?1500:250);if(docBtn){for(let k=0;k<30&&!downs.length;k++)await p.waitForTimeout(500)}
+      await p.evaluate(()=>__AUD.estavel(700));const st=await p.evaluate(()=>({hash:location.hash,np:!!document.querySelector('.np'),main:(document.getElementById('main')||{}).innerText?document.getElementById('main').innerText.length:0,ov:!!document.querySelector('#np-ov'),toasts:__AUD.toasts.slice(),dups:__AUD.dups()}));
       const er=ev.splice(0);const ruins=st.toasts.filter(t=>t.bad).map(t=>t.m);
       const rep=[];if(st.dups.np>1)rep.push('tela '+st.dups.np+'×');if(st.dups.nav>1)rep.push('navegação '+st.dups.nav+'×');if(st.dups.dupCards.length)rep.push('cartão repetido');if(st.dups.dupToasts.length)rep.push('aviso repetido');
       let res=acao;const prob=[];if(/^NÃO clicou/.test(acao))prob.push('não foi possível clicar');
@@ -97,6 +98,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       if(st.hash!==h0)res+=' → abriu '+st.hash+(st.main>20?'':' (TELA VAZIA)');if(st.hash!==h0&&st.main<=20)prob.push('a tela de destino abriu vazia');
       if(st.ov)res+=' → abriu a janela';if(chooser)res+=' → seletor de arquivo';
       if(ruins.length)res+=' · aviso: '+ruins.join(' | ').slice(0,160);
+      if(er.some(x=>/v197/.test(x.m))){const pr=await p.evaluate(()=>__AUD.presos());res+=' · trava v197 prendeu '+(pr?pr.n+' registros: '+JSON.stringify(pr.tabelas):'?')}
       if(er.length){prob.push('erro no console/página');res+=' · ERRO: '+er.map(x=>x.m.slice(0,140)).join(' | ')}
       if(rep.length){prob.push('repetido');res+=' · repetido: '+rep.join(', ')}
       if(docBtn){const docId=(el.oc.match(/'([a-z_]+)',this\)/)||[])[1]||(/__gerarPPT/.test(el.oc)?'pptx':'csv');
@@ -106,6 +108,7 @@ for(const pid of alvo){const esp=await p.evaluate(id=>__AUD.esperado(id),pid);co
       R(Object.assign({},base,{passo:s,elemento:nomeEl,esperado:docBtn?'baixa o arquivo certo, que abre':st.hash!==h0?'abre a tela de destino':'faz o que diz, sem erro',resultado:res,ok:!prob.length,defeito:prob.join('; ')}));
       if(st.hash!==h0)await p.evaluate(h=>{location.hash=h},h0);
     }
+    fs.writeFileSync(SAIDA,JSON.stringify({rows,abortados},null,0));console.log('  passo',s,'pronto ·',rows.length,'linhas ·',rows.filter(r=>!r.ok).length,'com problema');
   }
   /* ida e volta entre os passos */
   await p.evaluate(()=>__AUD.restaura());ev.length=0;let rep=[];
