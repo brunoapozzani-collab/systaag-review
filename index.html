@@ -7800,8 +7800,11 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
     grava uma vez: 1,5 s depois de abrir, ou meio segundo depois de cada ação; e sempre antes de a página fechar/recarregar. */
  (function(){const grava=window.save;let sujo=false,t=null,carregou=document.readyState==='complete';
   const flush=function(){clearTimeout(t);t=null;if(!sujo||window.__semGravar)return;sujo=false;grava()};
-  window.save=function(){if(window.__semGravar)return;sujo=true;if(window.__gravarJa){flush();return}if(!t)t=setTimeout(flush,carregou?500:60000)};
-  window.save.agora=flush;
+  window.save=function(){if(window.__semGravar)return;sujo=true;if(window.__gravarJa){flush();return}
+   /* v267: com a tela aberta, a gravação da base inteira espera a pessoa parar (ou trocar de tela / sair da aba) */
+   if(window.__SINC&&__SINC.adiaGravacao()){clearTimeout(t);t=null;return}
+   if(!t)t=setTimeout(flush,carregou?500:60000)};
+  window.save.agora=flush;window.__gravacao={pendente:()=>sujo,flush};
   window.addEventListener('load',function(){carregou=true;clearTimeout(t);t=null;if(sujo)t=setTimeout(flush,1500)});
   window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',flush);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
@@ -25181,7 +25184,7 @@ function repair() {
 let busy = false;
 const _save = window.save;
 window.save = function () {
-  if (!busy) {
+  if (!busy && !(window.__SINC && __SINC.adia('regra-da-arvore'))) {
     busy = true;
     try { const m = repair(); if (m.length && typeof toast === 'function') toast('Regra da árvore: ' + esc(m[0]) + (m.length > 1 ? ` (+${m.length - 1} no Rastro)` : '')); }
     catch (e) { console.error('regra-da-arvore', e); }
@@ -25362,7 +25365,7 @@ function syncTodos() {
 let busy = false;
 const _save = window.save;
 window.save = function () {
-  if (!busy) { busy = true; try { syncTodos(); } catch (e) { console.error('parceiros-do-negocio', e); } finally { busy = false; } }
+  if (!busy && !(window.__SINC && __SINC.adia('parceiros-do-negocio'))) { busy = true; try { syncTodos(); } catch (e) { console.error('parceiros-do-negocio', e); } finally { busy = false; } }
   return _save.apply(this, arguments);
 };
 window.PARC_SYNC = { syncTodos, citados, citadosObra };
@@ -26036,7 +26039,7 @@ let busy = false;
 const _save = window.save;
 window.save = function () {
   fixIdx();
-  if (!busy) { busy = true; try { sync(); } catch (e) { console.error('uma-obra', e); } finally { busy = false; } }
+  if (!busy && !(window.__SINC && __SINC.adia('uma-obra'))) { busy = true; try { sync(); } catch (e) { console.error('uma-obra', e); } finally { busy = false; } }
   return _save.apply(this, arguments);
 };
 
@@ -30961,6 +30964,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v265-painel-reais.js"></script>
 <script src="v265-projetos-guia.js"></script>
 <script src="v266-datas-digitar.js"></script>
+<script src="v267-gravacao-leve.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 </body></html>

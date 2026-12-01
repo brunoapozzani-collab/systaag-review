@@ -112,8 +112,10 @@ function sincroniza(primeira){if(sincronizando)return sincronizando;var m=meta()
     if(primeira&&!regs.length){
       if(quem()===SEMENTE_DE){var tudo=tudoLocal();console.info('v172: nuvem vazia — semeando a Base com '+tudo.length+' registros a partir deste computador ('+SEMENTE_DE+')');enfileira(tudo);m.semeou=new Date().toISOString()}
       else{console.info('v172: nuvem vazia e este não é o computador do Bruno — a Base fica local até a primeira carga');aguardando=true}}
-    else if(alheios.length){aplicando=true;try{n=aplicar(alheios,primeira)}finally{aplicando=false}
-      if(n){try{if(window.save&&window.save.agora){window.save();window.save.agora()}else if(window.save)window.save()}catch(e){console.error('v172 save',e)}fotoInicial();redesenha()}}
+    else if(alheios.length){/* v267: o que mudou aqui e ainda não foi comparado (gravação adiada até a pessoa parar) entra na fila ANTES de aplicar o que veio de fora */
+      try{if(pronto&&window.__SINC&&__SINC.recente()){__SINC.descarrega('nuvem');var d0=comparar();if(d0.length)enfileira(d0)}}catch(e){console.error('v267 comparar antes',e)}
+      aplicando=true;try{n=aplicar(alheios,primeira)}finally{aplicando=false}
+      if(n){try{var grava=function(){if(window.save&&window.save.agora){window.save();window.save.agora()}else if(window.save)window.save()};/* v267: aqui as sincronizações rodam na hora (como antes), para entrarem na foto */if(window.__SINC&&__SINC.semAdiar)__SINC.semAdiar(grava);else grava()}catch(e){console.error('v172 save',e)}fotoInicial();redesenha()}}
     if(primeira)fotoInicial();
     if(ult)m.desde=ult;setMeta(m);ultimo=new Date();pinta();enviar();return n})
   .catch(function(e){online=false;ultimoErro=String(e.message||e);console.warn('v172 sincronizar',e);pinta()}).then(function(x){sincronizando=null;return x});
