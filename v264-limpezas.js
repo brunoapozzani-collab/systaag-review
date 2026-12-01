@@ -47,8 +47,9 @@
   var cartao=function(){var n=V.alvo().length;if(!n)return '';
     return '<div class="card p-3 mb-3" style="border-left:4px solid #b42318"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>Estoque Principal SP: '+N(n)+' unidades da carga "Alocado" (planilha do Izaque, 25/11)</b><div class="sub">Pedido do Bruno (30/11): sair do inventário até a contagem real do SP ser carregada.</div></div>'+
       '<button type="button" class="btn-soft" style="color:#b42318" onclick="V264.abrir()"><i class="bi bi-trash3 me-1"></i>Remover '+N(n)+'…</button></div></div>'};
-  var f=SCREENS.basedados;if(typeof f==='function')SCREENS.basedados=function(){var h=f.apply(this,arguments);if(typeof h!=='string'||!gestor())return h;var c=cartao();if(!c)return h;
-    var i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+c+h.slice(i):c+h};
+  /* o cartão aparece na Base (Base de dados e Base › Produtos — onde a Base abre) */
+  ['basedados','dbprodutos'].forEach(function(k){var f=SCREENS[k];if(typeof f!=='function')return;SCREENS[k]=function(){var h=f.apply(this,arguments);if(typeof h!=='string'||!gestor())return h;var c=cartao();if(!c)return h;
+    var i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+c+h.slice(i):c+h}});
 
   /* ---------- 2 · "Limpar seleção" → "Desmarcar tudo", com confirmação ---------- */
   V.desmarcar=function(){var n=T(function(){return (S.opSel&&(S.opSel.length||Object.keys(S.opSel).length))||0},0);
