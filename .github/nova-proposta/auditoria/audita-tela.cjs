@@ -19,7 +19,7 @@ const [,,URL0,SAIDA,TIPOS_ARG,EST_ARG]=process.argv;
 const COMMIT=process.env.COMMIT||'';
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
-let abortados=0;await ctx.route(/supabase\.co/,r=>{const m=r.request().method();if(['GET','HEAD','OPTIONS'].includes(m))return r.continue();abortados++;return r.abort()});
+let abortados=0;await ctx.route(/supabase\.co/,r=>{const m=r.request().method();if(['GET','HEAD','OPTIONS'].includes(m))return r.continue();abortados++;/* 02/12: registra o que tentou escrever (deve ser 0) */try{const q=r.request();console.log('ESCRITA ABORTADA',m,q.url().slice(0,200),String(q.postData()||'').slice(0,300),'· marca',typeof marca!=='undefined'?marca:'')}catch(e){}return r.abort()});
 if(process.env.CDN_LOCAL){/* só se a máquina do teste não alcança os CDNs: o mesmo arquivo, servido daqui */
   const L=LIBS+'/';await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/,r=>r.fulfill({status:200,contentType:'text/javascript',body:fs.readFileSync(L+'@supabase/supabase-js/dist/umd/supabase.js','utf8')}))}
 /* Acoustaag Pro (outro sistema, carregado dentro das propostas de Acústica) não abre deste ambiente (403/proxy): no teste ele vira uma página vazia,

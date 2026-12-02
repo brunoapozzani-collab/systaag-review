@@ -7,7 +7,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const [,,URL0,SAIDA]=process.argv;
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1000}});
-let abortados=0;await ctx.route(/supabase\.co/,r=>{const m=r.request().method();if(['GET','HEAD','OPTIONS'].includes(m))return r.continue();abortados++;return r.abort()});
+let abortados=0;await ctx.route(/supabase\.co/,r=>{const m=r.request().method();if(['GET','HEAD','OPTIONS'].includes(m))return r.continue();abortados++;/* 02/12: registra o que tentou escrever (deve ser 0) */try{const q=r.request();console.log('ESCRITA ABORTADA',m,q.url().slice(0,200),String(q.postData()||'').slice(0,300),'· marca',typeof marca!=='undefined'?marca:'')}catch(e){}return r.abort()});
 const p=await ctx.newPage();const ev=[];p.on('console',m=>{if(m.type()==='error')ev.push(m.text().slice(0,300))});p.on('pageerror',e=>ev.push('PAGEERROR '+String(e).slice(0,300)));
 await p.goto(URL0);for(let i=0;i<180;i++){if(await p.evaluate(()=>!!window.__tRender).catch(()=>false))break;const q=await p.$('text=Bruno Pozzani');if(q)try{await q.click({timeout:1500})}catch(e){}await p.waitForTimeout(1000)}
 await p.waitForFunction(()=>!!window.__tRender,null,{timeout:240000});await p.waitForFunction(()=>!!window.__v172pronto,null,{timeout:240000}).catch(()=>{});await p.waitForTimeout(3000);
