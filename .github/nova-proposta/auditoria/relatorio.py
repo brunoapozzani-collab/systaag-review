@@ -45,7 +45,7 @@ def classe(r):
     sem=_re.sub(r'(ERRO|erro)?:? ?(ERRO )?Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED( \| )?','',t)
     if 'ERR_TUNNEL' in t and not _re.search(r'ERRO[^:]|ERRO: \S|erro: \S|PROBLEMA|NÃO|(?<!nada )repetido|vazia|falhou',sem): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
     if 'acoustaag' in t.lower(): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
-    if 'Nome na NF' in e and 'NÃO clicou' in t: return 'executor: foto tirada antes da sincronização (clique à mão ok)'
+    if 'Nome na NF' in e and ('NÃO clicou' in t or 'NÃO encontrado' in t): return 'executor: volta à foto faz o nome na NF oscilar (sem ela, estável em 6 sincronizações; clique à mão ok)'
     if '2ª tentativa' in t or 'NÃO clicou' in t or 'NENHUM arquivo' in t: return 'executor: clique perdido no teste (antes do PR #16 / tempo do teste)'
     if 'marca' in t and 'Focal' in t: return 'executor: número/nome da cópia TESTE com “focal”'
     if 'NÃO encontrado' in t: return 'executor: campo/estado de tela'
