@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 02/12/2026 00:35 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 02/12/2026 01:01 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -70,14 +70,14 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
-| acustica · rascunho | rodando |  |  |  | `aud-acustica-rascunho.json` |
-| acustica · enviada | rodando | 147 | 0 | — | `aud-acustica-enviada.json` |
+| acustica · rascunho | rodando | 188 | 0 | — | `aud-acustica-rascunho.json` |
+| acustica · enviada | rodando | 291 | 0 | — | `aud-acustica-enviada.json` |
 | acustica · vendida | feita | 467 | 313 | 313 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | feita | 500 | 19 | 19 clique perdido (defeito do PR #16 / tempo do teste) | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · rascunho | rodando |  |  |  | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | feita | 413 | 0 | — | `aud-focal-rascunho.json` |
-| focal · enviada | rodando | 202 | 0 | — | `aud-focal-enviada.json` |
+| focal · enviada | feita | 433 | 0 | — | `aud-focal-enviada.json` |
 | focal · vendida | feita | 391 | 0 | — | `aud-focal-vendida.json` |
 | cabeamento · rascunho | feita | 499 | 0 | — | `aud-cabeamento-rascunho.json` |
 | cabeamento · enviada | feita | 521 | 0 | — | `aud-cabeamento-enviada.json` |
