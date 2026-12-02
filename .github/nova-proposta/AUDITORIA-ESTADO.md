@@ -32,7 +32,7 @@ Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trab
    O executor contava “o elemento sumiu” (redesenho da nuvem) como clique — corrigido (`c138e88`); as fatias em curso foram reiniciadas.
 6. **Escrita na base real da Acústica a partir de cópia só leitura — FEITO.** A reprodução registrou `PATCH propostas_acustica?id=eq.prop_68089_930515
    {"proposta_numero":"TESTE-20-env"}` (vincular ao Acoustaag). A trava do `nuvem-config.js` só cobria a base compartilhada. PR #30 (v273, merge
-   `3c98d57`): a trava vale para todo `*.supabase.co` (menos `/auth/v1/`). Prova `h/acu-escrita.cjs`: antes o PATCH sai da página; depois nada sai.
+   `3c98d57`): a trava vale para todo `*.supabase.co` (menos `/auth/v1/`). Prova `h/acu-escrita.cjs`: antes o PATCH sai da página; depois nada sai. Deploy `dpl_4mRPZrAdcy9Hrd1s2H8gkKVv2dYV` no alias.
 5. **02/12 ~01h50 — o contêiner reiniciou** (a pasta W sobreviveu). Retomado com `h/retoma.sh` (W): Acústica · rascunho (de novo do início),
    projeto + cabeamento · rascunho e Upgrade · rascunho (extras) e `dbg-acu-env` — Acústica · enviada de novo com registro de escrita, porque a
    rodada dela (568 checagens, 0 problema) registrou **1 escrita abortada** ao Supabase (nada saiu; a regra é 0): investigar a origem.
