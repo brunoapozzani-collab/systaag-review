@@ -119,7 +119,9 @@ build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeç
 | Modo cliente + .pptx | cliente “… (Focal)” mostrava a marca | marca do catálogo sai do nome do cliente/obra (sem parênteses vazios) | c0fcc37 |
 | 7 Mais › Documentos · botão antigo “Gerar apresentação (.pptx)” | mesmo caminho que falhou no ar (biblioteca só do CDN; histórico gravado antes do arquivo) | gerador antigo carrega de \`vendor/\` e o histórico não impede o arquivo | 8644169 (PR #15) |
 | Tela da proposta · clique depois de digitar | digitar num campo e clicar num botão (ex.: um passo) não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique) | o clique vai para o botão equivalente da tela nova — 16 de 16 | 395d3aa (PR #16) |
-| (anotado, não corrigido) gravação de campo | a gravação segura a tela ~1,5–2 s (sincronizações sobre todas as propostas) | — | — |
+| Gravação de um campo | cada campo segurava a tela ≈2,0 s (1,1–1,6 s na hora + ≈0,8 s depois): sincronizações e gravação da base inteira a cada campo | v267: grava só o registro; sincronização completa e gravação local quando a pessoa para, ao trocar de tela, ao sair da aba — 0,16–0,23 s por campo | 4e02921 (PR #20) |
+| Campo de digitação + dado de outro computador | o redesenho da nuvem trocava o campo no meio da digitação: texto cortado, foco perdido, letras viravam atalhos (tela Hoje) | v268: o redesenho espera a pessoa sair do campo/parar 1,5 s | 8a022ec (PR #21) |
+| 7 Mais › Proposta (Acústica) · vincular ao Acoustaag | cópia só leitura gravava na base da Acústica (PATCH proposta_numero da proposta TESTE num orçamento real) | v273: a trava de só leitura vale para todo Supabase (login continua) | 3c98d57 (PR #30) |
 | 7 Mais · link “Obra” / telas da Operação | aba aberta há tempo: “Maximum call stack size exceeded” (v157 e v161 reembrulhavam Obras/Painel a cada visita: 22–25 camadas) | `semLegado` (v157) guarda as marcas do que embrulha: 1 camada | e3c4b2c (PR #14) |
 
 ## Comandos
