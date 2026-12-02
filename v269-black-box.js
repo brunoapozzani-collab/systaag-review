@@ -135,10 +135,11 @@ function bolha(){const r=location.hash||'';if(!/^#\/(editor|np)\//.test(r))retur
 /* passo 2 (01/12, Bruno: "o black box vai para a obra; só trocamos por outro produto do estoque — escolhemos o produto e onde ele vai"):
    quem monta a proposta escolhe o produto REAL do estoque e o sistema. A linha leva o preço do black box (o cliente paga ele)
    e fica "atendida com" o produto real — o mesmo campo do Ret/Troc (l.substituto), que Estoque, Cotação e A comprar já leem. */
-const livres=id=>T(()=>unidades().filter(u=>u.produto_id===id&&bucketOf(u)==='livre').length,0);
-function reais(bb){const t=V.tipo(bb);const ja=new Set(V.ids());const re=t==='Cabo'?/cabo|bobina/i:/amplif/i;
+/* unidades livres por produto — S.db.unidades é a fonte (unidades() não existe como global) */
+function livresMapa(){const m=new Map();(S.db.unidades||[]).forEach(u=>{if(T(()=>bucketOf(u),'')==='livre')m.set(u.produto_id,(m.get(u.produto_id)||0)+1)});return m}
+function reais(bb){const LM=livresMapa();const t=V.tipo(bb);const ja=new Set(V.ids());const re=t==='Cabo'?/cabo|bobina/i:/amplif/i;
  return prods().filter(p=>!ja.has(p.id)&&p.id!==bb.id&&(String(p.tipo_generico||'').trim()===t||(!p.tipo_generico&&re.test(p.nome||''))))
-  .map(p=>({p,n:livres(p.id)})).sort((a,b)=>(b.n>0)-(a.n>0)||(+a.p.custo||0)-(+b.p.custo||0)||modelo(a.p).localeCompare(modelo(b.p),'pt-BR'))}
+  .map(p=>({p,n:LM.get(p.id)||0})).sort((a,b)=>(b.n>0)-(a.n>0)||((+a.p.custo||0)>0?0:1)-((+b.p.custo||0)>0?0:1)||(+a.p.custo||0)-(+b.p.custo||0)||modelo(a.p).localeCompare(modelo(b.p),'pt-BR'))}
 V.passo2=function(pid,bbId){const p=get('propostas',pid);const bb=get('produtos',bbId);const bl=T(()=>blocosDe(p),[]);if(!bl.length){alert('Crie um sistema primeiro.');return}
  const sel=UI.sel[pid]&&bl.find(b=>b.id===UI.sel[pid])?UI.sel[pid]:bl[0].id;const R=reais(bb);UI.q2='';
  const linhas=R.map(({p:x,n})=>`<div class="ccard bbx-r" data-q="${E((modelo(x)+' '+(x.marca||'')).toLowerCase())}" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · custo ${RS(x.custo)} · ${n?`<b style="color:#16a34a">${N0(n)} no estoque</b>`:'sem estoque (vai para A comprar)'}</div></div><button class="btn2 pri" onclick="V269.colocar(${J(pid)},${J(bbId)},${J(x.id)})">esta vai</button></div></div>`).join('');
