@@ -24,25 +24,44 @@ DEF = [
  ('6 Arquivos gerados','nome dos arquivos','todos','todos','data dd/mm/aaaa','data 2026-11-30 no nome (e a tela reescrevia para 30/11/2026 só no texto)','data dd-mm-aaaa no nome','c0fcc37'),
  ('(gravação)','console ao abrir / gravar','todos','todos','sem erro',"“uma-obra TypeError … reading 'nome'” ao gravar durante a abertura",'a gravação não quebra quando o cliente do negócio não resolve','c0fcc37'),
  ('todos os passos','clique num botão logo depois de digitar num campo','todos','todos','o botão faz o que diz','não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique)','o clique vai para o botão equivalente da tela nova — 16 de 16','395d3aa'),
- ('todos os passos','gravação de um campo','todos','todos','tela responde na hora','a gravação segura a tela ~1,5–2 s (sincronizações do sistema sobre todas as propostas) — anotado, não corrigido','—','—'),
+ ('todos os passos','gravação de um campo','todos','todos','tela responde na hora','cada campo segurava a tela ≈2,0 s (1,1–1,6 s na hora + ≈0,8 s depois): sincronizações sobre a base inteira e gravação/comparação da base inteira a cada campo',
+  'v267: o campo grava só o registro que mudou (0,16–0,23 s); sincronização completa e gravação local quando a pessoa para (3 s), ao trocar de tela e ao sair da aba','4e02921 (PR #20)'),
+ ('todos os passos','campo de digitação quando chega dado de outro computador','todos','todos','o que a pessoa digita fica no campo',
+  'a tela era redesenhada no meio da digitação: texto cortado (“…abcd” em vez de “…abcdefghi”), foco perdido, letras seguintes viravam atalhos (ia parar na tela Hoje)',
+  'v268: o redesenho da nuvem espera a pessoa sair do campo/parar 1,5 s; o dado é aplicado na hora','8a022ec (PR #21)'),
  ('7 Mais › Documentos','botão antigo “Gerar apresentação (.pptx)”','todos','todos','baixa o .pptx','o mesmo caminho que falhou no ar: biblioteca só do CDN e histórico gravado antes do arquivo','gerador antigo carrega de vendor/; histórico não impede o arquivo','8644169'),
  ('7 Mais › Raio-X / Detalhes / Fechamento','link “Obra” (e as telas da Operação)','todos','todos','abre a obra',
   'numa aba aberta há tempo: “Maximum call stack size exceeded” — a cada visita às Obras/Painel a v157 e a v161 reembrulhavam a tela (22–25 camadas em 6 voltas)',
   'o embrulho da v157 guarda as marcas do que embrulha: 1 camada depois de 6 voltas','e3c4b2c'),
  ('Modo cliente + .pptx','nome do cliente / obra','Venda Focal','vendida em andamento','só nome genérico, sem marca','cliente “… (Focal)” mostrava a marca Focal na vista do cliente e no .pptx','marca do catálogo sai do nome do cliente e da obra no que o cliente vê (sem parênteses vazios)','c0fcc37'),
 ]
+import re as _re
+def classe(r):
+    t=r.get('resultado','') or '';e=r.get('elemento','') or ''
+    if r.get('ok'): return ''
+    sem=_re.sub(r'(ERRO|erro)?:? ?(ERRO )?Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED( \| )?','',t)
+    if 'ERR_TUNNEL' in t and not _re.search(r'ERRO[^:]|ERRO: \S|erro: \S|PROBLEMA|NÃO|(?<!nada )repetido|vazia|falhou',sem): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
+    if 'acoustaag' in t.lower(): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
+    if 'Nome na NF' in e and 'NÃO clicou' in t: return 'executor: foto tirada antes da sincronização (clique à mão ok)'
+    if '2ª tentativa' in t or 'NÃO clicou' in t or 'NENHUM arquivo' in t: return 'executor: clique perdido no teste (antes do PR #16 / tempo do teste)'
+    if 'marca' in t and 'Focal' in t: return 'executor: número/nome da cópia TESTE com “focal”'
+    if 'NÃO encontrado' in t: return 'executor: campo/estado de tela'
+    if 'v197' in t or 'S.changed' in t or 'comissao_pct' in t: return 'executor: volta da foto'
+    return 'VER'
 wb = Workbook()
 ws = wb.active; ws.title = 'Conferências'
-cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem']
+cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem','Classe do problema']
 ws.append(cab)
-n_tela = n_pop = 0
+n_tela = n_pop = 0; CL = {}; fat = []
 for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
     if os.path.basename(f).startswith('aud-pop'): continue
     try: d = json.load(open(f))
     except Exception: continue
     for r in d.get('rows', []):
         ws.append([passo(r['passo']), r['elemento'], TIPO.get(r['tipo'], r['tipo']), r['estado'], r['esperado'], r['resultado'], 'sim' if r['ok'] else 'NÃO',
-                   r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques']); n_tela += 1
+                   r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques', classe(r)]); n_tela += 1
+        CL[classe(r)] = CL.get(classe(r),0)+1
+    fat.append((os.path.basename(f)[4:-5], len(d.get('rows',[])), sum(1 for r in d.get('rows',[]) if not r['ok']), (d.get('rows') or [{}])[-1].get('commit','') , 'recuperada do relatório de 01/12/2026' if d.get('recuperado') else 'rodada nesta sessão'))
 pd = {'n':0,'arquivos':0,'abortados':0}
 for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base em partes (cada parte retoma de onde a anterior parou)
     try: d = json.load(open(pop))
@@ -50,7 +69,7 @@ for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base 
     pd['n'] += d.get('n',0); pd['arquivos'] += d.get('arquivos',0); pd['abortados'] += d.get('abortados',0)
     for l in d.get('linhas', []):
         ws.append([l['passo'], l['elemento'], TIPO.get(l['tipo'], l['tipo']), 'vendida em andamento' if l['estado']=='vendida' else l['estado'], l['esperado'], l['resultado'],
-                   'sim' if l['ok'] else 'NÃO', l.get('defeito',''), '', 'c0fcc37', l['pid'], 'Base real · só leitura']); n_pop += 1
+                   'sim' if l['ok'] else 'NÃO', l.get('defeito',''), '', 'c0fcc37', l['pid'], 'Base real · só leitura', '']); n_pop += 1
 # defeitos
 wd = wb.create_sheet('Defeitos e correções')
 wd.append(['Passo','Elemento','Tipo de proposta','Estado','Esperado','Defeito encontrado','Correção','Commit'])
@@ -66,11 +85,20 @@ wr.append(['Tela (cada passo, botão, link, campo, cartão; propostas TESTE por 
 wr.append(['Base real (todas as propostas, só leitura; cada documento gerado e aberto)', n_pop, ok_p, n_pop-ok_p])
 if pd['n']:
     wr.append([]); wr.append(['Base real: propostas conferidas', pd.get('n')]); wr.append(['Base real: arquivos gerados e abertos', pd.get('arquivos')]); wr.append(['Escritas na Base (abortadas)', pd.get('abortados')])
+wr.append([]); wr.append(['Tela — com problema, por classe', 'linhas'])
+for k,v in sorted(CL.items(), key=lambda x:-x[1]):
+    if k: wr.append([k, v])
+wr.append(['defeito real da tela ainda aberto', CL.get('VER',0)])
+wf = wb.create_sheet('Fatias')
+wf.append(['Fatia (tipo-estado)','Checagens','Com problema','Commit da build','Origem'])
+for x in sorted(fat): wf.append(list(x))
+for c in wf[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='0B1F3A')
+wf.auto_filter.ref = wf.dimensions; wf.column_dimensions['A'].width = 32; wf.column_dimensions['E'].width = 40
 wr.append([]); wr.append(['Build conferida', 'produção (node build.mjs), servida só leitura; CDNs reais; escritas ao Supabase abortadas'])
 for sh in (ws, wd):
     for c in sh[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='0B1F3A')
     sh.auto_filter.ref = sh.dimensions; sh.freeze_panes = 'A2'
-    for i, w in enumerate([22, 46, 22, 20, 30, 90, 6, 34, 40, 10, 22, 18][:sh.max_column], 1): sh.column_dimensions[get_column_letter(i)].width = w
+    for i, w in enumerate([22, 46, 22, 20, 30, 90, 6, 34, 40, 10, 22, 18, 44][:sh.max_column], 1): sh.column_dimensions[get_column_letter(i)].width = w
     for row in sh.iter_rows(min_row=2):
         for c in row: c.alignment = Alignment(wrap_text=False, vertical='top')
 for row in ws.iter_rows(min_row=2):

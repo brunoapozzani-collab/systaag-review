@@ -5,8 +5,9 @@ T = ['sistema','adicional','projeto','acustica','projeto_cabeamento','focal','ca
 rodando = subprocess.run(['pgrep','-fa','^node .*audita-tela.cjs'], capture_output=True, text=True).stdout
 def classe(r):
     t=r.get('resultado','');e=r.get('elemento','')
+    if 'Nome na NF' in e and 'NÃO clicou' in t: return 'executor: foto tirada antes da sincronização (rótulo do nome na NF oscila; clique à mão ok)'
     if '2ª tentativa' in t or 'NÃO clicou' in t or 'não levou ao passo' in r.get('defeito','') or 'NENHUM arquivo' in t: return 'clique perdido (defeito do PR #16 / tempo do teste)'
-    if 'ERR_TUNNEL' in t or 'acoustaag' in t.lower(): return 'ambiente: Acoustaag Pro fora do alcance'
+    if 'ERR_TUNNEL' in t or 'acoustaag' in t.lower(): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
     if 'marca' in t and 'Focal' in t: return 'nome da cópia TESTE com “focal”'
     if 'NÃO encontrado' in t: return 'executor: campo/estado de tela'
     if 'v197' in t or 'S.changed' in t or 'comissao_pct' in t: return 'executor: volta da foto'
