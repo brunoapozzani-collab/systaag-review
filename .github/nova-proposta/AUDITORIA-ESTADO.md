@@ -30,6 +30,11 @@ Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trab
    viravam atalhos (tela Hoje) — igual na build anterior ao PR #20. PR #21 (v268, merge `8a022ec`), deploy `dpl_DAxgSYNLwdVfJuU6eqPQUu7K2hD6`
    no alias. Depois: 0 redesenho durante a digitação, texto inteiro gravado, dado de fora aplicado. O clique num botão de passo não se perdia.
    O executor contava “o elemento sumiu” (redesenho da nuvem) como clique — corrigido (`c138e88`); as fatias em curso foram reiniciadas.
+4. **Também refeitas** (não estavam na lista, mas tinham 19 + 2 “clique perdido” de antes do PR #16): projeto + cabeamento · rascunho e
+   Upgrade · rascunho (`h/extra.sh`, build 8a022ec). Acústica e Venda Focal rodam com limite de 3 h (`h/acu.sh`, `h/foc.sh`; a de 90 min estourou).
+   Executor corrigido nesta sessão: clique só conta se mudou o endereço/abriu janela; foto tirada com a base sincronizada (v267); número da cópia
+   TESTE sem o tipo (“focal” no número impresso virava marca); base da Acústica (outro Supabase, bloqueado aqui) = ambiente.
+   Excel: coluna “Classe do problema” e aba “Fatias” (commit da build de cada fatia).
 3. **Fatias:** as que começaram depois das 21h10 rodam na build com o v268 (porta 4106, `COMMIT=8a022ec`); sistema · rascunho/enviada e
    adicional · rascunho rodam na `4e02921`. Os resultados das 15 feitas se perderam com a pasta da sessão anterior; as 14 mantidas foram **recuperadas do Excel**
    (`auditoria/recuperar.py`, contagens iguais à tabela) e têm trava em `$W/trava`. Rodando na build com a correção (`COMMIT=4e02921`) as 13:

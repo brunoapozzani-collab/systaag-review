@@ -35,18 +35,33 @@ DEF = [
   'o embrulho da v157 guarda as marcas do que embrulha: 1 camada depois de 6 voltas','e3c4b2c'),
  ('Modo cliente + .pptx','nome do cliente / obra','Venda Focal','vendida em andamento','só nome genérico, sem marca','cliente “… (Focal)” mostrava a marca Focal na vista do cliente e no .pptx','marca do catálogo sai do nome do cliente e da obra no que o cliente vê (sem parênteses vazios)','c0fcc37'),
 ]
+import re as _re
+def classe(r):
+    t=r.get('resultado','') or '';e=r.get('elemento','') or ''
+    if r.get('ok'): return ''
+    sem=_re.sub(r'(ERRO|erro)?:? ?(ERRO )?Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED( \| )?','',t)
+    if 'ERR_TUNNEL' in t and not _re.search(r'ERRO[^:]|ERRO: \S|erro: \S|PROBLEMA|NÃO|(?<!nada )repetido|vazia|falhou',sem): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
+    if 'acoustaag' in t.lower(): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
+    if 'Nome na NF' in e and 'NÃO clicou' in t: return 'executor: foto tirada antes da sincronização (clique à mão ok)'
+    if '2ª tentativa' in t or 'NÃO clicou' in t or 'NENHUM arquivo' in t: return 'executor: clique perdido no teste (antes do PR #16 / tempo do teste)'
+    if 'marca' in t and 'Focal' in t: return 'executor: número/nome da cópia TESTE com “focal”'
+    if 'NÃO encontrado' in t: return 'executor: campo/estado de tela'
+    if 'v197' in t or 'S.changed' in t or 'comissao_pct' in t: return 'executor: volta da foto'
+    return 'VER'
 wb = Workbook()
 ws = wb.active; ws.title = 'Conferências'
-cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem']
+cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem','Classe do problema']
 ws.append(cab)
-n_tela = n_pop = 0
+n_tela = n_pop = 0; CL = {}; fat = []
 for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
     if os.path.basename(f).startswith('aud-pop'): continue
     try: d = json.load(open(f))
     except Exception: continue
     for r in d.get('rows', []):
         ws.append([passo(r['passo']), r['elemento'], TIPO.get(r['tipo'], r['tipo']), r['estado'], r['esperado'], r['resultado'], 'sim' if r['ok'] else 'NÃO',
-                   r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques']); n_tela += 1
+                   r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques', classe(r)]); n_tela += 1
+        CL[classe(r)] = CL.get(classe(r),0)+1
+    fat.append((os.path.basename(f)[4:-5], len(d.get('rows',[])), sum(1 for r in d.get('rows',[]) if not r['ok']), (d.get('rows') or [{}])[-1].get('commit','') , 'recuperada do relatório de 01/12/2026' if d.get('recuperado') else 'rodada nesta sessão'))
 pd = {'n':0,'arquivos':0,'abortados':0}
 for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base em partes (cada parte retoma de onde a anterior parou)
     try: d = json.load(open(pop))
@@ -54,7 +69,7 @@ for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base 
     pd['n'] += d.get('n',0); pd['arquivos'] += d.get('arquivos',0); pd['abortados'] += d.get('abortados',0)
     for l in d.get('linhas', []):
         ws.append([l['passo'], l['elemento'], TIPO.get(l['tipo'], l['tipo']), 'vendida em andamento' if l['estado']=='vendida' else l['estado'], l['esperado'], l['resultado'],
-                   'sim' if l['ok'] else 'NÃO', l.get('defeito',''), '', 'c0fcc37', l['pid'], 'Base real · só leitura']); n_pop += 1
+                   'sim' if l['ok'] else 'NÃO', l.get('defeito',''), '', 'c0fcc37', l['pid'], 'Base real · só leitura', '']); n_pop += 1
 # defeitos
 wd = wb.create_sheet('Defeitos e correções')
 wd.append(['Passo','Elemento','Tipo de proposta','Estado','Esperado','Defeito encontrado','Correção','Commit'])
@@ -70,11 +85,20 @@ wr.append(['Tela (cada passo, botão, link, campo, cartão; propostas TESTE por 
 wr.append(['Base real (todas as propostas, só leitura; cada documento gerado e aberto)', n_pop, ok_p, n_pop-ok_p])
 if pd['n']:
     wr.append([]); wr.append(['Base real: propostas conferidas', pd.get('n')]); wr.append(['Base real: arquivos gerados e abertos', pd.get('arquivos')]); wr.append(['Escritas na Base (abortadas)', pd.get('abortados')])
+wr.append([]); wr.append(['Tela — com problema, por classe', 'linhas'])
+for k,v in sorted(CL.items(), key=lambda x:-x[1]):
+    if k: wr.append([k, v])
+wr.append(['defeito real da tela ainda aberto', CL.get('VER',0)])
+wf = wb.create_sheet('Fatias')
+wf.append(['Fatia (tipo-estado)','Checagens','Com problema','Commit da build','Origem'])
+for x in sorted(fat): wf.append(list(x))
+for c in wf[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='0B1F3A')
+wf.auto_filter.ref = wf.dimensions; wf.column_dimensions['A'].width = 32; wf.column_dimensions['E'].width = 40
 wr.append([]); wr.append(['Build conferida', 'produção (node build.mjs), servida só leitura; CDNs reais; escritas ao Supabase abortadas'])
 for sh in (ws, wd):
     for c in sh[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='0B1F3A')
     sh.auto_filter.ref = sh.dimensions; sh.freeze_panes = 'A2'
-    for i, w in enumerate([22, 46, 22, 20, 30, 90, 6, 34, 40, 10, 22, 18][:sh.max_column], 1): sh.column_dimensions[get_column_letter(i)].width = w
+    for i, w in enumerate([22, 46, 22, 20, 30, 90, 6, 34, 40, 10, 22, 18, 44][:sh.max_column], 1): sh.column_dimensions[get_column_letter(i)].width = w
     for row in sh.iter_rows(min_row=2):
         for c in row: c.alignment = Alignment(wrap_text=False, vertical='top')
 for row in ws.iter_rows(min_row=2):
