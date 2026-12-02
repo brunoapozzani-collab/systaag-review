@@ -1,0 +1,26 @@
+propostas de teste: 27 nesta rodada: 1 foto 21 MB
+== TESTE-v254-acustica-rascunho cad,acu,plan,val,pag,arq,mais
+  passo cad · 35 elementos 01:43:58
+  passo cad pronto · 37 linhas · 0 com problema
+  passo acu · 105 elementos 01:48:51
+  passo acu pronto · 143 linhas · 0 com problema
+  passo plan · 20 elementos 02:01:04
+  passo plan pronto · 164 linhas · 0 com problema
+  passo val · 23 elementos 02:04:47
+  passo val pronto · 188 linhas · 0 com problema
+  passo pag · 51 elementos 02:08:33
+  passo pag pronto · 240 linhas · 0 com problema
+  passo arq · 38 elementos 02:14:50
+  passo arq pronto · 279 linhas · 1 com problema
+  passo mais/proposta · 126 elementos 02:21:35
+ESCRITA ABORTADA PATCH https://cwryfxpblobmrrmrhjxv.supabase.co/rest/v1/propostas_acustica?id=eq.prop_68089_930515 {"proposta_numero":"TESTE-19-ras"} · marca 339
+  passo mais/proposta pronto · 406 linhas · 1 com problema
+  passo mais/docs · 25 elementos 02:39:11
+  passo mais/docs pronto · 432 linhas · 1 com problema
+  passo mais/raiox · 27 elementos 02:43:47
+  passo mais/raiox pronto · 460 linhas · 1 com problema
+  passo mais/fechamento · 59 elementos 02:48:55
+  passo mais/fechamento pronto · 520 linhas · 1 com problema
+  passo mais/cliente · 22 elementos 02:56:29
+  passo mais/cliente pronto · 543 linhas · 1 com problema
+linhas 546 problemas 1 escritas abortadas 1

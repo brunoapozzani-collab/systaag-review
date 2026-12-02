@@ -29,6 +29,9 @@ DEF = [
  ('todos os passos','campo de digitação quando chega dado de outro computador','todos','todos','o que a pessoa digita fica no campo',
   'a tela era redesenhada no meio da digitação: texto cortado (“…abcd” em vez de “…abcdefghi”), foco perdido, letras seguintes viravam atalhos (ia parar na tela Hoje)',
   'v268: o redesenho da nuvem espera a pessoa sair do campo/parar 1,5 s; o dado é aplicado na hora','8a022ec (PR #21)'),
+ ('7 Mais › Proposta (Acústica)','vincular ao Acoustaag numa cópia só leitura','Acústica','todos','cópia de teste não grava em base nenhuma',
+  'a trava de só leitura bloqueava só a base compartilhada; a base da Acústica (outro Supabase) recebia PATCH proposta_numero — o número da proposta TESTE ia para um orçamento real',
+  'v273: a trava vale para toda base Supabase (login continua)','3c98d57 (PR #30)'),
  ('7 Mais › Documentos','botão antigo “Gerar apresentação (.pptx)”','todos','todos','baixa o .pptx','o mesmo caminho que falhou no ar: biblioteca só do CDN e histórico gravado antes do arquivo','gerador antigo carrega de vendor/; histórico não impede o arquivo','8644169'),
  ('7 Mais › Raio-X / Detalhes / Fechamento','link “Obra” (e as telas da Operação)','todos','todos','abre a obra',
   'numa aba aberta há tempo: “Maximum call stack size exceeded” — a cada visita às Obras/Painel a v157 e a v161 reembrulhavam a tela (22–25 camadas em 6 voltas)',
@@ -42,7 +45,7 @@ def classe(r):
     sem=_re.sub(r'(ERRO|erro)?:? ?(ERRO )?Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED( \| )?','',t)
     if 'ERR_TUNNEL' in t and not _re.search(r'ERRO[^:]|ERRO: \S|erro: \S|PROBLEMA|NÃO|(?<!nada )repetido|vazia|falhou',sem): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
     if 'acoustaag' in t.lower(): return 'ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner'
-    if 'Nome na NF' in e and 'NÃO clicou' in t: return 'executor: foto tirada antes da sincronização (clique à mão ok)'
+    if 'Nome na NF' in e and ('NÃO clicou' in t or 'NÃO encontrado' in t): return 'executor: volta à foto faz o nome na NF oscilar (sem ela, estável em 6 sincronizações; clique à mão ok)'
     if '2ª tentativa' in t or 'NÃO clicou' in t or 'NENHUM arquivo' in t: return 'executor: clique perdido no teste (antes do PR #16 / tempo do teste)'
     if 'marca' in t and 'Focal' in t: return 'executor: número/nome da cópia TESTE com “focal”'
     if 'NÃO encontrado' in t: return 'executor: campo/estado de tela'
@@ -52,7 +55,7 @@ wb = Workbook()
 ws = wb.active; ws.title = 'Conferências'
 cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem','Classe do problema']
 ws.append(cab)
-n_tela = n_pop = 0; CL = {}; fat = []
+n_tela = n_pop = 0; CL = {}; fat = []; ab_tela = 0
 for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
     if os.path.basename(f).startswith('aud-pop'): continue
     try: d = json.load(open(f))
@@ -61,6 +64,7 @@ for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
         ws.append([passo(r['passo']), r['elemento'], TIPO.get(r['tipo'], r['tipo']), r['estado'], r['esperado'], r['resultado'], 'sim' if r['ok'] else 'NÃO',
                    r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques', classe(r)]); n_tela += 1
         CL[classe(r)] = CL.get(classe(r),0)+1
+    ab_tela += d.get('abortados',0) or 0
     fat.append((os.path.basename(f)[4:-5], len(d.get('rows',[])), sum(1 for r in d.get('rows',[]) if not r['ok']), (d.get('rows') or [{}])[-1].get('commit','') , 'recuperada do relatório de 01/12/2026' if d.get('recuperado') else 'rodada nesta sessão'))
 pd = {'n':0,'arquivos':0,'abortados':0}
 for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base em partes (cada parte retoma de onde a anterior parou)
@@ -89,6 +93,7 @@ wr.append([]); wr.append(['Tela — com problema, por classe', 'linhas'])
 for k,v in sorted(CL.items(), key=lambda x:-x[1]):
     if k: wr.append([k, v])
 wr.append(['defeito real da tela ainda aberto', CL.get('VER',0)])
+wr.append(['Tela: escritas abortadas pelo teste (deviam ser 0)', ab_tela, 'origem: “vincular ao Acoustaag” gravava na base da Acústica a partir de cópia só leitura — corrigido no v273 (PR #30, 3c98d57); as 2 fatias de Acústica rodaram na build anterior'])
 wf = wb.create_sheet('Fatias')
 wf.append(['Fatia (tipo-estado)','Checagens','Com problema','Commit da build','Origem'])
 for x in sorted(fat): wf.append(list(x))

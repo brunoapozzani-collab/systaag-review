@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 02/12/2026 01:44 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 02/12/2026 03:40 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -14,6 +14,16 @@ na build de produção, corrigir cada defeito real num PR pequeno (merge + deplo
 - O navegador do contêiner não pode abrir o endereço oficial (permissão negada); a conferência é feita na build de produção servida
   localmente (`node build.mjs`, igual à Vercel) — com os CDNs reais.
 - Postar uma linha ao Bruno a cada fatia que termina; atualizar este arquivo e o Excel.
+
+## CONCLUÍDA — 02/12/2026 03:40
+**27 de 27 fatias feitas** (+2 refeitas extras), Base real inteira (1.564 propostas, 16.965 conferências, 12.273 arquivos, 0 problema).
+Tela: 11.531 conferências · 11.206 ok · 325 marcadas = **322 ambiente** (base da Acústica / Acoustaag Pro, outro Supabase que a rede deste
+contêiner recusa) + **3 executor** (volta à foto faz o nome na NF oscilar; sem ela, estável) · **0 defeito da tela em aberto**.
+Escritas abortadas pelo teste na tela: 2 (as 2 fatias de Acústica, build anterior ao v273) — origem achada e corrigida (v273).
+Defeitos corrigidos nesta sessão: v267 gravação (PR #20, 4e02921), v268 digitação cortada pelo redesenho da nuvem (PR #21, 8a022ec),
+v273 cópia só leitura gravava na base da Acústica (PR #30, 3c98d57) — todos no ar. Relatório: `auditoria-tela-nova-proposta.xlsx`
+(abas Resumo · Conferências com “Classe do problema” · Defeitos e correções · Fatias com o commit da build de cada fatia).
+Resultados de cada fatia rodada nesta sessão: `resultados/` (json.gz + log).
 
 ## Sessão de 01/12 (noite) — session_01VRdCzykkBaMyh5mUsgVuwX (assumiu da session_01VRdCzwRv3hT9bFd21CtD2y)
 Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trabalho `W=/tmp/claude-0/-home-user-systaag-review/ebae30d7-3c49-5211-9a3a-2cee5479fca0/scratchpad`.
@@ -30,6 +40,9 @@ Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trab
    viravam atalhos (tela Hoje) — igual na build anterior ao PR #20. PR #21 (v268, merge `8a022ec`), deploy `dpl_DAxgSYNLwdVfJuU6eqPQUu7K2hD6`
    no alias. Depois: 0 redesenho durante a digitação, texto inteiro gravado, dado de fora aplicado. O clique num botão de passo não se perdia.
    O executor contava “o elemento sumiu” (redesenho da nuvem) como clique — corrigido (`c138e88`); as fatias em curso foram reiniciadas.
+6. **Escrita na base real da Acústica a partir de cópia só leitura — FEITO.** A reprodução registrou `PATCH propostas_acustica?id=eq.prop_68089_930515
+   {"proposta_numero":"TESTE-20-env"}` (vincular ao Acoustaag). A trava do `nuvem-config.js` só cobria a base compartilhada. PR #30 (v273, merge
+   `3c98d57`): a trava vale para todo `*.supabase.co` (menos `/auth/v1/`). Prova `h/acu-escrita.cjs`: antes o PATCH sai da página; depois nada sai. Deploy `dpl_4mRPZrAdcy9Hrd1s2H8gkKVv2dYV` no alias.
 5. **02/12 ~01h50 — o contêiner reiniciou** (a pasta W sobreviveu). Retomado com `h/retoma.sh` (W): Acústica · rascunho (de novo do início),
    projeto + cabeamento · rascunho e Upgrade · rascunho (extras) e `dbg-acu-env` — Acústica · enviada de novo com registro de escrita, porque a
    rodada dela (568 checagens, 0 problema) registrou **1 escrita abortada** ao Supabase (nada saiu; a regra é 0): investigar a origem.
@@ -67,16 +80,16 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | sistema · rascunho | feita | 470 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-rascunho.json` |
 | sistema · enviada | feita | 492 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-sistema-enviada.json` |
 | sistema · vendida | feita | 430 | 0 | — | `aud-sistema-vendida.json` |
-| adicional · rascunho | feita | 471 | 2 | 1 executor: foto tirada antes da sincronização (rótulo do nome na NF oscila; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-rascunho.json` |
-| adicional · enviada | feita | 493 | 2 | 1 executor: foto tirada antes da sincronização (rótulo do nome na NF oscila; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-enviada.json` |
+| adicional · rascunho | feita | 471 | 2 | 1 executor: volta à foto faz o nome na NF oscilar (sem ela, estável em 6 sincronizações; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-rascunho.json` |
+| adicional · enviada | feita | 493 | 2 | 1 executor: volta à foto faz o nome na NF oscilar (sem ela, estável em 6 sincronizações; clique à mão ok); 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-enviada.json` |
 | adicional · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-adicional-vendida.json` |
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
-| acustica · rascunho | rodando |  |  |  | `aud-acustica-rascunho.json` |
+| acustica · rascunho | feita | 546 | 1 | 1 executor: volta à foto faz o nome na NF oscilar (sem ela, estável em 6 sincronizações; clique à mão ok) | `aud-acustica-rascunho.json` |
 | acustica · enviada | feita | 568 | 0 | — | `aud-acustica-enviada.json` |
 | acustica · vendida | feita | 467 | 313 | 313 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | rodando |  |  |  | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · rascunho | feita | 500 | 0 | — | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | feita | 413 | 0 | — | `aud-focal-rascunho.json` |
@@ -88,7 +101,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
 | posvenda · vendida | feita | 238 | 0 | — | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | feita | 471 | 2 | 2 clique perdido (defeito do PR #16 / tempo do teste) | `aud-upgrade-rascunho.json` |
+| upgrade · rascunho | feita | 471 | 0 | — | `aud-upgrade-rascunho.json` |
 | upgrade · enviada | feita | 493 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-enviada.json` |
 | upgrade · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-vendida.json` |
 
@@ -106,7 +119,9 @@ build de produção em `prod/` servida na porta 4103). Uma sessão nova recomeç
 | Modo cliente + .pptx | cliente “… (Focal)” mostrava a marca | marca do catálogo sai do nome do cliente/obra (sem parênteses vazios) | c0fcc37 |
 | 7 Mais › Documentos · botão antigo “Gerar apresentação (.pptx)” | mesmo caminho que falhou no ar (biblioteca só do CDN; histórico gravado antes do arquivo) | gerador antigo carrega de \`vendor/\` e o histórico não impede o arquivo | 8644169 (PR #15) |
 | Tela da proposta · clique depois de digitar | digitar num campo e clicar num botão (ex.: um passo) não fazia nada — 0 de 16 (a gravação do campo redesenhava a tela no meio do clique) | o clique vai para o botão equivalente da tela nova — 16 de 16 | 395d3aa (PR #16) |
-| (anotado, não corrigido) gravação de campo | a gravação segura a tela ~1,5–2 s (sincronizações sobre todas as propostas) | — | — |
+| Gravação de um campo | cada campo segurava a tela ≈2,0 s (1,1–1,6 s na hora + ≈0,8 s depois): sincronizações e gravação da base inteira a cada campo | v267: grava só o registro; sincronização completa e gravação local quando a pessoa para, ao trocar de tela, ao sair da aba — 0,16–0,23 s por campo | 4e02921 (PR #20) |
+| Campo de digitação + dado de outro computador | o redesenho da nuvem trocava o campo no meio da digitação: texto cortado, foco perdido, letras viravam atalhos (tela Hoje) | v268: o redesenho espera a pessoa sair do campo/parar 1,5 s | 8a022ec (PR #21) |
+| 7 Mais › Proposta (Acústica) · vincular ao Acoustaag | cópia só leitura gravava na base da Acústica (PATCH proposta_numero da proposta TESTE num orçamento real) | v273: a trava de só leitura vale para todo Supabase (login continua) | 3c98d57 (PR #30) |
 | 7 Mais · link “Obra” / telas da Operação | aba aberta há tempo: “Maximum call stack size exceeded” (v157 e v161 reembrulhavam Obras/Painel a cada visita: 22–25 camadas) | `semLegado` (v157) guarda as marcas do que embrulha: 1 camada | e3c4b2c (PR #14) |
 
 ## Comandos
