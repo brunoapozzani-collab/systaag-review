@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 02/12/2026 03:04 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 02/12/2026 03:40 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -14,6 +14,16 @@ na build de produção, corrigir cada defeito real num PR pequeno (merge + deplo
 - O navegador do contêiner não pode abrir o endereço oficial (permissão negada); a conferência é feita na build de produção servida
   localmente (`node build.mjs`, igual à Vercel) — com os CDNs reais.
 - Postar uma linha ao Bruno a cada fatia que termina; atualizar este arquivo e o Excel.
+
+## CONCLUÍDA — 02/12/2026 03:40
+**27 de 27 fatias feitas** (+2 refeitas extras), Base real inteira (1.564 propostas, 16.965 conferências, 12.273 arquivos, 0 problema).
+Tela: 11.531 conferências · 11.206 ok · 325 marcadas = **322 ambiente** (base da Acústica / Acoustaag Pro, outro Supabase que a rede deste
+contêiner recusa) + **3 executor** (volta à foto faz o nome na NF oscilar; sem ela, estável) · **0 defeito da tela em aberto**.
+Escritas abortadas pelo teste na tela: 2 (as 2 fatias de Acústica, build anterior ao v273) — origem achada e corrigida (v273).
+Defeitos corrigidos nesta sessão: v267 gravação (PR #20, 4e02921), v268 digitação cortada pelo redesenho da nuvem (PR #21, 8a022ec),
+v273 cópia só leitura gravava na base da Acústica (PR #30, 3c98d57) — todos no ar. Relatório: `auditoria-tela-nova-proposta.xlsx`
+(abas Resumo · Conferências com “Classe do problema” · Defeitos e correções · Fatias com o commit da build de cada fatia).
+Resultados de cada fatia rodada nesta sessão: `resultados/` (json.gz + log).
 
 ## Sessão de 01/12 (noite) — session_01VRdCzykkBaMyh5mUsgVuwX (assumiu da session_01VRdCzwRv3hT9bFd21CtD2y)
 Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trabalho `W=/tmp/claude-0/-home-user-systaag-review/ebae30d7-3c49-5211-9a3a-2cee5479fca0/scratchpad`.
@@ -91,7 +101,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
 | posvenda · vendida | feita | 238 | 0 | — | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | rodando | 201 | 0 | — | `aud-upgrade-rascunho.json` |
+| upgrade · rascunho | feita | 471 | 0 | — | `aud-upgrade-rascunho.json` |
 | upgrade · enviada | feita | 493 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-enviada.json` |
 | upgrade · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-vendida.json` |
 

@@ -55,7 +55,7 @@ wb = Workbook()
 ws = wb.active; ws.title = 'Conferências'
 cab = ['Passo','Elemento','Tipo de proposta','Estado','Esperado','Resultado','OK','Defeito encontrado','Correção','Commit','Proposta','Origem','Classe do problema']
 ws.append(cab)
-n_tela = n_pop = 0; CL = {}; fat = []
+n_tela = n_pop = 0; CL = {}; fat = []; ab_tela = 0
 for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
     if os.path.basename(f).startswith('aud-pop'): continue
     try: d = json.load(open(f))
@@ -64,6 +64,7 @@ for f in sorted(glob.glob(os.path.join(pasta, 'aud-*-*.json'))):
         ws.append([passo(r['passo']), r['elemento'], TIPO.get(r['tipo'], r['tipo']), r['estado'], r['esperado'], r['resultado'], 'sim' if r['ok'] else 'NÃO',
                    r.get('defeito',''), r.get('correcao',''), r.get('commit',''), 'TESTE v254 (cópia rotulada)', 'tela · cliques', classe(r)]); n_tela += 1
         CL[classe(r)] = CL.get(classe(r),0)+1
+    ab_tela += d.get('abortados',0) or 0
     fat.append((os.path.basename(f)[4:-5], len(d.get('rows',[])), sum(1 for r in d.get('rows',[]) if not r['ok']), (d.get('rows') or [{}])[-1].get('commit','') , 'recuperada do relatório de 01/12/2026' if d.get('recuperado') else 'rodada nesta sessão'))
 pd = {'n':0,'arquivos':0,'abortados':0}
 for pop in sorted(glob.glob(os.path.join(pasta, 'aud-pop-*.json'))):   # a Base em partes (cada parte retoma de onde a anterior parou)
@@ -92,6 +93,7 @@ wr.append([]); wr.append(['Tela — com problema, por classe', 'linhas'])
 for k,v in sorted(CL.items(), key=lambda x:-x[1]):
     if k: wr.append([k, v])
 wr.append(['defeito real da tela ainda aberto', CL.get('VER',0)])
+wr.append(['Tela: escritas abortadas pelo teste (deviam ser 0)', ab_tela, 'origem: “vincular ao Acoustaag” gravava na base da Acústica a partir de cópia só leitura — corrigido no v273 (PR #30, 3c98d57); as 2 fatias de Acústica rodaram na build anterior'])
 wf = wb.create_sheet('Fatias')
 wf.append(['Fatia (tipo-estado)','Checagens','Com problema','Commit da build','Origem'])
 for x in sorted(fat): wf.append(list(x))
