@@ -1,6 +1,6 @@
 # Auditoria da tela nova de proposta — estado e passagem de bastão
 
-Atualizado: 02/12/2026 01:44 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
+Atualizado: 02/12/2026 02:36 (horário do contêiner). Pedido do Bruno (30/11–01/12/2026): auditar a tela nova de proposta inteira
 (passos 1 Cadastro a 7 Mais, cada botão/link/cartão/campo, 9 tipos × 3 estados, Modo cliente, Consolidado, cada documento gerado e aberto)
 na build de produção, corrigir cada defeito real num PR pequeno (merge + deploy), e entregar o relatório em Excel com filtros.
 
@@ -30,6 +30,9 @@ Branch de trabalho desta sessão: `claude/gallant-meitner-jozobm`. Pasta de trab
    viravam atalhos (tela Hoje) — igual na build anterior ao PR #20. PR #21 (v268, merge `8a022ec`), deploy `dpl_DAxgSYNLwdVfJuU6eqPQUu7K2hD6`
    no alias. Depois: 0 redesenho durante a digitação, texto inteiro gravado, dado de fora aplicado. O clique num botão de passo não se perdia.
    O executor contava “o elemento sumiu” (redesenho da nuvem) como clique — corrigido (`c138e88`); as fatias em curso foram reiniciadas.
+6. **Escrita na base real da Acústica a partir de cópia só leitura — FEITO.** A reprodução registrou `PATCH propostas_acustica?id=eq.prop_68089_930515
+   {"proposta_numero":"TESTE-20-env"}` (vincular ao Acoustaag). A trava do `nuvem-config.js` só cobria a base compartilhada. PR #30 (v273, merge
+   `3c98d57`): a trava vale para todo `*.supabase.co` (menos `/auth/v1/`). Prova `h/acu-escrita.cjs`: antes o PATCH sai da página; depois nada sai.
 5. **02/12 ~01h50 — o contêiner reiniciou** (a pasta W sobreviveu). Retomado com `h/retoma.sh` (W): Acústica · rascunho (de novo do início),
    projeto + cabeamento · rascunho e Upgrade · rascunho (extras) e `dbg-acu-env` — Acústica · enviada de novo com registro de escrita, porque a
    rodada dela (568 checagens, 0 problema) registrou **1 escrita abortada** ao Supabase (nada saiu; a regra é 0): investigar a origem.
@@ -73,10 +76,10 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | projeto · rascunho | feita | 306 | 0 | — | `aud-projeto-rascunho.json` |
 | projeto · enviada | feita | 306 | 0 | — | `aud-projeto-enviada.json` |
 | projeto · vendida | feita | 296 | 0 | — | `aud-projeto-vendida.json` |
-| acustica · rascunho | rodando |  |  |  | `aud-acustica-rascunho.json` |
+| acustica · rascunho | rodando | 279 | 1 | 1 executor: campo/estado de tela | `aud-acustica-rascunho.json` |
 | acustica · enviada | feita | 568 | 0 | — | `aud-acustica-enviada.json` |
 | acustica · vendida | feita | 467 | 313 | 313 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-acustica-vendida.json` |
-| projeto_cabeamento · rascunho | rodando |  |  |  | `aud-projeto_cabeamento-rascunho.json` |
+| projeto_cabeamento · rascunho | rodando | 389 | 0 | — | `aud-projeto_cabeamento-rascunho.json` |
 | projeto_cabeamento · enviada | feita | 522 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-enviada.json` |
 | projeto_cabeamento · vendida | feita | 426 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-projeto_cabeamento-vendida.json` |
 | focal · rascunho | feita | 413 | 0 | — | `aud-focal-rascunho.json` |
@@ -88,7 +91,7 @@ responde 403 (login da Vercel) ou cai no proxy (ERR_TUNNEL) — o executor regis
 | posvenda · rascunho | feita | 246 | 0 | — | `aud-posvenda-rascunho.json` |
 | posvenda · enviada | feita | 246 | 0 | — | `aud-posvenda-enviada.json` |
 | posvenda · vendida | feita | 238 | 0 | — | `aud-posvenda-vendida.json` |
-| upgrade · rascunho | feita | 471 | 2 | 2 clique perdido (defeito do PR #16 / tempo do teste) | `aud-upgrade-rascunho.json` |
+| upgrade · rascunho | rodando |  |  |  | `aud-upgrade-rascunho.json` |
 | upgrade · enviada | feita | 493 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-enviada.json` |
 | upgrade · vendida | feita | 431 | 1 | 1 ambiente: base da Acústica / Acoustaag Pro fora do alcance deste contêiner | `aud-upgrade-vendida.json` |
 
