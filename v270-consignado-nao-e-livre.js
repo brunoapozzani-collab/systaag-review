@@ -31,6 +31,17 @@ function aplica(){try{
   try{renderMain()}catch(e){}
 }catch(e){console.error('v270',e)}}
 window.V270={erradas,aplica};
+/* v274 · GUARDA na gravação (auditoria 02/12): 23 lugares do código ainda decidem "livre" só pelo estado (candidatos da Separação,
+   "X em estoque" ao montar proposta, Baixas, transferência…). Em vez de mexer nos 23, a regra fica na porta de entrada:
+   nenhuma gravação deixa consignado/patrimônio como livre/separado/montagem/kit — vale para put() e para save(). */
+const ESTADO_NV={consignado:'consignado',patrimonio:'patrimonio'};const ABERTO=['livre','separado','montagem','kit'];
+function corrige(u){if(!u||!ESTADO_NV[u.natureza]||ABERTO.indexOf(u.estado)<0||u.proposta_id)return false;const novo=ESTADO_NV[u.natureza];
+  (u.hist=u.hist||[]).push({em:new Date().toISOString().slice(0,10),por:'v274',tipo:'ajuste',titulo:'Situação: '+u.estado+' → '+novo+' (não está à venda)',de:u.estado,para:novo});u.estado=novo;return true}
+(function liga(n){const p0=window.put,s0=window.save;if(typeof p0!=='function'||typeof s0!=='function'){if(n<60)setTimeout(()=>liga(n+1),500);return}
+  if(!p0.__v274){const P=function(t,row){if(t==='unidades')try{corrige(row)}catch(e){}return p0.apply(this,arguments)};P.__v274=true;window.put=P}
+  if(!s0.__v274){const G=function(){try{if(typeof S!=='undefined'&&S.db&&Array.isArray(S.db.unidades))S.db.unidades.forEach(corrige)}catch(e){}return s0.apply(this,arguments)};G.__v274=true;window.save=G}})(0);
+window.V274={corrige};
+
 /* v272 · a porta do cartão ESTOQUE VENDÁVEL abre SÓ as vendáveis (272 un.), nunca o Estoque inteiro com consignado.
    Outra camada reescrevia o clique para location.hash='#/estoque' e o painel listava os 416 produtos do estoque todo.
    Escuta em window (fase de captura) para vir antes das portas genéricas. */
