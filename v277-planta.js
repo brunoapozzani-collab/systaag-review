@@ -41,6 +41,7 @@ PL.carregar=async function(){if(UI.cat&&UI.sym)return;if(UI.carregando)return;UI
    fetch('modelo/simbolos.json').then(r=>{if(!r.ok)throw new Error('símbolos '+r.status);return r.json()})]);UI.cat=c;UI.sym=s;UI.erro=''}
  catch(e){UI.erro='Não carregou o catálogo da planta ('+(e.message||e)+').'}finally{UI.carregando=false;rer()}};
 const CAT=()=>UI.cat;const TP=t=>T(()=>UI.cat.products[t],null);const SYSN=id=>T(()=>UI.cat.systems.find(s=>s.id===id),null);
+const LEG={cx_front:'Caixa acústica frontal',sub:'Subwoofer ativo',cx_int:'Caixa acústica interna',tv_cli:'TV — cliente'};const rot=t=>LEG[t]||T(()=>TP(t).g[0],t);PL.rot=rot;
 const sym=t=>{const p=TP(t);return p&&p.sym&&UI.sym?UI.sym[p.sym]:''};
 const AREAS=()=>T(()=>UI.cat.areas,['Área Social','Suíte Master','Área de Serviço','Demais Áreas']);
 
@@ -121,11 +122,12 @@ async function paraImagem(f){if(/\.dwg$/i.test(f.name))throw new Error('DWG não
  if(!/^image\//.test(f.type))throw new Error('Envie a planta em PDF ou imagem (JPG/PNG).');return URL.createObjectURL(f)}
 async function sobe(blob,nome){const r=await fetch('/api/arquivo?pasta=plantas&nome='+encodeURIComponent(nome),{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});
  let j=null;try{j=await r.json()}catch(e){}if(!r.ok||!j||!j.url)throw new Error((j&&j.erro)||('o servidor respondeu '+r.status));return j.url}
-PL.subir=function(pid){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.dwg,image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
+PL.subir=function(pid){const inp=document.getElementById('p277-file');if(inp)inp.click()};
+PL.arquivo=async function(inp,pid){{const f=inp.files[0];inp.value='';if(!f)return;
  UI.subindo=true;rer();try{const src=await paraImagem(f);const im=await reduz(src,2400);const nome=f.name.replace(/\.[^.]+$/,'')+'.jpg';
   let url;try{url=await sobe(im.blob,nome)}catch(e){if(location.hostname==='systaag-review-tau.vercel.app')throw e;/* cópia de teste: sem servidor, guarda a imagem no navegador */url=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(im.blob)})}
   const nm=f.name.replace(/\.[^.]+$/,'').slice(0,40);run(()=>A.p277Pav(pid,nm,url,im.w,im.h),'Planta enviada — agora desenhe os ambientes');UI.modo='amb'}
- catch(e){T(()=>toast('Planta não subiu: '+(e.message||e),true))}finally{UI.subindo=false;rer()}};inp.click()};
+ catch(e){T(()=>toast('Planta não subiu: '+(e.message||e),true))}finally{UI.subindo=false;rer()}}};
 
 /* ───── interação na planta (delegada no documento: sobrevive aos redesenhos) ───── */
 let drag=null;
@@ -163,8 +165,8 @@ PL.pavApaga=(pid,fid,nome)=>{if(!confirm('Retirar o pavimento "'+nome+'" e todos
 PL.doc=(pid,c,v)=>run(()=>A.p277Doc(pid,c,v),'Guardado');
 
 /* ───── a tela (entra no topo do passo Plantas — v234 plantas()) ───── */
-const CSS=`.p277{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:12px;align-items:start}
-@media(max-width:1300px){.p277{grid-template-columns:200px minmax(0,1fr)}.p277 .p277-dir{grid-column:1/-1}}
+const CSS=`.p277{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;align-items:start}.p277 .p277-dir{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+@media(max-width:760px){.p277{grid-template-columns:minmax(0,1fr)}}
 .p277 .pc{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px}.p277 h4{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
 .p277 .sisb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:9px;font-size:13.5px;cursor:pointer;color:inherit}.p277 .sisb:hover{background:#f1f5f9}.p277 .sisb.on{background:#eff6ff;color:#1d4ed8;font-weight:600}
 .p277 .sisb i{width:10px;height:10px;border-radius:50%;flex:none}.p277 .sisb span{margin-left:auto;font-variant-numeric:tabular-nums;color:#64748b;font-size:12px}
@@ -193,7 +195,7 @@ function contagem(p,pl,s){const its=(pl.itens||[]).filter(i=>T(()=>TP(i.t).s)===
  /* o que está na proposta (opção aberta), nas linhas criadas pela planta */
  let naProp=0;T(()=>blocosDe(p),[]).forEach(b=>(b.itens||[]).forEach(l=>{if(l.planta_tipo&&T(()=>TP(l.planta_tipo).s)===s)naProp+=+l.qtd||0}));
  const vd=vendida(p);
- return `<table><tbody>${Object.keys(rows).sort((a,b)=>a.localeCompare(b,'pt')).map(k=>`<tr><td>${E(k)}<br><small style="color:#64748b">${Object.entries(rows[k]).map(([t,q])=>q+'× '+E(T(()=>TP(t).g[0],t))).join(' · ')}</small></td><td class="q">${N0(Object.values(rows[k]).reduce((a,b)=>a+b,0))}</td></tr>`).join('')}</tbody>
+ return `<table><tbody>${Object.keys(rows).sort((a,b)=>a.localeCompare(b,'pt')).map(k=>`<tr><td>${E(k)}<br><small style="color:#64748b">${Object.entries(rows[k]).map(([t,q])=>q+'× '+E(rot(t))).join(' · ')}</small></td><td class="q">${N0(Object.values(rows[k]).reduce((a,b)=>a+b,0))}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td><b>Total na planta</b></td><td class="q"><b>${N0(its.length)}</b></td></tr></tfoot></table>
  <div class="ok ${(sem||(!vd&&naProp!==com))?'bad':''}">Planta ${N0(its.length)} = ${N0(com)} equipamento(s)${ponto?` + ${N0(ponto)} ponto(s) (sem produto: só planta e documento)`:''}<br>→ Proposta (opção aberta): ${N0(naProp)} ${!vd&&naProp===com?'✓':vd?'(vendida: a composição é a vendida)':'— diferença: confira em Sistemas'}${sem?`<br>${N0(sem)} símbolo(s) fora de ambiente: desenhe o ambiente ou mova o símbolo`:''}</div>`}
 
@@ -202,7 +204,7 @@ function pane(p){css();if(!UI.cat||!UI.sym){if(!UI.carregando&&!UI.erro)PL.carre
  let fid=UI.pav[r.id];if(!pavs.find(v=>v.id===fid))fid=pavs[0]&&pavs[0].id;const pv=pavs.find(v=>v.id===fid);
  const sist=CAT().systems;const cs=sist.find(s=>s.id===UI.sis)||sist[0];
  const esq=`<div class="pc"><h4>Sistema</h4>${sist.map(s=>{const n=(pl.itens||[]).filter(i=>T(()=>TP(i.t).s)===s.id).length;return `<button class="sisb ${s.id===cs.id?'on':''}" onclick="PLANTANP.sis('${s.id}')"><i style="background:${s.c}"></i>${E(s.n)}<span>${N0(n)}</span></button>`}).join('')}
-  ${ro?'':`<h4 style="margin-top:12px">Colocar · ${E(cs.n)}</h4><div class="tps">${Object.entries(CAT().products).filter(([t,x])=>x.s===cs.id&&!x.rack).map(([t,x])=>`<button class="tp ${UI.tipo===t?'on':''}" onclick="PLANTANP.tipo('${t}')"><img src="${sym(t)}" alt="">${E(x.g[0])}${ALVO[t]?'':'<small>ponto</small>'}</button>`).join('')}</div>
+  ${ro?'':`<h4 style="margin-top:12px">Colocar · ${E(cs.n)}</h4><div class="tps">${Object.entries(CAT().products).filter(([t,x])=>x.s===cs.id&&!x.rack).map(([t,x])=>`<button class="tp ${UI.tipo===t?'on':''}" onclick="PLANTANP.tipo('${t}')"><img src="${sym(t)}" alt="">${E(rot(t))}${ALVO[t]?'':'<small>ponto</small>'}</button>`).join('')}</div>
   <div style="font-size:12px;color:#64748b;margin-top:8px">${UI.tipo?'Clique na planta para colocar. Arraste para mover; Delete retira.':'Escolha um símbolo e clique na planta.'} Receiver, amplificador, switch e o que vai no rack entram em Sistemas.</div>`}</div>`;
  let meio;
  if(!pv)meio=`<div class="p277-vazio">${ro?'Esta proposta não tem planta.':`<b style="font-size:16px;color:#0f172a">Suba a planta limpa do pavimento</b><span>PDF ou imagem (JPG/PNG). DWG: exporte em PDF antes.</span><button class="btn2 pri" onclick="PLANTANP.subir(${J(pid)})" ${UI.subindo?'disabled':''}>${UI.subindo?'Enviando…':'⬆ Subir planta'}</button>`}</div>`;
@@ -212,19 +214,19 @@ function pane(p){css();if(!UI.cat||!UI.sym){if(!UI.carregando&&!UI.erro)PL.carre
    <button class="btn2 ${UI.modo==='amb'?'pri':''}" onclick="PLANTANP.modoAmb()">✎ Desenhar ambiente</button>${UI.sel?`<button class="btn2" onclick="PLANTANP.apagaSel(${J(pid)})">Retirar símbolo</button>`:''}`}</div>
   <div class="p277-plan ${UI.modo==='amb'?'amb':UI.tipo?'place':''}" data-pid="${E(pid)}" data-fid="${E(pv.id)}" data-ro="${ro?1:0}"><img class="base" src="${E(pv.img)}" alt="Planta ${E(pv.nome)}">
    ${(pv.ambientes||[]).map(a=>`<div class="p277-am ${hot.has(a.id)?'hot':''}" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"><span>${E(a.n)}</span></div>`).join('')}
-   ${(pl.itens||[]).filter(i=>i.f===pv.id).map(i=>{const tp=TP(i.t);const s=tp&&SYSN(tp.s);const dim=!tp||tp.s!==cs.id;return `<div class="p277-mk ${dim?'dim':''} ${UI.sel===i.id?'sel':''}" data-id="${E(i.id)}" title="${E(tp?tp.g[0]:i.t)} · ${E(T(()=>roomAt(pl,i.f,i.x,i.y).n,'sem ambiente'))}" style="left:${i.x}%;top:${i.y}%;border-color:${s?s.c:'#94a3b8'}"><img src="${sym(i.t)}" alt=""></div>`}).join('')}</div>
+   ${(pl.itens||[]).filter(i=>i.f===pv.id).map(i=>{const tp=TP(i.t);const s=tp&&SYSN(tp.s);const dim=!tp||tp.s!==cs.id;return `<div class="p277-mk ${dim?'dim':''} ${UI.sel===i.id?'sel':''}" data-id="${E(i.id)}" title="${E(rot(i.t))} · ${E(T(()=>roomAt(pl,i.f,i.x,i.y).n,'sem ambiente'))}" style="left:${i.x}%;top:${i.y}%;border-color:${s?s.c:'#94a3b8'}"><img src="${sym(i.t)}" alt=""></div>`}).join('')}</div>
   <div style="font-size:12px;color:#64748b;margin-top:6px">${UI.modo==='amb'?'Arraste um retângulo sobre o ambiente. Depois dê o nome e a área.':'Os símbolos dos outros sistemas ficam claros; escolha o sistema à esquerda.'}</div>`}
- const dir=`<div class="pc p277-dir"><h4>Contagem · ${E(cs.n)}</h4>${contagem(p,pl,cs.id)}
-  ${pv?`<h4 style="margin-top:14px">Ambientes · ${E(pv.nome)}</h4>${(pv.ambientes||[]).length?(pv.ambientes||[]).map(a=>`<div class="amb-l"><span>${E(a.n)}</span>${ro?`<span>${E(a.area)}</span>`:`<select onchange="PLANTANP.ambSet(${J(pid)},${J(pv.id)},${J(a.id)},'area',this.value)">${AREAS().map(x=>`<option ${x===a.area?'selected':''}>${E(x)}</option>`).join('')}</select><span><button class="lnk" onclick="PLANTANP.ambRen(${J(pid)},${J(pv.id)},${J(a.id)},${J(a.n)})">✎</button><button class="lnk" style="color:#dc2626" onclick="PLANTANP.ambApaga(${J(pid)},${J(pv.id)},${J(a.id)},${J(a.n)})">✕</button></span>`}</div>`).join(''):'<div style="font-size:12.5px;color:#64748b">Nenhum ambiente — use ✎ Desenhar ambiente.</div>'}
+ const dir=`<div class="pc p277-dir"><div><h4>Contagem · ${E(cs.n)}</h4>${contagem(p,pl,cs.id)}</div>
+  <div>${pv?`<h4>Ambientes · ${E(pv.nome)}</h4>${(pv.ambientes||[]).length?(pv.ambientes||[]).map(a=>`<div class="amb-l"><span>${E(a.n)}</span>${ro?`<span>${E(a.area)}</span>`:`<select onchange="PLANTANP.ambSet(${J(pid)},${J(pv.id)},${J(a.id)},'area',this.value)">${AREAS().map(x=>`<option ${x===a.area?'selected':''}>${E(x)}</option>`).join('')}</select><span><button class="lnk" onclick="PLANTANP.ambRen(${J(pid)},${J(pv.id)},${J(a.id)},${J(a.n)})">✎</button><button class="lnk" style="color:#dc2626" onclick="PLANTANP.ambApaga(${J(pid)},${J(pv.id)},${J(a.id)},${J(a.n)})">✕</button></span>`}</div>`).join(''):'<div style="font-size:12.5px;color:#64748b">Nenhum ambiente — use ✎ Desenhar ambiente.</div>'}
    ${ro?'':`<div style="display:flex;gap:6px;margin-top:8px"><button class="lnk" onclick="PLANTANP.pavRen(${J(pid)},${J(pv.id)},${J(pv.nome)})">renomear pavimento</button><button class="lnk" style="color:#dc2626" onclick="PLANTANP.pavApaga(${J(pid)},${J(pv.id)},${J(pv.nome)})">retirar pavimento</button></div>`}`:''}
-  <h4 style="margin-top:14px">Para o documento</h4>
+  </div><div><h4>Para o documento</h4>
   <label style="display:block;font-size:12.5px">Ar-condicionado <select ${ro?'disabled':''} onchange="PLANTANP.doc(${J(pid)},'ar',this.value)" style="font-size:12px;padding:3px;border:1px solid #e2e8f0;border-radius:6px">${[['','não'],['coolmaster','integração VRV/VRF'],['dk32','módulo dedicado (até 32)']].map(([v,l])=>`<option value="${v}" ${(pl.extras||{}).ar===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ${ro?'disabled':''} ${(pl.extras||{}).energia?'checked':''} onchange="PLANTANP.doc(${J(pid)},'energia',this.checked)"> Gerenciamento remoto de energia</label>
-  <label style="display:block;font-size:12.5px;margin-top:6px">Prioridades do cliente (página 2)<textarea ${ro?'disabled':''} rows="3" style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:6px;font:inherit;font-size:12.5px" onchange="PLANTANP.doc(${J(pid)},'prioridades',this.value)">${E(pl.prioridades||'')}</textarea></label></div>`;
+  <label style="display:block;font-size:12.5px;margin-top:6px">Prioridades do cliente (página 2)<textarea ${ro?'disabled':''} rows="3" style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:6px;font:inherit;font-size:12.5px" onchange="PLANTANP.doc(${J(pid)},'prioridades',this.value)">${E(pl.prioridades||'')}</textarea></label></div></div>`;
  const dlg=UI.novoAmb&&UI.novoAmb.pid===pid?`<div class="p277-dlg"><div><b>Novo ambiente</b><input id="p277-amb-n" placeholder="Ex.: Living" onkeydown="if(event.key==='Enter')PLANTANP.salvaAmb();if(event.key==='Escape')PLANTANP.cancelaAmb()"><select id="p277-amb-a">${AREAS().map(a=>`<option>${E(a)}</option>`).join('')}</select>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn2" onclick="PLANTANP.cancelaAmb()">Cancelar</button><button class="btn2 pri" onclick="PLANTANP.salvaAmb()">Salvar</button></div></div></div>`:'';
  const aviso=p.opcao_de&&r!==p?`<div style="font-size:12.5px;color:#64748b;margin-bottom:8px">A planta é a mesma em todas as opções (fica na Opção ${E(r.opcao||'A')}); aqui muda só o produto, em Sistemas.</div>`:'';
- return `<div class="ccard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:16px">🏠 Planta da proposta</b><span style="font-size:12.5px;color:#64748b">cada símbolo = 1 na proposta · depois confira os produtos em Sistemas</span></div>${aviso}
+ return `<input type="file" id="p277-file" accept=".pdf,.dwg,image/*" style="display:none" onchange="PLANTANP.arquivo(this,${J(pid)})">`+`<div class="ccard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:16px">🏠 Planta da proposta</b><span style="font-size:12.5px;color:#64748b">cada símbolo = 1 na proposta · depois confira os produtos em Sistemas</span></div>${aviso}
  <div class="p277" style="margin-top:10px">${esq}<div>${meio}</div>${dir}</div></div>${dlg}`}
 PL.pane=pane;
 
