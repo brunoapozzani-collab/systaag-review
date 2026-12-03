@@ -250,7 +250,7 @@ function passoOk(p,s){const bl=T(()=>blocosDe(p),[]);const R=numeros(p).R;
  if(['sis','cab','foc','acu'].includes(s))return bl.some(b=>b.itens&&b.itens.length);
  if(s==='esc')return +p.honorarios>0||bl.some(b=>+((b.servicos||{}).projeto)>0);
  if(s==='pv')return R.tot>0;
- if(s==='plan')return planta(p).length>0;
+ if(s==='plan')return planta(p).length>0||T(()=>window.PLANTANP.plantaDe(p).itens.length>0,false);
  if(s==='val')return R.tot>0&&(numeros(p).F?numeros(p).F.ok:true);
  if(s==='pag')return !!(p.fechamento&&p.fechamento.forma);
  return false}
@@ -436,7 +436,7 @@ function posvenda(p){const R=numeros(p).R;return intro('Atendimento','Proposta d
 /* ───── 3. PLANTAS ───── */
 function planta(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;return ((o&&o.prj_files)||[]).filter(f=>f&&!f._apagado)}
 function plantas(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;const fs=planta(p);const d=(S.db.prevendas_diag||[]).find(x=>x.proposta_id===p.id)||{status:'A fazer',rev:'',arquivos:[],_novo:true};
- return intro('Plantas','Onde cada coisa fica. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+
+ return intro('Plantas','Onde cada coisa fica. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+(window.PLANTANP&&passos(p).includes('sis')?T(()=>PLANTANP.pane(p),''):'')/* v277: planta → proposta */+
  `<div class="ccard">${o?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn2 pri" onclick="upload97('obra',${J(o.id)},{ent:'Planta de forro'})">⬆ Subir planta</button><button class="btn2" onclick="upload97('obra',${J(o.id)},{ent:'Estudo de pontos'})">⬆ Subir estudo de pontos</button><span style="font-size:12px;color:#64748b">Obra ${E(o.numero||'')} · ${E(o.nome)}</span></div>
  <table class="t" style="margin-top:10px"><thead><tr><th>Arquivo</th><th>Entregável</th><th>Rev.</th><th>Data</th><th>Quem</th></tr></thead><tbody>${fs.map(f=>`<tr><td>${E(f.nome)}</td><td>${E(f.entregavel||'')}</td><td>${E(f.rev||'')}</td><td>${E(f.data||'')}</td><td>${E(f.por||'')}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#64748b">nenhum arquivo ainda</td></tr>'}</tbody></table>`:'<div>Sem obra: escolha a obra no Cadastro para subir plantas.</div>'}</div>`+
  (d?`<div class="ccard"><b>Diagrama de equipamentos (pré-vendas)</b> · status <span class="chipc">${E(d.status||'A fazer')}</span> ${d.rev?'· '+E(d.rev):''} <button class="btn2" style="margin-left:8px" onclick="diagDe(get('propostas',${J(p.id)}));upload97('diag',${J(p.id)})">⬆ subir diagrama</button>
