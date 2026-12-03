@@ -557,7 +557,7 @@ function telaNova(arg){css();if(!document.getElementById('np-css2')){const st=do
  const corpo={cad:()=>cadastro(p),sis:()=>sistemas(p,'sis'),cab:()=>sistemas(p,'cab'),foc:()=>sistemas(p,'foc'),acu:()=>sistemas(p,'acu'),esc:()=>escopo(p),pv:()=>posvenda(p),plan:()=>plantas(p),val:()=>valores(p),pag:()=>pagamento(p),arq:()=>arquivos(p),mais:()=>mais(p)}[s];
  let c='';try{c=corpo()}catch(e){console.error('v234',e);c=`<div class="ccard">Este passo não abriu: ${E(e.message)}.</div>`}
  let pr='';try{pr=processo(p)}catch(e){console.error('v234 processo',e)}
- const lado=['cad','pag','arq','mais'].includes(s)?'':meter(p);
+ const lado=['cad','pag','arq','mais'].includes(s)||(s==='plan'&&window.PLANTANP&&passos(p).includes('sis'))?'':meter(p);/* v277: a planta usa a largura toda */
  return `<div class="np">${hero(p)}${pr}${steps(p)}<div class="${lado?'np-grid':''}"><div>${c}${navbar(p)}</div>${lado}</div></div>`}
 NP.tela=telaNova;
 

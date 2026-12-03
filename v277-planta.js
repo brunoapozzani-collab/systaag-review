@@ -60,7 +60,8 @@ const padroes=()=>{S.db.planta_padroes=S.db.planta_padroes||[];return S.db.plant
 function candidatos(t){const a=ALVO[t];if(!a)return [];return (S.db.produtos||[]).filter(x=>x&&!x._apagado&&a[0].test(nz(x.categoria_comercial))&&a[1].test(nz(x.tipo_generico)))}
 function padraoDe(t){const f=padroes().find(x=>x&&x.id===t&&!x._apagado);if(f&&prod(f.produto_id))return prod(f.produto_id);
  const u=usos();const cs=candidatos(t);if(!cs.length)return null;
- cs.sort((a,b)=>(u[b.id]||0)-(u[a.id]||0)||(+a.preco||0)-(+b.preco||0));return cs[0]}
+ const pref={kp44:/4\s*x\s*4/i,kp42:/4\s*x\s*2/i,cam_ext:/bullet|extern|outdoor|turret/i,cam_int:/dome|intern|indoor|flex/i}[t];
+ cs.sort((a,b)=>(pref?(+pref.test(b.nome)-+pref.test(a.nome)):0)||(u[b.id]||0)-(u[a.id]||0)||(+a.preco||0)-(+b.preco||0));return cs[0]}
 PL.padraoDe=padraoDe;
 
 /* ───── a planta mora na proposta principal do grupo (opções A/B/C: mesmas posições) ───── */
