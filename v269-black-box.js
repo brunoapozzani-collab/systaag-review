@@ -200,6 +200,8 @@ const css=document.createElement('style');css.textContent=`
 .bbx-bt{display:flex;gap:6px;align-items:baseline;font-size:13px}.bbx-bt span{color:#92400e;font-size:12px}
 .bbx-bb{display:flex;gap:6px;margin-top:8px}.bbx-bb button{flex:1;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 8px;font-size:12.5px;font-weight:600;cursor:pointer}.bbx-bb button:hover{border-color:#eab308;background:#fef9c3}
 .bbx-bs{margin-top:6px;font-size:12px;color:#475569}
+/* linha de black box: o nome NÃO aparece riscado (o riscado é do Ret/Troc = trocado); só a ★ e o "atendido com" */
+b.swapped:has(.bbx-chip){text-decoration:none!important;opacity:1!important;color:inherit!important}
 .bbx-vazio{padding:8px 10px;color:#64748b;font-size:12.5px}`;
 document.head.appendChild(css);
 })();
