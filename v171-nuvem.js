@@ -69,7 +69,7 @@ CRM_SERVER.api=function(payload){var req=null;try{req=JSON.parse(payload||'{}')}
 /* ───── entrada: aplicar registros da nuvem por cima da cópia local ───── */
 function ordenado(x){if(Array.isArray(x))return x.map(ordenado);if(x&&typeof x.toJSON==='function')return ordenado(x.toJSON());if(x&&typeof x==='object'){var o={};Object.keys(x).sort().forEach(function(k){o[k]=ordenado(x[k])});return o}return x}
 function canon(x){return JSON.stringify(ordenado(x))}
-function aplicar(regs){if(!regs.length)return 0;aplicando=true;var n=0;var ops=[];var CT=window.CRM_T||(window.CRM_T={});var LP=null,pulados=0;
+function aplicar(regs){if(!regs.length)return 0;aplicando=true;var n=0;var ops=[];var CT=window.CRM_T||(window.CRM_T={});var LP=null,LPN=null,pulados=0;
   try{regs.forEach(function(r){var t=r.tabela,id=String(r.id),d=r.dados||{};if(TODAS.indexOf(t)<0)return;
     if(t==='parceiros'){
       /* v202 (21/11/2026): só regrava o parceiro que DIFERE do que este computador já tem. Antes, a cada abertura, os 348
@@ -77,6 +77,13 @@ function aplicar(regs){if(!regs.length)return 0;aplicando=true;var n=0;var ops=[
          (medido: 0,7 a 3,4 s de travamento depois de abrir). Igual = mesmo conteúdo, em qualquer ordem de campos. */
       if(!LP){LP=new Map();linhasParceiros().forEach(function(x){LP.set(String(x.id),x)})}
       var loc=LP.get(id);
+      /* v269f (03/12/2026, Bruno: "Arthur Casas aparece toda vez que abro"): um parceiro da nuvem que este computador não
+         tem, mas com o MESMO nome de um parceiro que já existe (ex.: CRM 1481 "Studio Arthur Casas" × 703 "STUDIO ARTHUR
+         CASAS"), não é reenviado como novo — antes, a cada abertura, a trava de duplicado o fundia de novo e mostrava o aviso.
+         Nada é apagado; o duplicado fica listado em window.__v171dupNuvem para limpar na Base. */
+      if(!loc&&!r.apagado){var nzN=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ')};
+        if(!LPN){LPN=new Map();LP.forEach(function(x){LPN.set(nzN(x.nome),x)})}
+        var mesmo=LPN.get(nzN(d.nome));if(mesmo&&String(mesmo.id)!==id){pulados++;(window.__v171dupNuvem=window.__v171dupNuvem||[]).push({nuvem:+id,nome:d.nome,existente:mesmo.id});return}}
       if(r.apagado){if(!loc){pulados++;return}try{api({action:'deleteRow',table:'parceiros',id:+id})}catch(e){}}
       else{d.id=+id;if(loc&&canon(loc)===canon(d)){pulados++;return}ops.push({table:'parceiros',op:'update',row:d})}n++;return}
     var arr=CT[t]||(CT[t]=[]);var i=arr.findIndex(function(x){return String(x.id)===id});
