@@ -1,0 +1,456 @@
+{
+ "systems": [
+  {
+   "id": "cinema",
+   "n": "Home Cinema",
+   "planta": "Home Theater — Cinema",
+   "c": "#7d3c98"
+  },
+  {
+   "id": "som",
+   "n": "Som Ambiente",
+   "planta": "Som Ambiente",
+   "c": "#c0392b"
+  },
+  {
+   "id": "proj",
+   "n": "Projeção",
+   "planta": "Projeção",
+   "c": "#2e4053"
+  },
+  {
+   "id": "tv",
+   "n": "Pontos de TV",
+   "planta": "Pontos de TV",
+   "c": "#2e86c1"
+  },
+  {
+   "id": "flap",
+   "n": "Flap de TV",
+   "planta": "Flap de TV",
+   "c": "#117a65"
+  },
+  {
+   "id": "luz",
+   "n": "Iluminação e Cortinas",
+   "planta": "Iluminação, cortinas e sensores",
+   "c": "#d4a017"
+  },
+  {
+   "id": "rede",
+   "n": "Rede Wi-Fi e Cabeada",
+   "planta": "Rede Wi-Fi e Cabeada",
+   "c": "#1e8449"
+  },
+  {
+   "id": "cam",
+   "n": "Câmeras de Monitoramento",
+   "planta": "Câmeras de Monitoramento",
+   "c": "#6c3483"
+  },
+  {
+   "id": "integ",
+   "n": "Integração de Sistema e Controle",
+   "planta": "Integração de Sistema e Controle",
+   "c": "#5d6d7e"
+  }
+ ],
+ "products": {
+  "tv_cli": {
+   "s": "cinema",
+   "sym": "tv_auto",
+   "g": [
+    "TV — fornecimento do cliente"
+   ],
+   "o": [
+    "TV 4K (cliente)"
+   ],
+   "rack": 0
+  },
+  "cx_front": {
+   "s": "cinema",
+   "sym": "caixa",
+   "g": [
+    "Caixa acústica invisível",
+    "Caixa acústica embutida angulada 120 W",
+    "Caixa acústica embutida angulada 130 W"
+   ],
+   "o": [
+    "Caixa invisível frontal",
+    "Embutida angulada 120 W",
+    "Embutida angulada 130 W"
+   ],
+   "rack": 0
+  },
+  "sub": {
+   "s": "cinema",
+   "sym": "sub",
+   "g": [
+    "Subwoofer ativo 1000 W",
+    "Subwoofer ativo 1000 W",
+    "Subwoofer ativo 300 W"
+   ],
+   "o": [
+    "Subwoofer 1000 W",
+    "Subwoofer 1000 W",
+    "Subwoofer 300 W"
+   ],
+   "rack": 0
+  },
+  "receiver": {
+   "s": "cinema",
+   "sym": null,
+   "g": [
+    "Receiver digital multicanal 7.1 — 140 W",
+    "Receiver digital multicanal 7.1 — 100 W",
+    "Receiver digital multicanal 5.1 — 95 W"
+   ],
+   "o": [
+    "Receiver 7.1 140 W",
+    "Receiver 7.1 100 W",
+    "Receiver 5.1 95 W"
+   ],
+   "rack": 1
+  },
+  "cx_int": {
+   "s": "som",
+   "sym": "caixa",
+   "g": [
+    "Caixa acústica invisível 8”",
+    "Caixa acústica embutida 8”",
+    "Caixa acústica embutida 8”"
+   ],
+   "o": [
+    "Sonance IS8 invisível",
+    "Embutida Série 300",
+    "Embutida Série 100"
+   ],
+   "rack": 0
+  },
+  "cx_ext": {
+   "s": "som",
+   "sym": "cx_ext",
+   "g": [
+    "Caixa acústica externa"
+   ],
+   "o": [
+    "Caixa externa (jardim)"
+   ],
+   "rack": 0
+  },
+  "streamer": {
+   "s": "som",
+   "sym": null,
+   "g": [
+    "Streamer de áudio"
+   ],
+   "o": [
+    "Streamer de áudio"
+   ],
+   "rack": 1
+  },
+  "amp": {
+   "s": "som",
+   "sym": null,
+   "g": [
+    "Amplificação estéreo"
+   ],
+   "o": [
+    "Amplificador estéreo"
+   ],
+   "rack": 1
+  },
+  "tela": {
+   "s": "proj",
+   "sym": "tela",
+   "g": [
+    "Tela widescreen tensionada"
+   ],
+   "o": [
+    "Tela tensionada"
+   ],
+   "rack": 0
+  },
+  "lift": {
+   "s": "proj",
+   "sym": "lift",
+   "g": [
+    "Lift para projetor"
+   ],
+   "o": [
+    "Lift projetor"
+   ],
+   "rack": 0
+  },
+  "projetor": {
+   "s": "proj",
+   "sym": "projetor",
+   "g": [
+    "Projetor 4K (valor à parte)"
+   ],
+   "o": [
+    "Projetor 4K"
+   ],
+   "rack": 0
+  },
+  "suporte": {
+   "s": "proj",
+   "sym": "suporte",
+   "g": [
+    "Suporte para projetor"
+   ],
+   "o": [
+    "Suporte projetor"
+   ],
+   "rack": 0
+  },
+  "tv_auto": {
+   "s": "tv",
+   "sym": "tv_auto",
+   "g": [
+    "TV na automação"
+   ],
+   "o": [
+    "TV na automação"
+   ],
+   "rack": 0
+  },
+  "tv_fora": {
+   "s": "tv",
+   "sym": "tv_fora",
+   "g": [
+    "TV fora da automação"
+   ],
+   "o": [
+    "TV fora da automação"
+   ],
+   "rack": 0
+  },
+  "tv_prev": {
+   "s": "tv",
+   "sym": "tv_prev",
+   "g": [
+    "TV — previsão"
+   ],
+   "o": [
+    "TV previsão"
+   ],
+   "rack": 0
+  },
+  "decoder": {
+   "s": "tv",
+   "sym": "decoder",
+   "g": [
+    "Decoder — cliente"
+   ],
+   "o": [
+    "Decoder (cliente)"
+   ],
+   "rack": 0
+  },
+  "streambox": {
+   "s": "tv",
+   "sym": "streambox",
+   "g": [
+    "Streaming box — cliente"
+   ],
+   "o": [
+    "Apple TV (cliente)"
+   ],
+   "rack": 0
+  },
+  "game": {
+   "s": "tv",
+   "sym": "game",
+   "g": [
+    "Videogame — cliente"
+   ],
+   "o": [
+    "Videogame (cliente)"
+   ],
+   "rack": 0
+  },
+  "flap": {
+   "s": "flap",
+   "sym": "flap",
+   "g": [
+    "Flap motorizado de TV"
+   ],
+   "o": [
+    "Flap motorizado"
+   ],
+   "rack": 0
+  },
+  "kp44": {
+   "s": "luz",
+   "sym": "kp44",
+   "g": [
+    "Keypad de parede 4×4"
+   ],
+   "o": [
+    "Keypad Roehn 4x4"
+   ],
+   "rack": 0
+  },
+  "kp42": {
+   "s": "luz",
+   "sym": "kp42",
+   "g": [
+    "Keypad de parede 4×2"
+   ],
+   "o": [
+    "Keypad Roehn 4x2"
+   ],
+   "rack": 0
+  },
+  "kpb": {
+   "s": "luz",
+   "sym": "kpb",
+   "g": [
+    "Keypad de parede — botões"
+   ],
+   "o": [
+    "Keypad Bianni"
+   ],
+   "rack": 0
+  },
+  "sensor": {
+   "s": "luz",
+   "sym": "sensor",
+   "g": [
+    "Sensor de movimento"
+   ],
+   "o": [
+    "Sensor híbrido"
+   ],
+   "rack": 0
+  },
+  "motor": {
+   "s": "luz",
+   "sym": "motor",
+   "g": [
+    "Ponto de motor de cortina"
+   ],
+   "o": [
+    "Motor de cortina"
+   ],
+   "rack": 0
+  },
+  "quadro": {
+   "s": "luz",
+   "sym": "quadro",
+   "g": [
+    "Quadro para módulos"
+   ],
+   "o": [
+    "Quadro de módulos"
+   ],
+   "rack": 0
+  },
+  "ap": {
+   "s": "rede",
+   "sym": "ap",
+   "g": [
+    "Ponto de access point"
+   ],
+   "o": [
+    "Access point"
+   ],
+   "rack": 0
+  },
+  "rj": {
+   "s": "rede",
+   "sym": "rj",
+   "g": [
+    "Ponto de rede cabeada para dados"
+   ],
+   "o": [
+    "Ponto Cat6 dados"
+   ],
+   "rack": 0
+  },
+  "rj_acesso": {
+   "s": "rede",
+   "sym": "rj",
+   "g": [
+    "Ponto de rede para controle de acesso"
+   ],
+   "o": [
+    "Ponto Cat6 acesso"
+   ],
+   "rack": 0
+  },
+  "rj_tv": {
+   "s": "rede",
+   "sym": "rj",
+   "g": [
+    "Ponto de rede para televisores"
+   ],
+   "o": [
+    "Ponto Cat6 TV"
+   ],
+   "rack": 0
+  },
+  "rack": {
+   "s": "rede",
+   "sym": "rack",
+   "g": [
+    "Rack de equipamentos"
+   ],
+   "o": [
+    "Rack PRO"
+   ],
+   "rack": 0
+  },
+  "switch": {
+   "s": "rede",
+   "sym": null,
+   "g": [
+    "Switch de rede"
+   ],
+   "o": [
+    "Switch"
+   ],
+   "rack": 1
+  },
+  "cam_int": {
+   "s": "cam",
+   "sym": "cam_int",
+   "g": [
+    "Câmera interna"
+   ],
+   "o": [
+    "Câmera mini dome 2.0"
+   ],
+   "rack": 0
+  },
+  "cam_ext": {
+   "s": "cam",
+   "sym": "cam_ext",
+   "g": [
+    "Câmera externa"
+   ],
+   "o": [
+    "Câmera bullet 2.0"
+   ],
+   "rack": 0
+  },
+  "controle": {
+   "s": "integ",
+   "sym": "controle",
+   "g": [
+    "Controle de mão do sistema de automação"
+   ],
+   "o": [
+    "Controle de mão"
+   ],
+   "rack": 0
+  }
+ },
+ "areas": [
+  "Área Social",
+  "Suíte Master",
+  "Área de Serviço",
+  "Demais Áreas"
+ ]
+}
