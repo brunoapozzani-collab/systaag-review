@@ -93,7 +93,7 @@ MF.quadro=function(X,opts){css();opts=opts||{};const tit=opts.titulo||'Cenário 
   const pt=k=>t.venda?PC((+t[k]||0)/t.venda):'—';
   const row=(l,k,sinal,b)=>`<tr class="${b?'b':''}"><td>${l}</td><td>${sinal}${RS(s[k])}</td><td>${sinal}${RS(e[k])}</td><td>${sinal}${RS(t[k])}</td><td>${pt(k)}</td></tr>`;
   const tab=`<div class="mf-leg">${[['custo','Custo'],['imp','Impostos'],['rt','Comissão RT'],['inc','Bonificação'],['margem','Margem TAAG']].map(([k,l])=>`<span style="--c:${CORES[k]}">${l}</span>`).join('')}</div>
-  <div style="overflow-x:auto"><table class="mf-t tbl no-filter"><thead><tr><th></th><th>Mão de obra</th><th>Equipamentos</th><th>Total</th><th>%</th></tr></thead><tbody>
+  <div class="fx2-wrapped" style="overflow-x:auto"><table class="mf-t tbl no-filter"><thead><tr><th></th><th>Mão de obra</th><th>Equipamentos</th><th>Total</th><th>%</th></tr></thead><tbody>
   <tr class="g"><td>Total da proposta (venda)</td><td>${RS(s.venda)}</td><td>${RS(e.venda)}</td><td>${RS(t.venda)}</td><td>100%</td></tr>
   ${row('Custo','custo','−')}${row('Impostos <span style="color:#64748b;font-size:11.5px">('+N2(X.impS)+'% m.o. · '+N2(X.impE)+'% equip.)</span>','imp','−')}${row('Comissão RT <span style="color:#64748b;font-size:11.5px">('+(X.rt==null?'de cada proposta':N2(X.rt)+'%')+' sobre a venda sem impostos)</span>','rt','−')}${row('Bonificação <span style="color:#64748b;font-size:11.5px">('+(X.bon==null?'de cada proposta':N2(X.bon)+'%')+')</span>','inc','−')}
   <tr class="g"><td>= Margem TAAG</td><td>${RS(s.margem)}</td><td>${RS(e.margem)}</td><td>${RS(t.margem)}</td><td>${pt('margem')}</td></tr>
