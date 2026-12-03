@@ -116,11 +116,11 @@ MF.obra=function(oid){const o=T(()=>get('obras',oid),null);if(!o)return null;
   const k=T(()=>V916.obra(o),null);const prs=(k&&k.propostas)||(S.db.propostas||[]).filter(p=>p&&!p._apagado&&p.obra_id===oid&&(['vendida','em_obra','concluida'].includes(p.estado)||p.vendida_em));
   const xs=prs.map(p=>({p,X:M.margemFrente(p)}));/* o quadro soma as MESMAS propostas da tabela do Financeiro abaixo (as que têm a lista de itens), para os dois totais serem iguais;
      as lidas só do arquivo Excel aparecem em separado, com a margem do próprio arquivo */
-  const com=xs.filter(y=>y.X.fonte==='itens'),arq=xs.filter(y=>y.X.fonte==='arquivo'),pv=xs.filter(y=>y.X.fonte==='posvenda'),sem=xs.filter(y=>y.X.fonte==='sem');
+  const com=xs.filter(y=>y.X.fonte==='itens'||y.X.fonte==='arquivo'),arq=[],pv=xs.filter(y=>y.X.fonte==='posvenda'),sem=xs.filter(y=>y.X.fonte==='sem');
   const zero=()=>({venda:0,custo:0,imp:0,rt:0,inc:0,margem:0});const s=zero(),e=zero();
   com.forEach(y=>Object.keys(s).forEach(c=>{s[c]+=+y.X.s[c]||0;e[c]+=+y.X.e[c]||0}));s.mg=s.venda?s.margem/s.venda:null;e.mg=e.venda?e.margem/e.venda:null;
   const r0=com[0]&&com[0].X;const X=com.length?{fonte:'itens',s,e,t:junta(s,e),alvo:r0.alvo,impS:r0.impS,impE:r0.impE,rt:com.length===1?r0.rt:null,bon:com.length===1?r0.bon:null,
-    rotulo:com.length===1?'proposta '+com[0].p.numero+' — '+r0.rotulo:'soma de '+com.length+' propostas vendidas ('+com.map(y=>y.p.numero).join(', ')+')'}:null;
+    rotulo:com.length===1?'proposta '+com[0].p.numero+' — '+r0.rotulo:com.some(y=>y.X.fonte==='arquivo')?'soma de '+com.length+' propostas vendidas ('+com.map(y=>y.p.numero+(y.X.fonte==='arquivo'?' — do arquivo Excel':'')).join(', ')+')':'soma de '+com.length+' propostas vendidas ('+com.map(y=>y.p.numero).join(', ')+')'}:null;
   if(X)X.t.mg=X.t.venda?X.t.margem/X.t.venda:null;
   return {X,com,arq,pv,sem}};
 MF.cardObra=oid=>cardObra(oid);
@@ -145,6 +145,13 @@ MF.base=function(p,b){const X=M.margemFrente(p);if(!X||X.fonte==='sem')return 0;
 function ligaComissao(){const C=window.V123C;if(!C||typeof C.base!=='function')return false;if(MEUS.has(C.base))return true;const _b=C.base;
   C.base=function(p,x){const b=x&&x.base;if(b&&MF.BASES[b])return Math.round(MF.base(p,b)*100)/100;return _b.apply(this,arguments)};MEUS.add(C.base);return true}
 
-function tudo(){const a=ligaObra(),b=ligaComissao();return a&&b}
+/* ───────────── 5 · Financeiro conta as propostas só com o arquivo Excel (Bruno, 03/12/2026: “yes, count them”) ─────────────
+   V922.resumo (a margem que o Financeiro usa: custo previsto, Resultado por obra) devolvia nada para elas; agora devolve o Resumo
+   montado do próprio arquivo, com a mesma fórmula — assim o Financeiro, as comissões e a tela da proposta dizem o mesmo número. */
+MF.resumoArquivo=function(p){const X=M.margemFrente(p);if(!X||X.fonte!=='arquivo')return null;
+  return {tot:X.t.venda,e:{venda:X.e.venda,custo:X.e.custo,misc:0},s:{venda:X.s.venda,custo:X.s.custo,misc:0,dias:{}},impE:X.e.imp,impS:X.s.imp,rt:X.t.rt,inc:X.t.inc,custos:X.t.custo,margem:X.t.margem,mg:X.t.mg,alvo:X.alvo,formula:'Resumo do Excel (do arquivo)',doArquivo:true}};
+function ligaFin(){const V=window.V922;if(!V||typeof V.resumo!=='function')return false;if(MEUS.has(V.resumo))return true;const _r=V.resumo;
+  V.resumo=function(p){const R=_r.apply(this,arguments);return R||MF.resumoArquivo(p)};MEUS.add(V.resumo);return true}
+function tudo(){const a=ligaObra(),b=ligaComissao(),c=ligaFin();return a&&b&&c}
 if(!tudo()){let n=0;const t=setInterval(()=>{if(tudo()||++n>60)clearInterval(t)},250)}
 })();
