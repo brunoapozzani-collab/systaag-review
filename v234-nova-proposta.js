@@ -288,7 +288,7 @@ function meter(p){const {R,F,alvo,mo,neg}=numeros(p);const nec=F&&isFinite(F.X)?
  ${+p.ajuste?`<div class="mrow"><span>Ajuste</span><b>${RS(p.ajuste)}</b></div>`:''}
  <div class="mrow" style="font-size:15px"><span style="color:#fff">Total</span><b>${RS(R.tot)}</b></div>
  ${showMO?`<div class="mrow"><span>Mão de obra ÷ equipamentos</span><b class="${R.e.venda&&R.s.venda/R.e.venda*100>=alvoPct-0.05?'ok':'warn'}">${PC(R.e.venda?R.s.venda/R.e.venda:0)} <span style="font-weight:400;color:#94a3b8">· alvo ${alvoPct}%</span></b></div>`:''}
- <div class="mrow"><span>Margem TAAG</span><b class="${R.mg>=alvo-1e-9?'ok':'bad'}">${R.mg==null?'—':PC(R.mg)} <span style="font-weight:400;color:#94a3b8">· alvo ${PC(alvo)}</span></b></div>
+ ${window.MF&&typeof MF.meter==='function'&&veTudo()?T(()=>MF.meter(p),''):`<div class="mrow"><span>Margem TAAG</span><b class="${R.mg>=alvo-1e-9?'ok':'bad'}">${R.mg==null?'—':PC(R.mg)} <span style="font-weight:400;color:#94a3b8">· alvo ${PC(alvo)}</span></b></div>`}
  ${vendida(p)?`<div class="mrow"><span>Cenário real (trocas)</span><b>${E(T(()=>PC(M.cenarioReal(p).t.mg),'—'))}</b></div>`:''}
  ${!ok&&!vendida(p)?`<button class="btn2" style="width:100%;margin-top:10px" onclick="run(()=>A.distribuirMisc(${J(p.id)}),'Miscelânea distribuída nas linhas (regra de hoje)')">Distribuir miscelânea nas linhas</button>`:''}
  </div><div class="mlight"><b>De onde vêm:</b> o mesmo motor do editor de hoje (Resumo do Excel): imposto ${N2(T(()=>S.db.regras.imp_equip,11.61))}% equip. · ${N2(T(()=>S.db.regras.imp_serv,17))}% m.o., RT sobre o preço sem impostos, custo da diária da aba Fabricante.</div></aside>`}
@@ -443,12 +443,24 @@ function plantas(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;co
  <div style="font-size:12px;color:#64748b;margin-top:4px">${(d.arquivos||[]).map(f=>E(f.nome)).join(' · ')||'sem arquivo'}</div></div>`:'')}
 
 /* ───── 4. VALORES E MARGEM ───── */
-function valoresSimples(p){const {R,alvo}=numeros(p);const mg=R.mg;const cls=mg==null?'':mg>=alvo-1e-9?'ok':mg>=alvo-0.05?'warn':'bad';const txt=mg==null?'—':cls==='ok'?'dentro do alvo':cls==='warn'?'perto do alvo':'abaixo do alvo';
+function valoresSimples(p){const {R,alvo}=numeros(p);
+ /* v276: o Comercial vê a margem de cada frente em % (sem os custos em R$) */
+ if(window.MF&&typeof MF.html==='function'){const mf=T(()=>MF.html(p,{simples:true}),'');if(mf)return intro('Valores e margem','Margem de serviço e de equipamentos — os custos e o quadro completo ficam com a Gestão e o Financeiro.')+`<div class="ccard"><table class="t"><tbody><tr><td>Equipamentos</td><td class="r mono">${RS(R.e.venda)}</td></tr><tr><td>Mão de obra (${N2(R.s.total||0)} diárias)</td><td class="r mono">${RS(R.s.venda)}</td></tr>${+p.ajuste?`<tr><td>${+p.ajuste<0?'Desconto':'Acréscimo'}</td><td class="r mono">${RS(p.ajuste)}</td></tr>`:''}<tr><td><b>Total da proposta</b></td><td class="r mono"><b>${RS(R.tot)}</b></td></tr></tbody></table></div>`+mf}
+const mg=R.mg;const cls=mg==null?'':mg>=alvo-1e-9?'ok':mg>=alvo-0.05?'warn':'bad';const txt=mg==null?'—':cls==='ok'?'dentro do alvo':cls==='warn'?'perto do alvo':'abaixo do alvo';
  return intro('Valores e margem','Indicador simples de margem — os custos e o quadro completo ficam com a Gestão e o Financeiro.')+
  `<div class="ccard"><table class="t"><tbody><tr><td>Equipamentos</td><td class="r mono">${RS(R.e.venda)}</td></tr><tr><td>Mão de obra (${N2(R.s.total||0)} diárias)</td><td class="r mono">${RS(R.s.venda)}</td></tr>${+p.ajuste?`<tr><td>${+p.ajuste<0?'Desconto':'Acréscimo'}</td><td class="r mono">${RS(p.ajuste)}</td></tr>`:''}<tr><td><b>Total da proposta</b></td><td class="r mono"><b>${RS(R.tot)}</b></td></tr>
  <tr><td><b>Margem da proposta</b></td><td class="r mono ${cls}"><b>${mg==null?'—':PC(mg)}</b> · ${txt} · alvo ${PC(alvo)}</td></tr></tbody></table></div>`}
 function valores(p){if(!veTudo())return valoresSimples(p);const {R,F,alvo}=numeros(p);const vd=vendida(p);const bon=T(()=>podeEditarBonificacao(),false);
  const L=(l,v,cls)=>`<tr><td>${l}</td><td class="r mono ${cls||''}">${v}</td></tr>`;
+ /* v276 (03/12/2026): o quadro “Cenário Real · margem por frente” é o quadro principal — serviço × equipamentos, base das comissões */
+ const mf=window.MF&&typeof MF.html==='function'?T(()=>MF.html(p,{extra:`<tr><td>Alvo de margem (com ${N2(+p.negociacao||0)}% de negociação)</td><td></td><td></td><td>${PC(alvo)}</td><td></td></tr>${F&&!F.ok?`<tr><td>Faltam no preço (miscelânea) para o alvo</td><td></td><td></td><td style="color:#d97706;font-weight:700">${RS(F.X)}</td><td></td></tr>`:''}${+p.ajuste?`<tr><td>Ajuste no total (já rateado nas frentes acima)</td><td></td><td></td><td>${RS(p.ajuste)}</td><td></td></tr>`:''}`}),''):'';
+ if(mf)return intro('Valores e margem','A margem separada em serviço e equipamentos — a mesma conta do Resumo do Excel. É daqui que saem as comissões e o que o Financeiro lê.')+mf+inputs();
+ function inputs(){return `<div class="ccard"><div class="frm">
+ <div><label>Negociação prevista (%)</label><input ${vd?'disabled':''} type="number" step="0.5" min="0" value="${E(+p.negociacao||0)}" onchange="run(()=>A.setP(${J(p.id)},'negociacao',+this.value),'Negociação')"></div>
+ <div><label>Bonificação (%) ${bon?'':'— só Gestão'}</label><input ${bon&&!vd?'':'disabled'} type="number" step="0.5" min="0" value="${E(+p.bonificacao||0)}" onchange="run(()=>A.setP(${J(p.id)},'bonificacao',+this.value),'Bonificação')"></div>
+ <div><label>RT (do cadastro do parceiro)</label><input disabled value="${E(N2(rtNum(p)))}%"></div>
+ <div><label>Ajuste no total (R$)</label><input ${vd?'disabled':''} value="${E(N2(p.ajuste||0))}" onchange="run(()=>A.setP(${J(p.id)},'ajuste',+String(this.value).replace(/\\./g,'').replace(',','.')||0),'Ajuste')"></div>
+ </div></div>`}
  return intro('Valores e margem','O Resumo do Excel: as mesmas contas do editor de hoje.')+
  `<div class="ccard"><table class="t"><tbody>
  ${L('Equipamentos (com miscelânea das linhas)',RS(R.e.venda))}${L('Mão de obra ('+N2(R.s.total||0)+' diárias + miscelânea de serviço)',RS(R.s.venda))}${+p.ajuste?L('Ajuste',RS(p.ajuste)):''}
