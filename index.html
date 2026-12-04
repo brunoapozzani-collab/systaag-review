@@ -26300,14 +26300,23 @@ function fromRow(row,p){const r=row||{};if(r.nome&&nz(r.nome)!==nz(p.nome))p.nom
 const oppStatus=n=>n.status_pipeline||(n.resultado==='fechada'?'FECHADO':n.resultado==='perdida'?'PERDIDO':n.resultado==='futuro'?'FUTURO':DEAL_ETAPA[n.etapa]||'DESENVOLVER PROPOSTA');
 const pipelineRows=()=>S.db.negociacoes.filter(n=>!n.demo)/* v140: o CRM lista a Pipeline da planilha e o que o CRM/Comercial criou — nunca as negociações de demonstração */.map((n,i)=>{const f=n.fontes||{},l=n.parceiros||{};const ind=l.indicador&&S.db.parceiros.find(p=>p.id===l.indicador);return {cliente:n.cliente_nome,sigla:n.codinome,consultor:n.consultor,indicador:f.indicador||'',gerenciadora:f.gerenciadora||'',arquitetura:f.arquitetura||'',tipo:n.tipo_pipeline||'',status:oppStatus(n),chance:n.chance==null?'':String(n.chance),data_indicacao:n.criado||'',data_upgrade:n.data_upgrade||'',gestao:n.gestao||'',motivo_perda:n.motivo_perda||'',data_envio:n.data_envio||'',data_decisao:n.data_decisao||'',previsao_obra:n.previsao_obra||'',parceiro_id:ind?+ind.crm_id:'',linha:i+2,neg_id:n.id}});
 const nextId=t=>Tb(t).reduce((m,r)=>Math.max(m,+r.id||0),0)+1;
-const curEmail=()=>{let u;try{u=me()}catch(e){}if(!u)return 'bruno.pozzani@systaag';const cu=Tb('usuarios').find(x=>nz(x.nome)===nz(u.nome)||(u.email&&String(x.email).toLowerCase()===String(u.email).toLowerCase()));if(cu)return String(cu.email||cu.login+'@systaag').toLowerCase();const email=(u.email||u.login+'@systaag').toLowerCase();Tb('usuarios').push({id:nextId('usuarios'),nome:UP(u.nome),login:u.login,area:u.papel==='gestor'?'Diretoria':'Comercial',perfil:u.papel==='gestor'?'admin':'padrao',email,telefone:'',ativo:1,senha_hash:''});persistT();return email};
+/* v278 (04/12/2026): a pessoa do CRM é SEMPRE a pessoa do “Quem é você?” — uma fonte só (Base › Usuários e permissões).
+   Antes: se a linha do CRM achada pelo nome não tinha e-mail, o servidor respondia login@systaag, mas o CRM procura o usuário
+   PELO E-MAIL da linha — não achava e mostrava “conta não vinculada a nenhum usuário ativo”. Agora o e-mail devolvido é sempre
+   um que está na linha (gravado nela se faltar), e a linha segue ativa enquanto a pessoa estiver ativa no SYSTAAG. */
+const emailsOf=x=>String((x&&x.email)||'').toLowerCase().split(/[;,\s]+/).filter(Boolean);
+const curEmail=()=>{let u;try{u=me()}catch(e){}if(!u)return 'bruno.pozzani@systaag';const us=Tb('usuarios');const em=String(u.email||'').toLowerCase();const syn=String(u.login+'@systaag').toLowerCase();
+ const cu=(em&&us.find(x=>emailsOf(x).includes(em)))||us.find(x=>nz(x.nome)===nz(u.nome))||us.find(x=>emailsOf(x).includes(syn));
+ if(cu){let ch=false;if(!emailsOf(cu).length){cu.email=em||syn;ch=true}const inat=cu.ativo==='0'||cu.ativo===0||cu.ativo===false||cu.ativo==='false';if(inat&&u.ativo!==false){cu.ativo=1;ch=true}if(ch)persistT();return emailsOf(cu)[0]}
+ const email=em||syn;us.push({id:nextId('usuarios'),nome:UP(u.nome),login:u.login,area:u.papel==='gestor'?'Diretoria':'Comercial',perfil:u.papel==='gestor'?'admin':'padrao',email,telefone:'',ativo:1,senha_hash:''});persistT();return email};
+let LAST_WHO='';
 function writeTable(t,row,op){if(t==='parceiros'){let p=row.id?PC(row.id):null;if(!p){p={id:uid('p'),crm_id:+row.id||(S.db.parceiros.reduce((m,x)=>Math.max(m,+x.crm_id||0),0)+1),nome:String(row.nome||'Parceiro'),tipo:'outro',escritorio:'',pr:'',whatsapp:'',criado:T(),fonte:'CRM (SYSTAAG)'};fromRow(row,p);put('parceiros',p,'parceiro cadastrado no CRM');return p.crm_id}
   /* F: all or nothing — a refused rename (Um registro) must not leave the other fields saved */
   const bk=JSON.parse(JSON.stringify(p));try{fromRow(row,p);put('parceiros',p,'CRM: parceiro atualizado')}catch(e){Object.keys(p).forEach(k=>{if(!(k in bk))delete p[k]});Object.assign(p,bk);throw e}return p.crm_id}
  const arr=Tb(t);let id=+row.id||0;const i=id?arr.findIndex(r=>+r.id===id):-1;if(op==='update'&&i>=0){arr[i]=Object.assign({},row,{id});return id}if(!id||i>=0){id=nextId(t);row.id=id}arr.push(Object.assign({},row,{id}));return id}
 function handle(req){switch(req.action){
  case 'ping':return {ok:true,version:'Code.gs 2.9.0 · SYSTAAG Base',spreadsheet:'Base de dados SYSTAAG',user:curEmail()};
- case 'whoami':return {ok:true,email:curEmail(),version:'Code.gs 2.9.0 · SYSTAAG Base'};
+ case 'whoami':{LAST_WHO=curEmail();return {ok:true,email:LAST_WHO,version:'Code.gs 2.9.0 · SYSTAAG Base'}}
  case 'loadAll':{curEmail();const tables={};TABLES.forEach(k=>{if(k!=='log')tables[k]=Tb(k)});tables.parceiros=S.db.parceiros.filter(p=>!p.inativo&&!p.crm_fora_planilha)/* v140: o CRM só mostra parceiros da planilha */.map(toRow);tables.pipeline=pipelineRows();tables.historico=[];return {ok:true,tables}}
  case 'insert':{const id=writeTable(req.table,req.row||{},'insert');persistT();if(req.table==='parceiros')save();return {ok:true,id}}
  case 'update':{const id=writeTable(req.table,req.row||{},'update');persistT();if(req.table==='parceiros')save();return {ok:true,id}}
@@ -26343,7 +26352,7 @@ function hide(){if(FR){FR.style.display='none'}HOST=null;document.body.classList
 function loop(){place();RAF=requestAnimationFrame(loop)}
 window.addEventListener('resize',place);
 let PENDING=null;
-function show(view,params){const f=frame();if(!f)return;HOST=document.getElementById('crmHost');if(!HOST)return;document.body.classList.add('crm-full');if(!RAF)loop();place();PENDING=[view,params||{}];if(FRW&&FRW.systaagReady&&FRW.systaagReady()){FRW.systaagGo(view,params||{});PENDING=null}}
+function show(view,params){const f=frame();if(!f)return;HOST=document.getElementById('crmHost');if(!HOST)return;document.body.classList.add('crm-full');if(!RAF)loop();place();PENDING=[view,params||{}];/* v278: trocou a pessoa (Quem é você?) depois que o CRM abriu → o CRM se identifica de novo */if(FRW&&FRW.systaagReload&&LAST_WHO){let w='';try{w=curEmail()}catch(e){}if(w&&w!==LAST_WHO){LAST_WHO=w;FRW.systaagReload();return}}if(FRW&&FRW.systaagReady&&FRW.systaagReady()){FRW.systaagGo(view,params||{});PENDING=null}}
 window.crmFrameRendered=function(name){if(PENDING&&FRW&&FRW.systaagReady&&FRW.systaagReady()){const [v,p]=PENDING;PENDING=null;if(FRW.systaagView()!==v)FRW.systaagGo(v,p);return}
  const k=KEY_OF[name];if(k){document.querySelectorAll('#subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+k))}};
 const hostHtml=`<div id="crmHost" style="min-height:300px"></div>`;
