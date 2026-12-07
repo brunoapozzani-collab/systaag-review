@@ -118,10 +118,27 @@ function semSalario(){try{
   m.querySelectorAll('.sub,span').forEach(s=>{if(s.children.length)return;if(/^só salário/.test((s.textContent||'').trim()))s.textContent='sem regra de participação'});
 }catch(e){console.error('v283 F12',e)}}
 
+
+/* ───── F14 · listas enormes mostram as primeiras 100 linhas (a busca e os filtros continuam valendo para todas) ─────
+   Base › Clientes levava 12,7 s e desenhava 92.733 elementos; Parceiros 7,4 s; Focal 7,3 s; Propostas 2,9 s.
+   A lista mostra 100 linhas e um botão "Mostrar todas as N"; quem busca vê o resultado inteiro (a busca já filtra antes). */
+const LIM=100;window.__v283todos=window.__v283todos||{};
+function corta(h,k){try{if(typeof h!=='string'||window.__v283todos[k])return h;
+  const a=h.indexOf('<tbody');if(a<0)return h;const a2=h.indexOf('>',a)+1;const b=h.indexOf('</tbody>',a2);if(b<0)return h;
+  const corpo=h.slice(a2,b);if(/<tbody/i.test(corpo))return h;
+  let n=0,i=0,cut=-1;while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;if(n===LIM)cut=j+5;i=j+5}
+  if(n<=LIM+20||cut<0)return h;
+  const cols=Math.max(1,(h.slice(0,a).match(/<th[\s>]/g)||[]).length);
+  const mais='<tr><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando '+LIM.toLocaleString('pt-BR')+' de '+n.toLocaleString('pt-BR')+' — use a busca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+n.toLocaleString('pt-BR')+'</button></td></tr>';
+  return h.slice(0,a2)+corpo.slice(0,cut)+mais+h.slice(b)}catch(e){return h}}
+function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas'].forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;
+  const g=function(){return corta(f.apply(this,arguments),k)};Object.keys(f).forEach(x=>{try{g[x]=f[x]}catch(e){}});g.__v283=1;SCREENS[k]=g}catch(e){ok=false}});return ok}
+window.addEventListener('hashchange',()=>{const k=(location.hash||'').replace(/^#\/?/,'').split('/')[0];Object.keys(window.__v283todos).forEach(x=>{if(x!==k)delete window.__v283todos[x]})});
+
 /* ───── ligação: depois de as camadas anteriores existirem ───── */
-let tent=0;const ini=setInterval(()=>{const a=liga07(),b=liga02();if((a||T(()=>Q.demanda.__v283,0))&&(b||T(()=>T8.__v283,0))||++tent>120)clearInterval(ini)},250);
+let tent=0;const ini=setInterval(()=>{const a=liga07(),b=liga02();liga14();if((a||T(()=>Q.demanda.__v283,0))&&(b||T(()=>T8.__v283,0))||++tent>120)clearInterval(ini)},250);
 const _rm=window.renderMain;
-if(typeof _rm==='function'){window.renderMain=function(){const r=_rm.apply(this,arguments);try{painel();semSalario()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
+if(typeof _rm==='function'){window.renderMain=function(){try{liga14()}catch(e){}const r=_rm.apply(this,arguments);try{painel();semSalario()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
 let _mo=0;new MutationObserver(()=>{if(_mo)return;_mo=setTimeout(()=>{_mo=0;painel();semSalario()},120)}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('v172-pronta',()=>setTimeout(aplica11,3000));if(window.__v172pronto)setTimeout(aplica11,3000);
 window.V283={painel,semSalario,aplica11};
