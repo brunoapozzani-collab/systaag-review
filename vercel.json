@@ -59,5 +59,19 @@
     "api/cotacao-email.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/fechamento?modo=auto",
+      "schedule": "50 20 * * *"
+    },
+    {
+      "path": "/api/fechamento?modo=auto",
+      "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/fechamento?modo=auto",
+      "schedule": "30 23 * * *"
+    }
+  ]
 }
