@@ -7,7 +7,7 @@
    POST ?modo=config   → grava envio_auto / envio_dia / envio_hora / emails_painel (cartão da Base)
    Remetente: SMTP_USER (programacao04@taagbrasil.com.br) com SMTP_PASS — variáveis do projeto na Vercel. */
 import nodemailer from 'nodemailer';
-import { agoraSP, semanaDe, fmtBR, lerTabelas, cfg, cfgSet, gravar, resumo, corpoEmail, assunto, nomePdf, gerarPdf } from './_fech/core.js';
+import { agoraSP, addDias, semanaDe, fmtBR, lerTabelas, cfg, cfgSet, gravar, resumo, corpoEmail, assunto, nomePdf, gerarPdf } from './_fech/core.js';
 
 const TABELAS = ['parceiros', 'interacoes', 'tarefas', 'justificativas', 'listas', 'config', 'base:negociacoes'];
 const DIAS = { 1: 'segunda', 2: 'terça', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sábado', 7: 'domingo' };
@@ -43,6 +43,13 @@ async function enviar(T, R, por, semSnapshot, opc) {
   return { enviado: true, para: lista, de: process.env.SMTP_USER, anexo: !!pdf, semana: fmtBR(R.ini) + ' a ' + fmtBR(R.fim), id_mensagem: info && info.messageId, aviso };
 }
 
+/* aviso curto para o Bruno quando o fechamento sai atrasado */
+async function avisarBruno(txt) {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  const tx = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+  await tx.sendMail({ from: { name: 'SYSTAAG - alerta', address: process.env.SMTP_USER }, to: 'bruno.apozzani@gmail.com', subject: '[SYSTAAG] Fechamento semanal saiu atrasado', text: txt });
+}
+
 async function lerCorpo(req) { if (req.body && typeof req.body === 'object') return req.body; let s = ''; for await (const c of req) s += c; try { return JSON.parse(s || '{}'); } catch (e) { return {}; } }
 
 export default async function handler(req, res) {
@@ -54,12 +61,22 @@ export default async function handler(req, res) {
     if (modo === 'resumo') { const { T, a, w, R } = await montar(); return res.status(200).json({ ok: true, agora: a, semana: w, agenda: agenda(T), destinatarios: destinatarios(T), remetente_ok: !!(process.env.SMTP_USER && process.env.SMTP_PASS), R }); }
     if (modo === 'pdf') { const { R } = await montar(); const pdf = await gerarPdf(R, geradoEm()); res.setHeader('Content-Type', 'application/pdf'); res.setHeader('Content-Disposition', 'inline; filename="' + nomePdf(R) + '"'); return res.status(200).send(pdf); }
     if (modo === 'auto') {
+      /* v282 (07/12/2026, Bruno: "make sure it always goes"): nenhuma semana se perde.
+         · chegou o dia/hora desta semana e ela não foi enviada → envia (mesmo se o agendador só acordar sábado/domingo);
+         · a semana PASSADA ficou sem envio (o agendador falhou de sexta a domingo) → envia a semana passada;
+         · quando sai atrasado (mais de 1 h depois da hora marcada), o Bruno recebe um aviso. */
       const { T, a, w, R } = await montar(); const g = agenda(T);
       if (!g.ligado) return res.status(200).json({ ok: true, enviado: false, motivo: 'Envio automático desligado na Base' });
-      if (a.dow !== g.dia) return res.status(200).json({ ok: true, enviado: false, motivo: 'Hoje não é ' + DIAS[g.dia] });
-      if (a.hora < g.hora) return res.status(200).json({ ok: true, enviado: false, motivo: 'Ainda não são ' + g.hora });
-      if (g.semana_enviada === w.ini) return res.status(200).json({ ok: true, enviado: false, motivo: 'Semana ' + fmtBR(w.ini) + ' já enviada' });
-      return res.status(200).json(Object.assign({ ok: true }, await enviar(T, R, 'ENVIO AUTOMÁTICO')));
+      const min = h => { const m = String(h || '').match(/^(\d{2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 0; };
+      const passouDaHora = a.dow > g.dia || (a.dow === g.dia && a.hora >= g.hora);
+      const enviada = g.semana_enviada || '';
+      let alvo = null, atraso = false;
+      if (passouDaHora && enviada < w.ini) { alvo = { w, R }; atraso = a.dow > g.dia || min(a.hora) - min(g.hora) > 60; }
+      else { const ant = semanaDe(addDias(w.ini, -7)); if (enviada < ant.ini) { alvo = { w: ant, R: resumo(T, ant.ini, ant.fim, ant.fim) }; atraso = true; } }
+      if (!alvo) return res.status(200).json({ ok: true, enviado: false, motivo: !passouDaHora ? 'Ainda não chegou ' + DIAS[g.dia] + ' ' + g.hora : 'Semana ' + fmtBR(w.ini) + ' já enviada' });
+      const r = await enviar(T, alvo.R, atraso ? 'ENVIO AUTOMÁTICO (ATRASADO)' : 'ENVIO AUTOMÁTICO');
+      if (r.enviado && atraso) await avisarBruno('O fechamento semanal (' + fmtBR(alvo.w.ini) + ' a ' + fmtBR(alvo.w.fim) + ') saiu ATRASADO às ' + a.hora + ' de ' + fmtBR(a.iso) + ' — a hora marcada era ' + DIAS[g.dia] + ' ' + g.hora + '. Foi enviado para ' + r.para.length + ' pessoa(s).').catch(() => {});
+      return res.status(200).json(Object.assign({ ok: true, atrasado: atraso }, r));
     }
     if (modo === 'enviar') {
       const { T, R } = await montar();
