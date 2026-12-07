@@ -1,0 +1,125 @@
+/* v283 · AUDITORIA 07/12/2026 — consertos do que a auditoria completa achou no SYSTAAG ao vivo (Bruno: "não me faça passar vergonha")
+   F01  computador novo: por ~14 s os números do Estoque vinham do arquivo antigo de 02/11 (Estoque vendável 441, sem propósito 404)
+        antes de a base compartilhada chegar (272 / 258). Agora, num computador que nunca leu a base, a tela de espera fica até a base real
+        chegar — nenhum número do arquivo embutido aparece.
+   F02  Painel Geral tinha dois "a comprar" na mesma tela (cartão 4.019,9 · tabela 4.078,9; coberta 13 · 14): o cartão (T8) deixava de fora
+        as bobinas de cabo e os itens por metro/m², a tabela (Q) contava. Agora o cartão lê as MESMAS linhas do motor Q (regra do Bruno de
+        26/11: cabo entra, contado em bobinas).
+   F04  "O que devemos aos clientes": a frase não fechava (5.285,9 − 4.087 ≠ 4.092,9). Agora mostra a ponte que fecha:
+        vendidas = entregues contra as linhas + ainda pedem.
+   F05  "Patrimônio R$ … (541 un. nossas)" usava a palavra patrimônio para 272 à venda + 269 patrimônio → "Nosso (à venda + patrimônio)".
+   F06  O título "Inventário ao custo de compra R$ 5,04 M" somava R$ 3,95 M de consignado (mercadoria do fornecedor, não comprada).
+        Agora o título é o NOSSO valor; o consignado aparece ao lado, com o nome dele, fora da conta.
+   F07  Proposta CONCLUÍDA não pede compra (10 concluídas ainda pediam 112 un.; 13382 Claudio Haddad pedia 96).
+   F11  O mesmo fornecedor escrito de 2–3 jeitos (AUDIOGENE/Audiogene · Roehn/ROEHN · GENERIC/geNERIC/Generic) dividia as compras:
+        a grafia mais usada vale para todos (só no endereço oficial, uma vez, com "antes" guardado em _v283_forn_undo).
+   F12  Comissões / Remuneração mostravam "Salário R$ NaN" e "Ganho do mês R$ NaN": salário não mora no SYSTAAG (regra de 21/11) —
+        a coluna sai e o ganho do mês é o que o SYSTAAG sabe: as participações.
+   Nunca roda no Modo treino. Gravações (F11) só no endereço oficial. */
+(function(){
+'use strict';
+if(window.__v283)return;window.__v283=true;
+const T=(f,d)=>{try{return f()}catch(e){return d}};
+const treino=()=>T(()=>!!window.__TREINO||localStorage.getItem('systaag_treino_on')==='1',false);
+const N1=v=>(Math.round((+v||0)*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const BR=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ESC=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ───── F01 · nada do arquivo embutido aparece antes da base real ───── */
+(function(){try{
+  const C=window.NUVEM_CONFIG;if(!C||!C.url||treino())return;
+  if(window.__v172pronto)return;
+  const meta=T(()=>JSON.parse(localStorage.getItem('systaag_nuvem_base_meta')||'{}'),{});
+  if(meta&&meta.desde)return; /* este computador já leu a base real antes: a cópia dele é real */
+  const id='v283Espera';if(document.getElementById(id))return;
+  const d=document.createElement('div');d.id=id;
+  d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:var(--bg,#f5f5f7);display:flex;align-items:center;justify-content:center;font:500 15px/1.4 system-ui,-apple-system,sans-serif;color:#1d1d1f';
+  d.innerHTML='<div style="text-align:center;max-width:420px;padding:24px"><div style="width:34px;height:34px;margin:0 auto 14px;border:3px solid #d2d2d7;border-top-color:#0071e3;border-radius:50%;animation:v283gira 0.9s linear infinite"></div><div style="font-weight:700;font-size:17px">Carregando a base compartilhada…</div><div id="v283EsperaSub" style="color:#6e6e73;margin-top:6px;font-size:13.5px">Primeira abertura neste computador: os números aparecem quando os dados reais chegarem.</div></div><style>@keyframes v283gira{to{transform:rotate(360deg)}}</style>';
+  const poe=()=>{if(document.body&&!document.getElementById(id))document.body.appendChild(d)};
+  if(document.body)poe();else document.addEventListener('DOMContentLoaded',poe);
+  const tira=()=>{try{d.remove()}catch(e){}};
+  window.addEventListener('v172-pronta',()=>setTimeout(tira,50));
+  const vig=setInterval(()=>{if(window.__v172pronto){clearInterval(vig);tira()}},500);
+  setTimeout(()=>{if(window.__v172pronto||!document.getElementById(id))return;const s=document.getElementById('v283EsperaSub');
+    if(s)s.innerHTML='A base compartilhada ainda não respondeu. Confira a internet.<br><button onclick="location.reload()" style="margin-top:12px;border:0;border-radius:999px;background:#0071e3;color:#fff;padding:8px 18px;font:600 14px system-ui;cursor:pointer">Tentar de novo</button>'},90000);
+}catch(e){console.error('v283 F01',e)}})();
+
+/* ───── F07 · proposta concluída (ou perdida) não pede compra ───── */
+function liga07(){try{
+  if(typeof Q!=='object'||typeof Q.demanda!=='function'||Q.demanda.__v283)return false;
+  const f=Q.demanda;
+  Q.demanda=function(){const r=f.apply(Q,arguments);if(!Array.isArray(r))return r;
+    return r.filter(x=>{const p=T(()=>get('propostas',x.pr),null);return !p||['vendida','em_obra'].indexOf(p.estado)>=0})};
+  Q.demanda.__v283=1;return true}catch(e){console.error('v283 F07',e);return false}}
+
+/* ───── F02 · o cartão A COMPRAR lê as mesmas linhas do motor Q ───── */
+function liga02(){try{
+  if(typeof T8!=='function'||T8.__v283)return false;
+  const _t=T8;
+  const novo=function(uf,rf){const r=_t.apply(this,arguments);if(uf||!r)return r;
+    try{const rows=Q.compute().rows.filter(x=>!rf||rf(x));const s=f=>rows.reduce((a,x)=>a+(+f(x)||0),0);
+      r.rows=rows;r.reservado=s(x=>x.rsv);r.aguardando=s(x=>x.ag);r.acomprar=s(x=>x.falta);r.req=s(x=>x.qtd);r.ent=s(x=>x.ent);
+      r.demandaAberta=s(x=>Math.max(0,(+x.qtd||0)-(+x.ent||0)-(+x.alo||0)));
+      r.custoAComprar=rows.reduce((a,x)=>a+(+x.falta||0)*(+T(()=>get('produtos',x.pid).custo,0)||0),0)}catch(e){console.error('v283 T8',e)}
+    return r};
+  novo.__v283=true;Object.keys(_t).forEach(k=>{try{novo[k]=_t[k]}catch(e){}});
+  T8=novo;return true}catch(e){console.error('v283 F02',e);return false}}
+
+/* ───── F11 · um fornecedor, uma grafia ───── */
+function aplica11(){try{
+  if(treino()||!window.__v172pronto)return;if(window.NUVEM_CONFIG&&window.NUVEM_CONFIG.somenteLeitura)return;
+  const P=(S.db&&S.db.produtos)||[];const g={};
+  P.forEach(p=>{const f=String(p.fornecedor||'').trim();if(!f)return;const k=f.toUpperCase();(g[k]=g[k]||{})[f]=((g[k]||{})[f]||0)+1});
+  const canon={};Object.keys(g).forEach(k=>{const v=Object.entries(g[k]);if(v.length<2)return;v.sort((a,b)=>b[1]-a[1]||(a[0]===k?-1:b[0]===k?1:0));canon[k]=v[0][0]});
+  if(!Object.keys(canon).length)return;
+  const undo=[];P.forEach(p=>{const f=String(p.fornecedor||'').trim();if(!f)return;const c=canon[f.toUpperCase()];if(c&&c!==p.fornecedor){undo.push({id:p.id,fornecedor:p.fornecedor});p.fornecedor=c}});
+  if(!undo.length)return;
+  const ant=S.db._v283_forn_undo&&Array.isArray(S.db._v283_forn_undo.lista)?S.db._v283_forn_undo.lista:[];
+  S.db._v283_forn_undo={em:new Date().toISOString(),lista:ant.concat(undo)};
+  T(()=>log('produtos','v283','Fornecedor: '+undo.length+' produto(s) com a grafia do fornecedor unificada'),null);
+  T(()=>save(),null);
+}catch(e){console.error('v283 F11',e)}}
+
+/* ───── F04 · F05 · F06 · Painel Geral diz a mesma coisa que as contas ───── */
+function painel(){try{
+  if(!/^#\/epainel/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  const U=(S.db.unidades||[]).filter(u=>u.estado!=='baixado'&&u.estado!=='entregue'&&T(()=>bucketOf(u),'')!=='cliente');
+  const custo=u=>+T(()=>custoCompra(u),u.custo)||0;
+  const nossa=U.filter(u=>u.natureza!=='consignado'),ter=U.filter(u=>u.natureza==='consignado');
+  const venda=nossa.filter(u=>u.natureza!=='patrimonio').length,pat=nossa.length-venda;
+  const vN=nossa.reduce((a,u)=>a+custo(u),0),vT=ter.reduce((a,u)=>a+custo(u),0);
+  const bar=[...m.querySelectorAll('.af-epk')].find(e=>/Inventário ao custo de compra/.test(e.textContent||''));
+  if(bar&&!bar.__v283){bar.__v283=1;const b=bar.querySelector('b');const links=bar.querySelectorAll(':scope > a');
+    if(b)b.innerHTML='Nosso estoque ao custo de compra '+BR(vN)+' ('+nossa.length.toLocaleString('pt-BR')+' un.)';
+    if(links[0])links[0].innerHTML='= '+venda.toLocaleString('pt-BR')+' à venda + '+pat.toLocaleString('pt-BR')+' patrimônio';
+    if(links[1])links[1].innerHTML='Consignado (de terceiro, não é nosso): '+BR(vT)+' em '+ter.length.toLocaleString('pt-BR')+' un. — fora do nosso valor';
+    [...bar.childNodes].forEach(n=>{if(n.nodeType===3&&/^\s*[=+]\s*$/.test(n.textContent))n.textContent=' · '});
+    const sub=bar.querySelector('.v167-ponte');if(sub){const com=sub.dataset.com,sem=sub.dataset.sem,cli=sub.dataset.cli;
+      const a=sub.querySelectorAll('a');
+      sub.innerHTML='Das '+U.length.toLocaleString('pt-BR')+' un. no inventário: '+(com||'?')+' com custo de compra · '+(a[0]?a[0].outerHTML:(sem+' sem custo de compra'))+(cli&&+cli?' · '+(a[1]?a[1].outerHTML:cli+' do cliente'):'')}}
+  const dev=[...m.querySelectorAll('.sub')].find(e=>/enviado além do vendido|vendidas ·/.test(e.textContent||'')&&/propostas ainda pedem/.test(e.textContent||''));
+  if(dev&&!dev.__v283){dev.__v283=1;const t=T8();const sep=+t.alocado||0;const pede=(+t.reservado||0)+(+t.aguardando||0)+(+t.acomprar||0);
+    const alem=dev.querySelector('b[onclick*="alemvendido"]');
+    dev.innerHTML=N1(t.req)+' vendidas = '+N1(t.ent)+' já no cliente'+(sep?' + '+N1(sep)+' separados':'')+' + <b>'+N1(pede)+' que as propostas ainda pedem</b> ('+N1(t.reservado)+' o livre cobre · '+N1(t.aguardando)+' aguardando · <b class="text-danger">'+N1(t.acomprar)+' a comprar</b>)'+(alem?' · '+alem.outerHTML+' <span class="sub">(fora da conta: peças ligadas a propostas além do vendido)</span>':'')}
+}catch(e){console.error('v283 painel',e)}}
+
+/* ───── F12 · sem salário no SYSTAAG ───── */
+function semSalario(){try{
+  if(!/^#\/(comissoes|remuneracao)/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  m.querySelectorAll('table').forEach(tb=>{if(tb.__v283)return;const ths=[...tb.querySelectorAll('thead th')];const i=ths.findIndex(th=>/^\s*Salário\s*$/i.test(th.textContent));if(i<0)return;
+    const iP=ths.findIndex(th=>/^\s*Participações/i.test(th.textContent)),iG=ths.findIndex(th=>/^\s*Ganho do mês/i.test(th.textContent));
+    tb.querySelectorAll('tbody tr').forEach(tr=>{const td=tr.children;if(iG>=0&&td[iG]&&/NaN/.test(td[iG].textContent)){const p=iP>=0&&td[iP]?td[iP].querySelector('b'):null;td[iG].innerHTML=p?'<b>'+p.textContent+'</b>':'—'}
+      if(td[i]&&td.length===ths.length)td[i].remove()});
+    if(iG>=0)ths[iG].textContent='Participações a receber no mês';
+    ths[i].remove();tb.__v283=1});
+  m.querySelectorAll('.sub,span').forEach(s=>{if(s.children.length)return;if(/^só salário/.test((s.textContent||'').trim()))s.textContent='sem regra de participação'});
+}catch(e){console.error('v283 F12',e)}}
+
+/* ───── ligação: depois de as camadas anteriores existirem ───── */
+let tent=0;const ini=setInterval(()=>{const a=liga07(),b=liga02();if((a||T(()=>Q.demanda.__v283,0))&&(b||T(()=>T8.__v283,0))||++tent>120)clearInterval(ini)},250);
+const _rm=window.renderMain;
+if(typeof _rm==='function'){window.renderMain=function(){const r=_rm.apply(this,arguments);try{painel();semSalario()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
+let _mo=0;new MutationObserver(()=>{if(_mo||!/^#\/(epainel|comissoes|remuneracao)/.test(location.hash||''))return;_mo=setTimeout(()=>{_mo=0;painel();semSalario()},120)}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('v172-pronta',()=>setTimeout(aplica11,3000));if(window.__v172pronto)setTimeout(aplica11,3000);
+window.V283={painel,semSalario,aplica11};
+})();
