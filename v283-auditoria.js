@@ -21,6 +21,7 @@
 if(window.__v283)return;window.__v283=true;
 const T=(f,d)=>{try{return f()}catch(e){return d}};
 const treino=()=>T(()=>!!window.__TREINO||localStorage.getItem('systaag_treino_on')==='1',false);
+/* F12 vale em qualquer endereço: Comissões abre em #/fcontas/comissoes, Remuneração em outras abas — onde houver coluna Salário */
 const N1=v=>(Math.round((+v||0)*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const BR=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ESC=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -38,8 +39,10 @@ const ESC=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
   const poe=()=>{if(document.body&&!document.getElementById(id))document.body.appendChild(d)};
   if(document.body)poe();else document.addEventListener('DOMContentLoaded',poe);
   const tira=()=>{try{d.remove()}catch(e){}};
-  window.addEventListener('v172-pronta',()=>setTimeout(tira,50));
-  const vig=setInterval(()=>{if(window.__v172pronto){clearInterval(vig);tira()}},500);
+  /* só sai depois de a tela ter sido redesenhada com a base real (senão o último desenho, do arquivo embutido, apareceria por um instante) */
+  let saindo=0;const sai=()=>{if(saindo)return;saindo=1;try{if(typeof renderNav==='function')renderNav();if(typeof renderMain==='function')renderMain()}catch(e){}setTimeout(tira,400)};
+  window.addEventListener('v172-pronta',()=>setTimeout(sai,50));
+  const vig=setInterval(()=>{if(window.__v172pronto){clearInterval(vig);sai()}},500);
   setTimeout(()=>{if(window.__v172pronto||!document.getElementById(id))return;const s=document.getElementById('v283EsperaSub');
     if(s)s.innerHTML='A base compartilhada ainda não respondeu. Confira a internet.<br><button onclick="location.reload()" style="margin-top:12px;border:0;border-radius:999px;background:#0071e3;color:#fff;padding:8px 18px;font:600 14px system-ui;cursor:pointer">Tentar de novo</button>'},90000);
 }catch(e){console.error('v283 F01',e)}})();
@@ -91,7 +94,7 @@ function painel(){try{
   const bar=[...m.querySelectorAll('.af-epk')].find(e=>/Inventário ao custo de compra/.test(e.textContent||''));
   if(bar&&!bar.__v283){bar.__v283=1;const b=bar.querySelector('b');const links=bar.querySelectorAll(':scope > a');
     if(b)b.innerHTML='Nosso estoque ao custo de compra '+BR(vN)+' ('+nossa.length.toLocaleString('pt-BR')+' un.)';
-    if(links[0])links[0].innerHTML='= '+venda.toLocaleString('pt-BR')+' à venda + '+pat.toLocaleString('pt-BR')+' patrimônio';
+    if(links[0])links[0].innerHTML=venda.toLocaleString('pt-BR')+' à venda + '+pat.toLocaleString('pt-BR')+' patrimônio';
     if(links[1])links[1].innerHTML='Consignado (de terceiro, não é nosso): '+BR(vT)+' em '+ter.length.toLocaleString('pt-BR')+' un. — fora do nosso valor';
     [...bar.childNodes].forEach(n=>{if(n.nodeType===3&&/^\s*[=+]\s*$/.test(n.textContent))n.textContent=' · '});
     const sub=bar.querySelector('.v167-ponte');if(sub){const com=sub.dataset.com,sem=sub.dataset.sem,cli=sub.dataset.cli;
@@ -105,7 +108,7 @@ function painel(){try{
 
 /* ───── F12 · sem salário no SYSTAAG ───── */
 function semSalario(){try{
-  if(!/^#\/(comissoes|remuneracao)/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  const m=document.getElementById('main');if(!m||!m.querySelector('thead th'))return;
   m.querySelectorAll('table').forEach(tb=>{if(tb.__v283)return;const ths=[...tb.querySelectorAll('thead th')];const i=ths.findIndex(th=>/^\s*Salário\s*$/i.test(th.textContent));if(i<0)return;
     const iP=ths.findIndex(th=>/^\s*Participações/i.test(th.textContent)),iG=ths.findIndex(th=>/^\s*Ganho do mês/i.test(th.textContent));
     tb.querySelectorAll('tbody tr').forEach(tr=>{const td=tr.children;if(iG>=0&&td[iG]&&/NaN/.test(td[iG].textContent)){const p=iP>=0&&td[iP]?td[iP].querySelector('b'):null;td[iG].innerHTML=p?'<b>'+p.textContent+'</b>':'—'}
@@ -119,7 +122,7 @@ function semSalario(){try{
 let tent=0;const ini=setInterval(()=>{const a=liga07(),b=liga02();if((a||T(()=>Q.demanda.__v283,0))&&(b||T(()=>T8.__v283,0))||++tent>120)clearInterval(ini)},250);
 const _rm=window.renderMain;
 if(typeof _rm==='function'){window.renderMain=function(){const r=_rm.apply(this,arguments);try{painel();semSalario()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
-let _mo=0;new MutationObserver(()=>{if(_mo||!/^#\/(epainel|comissoes|remuneracao)/.test(location.hash||''))return;_mo=setTimeout(()=>{_mo=0;painel();semSalario()},120)}).observe(document.documentElement,{childList:true,subtree:true});
+let _mo=0;new MutationObserver(()=>{if(_mo)return;_mo=setTimeout(()=>{_mo=0;painel();semSalario()},120)}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('v172-pronta',()=>setTimeout(aplica11,3000));if(window.__v172pronto)setTimeout(aplica11,3000);
 window.V283={painel,semSalario,aplica11};
 })();
