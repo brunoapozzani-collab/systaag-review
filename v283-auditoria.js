@@ -106,6 +106,15 @@ function painel(){try{
     dev.innerHTML=N1(t.req)+' vendidas = '+N1(t.ent)+' já no cliente'+(sep?' + '+N1(sep)+' separados':'')+' + <b>'+N1(pede)+' que as propostas ainda pedem</b> ('+N1(t.reservado)+' o livre cobre · '+N1(t.aguardando)+' aguardando · <b class="text-danger">'+N1(t.acomprar)+' a comprar</b>)'+(alem?' · '+alem.outerHTML+' <span class="sub">(fora da conta: peças ligadas a propostas além do vendido)</span>':'')}
 }catch(e){console.error('v283 painel',e)}}
 
+/* ───── v285 · números do Painel Geral no formato brasileiro (3.966,9 — nunca 3966.9) ───── */
+function ptbr(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  const F=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))L.push(n);
+  L.forEach(t=>{const v=t.nodeValue;if(!v||v.indexOf('.')<0)return;let r=v;
+    if(/^\s*-?\d+\.\d+\s*$/.test(v))r=v.replace(/-?\d+\.\d+/,x=>F(x));
+    else if(/^\s*●/.test(v)||/^\s*\d[\d.]*\s*$/.test(v)===false&&/(^|\s)\d{4,}\.\d(\s|$)/.test(v))r=v.replace(/(^|\s)(\d{4,}\.\d)(?=\s|$)/g,(a,b,c)=>b+F(c)).replace(/(●[^\d]*)(\d+\.\d+)\s*$/,(a,b,c)=>b+F(c));
+    if(r!==v)t.nodeValue=r})}catch(e){console.error('v285 ptbr',e)}}
+
 /* ───── F12 · sem salário no SYSTAAG ───── */
 function semSalario(){try{
   const m=document.getElementById('main');if(!m||!m.querySelector('thead th'))return;
@@ -144,8 +153,8 @@ window.addEventListener('hashchange',()=>{const k=(location.hash||'').replace(/^
 /* ───── ligação: depois de as camadas anteriores existirem ───── */
 let tent=0;const ini=setInterval(()=>{const a=liga07(),b=liga02();liga14();if((a||T(()=>Q.demanda.__v283,0))&&(b||T(()=>T8.__v283,0))||++tent>120)clearInterval(ini)},250);
 const _rm=window.renderMain;
-if(typeof _rm==='function'){window.renderMain=function(){try{liga14()}catch(e){}const r=_rm.apply(this,arguments);try{painel();semSalario()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
-let _mo=0;new MutationObserver(()=>{if(_mo)return;_mo=setTimeout(()=>{_mo=0;painel();semSalario()},120)}).observe(document.documentElement,{childList:true,subtree:true});
+if(typeof _rm==='function'){window.renderMain=function(){try{liga14()}catch(e){}const r=_rm.apply(this,arguments);try{painel();semSalario();ptbr()}catch(e){}return r};Object.keys(_rm).forEach(k=>{try{window.renderMain[k]=_rm[k]}catch(e){}})}
+let _mo=0;new MutationObserver(()=>{if(_mo)return;_mo=setTimeout(()=>{_mo=0;painel();semSalario();ptbr()},120)}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('v172-pronta',()=>setTimeout(aplica11,3000));if(window.__v172pronto)setTimeout(aplica11,3000);
 window.V283={painel,semSalario,aplica11};
 })();
