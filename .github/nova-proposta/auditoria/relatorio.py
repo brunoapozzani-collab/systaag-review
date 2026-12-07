@@ -9,7 +9,7 @@ pasta, saida = sys.argv[1], sys.argv[2]
 TIPO = {'sistema':'Sistema completo','projeto':'Proposta de projeto','projeto_cabeamento':'Projeto + cabeamento','cabeamento':'Cabeamento','upgrade':'Upgrade',
         'adicional':'Proposta adicional','acustica':'Acústica','focal':'Venda Focal','posvenda':'Atendimento / Pós-venda'}
 PASSO = {'cad':'1 Cadastro','sis':'2 Sistemas','esc':'2 Escopo do projeto','cab':'2 Cabeamento','acu':'2 Ambiente acústico','foc':'2 Produtos Focal','pv':'2 Atendimento',
-         'plan':'3 Plantas','val':'4 Valores e margem','pag':'5 Pagamento e NF','arq':'6 Arquivos gerados','mais':'7 Mais'}
+         'plan':'3 Projeto','val':'4 Valores e margem','pag':'5 Pagamento e NF','arq':'6 Arquivos gerados','mais':'7 Mais'}
 def passo(s):
     if s.startswith('mais/'): return '7 Mais › ' + s.split('/',1)[1]
     return PASSO.get(s, s)

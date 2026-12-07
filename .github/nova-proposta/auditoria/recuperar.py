@@ -6,7 +6,7 @@ xl, D, manter = sys.argv[1], sys.argv[2], set(sys.argv[3].split(','))
 TIPO = {'Sistema completo':'sistema','Proposta de projeto':'projeto','Projeto + cabeamento':'projeto_cabeamento','Cabeamento':'cabeamento','Upgrade':'upgrade',
         'Proposta adicional':'adicional','Acústica':'acustica','Venda Focal':'focal','Atendimento / Pós-venda':'posvenda'}
 PASSO = {'1 Cadastro':'cad','2 Sistemas':'sis','2 Escopo do projeto':'esc','2 Cabeamento':'cab','2 Ambiente acústico':'acu','2 Produtos Focal':'foc','2 Atendimento':'pv',
-         '3 Plantas':'plan','4 Valores e margem':'val','5 Pagamento e NF':'pag','6 Arquivos gerados':'arq','7 Mais':'mais'}
+         '3 Projeto':'plan','3 Plantas':'plan','4 Valores e margem':'val','5 Pagamento e NF':'pag','6 Arquivos gerados':'arq','7 Mais':'mais'}
 def passo(s):
     if s and s.startswith('7 Mais › '): return 'mais/'+s.split('› ',1)[1]
     return PASSO.get(s, s)

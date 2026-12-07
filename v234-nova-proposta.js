@@ -57,7 +57,7 @@ const TIPOS={
 };
 const PASSOS={mais:{t:'Mais',s:'Detalhes, documentos, Raio-X'},cad:{t:'Cadastro',s:'Tipo, cliente, obra e parceiro'},sis:{t:'Sistemas',s:'Kits, produtos e diárias'},esc:{t:'Escopo do projeto',s:'O que o Projetos vai desenhar'},
  cab:{t:'Cabeamento',s:'Cabos, pontos e diárias de infra'},acu:{t:'Ambiente acústico',s:'Orçamento do Acoustaag'},foc:{t:'Produtos',s:'Itens, quantidades e entrega'},
- pv:{t:'Atendimento',s:'Visitas, peças e garantia'},plan:{t:'Plantas',s:'Onde cada coisa fica'},val:{t:'Valores e margem',s:'Preço final e o que sobra'},
+ pv:{t:'Atendimento',s:'Visitas, peças e garantia'},plan:{t:'Projeto',s:'Criar o projeto na planta da casa'},val:{t:'Valores e margem',s:'Preço final e o que sobra'},
  pag:{t:'Pagamento e NF',s:'Como paga e quem fatura'},arq:{t:'Arquivos gerados',s:'Conferir e gerar documentos'}};
 NP.TIPOS=TIPOS;
 const tipoDe=p=>{if(!p)return 'sistema';if(p.linha==='posvenda')return 'posvenda';if(p.linha==='focal')return 'focal';if(p.linha==='acustica'||p.tipo==='acustica')return 'acustica';
@@ -436,7 +436,7 @@ function posvenda(p){const R=numeros(p).R;return intro('Atendimento','Proposta d
 /* ───── 3. PLANTAS ───── */
 function planta(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;return ((o&&o.prj_files)||[]).filter(f=>f&&!f._apagado)}
 function plantas(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;const fs=planta(p);const d=(S.db.prevendas_diag||[]).find(x=>x.proposta_id===p.id)||{status:'A fazer',rev:'',arquivos:[],_novo:true};
- return intro('Plantas','Onde cada coisa fica. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+(window.PLANTANP&&passos(p).includes('sis')?T(()=>PLANTANP.pane(p),''):'')/* v277: planta → proposta */+
+ return intro('Projeto','Criar o projeto na planta da casa. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+(window.PLANTANP&&passos(p).includes('sis')?T(()=>PLANTANP.pane(p),''):'')/* v277: planta → proposta */+
  `<div class="ccard">${o?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn2 pri" onclick="upload97('obra',${J(o.id)},{ent:'Planta de forro'})">⬆ Subir planta</button><button class="btn2" onclick="upload97('obra',${J(o.id)},{ent:'Estudo de pontos'})">⬆ Subir estudo de pontos</button><span style="font-size:12px;color:#64748b">Obra ${E(o.numero||'')} · ${E(o.nome)}</span></div>
  <table class="t" style="margin-top:10px"><thead><tr><th>Arquivo</th><th>Entregável</th><th>Rev.</th><th>Data</th><th>Quem</th></tr></thead><tbody>${fs.map(f=>`<tr><td>${E(f.nome)}</td><td>${E(f.entregavel||'')}</td><td>${E(f.rev||'')}</td><td>${E(f.data||'')}</td><td>${E(f.por||'')}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#64748b">nenhum arquivo ainda</td></tr>'}</tbody></table>`:'<div>Sem obra: escolha a obra no Cadastro para subir plantas.</div>'}</div>`+
  (d?`<div class="ccard"><b>Diagrama de equipamentos (pré-vendas)</b> · status <span class="chipc">${E(d.status||'A fazer')}</span> ${d.rev?'· '+E(d.rev):''} <button class="btn2" style="margin-left:8px" onclick="diagDe(get('propostas',${J(p.id)}));upload97('diag',${J(p.id)})">⬆ subir diagrama</button>
