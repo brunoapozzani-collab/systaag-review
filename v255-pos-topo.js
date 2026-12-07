@@ -27,7 +27,8 @@ function arruma(){const m=document.getElementById('main');if(!m)return;
   if(!faixa&&!barra)return;
   const h1=m.querySelector('h1');const anc=h1&&h1.closest('div.d-flex');if(!anc)return;
   if(T(()=>route().k,'')==='posusuarios'){ /* a tela dona do assunto mostra tudo — só que depois do título */
-    if(faixa)anc.after(faixa);if(barra)(faixa||anc).after(barra);return}
+    /* v283 (07/12): só move se ainda não estiver no lugar — mover sempre disparava o observador de novo, sem fim (a tela congelava) */
+    if(faixa&&anc.nextElementSibling!==faixa)anc.after(faixa);if(barra){const ref=faixa||anc;if(ref.nextElementSibling!==barra)ref.after(barra)}return}
   let topo=m.querySelector(':scope > .pos-topo');const novo=!topo;
   if(novo){topo=document.createElement('div');topo.className='pos-topo';
     const e0=document.createElement('div');e0.className='pos-topo-e';topo.appendChild(e0)}
