@@ -55,6 +55,9 @@
   "functions": {
     "api/fechamento.js": {
       "maxDuration": 60
+    },
+    "api/cotacao-email.js": {
+      "maxDuration": 30
     }
   }
 }
