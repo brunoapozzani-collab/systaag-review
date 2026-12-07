@@ -1,7 +1,7 @@
 /* =====================================================================================================
    v265 · ESTOQUE › PAINEL GERAL EM REAIS (Bruno, 01/12/2026 13:47)
    "How much in reais? it needs to show in reais and on the bottom the unidade (products)" — os três cartões
-   O QUE DEVEMOS AOS CLIENTES · ESTOQUE VENDÁVEL · SEM PROPÓSITO passam a ter o VALOR em R$ como número grande e as unidades
+   O QUE DEVEMOS AOS CLIENTES · ESTOQUE LIVRE · SEM PROPÓSITO passam a ter o VALOR em R$ como número grande e as unidades
    logo embaixo. Regra de custo dele (01/11): o que vendemos → custo de catálogo; o que temos no estoque → custo de compra
    (unidade sem custo de compra entra pelo custo de catálogo, dito assim). Números em pt-BR (4.032,9 — nunca 4032.8999999).
    Mesmos números das telas: devemos = Σ (vendido − no cliente) das linhas das propostas em andamento (= o número do cartão);
@@ -32,7 +32,7 @@
     [].slice.call(m.querySelectorAll('.card')).forEach(function(c){var tx=(c.innerText||'').trim();if(c.dataset.v265)return;
       if(/^O QUE DEVEMOS AOS CLIENTES/i.test(tx)){c.dataset.v265=1;var d=V.devemos();
         grande(c,R$(d.v),N(d.q)+' un.'+(d.sem?' <span class="sub" style="font-weight:400;font-size:12px">· '+N(d.sem)+' sem custo de catálogo (fora do valor)</span>':'')+'<div class="sub" style="font-size:11px;font-weight:400">ao custo de catálogo (o que a venda considerou)</div>')}
-      else if(/^ESTOQUE VENDÁVEL/i.test(tx)){c.dataset.v265=1;var e=V.vendavel();
+      else if(/^ESTOQUE LIVRE/i.test(tx)){c.dataset.v265=1;var e=V.vendavel();
         grande(c,R$(e.vc+e.vk),N(e.q)+' un.'+'<div class="sub" style="font-size:11px;font-weight:400">'+R$(e.vc)+' ao custo de compra ('+N(e.nc)+' un.)'+(e.nk?' + '+R$(e.vk)+' ao custo de catálogo ('+N(e.nk)+' un. sem custo de compra)':'')+(e.sem?' · '+N(e.sem)+' sem custo nenhum':'')+'</div>')}
       else if(/^SEM PROPÓSITO/i.test(tx)){c.dataset.v265=1;var mm=/R\$\s*([\d.]+)\s*parados/.exec(tx),qq=/SEM PROPÓSITO\s*([\d.]+)\s*un/i.exec(tx),sc=/([\d.]+)\s*sem custo/.exec(tx);
         if(mm&&qq)grande(c,'R$ '+mm[1],qq[1]+' un.'+(sc?' <span class="sub" style="font-weight:400;font-size:12px">· '+sc[1]+' sem custo de compra (fora do valor)</span>':''))}

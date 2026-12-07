@@ -1,7 +1,7 @@
 /* =====================================================================================================
    v161 · ESTOQUE "SEM PROPÓSITO" + PÓS-VENDA FALA UMA LÍNGUA SÓ (Bruno, 05–06/11/2026)
 
-   E1 · Estoque › Painel Geral dizia "ESTOQUE VENDÁVEL 435 un. (435 livre)" e "SEM PROPÓSITO 416 un.", com as propostas
+   E1 · Estoque › Painel Geral dizia "ESTOQUE LIVRE 435 un. (435 livre)" e "SEM PROPÓSITO 416 un.", com as propostas
         pedindo 0. Causa (código, não dado): a conta do "sem propósito" (semPropositoList) e o motor T8 deixavam de fora
         os produtos medidos em metros (bobinas de cabo, isMedido) — 19 bobinas no estoque do Bruno. O livre (nodeStats /
         CANON) conta essas bobinas; o sem propósito não. O Início chamava a mesma diferença de "19 un. sem custo no motor
