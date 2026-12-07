@@ -24,18 +24,19 @@ async function montar() {
   return { T, a, w, R };
 }
 
-async function enviar(T, R, por, semSnapshot) {
-  const lista = destinatarios(T);
+async function enviar(T, R, por, semSnapshot, opc) {
+  opc = opc || {};
+  const lista = opc.para && opc.para.length ? opc.para : destinatarios(T);
   if (!lista.length) return { enviado: false, motivo: 'Nenhum destinatário (Base › Envio semanal do CRM)' };
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return { enviado: false, motivo: 'Remetente não configurado na Vercel (SMTP_USER / SMTP_PASS)' };
   let pdf = null, aviso = '';
   try { pdf = await gerarPdf(R, geradoEm()); } catch (e) { aviso = ' (sem anexo: ' + (e && e.message || e) + ')'; }
   let html = corpoEmail(R); if (aviso) html += '<p style="font-size:11px;color:#b3362b">Não foi possível gerar o PDF desta vez' + aviso + '.</p>';
   const tx = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-  const info = await tx.sendMail({ from: { name: 'FECHAMENTO SEMANAL - CRM', address: process.env.SMTP_USER }, to: lista.join(', '), subject: assunto(R), text: 'Fechamento semanal (abra em um leitor com HTML).', html,
+  const info = await tx.sendMail({ from: { name: 'FECHAMENTO SEMANAL - CRM', address: process.env.SMTP_USER }, to: lista.join(', '), subject: assunto(R) + (opc.sufixo || ''), text: 'Fechamento semanal (abra em um leitor com HTML).', html,
     attachments: pdf ? [{ filename: nomePdf(R), content: pdf, contentType: 'application/pdf' }] : [] });
-  await cfgSet(T, 'semana_enviada', R.ini, por);
-  await cfgSet(T, 'envio_ultimo', new Date().toISOString() + ' · ' + por + ' · ' + lista.length + ' destinatário(s)', por);
+  if (!opc.reenvio) await cfgSet(T, 'semana_enviada', R.ini, por);
+  await cfgSet(T, 'envio_ultimo', new Date().toISOString() + ' · ' + por + (opc.reenvio ? ' · REENVIO semana ' + fmtBR(R.ini) : '') + ' · ' + lista.length + ' destinatário(s)', por);
   const resumoTxt = 'Interações ' + R.ints + ' · Eventos ' + R.eventos + ' · Ações concluídas ' + R.concluidas + ' · Atrasadas ' + R.atrasadas + ' · Indicações ' + R.recebidas + ' · Propostas enviadas ' + R.enviadas + ' · Fechadas ' + R.fechadas + ' · Perdidas ' + R.perdidas;
   const id = Date.now() * 1000 + Math.floor(Math.random() * 1000);
   if (!semSnapshot) await gravar([{ tabela: 'snapshots', id, dados: { id, semana_ini: R.ini, semana_fim: R.fim, gerado_em: new Date().toISOString(), gerado_por: por, resumo: resumoTxt, html } }], por);
@@ -81,6 +82,18 @@ export default async function handler(req, res) {
       if (corpo.envio_hora !== undefined) { const h = String(corpo.envio_hora); if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) return res.status(400).json({ ok: false, erro: 'Hora inválida (HH:MM)' }); await cfgSet(T, 'envio_hora', h, por); feito.envio_hora = h; }
       if (corpo.emails_painel !== undefined) { const l = String(corpo.emails_painel).split(/[;,\s]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); if (!l.length) return res.status(400).json({ ok: false, erro: 'Nenhum e-mail válido' }); await cfgSet(T, 'emails_painel', [...new Set(l)].join(';'), por); feito.emails_painel = [...new Set(l)]; }
       return res.status(200).json({ ok: true, gravado: feito, agenda: agenda(T), destinatarios: destinatarios(T) });
+    }
+    if (modo === 'reenviar') {
+      /* 07/12/2026: reenviar uma semana que já passou (ex.: o e-mail não chegou). POST ?modo=reenviar&confirmo=sim
+         corpo { semana: 'AAAA-MM-DD' (segunda-feira), para: [opcional — só e-mails que já estão na lista da Base], por } */
+      if (req.method !== 'POST' || String(req.query.confirmo) !== 'sim') return res.status(400).json({ ok: false, erro: 'Use POST com confirmo=sim' });
+      const corpo = await lerCorpo(req); const T = await lerTabelas(TABELAS); const a = agoraSP();
+      const ini = String(corpo.semana || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(ini) || semanaDe(ini).ini !== ini) return res.status(400).json({ ok: false, erro: 'semana = a segunda-feira (AAAA-MM-DD)' });
+      const w = semanaDe(ini); if (w.fim >= a.iso) return res.status(400).json({ ok: false, erro: 'Só semanas que já terminaram' });
+      const base = destinatarios(T); let para = base;
+      if (Array.isArray(corpo.para) && corpo.para.length) { para = corpo.para.map(x => String(x).trim().toLowerCase()).filter(x => base.indexOf(x) >= 0); if (!para.length) return res.status(400).json({ ok: false, erro: 'Os e-mails precisam estar na lista da Base' }); }
+      const R = resumo(T, w.ini, w.fim, w.fim);
+      return res.status(200).json(Object.assign({ ok: true }, await enviar(T, R, String(corpo.por || 'REENVIO').slice(0, 60), true, { para, sufixo: ' (reenvio)', reenvio: true })));
     }
     return res.status(400).json({ ok: false, erro: 'modo desconhecido' });
   } catch (e) {
