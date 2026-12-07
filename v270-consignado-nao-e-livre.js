@@ -42,13 +42,13 @@ function corrige(u){if(!u||!ESTADO_NV[u.natureza]||ABERTO.indexOf(u.estado)<0||u
   if(!s0.__v274){const G=function(){try{if(typeof S!=='undefined'&&S.db&&Array.isArray(S.db.unidades))S.db.unidades.forEach(corrige)}catch(e){}return s0.apply(this,arguments)};G.__v274=true;window.save=G}})(0);
 window.V274={corrige};
 
-/* v272 · a porta do cartão ESTOQUE VENDÁVEL abre SÓ as vendáveis (272 un.), nunca o Estoque inteiro com consignado.
+/* v272 · a porta do cartão ESTOQUE LIVRE abre SÓ as vendáveis (272 un.), nunca o Estoque inteiro com consignado.
    Outra camada reescrevia o clique para location.hash='#/estoque' e o painel listava os 416 produtos do estoque todo.
    Escuta em window (fase de captura) para vir antes das portas genéricas. */
 window.addEventListener('click',function(ev){try{
   if(ev.button||!/^#\/epainel/.test(location.hash||''))return;
   const t=ev.target;if(!t||!t.closest)return;const m=document.getElementById('main');if(!m||!m.contains(t))return;
-  const card=t.closest('.card');if(!card||!/^ESTOQUE VENDÁVEL/i.test((card.innerText||'').trim()))return;
+  const card=t.closest('.card');if(!card||!/^ESTOQUE LIVRE/i.test((card.innerText||'').trim()))return;
   if(!window.V156||typeof V156.estoque!=='function')return;
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();V156.estoque('vendavel');
   /* a lista de produtos do Estoque é montada SÓ com as unidades vendáveis: a Qtd de cada linha soma 272, sem consignado */

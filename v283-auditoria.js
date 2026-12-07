@@ -1,5 +1,5 @@
 /* v283 · AUDITORIA 07/12/2026 — consertos do que a auditoria completa achou no SYSTAAG ao vivo (Bruno: "não me faça passar vergonha")
-   F01  computador novo: por ~14 s os números do Estoque vinham do arquivo antigo de 02/11 (Estoque vendável 441, sem propósito 404)
+   F01  computador novo: por ~14 s os números do Estoque vinham do arquivo antigo de 02/11 (Estoque livre 441, sem propósito 404)
         antes de a base compartilhada chegar (272 / 258). Agora, num computador que nunca leu a base, a tela de espera fica até a base real
         chegar — nenhum número do arquivo embutido aparece.
    F02  Painel Geral tinha dois "a comprar" na mesma tela (cartão 4.019,9 · tabela 4.078,9; coberta 13 · 14): o cartão (T8) deixava de fora
@@ -124,14 +124,20 @@ function semSalario(){try{
    A lista mostra 100 linhas e um botão "Mostrar todas as N"; quem busca vê o resultado inteiro (a busca já filtra antes). */
 const LIM=100;window.__v283todos=window.__v283todos||{};
 function corta(h,k){try{if(typeof h!=='string'||window.__v283todos[k])return h;
-  const a=h.indexOf('<tbody');if(a<0)return h;const a2=h.indexOf('>',a)+1;const b=h.indexOf('</tbody>',a2);if(b<0)return h;
-  const corpo=h.slice(a2,b);if(/<tbody/i.test(corpo))return h;
-  let n=0,i=0,cut=-1;while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;if(n===LIM)cut=j+5;i=j+5}
-  if(n<=LIM+20||cut<0)return h;
-  const cols=Math.max(1,(h.slice(0,a).match(/<th[\s>]/g)||[]).length);
-  const mais='<tr><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando '+LIM.toLocaleString('pt-BR')+' de '+n.toLocaleString('pt-BR')+' — use a busca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+n.toLocaleString('pt-BR')+'</button></td></tr>';
-  return h.slice(0,a2)+corpo.slice(0,cut)+mais+h.slice(b)}catch(e){return h}}
-function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas'].forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;
+  /* Focal: a vitrine é feita de cartões, não de tabela — mostra os 60 primeiros */
+  const MK='<div class="col-6 col-md-4 col-xl-3">';
+  if(k==='focal'){const ps=h.split(MK);const n=ps.length-1;if(n<=80)return h;
+    const mais='<div class="col-12"><div class="card p-3" style="text-align:center"><span class="sub">Mostrando 60 de '+n.toLocaleString('pt-BR')+' produtos — use a busca ou a marca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\'focal\']=1;renderMain()">Mostrar todos os '+n.toLocaleString('pt-BR')+'</button></div></div>';
+    return ps[0]+ps.slice(1,61).map(x=>MK+x).join('')+mais+'<div class="col-6 col-md-4 col-xl-3" style="display:none">'+ps[n]}
+  /* tabelas: corta a MAIOR tabela da tela (a primeira pode ser um aviso pequeno) */
+  let best=null,pos=0;while(true){const a=h.indexOf('<tbody',pos);if(a<0)break;const a2=h.indexOf('>',a)+1;const b=h.indexOf('</tbody>',a2);if(b<0)break;pos=b+8;
+    const corpo=h.slice(a2,b);if(corpo.indexOf('<tbody')>=0)continue;let n=0,i=0,cut=-1;while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;if(n===LIM)cut=j+5;i=j+5}
+    if(!best||n>best.n)best={a,a2,b,n,cut,corpo}}
+  if(!best||best.n<=LIM+20||best.cut<0)return h;
+  const th=h.lastIndexOf('<thead',best.a);const cols=Math.max(1,th>=0?(h.slice(th,best.a).match(/<th[\s>]/g)||[]).length:1);
+  const mais='<tr><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando '+LIM.toLocaleString('pt-BR')+' de '+best.n.toLocaleString('pt-BR')+' — use a busca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+best.n.toLocaleString('pt-BR')+'</button></td></tr>';
+  return h.slice(0,best.a2)+best.corpo.slice(0,best.cut)+mais+h.slice(best.b)}catch(e){return h}}
+function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas','pospropostas'].forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;
   const g=function(){return corta(f.apply(this,arguments),k)};Object.keys(f).forEach(x=>{try{g[x]=f[x]}catch(e){}});g.__v283=1;SCREENS[k]=g}catch(e){ok=false}});return ok}
 window.addEventListener('hashchange',()=>{const k=(location.hash||'').replace(/^#\/?/,'').split('/')[0];Object.keys(window.__v283todos).forEach(x=>{if(x!==k)delete window.__v283todos[x]})});
 

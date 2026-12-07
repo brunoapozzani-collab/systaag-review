@@ -244,13 +244,13 @@ const unidadesDe=k=>{const us=T(()=>nodeUnits(null),[])||[];const sit=u=>T(()=>s
   if(k==='nao_venda')return us.filter(u=>['terceiro','empresa'].includes(sit(u))||u.estado==='conferencia');
   if(k==='livre')return us.filter(u=>['livre','reservado','sem_proposito'].includes(sit(u)));return us.filter(u=>sit(u)===k)};
 V.estoque=function(k,lbTxt){const us=unidadesDe(k);const g={};us.forEach(u=>{(g[u.produto_id]=g[u.produto_id]||[]).push(u)});
-  const pids=Object.keys(g);const LB={'*':'unidades no estoque',vendavel:'vendáveis (livre + separado)',nao_venda:'não estão à venda',livre:'livres',alocado:'separadas',terceiro:'de terceiro (consignado)',empresa:'da empresa (patrimônio)'};
+  const pids=Object.keys(g);const LB={'*':'unidades no estoque',vendavel:'no estoque livre (livre + separado)',nao_venda:'não estão à venda',livre:'livres',alocado:'separadas',terceiro:'de terceiro (consignado)',empresa:'da empresa (patrimônio)'};
   V.ir({path:'#/estoque',lb:N0(us.length)+' un. · '+(lbTxt||LB[k]||k),unid:'produtos',ponte:`${N0(us.length)} un. em ${N0(pids.length)} produtos (a coluna Qtd é o total do produto)`,
     recs:pids.map(pid=>({ids:[pid],name:nomeP(pid),h:'#/produto/'+pid})),
     nav(){try{S.estCat=null;S.estSit=null;S.plF={}}catch(e){}location.hash='#/estoque';try{renderMain()}catch(e){}}})};
 POS.push(()=>{if(!/^#\/epainel/.test(location.hash))return;const m=document.getElementById('main');if(!m)return;
-  /* bolha "ESTOQUE VENDÁVEL" (abria a lista inteira) */
-  m.querySelectorAll('a.card[href="#/estoque"]').forEach(a=>{if(a.__v156||!/^ESTOQUE VENDÁVEL/i.test((a.textContent||'').trim()))return;a.__v156=1;a.setAttribute('href','javascript:void 0');a.setAttribute('onclick',"event.preventDefault();V156.estoque('vendavel')")});
+  /* bolha "ESTOQUE LIVRE" (abria a lista inteira) */
+  m.querySelectorAll('a.card[href="#/estoque"]').forEach(a=>{if(a.__v156||!/^ESTOQUE LIVRE/i.test((a.textContent||'').trim()))return;a.__v156=1;a.setAttribute('href','javascript:void 0');a.setAttribute('onclick',"event.preventDefault();V156.estoque('vendavel')")});
   /* linha "Total" de POR INVENTÁRIO: total / livre / não à venda abriam a lista inteira */
   m.querySelectorAll('[onclick*="location.hash=\'#/estoque\'"]').forEach(e=>{if(e.__v156)return;const oc=e.getAttribute('onclick')||'';if(/estCat|estSit/.test(oc))return;
     const td=e.closest('td');const tr=e.closest('tr');const tb=e.closest('table');if(!td||!tr||!tb)return;const i=[...tr.children].indexOf(td);const th=[...tb.querySelectorAll('thead th')][i];const h=th?(th.textContent||'').trim().toUpperCase():'';
