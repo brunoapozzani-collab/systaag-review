@@ -424,10 +424,25 @@ function escopo(p){const c=T(()=>compDe(p),null);const vd=vendida(p);
  (typeof paneProjeto==='function'?`<details class="ccard"><summary style="cursor:pointer;font-weight:600">Detalhe do projeto (o mesmo da tela de hoje)</summary><div class="legacy" style="margin-top:8px">${T(()=>paneProjeto(p,M.resumo(p)),'')}</div></details>`:'')}
 
 /* ───── Acústica: orçamento do Acoustaag ───── */
-function acusticaCard(p){const recs=(S.db.acoustaag||[]).filter(r=>r&&!r._apagado);const lig=p.acoustaag_link?recs.find(r=>r.id===p.acoustaag_link):null;const vd=vendida(p);
- return `<div class="ccard" style="border-left:4px solid #f27d26"><b>🎚️ Orçamento do Acoustaag</b><div style="font-size:12.5px;color:#64748b;margin:4px 0 8px">Acústica é precificada no Acoustaag. Vincule o orçamento: os itens entram como um sistema desta proposta.</div>
- ${lig?`<div>Vinculado: <b>${E(lig.ambiente||lig.codinome||lig.id)}</b> ${vd?'':`<button class="btn2" onclick="run(()=>A.acuAtualizar(${J(p.id)}),'Orçamento atualizado')">atualizar do Acoustaag</button>`}</div>`:
- (vd?'—':`<select class="in" id="np-acu" style="min-width:320px"><option value="">— escolha o orçamento —</option>${recs.map(r=>`<option value="${E(r.id)}">${E(r.ambiente||r.codinome||r.id)}${r.proposta_numero?' · #'+E(r.proposta_numero):''}</option>`).join('')}</select> <button class="btn2 pri" onclick="run(()=>A.acuVincular(${J(p.id)},document.getElementById('np-acu').value),'Vinculado ao Acoustaag')">vincular</button>`)}</div>`}
+function acusticaCard(p){const vd=vendida(p);const num=String(p.numero||'');
+ /* 09/12/2026 (Bruno): dropdown legível (ambiente · cliente · valor · data), sem repetidos, os do número desta proposta primeiro,
+    e o botão "Criar orçamento no Acoustaag" — abre o Acoustaag já com cliente/obra/proposta; ao voltar para esta aba a lista se atualiza sozinha. */
+ const dt=s=>{const d=String(s||'').slice(0,10);return d?d.split('-').reverse().join('/'):''};
+ const todos=(S.db.acoustaag||[]).filter(r=>r&&!r._apagado).slice().sort((a,b)=>String(b.atualizada_em||'').localeCompare(String(a.atualizada_em||'')));
+ const vistos={};const recs=todos.filter(r=>{const k=[r.codinome||'',r.ambiente||'',Math.round(+r.total_venda||0),r.proposta_numero||''].join('|');if(vistos[k])return false;vistos[k]=1;return true});
+ const lig=p.acoustaag_link?todos.find(r=>r.id===p.acoustaag_link):null;
+ const rot=r=>[r.ambiente||(r.setup&&r.setup.projectName)||'ambiente',r.codinome||(r.setup&&r.setup.clientName)||'sem cliente',RS(r.total_venda),'salvo '+dt(r.atualizada_em)].filter(Boolean).join(' · ')+(r.proposta_numero?' · proposta nº '+r.proposta_numero:'');
+ const link=T(()=>acuLink(p.id),'https://acoustaag-pro.vercel.app/');
+ const criar=`<a class="btn2" target="_blank" rel="noopener" href="${E(link)}" onclick="NP._acuVolta=1">＋ Criar orçamento no Acoustaag ↗</a>`;
+ const sync=typeof window.acuSync==='function'?`<button class="btn2" title="buscar o que foi salvo no Acoustaag" onclick="acuSync()">${S.acu&&S.acu.busy?'buscando…':'↻ atualizar lista'}</button>`:'';
+ const same=recs.filter(r=>String(r.proposta_numero||'')===num),outros=recs.filter(r=>String(r.proposta_numero||'')!==num);
+ const opt=r=>`<option value="${E(r.id)}">${E(rot(r))}</option>`;
+ return `<div class="ccard" style="border-left:4px solid #f27d26"><b>🎚️ Orçamento do Acoustaag</b><div style="font-size:12.5px;color:#64748b;margin:4px 0 8px">Acústica é precificada no Acoustaag. Escolha o orçamento e vincule: os itens entram como um sistema desta proposta. Ainda não existe? Crie no Acoustaag — ao voltar para esta aba ele aparece na lista.</div>
+ ${lig?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Vinculado: <b>${E(rot(lig))}</b> ${vd?'':`<button class="btn2" onclick="run(()=>A.acuAtualizar(${J(p.id)}),'Orçamento atualizado')">atualizar do Acoustaag</button>`}<a class="btn2" target="_blank" rel="noopener" href="${E(link)}" onclick="NP._acuVolta=1">Editar no Acoustaag ↗</a></div>`:
+ (vd?'—':`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="in" id="np-acu" style="min-width:320px;max-width:100%"><option value="">${recs.length?'— escolha o orçamento —':'— nenhum orçamento salvo no Acoustaag ainda —'}</option>${same.length?`<optgroup label="Salvos com o número ${E(num)}">${same.map(opt).join('')}</optgroup>`:''}${outros.length?`<optgroup label="Outros orçamentos no Acoustaag">${outros.map(opt).join('')}</optgroup>`:''}</select> <button class="btn2 pri" onclick="run(()=>A.acuVincular(${J(p.id)},document.getElementById('np-acu').value),'Vinculado ao Acoustaag')">vincular</button></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">${criar}${sync}<span style="font-size:11.5px;color:#64748b">${recs.length} orçamento(s) no Acoustaag</span></div>`)}</div>`}
+/* voltou do Acoustaag para esta aba → busca o que foi salvo lá (o orçamento novo entra na lista sem clicar em nada) */
+if(!window.__npAcuFoco){window.__npAcuFoco=1;window.addEventListener('focus',()=>{if(NP._acuVolta&&typeof window.acuSync==='function'){NP._acuVolta=0;try{window.acuSync()}catch(e){}}})}
 
 /* ───── Pós-venda: atendimento (valor do atendimento é do Pós-venda) ───── */
 function posvenda(p){const R=numeros(p).R;return intro('Atendimento','Proposta de pós-venda: visitas, peças e garantia vêm do atendimento no Pós-venda. Peças entram como produtos abaixo.')+
