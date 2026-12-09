@@ -257,7 +257,7 @@ function salvarFicha(fm){const c=contato(fm.dataset.cid);if(!c)return;const fd=n
   if(F.aberta(c)&&pp&&idxEt(f.etapa)<idxEt(pp.id))return msg('fcffm','Há proposta em aberto: o card fica a partir de "'+E(pp.n)+'". Resolva a proposta (fechar venda ou não seguiu) para voltar.')}
  const ch=[];if(f.etapa!==ef)ch.push('Etapa: '+etapa(ef).n+' → '+etapa(f.etapa).n);if(f.canal!==c.canal)ch.push('Canal: '+c.canal+' → '+f.canal);if(f.cons!==c.cons)ch.push('Consultora: '+(c.cons||'—')+' → '+(f.cons||'—'));
  if(f.evento!==c.evento)ch.push('Evento: '+(evNome(c.evento)||'—')+' → '+(evNome(f.evento)||'—'));const ints=fd.getAll('int');if(ints.join('|')!==(c.interesses||[]).join('|'))ch.push('Procura: '+(ints.join(', ')||'—'));
- Object.assign(c,{etapa:f.etapa,evento:f.evento,canal:f.canal,cons:f.cons,interesses:ints});c.h=c.h||[];ch.forEach(t=>c.h.push({d:hoje(),t}));if(String(f.nota||'').trim())c.h.push({d:hoje(),t:String(f.nota).trim()+(quem()?' · '+quem():'')});
+ Object.assign(c,{etapa:f.etapa,evento:f.evento,canal:f.canal,cons:f.cons,interesses:ints});c.h=c.h||[];ch.forEach(t=>c.h.push({d:hoje(),t}));if(String(f.nota||'').trim()){c.h.push({d:hoje(),t:String(f.nota).trim()+(quem()?' · '+quem():'')});histCli(c,String(f.nota).trim())}
  grava();render();ficha(c);aviso(ch.length||String(f.nota||'').trim()?'Salvo':'Nada mudou')}
 
 function registrarVisita(cid){const C=D.c.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));const cf=cfg();const c0=cid&&contato(cid);
@@ -272,7 +272,7 @@ function salvarVisita(fm){const f=Object.fromEntries(new FormData(fm));let c;con
  if(!f.d)return msg('fcfvm','Falta a data.');
  const min=(TEMPOS.find(x=>x[0]===f.t)||[0,0])[1];D.v.push({id:ID('fv'),cid:c.id,d:f.d,t:f.t,min,cons:f.cons||'',ouviu:f.ouviu||'',prox:f.prox||''});
  const vis=etVis(),cur=etapa(etapaDe(c));if(vis&&!F.aberta(c)&&!(etG()&&cur.id===etG().id)){if(idxEt(cur.id)<idxEt(vis.id)||cur.perdido||/retomar/i.test(cur.n)){c.h.push({d:f.d,t:'Etapa: '+cur.n+' → '+vis.n+(cur.perdido||/retomar/i.test(cur.n)?' (voltou à loja)':'')});c.etapa=vis.id}}
- c.h.push({d:f.d,t:'Visita na loja ('+f.t+(f.cons?' · '+f.cons:'')+') · ouviu '+(f.ouviu||'—')+(f.prox?' · próximo passo: '+f.prox:'')});grava();closeDr();aviso('Visita de '+c.nome+' salva');render()}
+ c.h.push({d:f.d,t:'Visita na loja ('+f.t+(f.cons?' · '+f.cons:'')+') · ouviu '+(f.ouviu||'—')+(f.prox?' · próximo passo: '+f.prox:'')});histCli(c,'visita na loja ('+f.t+(f.cons?' · '+f.cons:'')+')'+(f.ouviu?' · ouviu '+f.ouviu:'')+(f.prox?' · próximo passo: '+f.prox:''));grava();closeDr();aviso('Visita de '+c.nome+' salva');render()}
 
 function editarEvento(ev,modelo){const novo=!ev;ev=ev||{n:modelo?modelo.n:'',tipo:modelo?modelo.tipo:'Promoção',ini:'',fim:'',rep:modelo?modelo.rep:'Não repete'};
  openDr(`<h2 class="tt">${novo?(modelo?'Confirmar: '+E(modelo.n):'Novo evento'):E(ev.n)}</h2><form id="fcfe" class="grid" style="margin-top:12px" data-eid="${novo?'':ev.id}" data-mid="${modelo?modelo.id:''}" novalidate><label class="ffld">Nome<input name="n" value="${E(ev.n)}"></label>
@@ -290,8 +290,17 @@ const ORIGEM_LOJA=c=>({Instagram:'Redes sociais',Facebook:'Redes sociais',WhatsA
 function fazProposta(cid){const c=contato(cid);if(!c)return;S.fcrm=c.id;S.fview='loja';S.fcli=(c.cliente_id&&get('clientes',c.cliente_id))?c.cliente_id:'';S.fnome=S.fcli?'':c.nome;S.fzap=S.fcli?'':c.tel;closeDr();location.hash='#/focal';try{render()}catch(e){}}
 function cancelarLoja(){const id=S.fcrm;S.fcrm=null;S.fnome=S.fzap='';S.fcli='';abrirFicha(id)}
 function abrirFicha(id){S._fcFicha=id;if(tela()==='fcclientes'){render();setTimeout(()=>ficha(contato(id)),30)}else location.hash='#/fcclientes'}
+/* o histórico do cliente (Comercial › Pipeline › negociação · Base › Histórico do cliente) recebe os passos do CRM Focal
+   assim que o contato tem uma negociação Focal (nasce com a primeira proposta) — uma fonte: S.db.historico_cliente */
+const agoraT=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+function negDe(c){const ids=new Set(propsDe(c).map(p=>p.id));const ns=(S.db.negociacoes||[]).filter(n=>n.frente==='focal'&&(n.proposta_ids||[]).some(x=>ids.has(x)));return ns.find(n=>!n.resultado)||ns[ns.length-1]||null}
+function histCli(c,texto,n){try{n=n||negDe(c);if(!n)return;const cn=(n.cliente_id&&(get('clientes',n.cliente_id)||{}).nome)||n.cliente_nome||c.nome;
+ const e={id:ID('hf'),nome:cn+' · '+String(texto).slice(0,50),cli:n.cliente_id?String(n.cliente_id):'nm:'+norm(cn),cliente_nome:cn,neg_id:n.id,neg_etq:'Focal · '+(n.resultado||'em aberto'),texto:'CRM Focal · '+texto,quando:agoraT(),quem:quem()||'—',origem:'crm_focal',criado:agoraT()};
+ if(!Array.isArray(S.db.historico_cliente))S.db.historico_cliente=[];try{put('historico_cliente',e,'CRM Focal')}catch(x){}if(!S.db.historico_cliente.some(x=>x.id===e.id))S.db.historico_cliente.push(e)}catch(e){console.error('v295 hist',e)}}
 function ligarProposta(pid,cid,acao){const c=contato(cid),p=get('propostas',pid);if(!c||!p)return;p.focal_contato=c.id;put('propostas',p,'proposta ligada ao CRM Focal');if(p.cliente_id&&!c.cliente_id)c.cliente_id=p.cliente_id;
- c.h=c.h||[];c.h.push({d:hoje(),t:p.numero+' '+acao+' · '+R$(valorP(p))+(quem()?' · '+quem():'')})}
+ c.h=c.h||[];c.h.push({d:hoje(),t:p.numero+' '+acao+' · '+R$(valorP(p))+(quem()?' · '+quem():'')});
+ const n=(S.db.negociacoes||[]).find(x=>(x.proposta_ids||[]).includes(pid));if(n&&!c.hist_ok){c.hist_ok=1;histCli(c,'contato desde '+BR(c.d)+' via '+c.canal+' · '+visitasDe(c).length+' visita(s) à loja'+(c.interesses&&c.interesses.length?' · procura '+c.interesses.join(', '):''),n)}
+ histCli(c,p.numero+' '+acao+' · '+R$(valorP(p)),n)}
 /* a proposta Focal sem vender: os mesmos passos do checkout da loja até "enviada ao cliente" (sem Vendido, sem Financeiro, sem reserva) */
 function propostaFocal(f){const cart=S.cart||{};const ids=Object.keys(cart);if(!ids.length)throw new RuleError('O carrinho está vazio.');if(!f.cliente_id&&!f.nome)throw new RuleError('Quem é o cliente? Escolha um ou digite o nome.');
  const mp={cartao:f.parcelas>1?(f.parcelas<=6?'cartao6':'cartao10'):'cartao1',pix:'pix',dinheiro:'cartao1',maquininha:'cartao1'};const pk=mp[f.pag]||'cartao1';const pg=(PAG.find(x=>x[0]===pk)||PAG[0])[2];
@@ -326,9 +335,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const evb=t.closest('[data-fevento]');if(evb){editarEvento(D.ev.find(x=>x.id===evb.dataset.fevento));return}
  const mo=t.closest('[data-fmodelo]');if(mo){editarEvento(null,(cfg().modelos||[]).find(x=>x.id===mo.dataset.fmodelo));return}
  const pr=t.closest('[data-fprop]');if(pr){fazProposta(pr.dataset.fprop);return}
- const vd=t.closest('[data-fvender]');if(vd){const p=get('propostas',vd.dataset.fvender);const c=p&&contato(p.focal_contato);const ok=run(()=>{venderProposta(p.id);if(c){c.h.push({d:hoje(),t:p.numero+' vendida · '+R$(valorP(p))+(quem()?' · '+quem():'')});if(p.cliente_id&&!c.cliente_id)c.cliente_id=p.cliente_id}return 1},'Venda fechada — foi para o Financeiro');if(ok&&c)ficha(c);return}
+ const vd=t.closest('[data-fvender]');if(vd){const p=get('propostas',vd.dataset.fvender);const c=p&&contato(p.focal_contato);const ok=run(()=>{venderProposta(p.id);if(c){c.h.push({d:hoje(),t:p.numero+' vendida · '+R$(valorP(p))+(quem()?' · '+quem():'')});histCli(c,p.numero+' vendida · '+R$(valorP(p)));if(p.cliente_id&&!c.cliente_id)c.cliente_id=p.cliente_id}return 1},'Venda fechada — foi para o Financeiro');if(ok&&c)ficha(c);return}
  const pd=t.closest('[data-fperder]');if(pd){const p=get('propostas',pd.dataset.fperder);const c=p&&contato(p.focal_contato);if(!pd.dataset.arm){pd.dataset.arm='1';pd.textContent='Confirmar: não seguiu';setTimeout(()=>{if(pd.isConnected){delete pd.dataset.arm;pd.textContent='Não seguiu'}},4000);return}
-  const ok=run(()=>{perderProposta(p.id);if(c)c.h.push({d:hoje(),t:p.numero+' não seguiu'+(quem()?' · '+quem():'')});return 1},'Proposta marcada como não seguiu');if(ok&&c)ficha(c);return}
+  const ok=run(()=>{perderProposta(p.id);if(c){c.h.push({d:hoje(),t:p.numero+' não seguiu'+(quem()?' · '+quem():'')});histCli(c,p.numero+' não seguiu')}return 1},'Proposta marcada como não seguiu');if(ok&&c)ficha(c);return}
  const mv=t.closest('[data-fmv]');if(mv){const i=+mv.dataset.fmv,a=cfg().etapas;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];grava();render();aviso('Ordem salva')}return}
  const rm=t.closest('[data-frm]');if(rm){const k=rm.dataset.frm,i=+rm.dataset.i,cf=cfg();const lst=cf[k];
   if(k==='etapas'&&(lst[i].ganho||lst[i].perdido||lst[i].prop))return msg('fclm','As etapas de venda, de proposta e de perdido não saem (pode renomear).');
@@ -397,20 +406,25 @@ const ehFocal=k=>FOCAL_R.some(r=>r[0]===k);
 const pode=k=>{try{return !W.UQ||!UQ.podeVer||UQ.podeVer(k)}catch(e){return true}};
 function itensRel(){const crm=NAV.find(s=>s.id==='crm');return crm?crm.items.filter(i=>!ehFocal(i[0])&&pode(i[0])):[]}
 function itensFoc(){return FOCAL_R.filter(r=>pode(r[0]))}
+/* ícones dos itens (traço, como os do menu do Relacionamento) */
+const SVG={fcpainel:'<path d="M12 14l4-4"/><path d="M3.3 16A9 9 0 1 1 20.7 16"/>',fcclientes:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',fcvisitas:'<path d="M14 3H6v18h8"/><path d="M14 3l6 2v16l-6-2z"/><circle cx="16.5" cy="12" r=".6"/>',fceventos:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[k]||''}</svg>`;
 function desenhaSub(){const k=tela();if(!ehFocal(k))return;const sn=document.getElementById('subnav');if(!sn)return;const g=grupos();
  const rel=itensRel(),foc=itensFoc();const ch=f=>`<i class="bi bi-chevron-${f?'right':'down'}" aria-hidden="true"></i>`;
- sn.innerHTML=(rel.length?`<button onclick="void 0" type="button" class="v295h" data-v295g="rel" aria-expanded="${!g.rel}"><span>Relacionamento (CRM)</span>${ch(g.rel)}</button><div class="v295b"${g.rel?' hidden':''}>${rel.map(([key,lb])=>`<a href="#/${key}">${E(lb)}</a>`).join('')}</div>`:'')
-  +`<button onclick="void 0" type="button" class="v295h" data-v295g="foc" aria-expanded="true"><span>Focal (CRM)</span>${ch(false)}</button><div class="v295b">${foc.map(([key,lb])=>`<a href="#/${key}" class="${key===k?'on':''}">${E(lb)}</a>`).join('')}</div>`;
+ sn.innerHTML=`<h6>CRM</h6>`+(rel.length?`<button type="button" class="v295h" data-v295g="rel" aria-expanded="${!g.rel}"><span>Relacionamento (CRM)</span>${ch(g.rel)}</button><div class="v295b"${g.rel?' hidden':''}>${rel.map(([key,lb])=>`<a href="#/${key}">${E(lb)}</a>`).join('')}</div>`:'')
+  +`<button type="button" class="v295h" data-v295g="foc" aria-expanded="true"><span>Focal (CRM)</span>${ch(false)}</button><div class="v295b">${foc.map(([key,lb])=>`<a href="#/${key}" class="${key===k?'on':''}"><span style="display:inline-flex;gap:9px;align-items:center">${ico(key)}${E(lb)}</span></a>`).join('')}</div>`;
  sn.dataset.v295=location.hash}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#subnav [data-v295g]');if(!b)return;e.preventDefault();if(b.dataset.v295g==='foc'&&ehFocal(tela()))return;togGrupo(b.dataset.v295g)});
-/* dentro do CRM de Relacionamento (o iframe), o grupo Focal (CRM) também aparece no menu */
-function iframeGrupos(){const fr=document.getElementById('crmFrame');let d;try{d=fr&&fr.contentDocument}catch(e){return}if(!d||!d.body)return;const nav=d.querySelector('aside .nav');if(!nav)return;
- if(!d.getElementById('v295css')){const s=d.createElement('style');s.id='v295css';s.textContent='.v295h{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75;background:rgba(127,127,127,.10);border-radius:8px;padding:9px 12px;margin:12px 0 4px}.v295h:focus-visible{outline:2px solid #0071e3}';d.head.appendChild(s)}
- const g=grupos();const foc=itensFoc();if(!foc.length)return;let box=d.getElementById('v295foc');
- if(!d.getElementById('v295relh')){const h=d.createElement('button');h.type='button';h.id='v295relh';h.className='v295h';nav.parentNode.insertBefore(h,nav);h.onclick=()=>togGrupo('rel')}
- const hr=d.getElementById('v295relh');hr.innerHTML='<span>Relacionamento</span><span aria-hidden="true">▾</span>';hr.setAttribute('aria-expanded','true');
- if(!box){box=d.createElement('div');box.id='v295foc';nav.parentNode.insertBefore(box,nav.nextSibling)}
- box.innerHTML=`<button onclick="void 0" type="button" class="v295h" id="v295foch" aria-expanded="${!g.foc}"><span>Focal (CRM)</span><span aria-hidden="true">${g.foc?'▸':'▾'}</span></button><div class="nav" ${g.foc?'hidden':''}>${foc.map(([k,l])=>`<button onclick="void 0" type="button" data-v295k="${k}">${E(l)}</button>`).join('')}</div>`;
+/* dentro do CRM de Relacionamento (o iframe): os mesmos dois grupos que abrem e fecham */
+function iframeGrupos(){const fr=document.getElementById('crmFrame');let d;try{d=fr&&fr.contentDocument}catch(e){return}if(!d||!d.body)return;const nav=d.querySelector('aside .nav:not(.v295nav)');if(!nav)return;
+ if(!d.getElementById('v295css')){const s=d.createElement('style');s.id='v295css';s.textContent='.logo b::before{content:"CRM"!important}.logo span{display:none!important}.v295h{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8;background:rgba(127,127,127,.10);border-radius:8px;padding:9px 12px;margin:10px 0 4px}.v295h:focus-visible{outline:2px solid #0071e3}.v295h .chev{font-size:12px;opacity:.8}';d.head.appendChild(s)}
+ const g=grupos();const foc=itensFoc();
+ let hr=d.getElementById('v295relh');if(!hr){hr=d.createElement('button');hr.type='button';hr.id='v295relh';hr.className='v295h';hr.onclick=()=>togGrupo('rel')}
+ if(hr.nextSibling!==nav)nav.parentNode.insertBefore(hr,nav);
+ hr.innerHTML=`<span>Relacionamento (CRM)</span><span class="chev" aria-hidden="true">${g.rel?'▸':'▾'}</span>`;hr.setAttribute('aria-expanded',String(!g.rel));nav.hidden=!!g.rel;nav.style.display=g.rel?'none':'';
+ let box=d.getElementById('v295foc');if(!foc.length){if(box)box.remove();return}
+ if(!box){box=d.createElement('div');box.id='v295foc'}if(box.previousSibling!==nav)nav.parentNode.insertBefore(box,nav.nextSibling);
+ box.innerHTML=`<button type="button" class="v295h" id="v295foch" aria-expanded="${!g.foc}"><span>Focal (CRM)</span><span class="chev" aria-hidden="true">${g.foc?'▸':'▾'}</span></button><div class="nav v295nav" ${g.foc?'hidden style="display:none"':''}>${foc.map(([k,l])=>`<button type="button" data-v295k="${k}">${ico(k)}<span>${E(l)}</span></button>`).join('')}</div>`;
  box.querySelector('#v295foch').onclick=()=>togGrupo('foc');box.querySelectorAll('[data-v295k]').forEach(b=>b.onclick=()=>{location.hash='#/'+b.dataset.v295k})}
 (function(){const o=W.crmFrameRendered;W.crmFrameRendered=function(){const r=typeof o==='function'?o.apply(this,arguments):undefined;setTimeout(()=>{try{iframeGrupos()}catch(e){}},60);return r}})();
 setInterval(()=>{try{if(/^#\/crm/.test(location.hash||'')){const fr=document.getElementById('crmFrame');const d=fr&&fr.contentDocument;if(d&&d.querySelector('aside .nav')&&!d.getElementById('v295foc'))iframeGrupos()}}catch(e){}},900);
@@ -464,6 +478,6 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.id!=='q'||e.ke
 function quandoPronto(fn){if(W.__TREINO||!W.NUVEM_CONFIG||!W.NUVEM_CONFIG.url){setTimeout(fn,1500);return}if(W.__v172pronto){fn();return}W.addEventListener('v172-pronta',()=>setTimeout(fn,300),{once:true})}
 quandoPronto(()=>{try{if(S.db.__acesso295||(W.NUVEM_CONFIG&&W.NUVEM_CONFIG.somenteLeitura))return;const p=(S.db.perfisAcesso||[]).find(x=>x.id==='comercial');if(!p)return;p.regra=p.regra||{dep:{},tela:{}};p.regra.tela=p.regra.tela||{};if(p.regra.tela.dbfocal==null)p.regra.tela.dbfocal=2;S.db.__acesso295=new Date().toISOString();grava()}catch(e){}});
 
-W.V295={railCRM,abrirClientes,abrirVisitas,ficha:id=>ficha(contato(id)),fazProposta,propostaFocal,venderProposta,perderProposta,totais:()=>totais(),vendidoFocal,etapaDe:id=>etapaDe(contato(id)),cfg,_dados:D};
+W.V295={railCRM,contato,propsDe,stP,valorP,F,eventos,histCli:(id,t)=>histCli(contato(id),t),abrirClientes,abrirVisitas,ficha:id=>ficha(contato(id)),fazProposta,propostaFocal,venderProposta,perderProposta,totais:()=>totais(),vendidoFocal,etapaDe:id=>etapaDe(contato(id)),cfg,_dados:D};
 css();try{if(ehFocal(tela())||tela()==='dbfocal'||tela()==='gestao')render()}catch(e){}
 })();
