@@ -33,7 +33,12 @@ const DE={all:'em todas as vendas da unidade',own:'nas vendas próprias',team:'n
 const REACH={team:'Só a equipe direta',teamall:'Equipe inteira (inclui gerentes abaixo e as equipes deles)',sub:'Só as equipes abaixo (indiretas)'};
 const TEAMT=['team','teamall','sub'];
 const MODOS={proporcional:'Proporcional ao que o cliente paga',avista:'À vista (na confirmação da venda)',mensal:'Mensal (N parcelas iguais)'};
-const folha=()=>S.db.folha||[];
+const folha=()=>S.db.pessoas||[];
+const normN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/* quem é o consultor no cadastro único (Base › Pessoas): id, nome, nome completo ou 1º nome ÚNICO */
+const pessoaDe=c=>{if(c==null||c==='')return null;if(typeof c==='object')c=c.id||c.nome||'';const P=folha();const byId=P.find(f=>f.id===c);if(byId)return byId;const n=normN(c);if(!n)return null;
+  let ex=P.filter(f=>normN(f.nome)===n||normN(f.nomeCompleto)===n);if(ex.length===1)return ex[0];if(ex.length>1){const at=ex.filter(f=>!f.desligado);if(at.length===1)return at[0]}
+  if(n.indexOf(' ')<0){const fw=P.filter(f=>!f.desligado&&normN(f.nome).split(' ')[0]===n);if(fw.length===1)return fw[0]}return null};
 const porId=id=>folha().find(f=>f.id===id);
 const nomeDe=id=>(porId(id)||{}).nome||'—';
 const temRegra=f=>!!(f&&f.com_nivel);
@@ -44,16 +49,16 @@ const acima=fid=>{const out=[],seen={};let c=porId(fid);while(c&&c.com_gestor&&!
 const nivelLb=f=>f.com_nivel==='vend'?(DEG[f.com_degrau]||'Vendedor'):(NIV[f.com_nivel]||[''])[0].replace(/s$/,'').replace(/Gestore$/,'Gestor').replace(/Gerente$/,'Gerente');
 const regraTx=r=>`${pc(r.pct)} da margem ${UN[r.un]||r.un}${PARTE_TX[r.parte||'toda']} ${DE[r.de]||''}`;
 const unsDe=f=>UNS.filter(u=>(f.com_regras||[]).some(r=>r.un===u)).map(u=>UN[u]).join(' · ');
-const salTx=f=>!f.com_sal||!f.com_sal.tem?'Sem salário fixo':'Salário fixo'+(+f.salario>0?' '+RS(+f.salario):'')+(f.com_sal.modo==='maior'?' · recebe o maior (salário ou comissão)':f.com_sal.modo==='soma'?' · salário + comissão':'');
+const salTx=f=>!f.com_sal||!f.com_sal.tem?'Sem salário fixo':'Salário fixo'+(+f.com_sal.valor>0?' '+RS(+f.com_sal.valor):'')+(f.com_sal.modo==='maior'?' · recebe o maior (salário ou comissão)':f.com_sal.modo==='soma'?' · salário + comissão':'');
 
 /* ───────────────────────── 2 · o motor ───────────────────────── */
 const MF_=()=>window.MF;
 function margens(p){const mf=MF_();const b=k=>{try{return +mf.base(p,k)||0}catch(e){return 0}};return {s:b('margem_servico'),e:b('margem_equip'),t:b('margem_total')}}
 /* % por frente que cada pessoa ganha numa proposta: {fid:{serv,equip,toda,det:[...]}} — equipe conta uma vez por venda */
-function pctsDa(p){const C=window.V123C;const key=unKey(p);const sellers=[];
-  (p.consultores||[]).forEach(c=>{let f=null;try{f=C.pessoaDe(c)}catch(e){}if(f&&!sellers.includes(f))sellers.push(f)});
+function pctsDa(p){const key=unKey(p);const sellers=[];
+  (p.consultores||[]).forEach(c=>{const f=pessoaDe(c);if(f&&!sellers.includes(f))sellers.push(f)});
   const split=(p.fin&&p.fin.split)||{};
-  const share=f=>{const k=(p.consultores||[]).find(c=>{try{return C.pessoaDe(c)===f}catch(e){return false}});return (k!=null&&split[k]!=null)?(+split[k]||0)/100:1/Math.max(1,sellers.length)};
+  const share=f=>{const k=(p.consultores||[]).find(c=>pessoaDe(c)===f);return (k!=null&&split[k]!=null)?(+split[k]||0)/100:1/Math.max(1,sellers.length)};
   const out={};
   folha().forEach(f=>{const rs=(f.com_regras||[]).filter(r=>r.un===key&&+r.pct>0);if(!rs.length)return;
     (key==='pv'?['toda']:['serv','equip']).forEach(pt=>{const R=rs.filter(r=>(r.parte||'toda')===pt);let v=0;const det=[];
@@ -71,7 +76,7 @@ function partsNovas(p){const {out,sellers,key}=pctsDa(p);const m=margens(p);cons
     if(!(pct>0))return;
     res.push({nome:o.f.nome,pessoa_id:o.f.id||null,papel:sellers.includes(o.f)?'consultor':(o.f.com_nivel==='socio'?'socio':'equipe'),pct:Math.round(pct*10000)/10000,base:'margem_total',origem:'regra',regra_v290:true,pct_serv:o.serv,pct_equip:o.equip,pct_contrato:o.toda,detalhe:o.det.join(' · ')})});
   return res}
-window.V290={pctsDa,partsNovas,margens};
+window.V290={pctsDa,partsNovas,margens,pessoaDe};
 function ligaMotor(){const C=window.V123C;if(!C||typeof C.defaultParts!=='function'||C.defaultParts.__v290)return !!(C&&C.defaultParts&&C.defaultParts.__v290);
   const _dp=C.defaultParts;C.defaultParts=function(p){let rt=[];try{rt=_dp.apply(this,arguments).filter(x=>x.papel==='rt')}catch(e){}let n=[];try{n=partsNovas(p)}catch(e){console.warn('v290 parts',e)}
     n.forEach(x=>{try{const c=C.cfg(p,x);x.modo=c.modo;x.meses=c.meses;x.primeiro=c.primeiro}catch(e){}});return n.concat(rt)};C.defaultParts.__v290=1;
@@ -92,7 +97,7 @@ function abrirDe(f){W=W0();if(!f)return;W.fid=f.id;W.nivel=f.com_nivel||'';W.deg
   const team=rs.filter(r=>TEAMT.includes(r.de));W.equipe=team.length?true:(folha().some(x=>x.com_gestor===f.id)?true:false);if(team[0])W.eDe=team[0].de;
   W.membros=folha().filter(x=>x.com_gestor===f.id).map(x=>x.id);
   rs.forEach(r=>{const fld=TEAMT.includes(r.de)?'team':r.de;const pu=W.pcts[r.un]=W.pcts[r.un]||{};const pp=pu[r.parte||'toda']=pu[r.parte||'toda']||{};pp[fld]=String(r.pct)});
-  W.sal=f.com_sal?!!f.com_sal.tem:null;W.salValor=+f.salario>0?String(f.salario):'';W.salModo=(f.com_sal&&f.com_sal.modo)||''}
+  W.sal=f.com_sal?!!f.com_sal.tem:null;W.salValor=f.com_sal&&+f.com_sal.valor>0?String(f.com_sal.valor):'';W.salModo=(f.com_sal&&f.com_sal.modo)||''}
 const rr=()=>{try{render()}catch(e){}};
 const H=window.V290H={
   novo(){W=W0();rr()},editar(id){abrirDe(porId(id));rr()},fechar(){W=null;rr()},
@@ -120,12 +125,12 @@ if(typeof A==='object')Object.assign(A,{
     const antes=JSON.stringify({n:f.com_nivel,r:f.com_regras,s:f.com_sal,g:f.com_gestor});
     f.com_nivel=W.nivel;f.com_degrau=W.nivel==='vend'?W.degrau:'';f.com_gestor=W.gestor||'';
     f.com_regras=wRegras().map(r=>({id:(typeof uid==='function'?uid('cr'):'cr'+Math.random().toString(36).slice(2,8)),...r}));
-    f.com_sal={tem:!!W.sal,modo:W.sal?W.salModo:''};if(W.sal)f.salario=num(W.salValor);
+    f.com_sal={tem:!!W.sal,modo:W.sal?W.salModo:'',valor:W.sal?num(W.salValor):0};
     folha().forEach(x=>{if(x.id===f.id)return;if(W.equipe&&W.membros.includes(x.id))x.com_gestor=f.id;else if(x.com_gestor===f.id&&!(W.equipe&&W.membros.includes(x.id)))x.com_gestor=''});
-    try{log('folha',f.nome,'remuneração e comissão',antes,JSON.stringify({n:f.com_nivel,r:f.com_regras,s:f.com_sal,g:f.com_gestor}))}catch(e){}
+    try{log('pessoas',f.id,'remuneração e comissão',antes,JSON.stringify({n:f.com_nivel,r:f.com_regras,s:f.com_sal,g:f.com_gestor}))}catch(e){}
     W=null},
-  v290limpar(id){if(!acesso())throw new Error('Só Pessoas & Cultura e a gestão definem remuneração.');const f=porId(id);if(!f)return;f.com_nivel='';f.com_degrau='';f.com_regras=[];f.com_sal=null;folha().forEach(x=>{if(x.com_gestor===f.id)x.com_gestor=''});try{log('folha',f.nome,'remuneração e comissão removida',null,'')}catch(e){}},
-  v290modo(id,k,v){if(!(typeof FS==='object'&&FS.isOwner&&FS.isOwner()))throw new Error('Só o Financeiro escolhe a forma de pagamento.');const f=porId(id);if(!f)return;f.com_pag=f.com_pag||{modo:'proporcional',meses:3};if(k==='modo'&&!MODOS[v])throw new Error('Forma inválida.');f.com_pag[k]=k==='meses'?Math.max(1,Math.min(60,Math.round(+v)||1)):v;try{log('folha',f.nome,'forma de pagamento da comissão',null,k+'='+v)}catch(e){}},
+  v290limpar(id){if(!acesso())throw new Error('Só Pessoas & Cultura e a gestão definem remuneração.');const f=porId(id);if(!f)return;f.com_nivel='';f.com_degrau='';f.com_regras=[];f.com_sal=null;folha().forEach(x=>{if(x.com_gestor===f.id)x.com_gestor=''});try{log('pessoas',f.id,'remuneração e comissão removida',null,'')}catch(e){}},
+  v290modo(id,k,v){if(!(typeof FS==='object'&&FS.isOwner&&FS.isOwner()))throw new Error('Só o Financeiro escolhe a forma de pagamento.');const f=porId(id);if(!f)return;f.com_pag=f.com_pag||{modo:'proporcional',meses:3};if(k==='modo'&&!MODOS[v])throw new Error('Forma inválida.');f.com_pag[k]=k==='meses'?Math.max(1,Math.min(60,Math.round(+v)||1)):v;try{log('pessoas',f.id,'forma de pagamento da comissão',null,k+'='+v)}catch(e){}},
   v290bonus(){if(!(typeof FS==='object'&&FS.isOwner&&FS.isOwner()))throw new Error('Só o Financeiro lança o bônus.');const g=id=>(document.getElementById(id)||{}).value||'';
     const f=porId(g('v290b_p'));const v=num(g('v290b_v'));const mes=g('v290b_m');const motivo=g('v290b_mot').trim();const por=g('v290b_por').trim();
     if(!f)throw new Error('Escolha a pessoa.');if(!(v>0))throw new Error('Digite o valor do bônus.');if(!/^\d{2}\/\d{4}$/.test(mes))throw new Error('Mês no formato mm/aaaa.');
@@ -140,7 +145,7 @@ const yn=(k,on)=>[['Sim',true],['Não',false]].map(([l,v])=>`<button type="butto
 const inp=(oninput,v,ph,w)=>`<input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" style="${w?'width:'+w:''}" value="${E(v)}" placeholder="${ph||'%'}" oninput="${oninput}">`;
 function passo(){const f=porId(W.fid);const nm=f?f.nome:'A pessoa';const nv=W.nivel?NIV[W.nivel]:null;
   if(W.step===1){const opts=folha().filter(x=>!x.desligado).slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<option value="${E(x.id)}" ${x.id===W.fid?'selected':''}>${E(x.nome)}${temRegra(x)?' · já tem regra':''}</option>`).join('');
-    return `<h5 class="mb-3">Quem e qual o status?</h5><label class="sub">Pessoa <span style="font-size:11px">(cadastrada em Base › Pessoas)</span></label><select class="form-select mb-3" style="max-width:380px" onchange="V290H.set('fid',this.value)"><option value="">Escolha…</option>${opts}</select>
+    return `<h5 class="mb-3">Quem e qual o status?</h5><label class="sub">Pessoa <span style="font-size:11px">(o cadastro único de Base › Pessoas)</span></label><select class="form-select mb-3" style="max-width:380px" onchange="V290H.set('fid',this.value)"><option value="">Escolha…</option>${opts}</select>
     <div class="row g-2">${ORD.map((n,i)=>`<div class="col-6 col-lg-3"><button type="button" onclick="V290H.set('nivel','${n}')" style="width:100%;height:100%;text-align:left;border-radius:14px;padding:14px;background:${NIV[n][3]};color:${NIV[n][2]};border:2.5px solid ${W.nivel===n?NIV[n][2]:'transparent'}"><div style="font-size:11px;opacity:.8">Status ${i+1}${i===0?' · o mais alto':''}</div><div style="font-size:17px;font-weight:700">${NIV[n][0]}</div><div style="font-size:12.5px;line-height:1.35">${NIV[n][1]}</div></button></div>`).join('')}</div>`}
   if(W.step===2)return `<h5 class="mb-3">Qual degrau dentro de Vendedores?</h5><div class="d-flex flex-wrap gap-2">${Object.entries(DEG).map(([k,l])=>`<button type="button" style="${pill(W.degrau===k)}" onclick="V290H.set('degrau','${k}')">${l}</button>`).join('')}</div><div class="sub mt-2">O degrau é só a posição. Os percentuais vêm depois, em branco.</div>`;
   if(W.step===3)return `<h5 class="mb-1">Em quais unidades ${E(nm)} participa?</h5><div class="sub mb-3">Só as unidades marcadas geram ganho.</div><div class="row g-2">${UNS.map(u=>{const on=W.unidades.includes(u);return `<div class="col-6 col-lg-3"><button type="button" onclick="V290H.tog('unidades','${u}')" style="width:100%;text-align:left;border-radius:14px;padding:16px;${on?'border:2px solid #1d1d1f;background:#1d1d1f;color:#fff':'border:1px solid #d2d2d7;background:#fff;color:#1d1d1f'}"><div style="font-size:17px;font-weight:700">${UN[u]}</div><div style="font-size:12.5px">${on?'Marcada':'Toque para marcar'}</div></button></div>`}).join('')}</div>`;
@@ -204,8 +209,8 @@ if(typeof SCREENS.rh==='function'){const _rh=SCREENS.rh;SCREENS.rh=function(arg)
 function telaFin(){const owner=(()=>{try{return FS.isOwner()}catch(e){return false}})();const com=folha().filter(temRegra);const ym=T0().slice(0,7);
   const comMes=f=>(S.db.lancamentos||[]).filter(l=>l.categoria==='Comissão / RT'&&l.pessoa===f.nome&&l.sub!=='bonus'&&String(l.gerado_em||l.vencimento||'').slice(0,7)===ym).reduce((a,l)=>a+(+l.valor||0),0);
   const linhas=com.map(f=>{const pg=f.com_pag||{modo:'proporcional',meses:3};const cm=comMes(f);let maior='—';
-    if(f.com_sal&&f.com_sal.tem&&f.com_sal.modo==='maior'){const s=+f.salario||0;maior=cm>s?`<span style="color:#0a7d3c">comissão ${RS(cm)} &gt; salário ${RS(s)} → recebe a comissão</span>`:`salário ${RS(s)} ≥ comissão ${RS(cm)} → recebe o salário`}
-    else if(f.com_sal&&f.com_sal.tem)maior=`salário ${RS(+f.salario||0)} + comissão ${RS(cm)}`;else maior=`comissão ${RS(cm)}`;
+    if(f.com_sal&&f.com_sal.tem&&f.com_sal.modo==='maior'){const s=+f.com_sal.valor||0;maior=cm>s?`<span style="color:#0a7d3c">comissão ${RS(cm)} &gt; salário ${RS(s)} → recebe a comissão</span>`:`salário ${RS(s)} ≥ comissão ${RS(cm)} → recebe o salário`}
+    else if(f.com_sal&&f.com_sal.tem)maior=`salário ${RS(+f.com_sal.valor||0)} + comissão ${RS(cm)}`;else maior=`comissão ${RS(cm)}`;
     const sel=owner?`<select class="form-select form-select-sm" style="width:auto;font-size:12.5px" onchange="run(()=>A.v290modo('${E(f.id)}','modo',this.value),'Forma de pagamento salva')">${Object.entries(MODOS).map(([k,l])=>`<option value="${k}" ${pg.modo===k?'selected':''}>${l}</option>`).join('')}</select>${pg.modo==='mensal'?` <input type="number" min="1" max="60" class="form-control form-control-sm d-inline-block text-end" style="width:62px" value="${+pg.meses||3}" onchange="run(()=>A.v290modo('${E(f.id)}','meses',this.value),'Parcelas salvas')">×`:''}`:E(MODOS[pg.modo]||'');
     return `<tr><td><b>${E(f.nome)}</b><div class="sub">${E(nivelLb(f))} · ${E(unsDe(f))}</div></td><td style="font-size:12.5px">${(f.com_regras||[]).map(r=>E(regraTx(r))).join('<br>')}</td><td style="font-size:12.5px">${maior}</td><td>${sel}</td></tr>`});
   const bon=(S.db.com_bonus||[]).slice().reverse();const pessoasOpt=folha().filter(x=>!x.desligado).map(x=>`<option value="${E(x.id)}">${E(x.nome)}</option>`).join('');const mm=T0().slice(5,7)+'/'+T0().slice(0,4);
