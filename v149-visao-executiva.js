@@ -282,7 +282,7 @@ function gaveta149(k,a){
     const lb=a==='*'?'Estoque principal · todos os territórios':a==='semcusto'?'Unidades sem custo no motor do Painel':a;const custo=can('custo');const cv=x=>cu[x.id]!=null?cu[x.id]:custoU(x);
     const g={};us.forEach(x=>{(g[x.produto_id]=g[x.produto_id]||[]).push(x)});const rows=Object.entries(g).map(([pid,l])=>({pid,l,v:sum(l,cv)})).sort((x,y)=>y.v-x.v||y.l.length-x.l.length);
     const out=[];rows.forEach(r=>{const kk='terr|'+a+'|'+r.pid;const open=!!MY.exp[kk];
-      out.push(`<tr class="click" onclick="V149_tog('${__H(J(kk))}')"><td><b>${open?'▾':'▸'} ${E(nomeProd(r.pid))}</b></td><td>${N0(r.l.length)}</td>${custo?`<td>${R$(r.v)}</td>`:''}</tr>`);
+      out.push(`<tr class="click" onclick="V149_tog('${J(kk)}')"><td><b>${open?'▾':'▸'} ${E(nomeProd(r.pid))}</b></td><td>${N0(r.l.length)}</td>${custo?`<td>${R$(r.v)}</td>`:''}</tr>`);
       if(open)r.l.forEach(x=>out.push(`<tr class="sub click" onclick="${go('#/produto/'+r.pid)}"><td>&nbsp;&nbsp;${E(x.serie||'sem série')} · ${E(T(()=>L.path(x.loc_id).map(p=>p.nome).join(' › '),'')||'—')} · ${E(x.estado||'')}${x.natureza==='consignado'?' · consignada':''}</td><td>1</td>${custo?`<td>${R$(cv(x))}</td>`:''}</tr>`))});
     return gHead(E(lb),N0(us.length)+' un.',(custo?R$(sum(us,cv))+' ao custo de compra · ':'')+'uma linha por produto — clique para ver as unidades','Estoque › Painel Geral (motor T8 / CANON): unidades no estoque, agrupadas pelo nível 1 da Base › Locais. Custo de compra = custo da unidade ou, se vazio, do produto.')+
       (us.length?tabela(['Produto','Unidades'].concat(custo?['Custo de compra']:[]),out,trTot('Total',[N0(us.length)].concat(custo?[R$(sum(us,cv))]:[]))):vazio('Nenhuma unidade.'))+abrir('Abrir Estoque › Painel Geral','#/epainel')}

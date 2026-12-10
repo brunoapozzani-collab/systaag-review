@@ -326,7 +326,7 @@ function tela(p0){css();const p=prop(p0.id)||p0;const ck=conferencia(p.id);const
   const docs=GRUPOS.map(g=>{const ds=lista.filter(d=>d.g===g);return ds.length?`<div class="gtit">${E(g)}</div><div class="docs">${ds.map(d=>cartao(p,d)).join('')}</div>`:''}).join('');
   return `<div class="v254">${intro}
   <div class="ccard" data-conf="1"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:15px">✅ Conferência</div><span class="stat ${ok===ck.length?'ok':'wait'}" data-conta="${ok}/${ck.length}">${ok} de ${ck.length} ok</span></div>
-   <div class="checks">${ck.map((c,i)=>`<button type="button" class="ck ${c.ok?'y':'n'}" data-ok="${c.ok?1:0}" title="Abrir ${E(T(()=>h.PASSOS[c.passo].t,c.passo))}" onclick="NPARQ.ir(${__H(J(c.pid))},'${c.passo}',${__H(J(c.campo))})"><i>${c.ok?'✓':'!'}</i>${E(c.txt)}</button>`).join('')}</div></div>
+   <div class="checks">${ck.map((c,i)=>`<button type="button" class="ck ${c.ok?'y':'n'}" data-ok="${c.ok?1:0}" title="Abrir ${E(T(()=>h.PASSOS[c.passo].t,c.passo))}" onclick="NPARQ.ir(${J(c.pid)},'${c.passo}',${J(c.campo)})"><i>${c.ok?'✓':'!'}</i>${E(c.txt)}</button>`).join('')}</div></div>
   <div style="font-weight:800;font-size:15px;margin:18px 0 0">📄 Documentos · ${E(TIPON(p))}</div>${docs}
   ${envio(p)}</div>`}/* a linha “← anterior / Próximo →” é da moldura da tela (v234), uma só — v254b: aqui ela saía de novo */
 

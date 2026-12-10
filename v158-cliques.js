@@ -65,7 +65,7 @@ V._g={};V._nav={};/* conjuntos registrados no render; o clique calcula os regist
 const negLb=n=>n.cliente_nome||n.codinome||n.id;
 const tbDe=sp=>{const t=document.createElement('table');
   if(sp.xs)t.innerHTML=`<thead><tr><th>Negociação</th><th>Situação</th><th>Consultor</th></tr></thead><tbody>${sp.xs.map(n=>`<tr><td><b>${E(negLb(n))}</b></td><td>${E(n.resultado?String(n.resultado):(n.status_pipeline||n.etapa||'em jogo'))}</td><td>${E(n.consultor||'—')}</td></tr>`).join('')}</tbody>`;
-  else t.innerHTML=`<thead><tr><th>${E(sp.unid==='OS'?'OS':sp.unid.charAt(0).toUpperCase()+sp.unid.slice(1))}</th></tr></thead><tbody>${(sp.recs||[]).map(r=>`<tr${r.h?` onclick="location.hash='${__H(J(r.h))}'"`:''}><td><b>${E(r.name||(r.ids||[])[0]||'')}</b></td></tr>`).join('')}</tbody>`;return t};
+  else t.innerHTML=`<thead><tr><th>${E(sp.unid==='OS'?'OS':sp.unid.charAt(0).toUpperCase()+sp.unid.slice(1))}</th></tr></thead><tbody>${(sp.recs||[]).map(r=>`<tr${r.h?` onclick="location.hash='${J(r.h)}'"`:''}><td><b>${E(r.name||(r.ids||[])[0]||'')}</b></td></tr>`).join('')}</tbody>`;return t};
 const cap1=s=>{s=String(s||'').trim();return s.charAt(0).toUpperCase()+s.slice(1)};
 /* abre o número: painel curto da v161d (como os outros números da Gestão) → "Abrir na tela" liga o filtro; sem v161d, a faixa da v156 */
 function abre(k,sp,el){const D=window.V161D||{};const n=sp.xs?sp.xs.length:(sp.recs||[]).length;V._nav[k]=sp.nav;

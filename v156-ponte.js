@@ -101,10 +101,10 @@ function gestaoHTML(h){if(typeof h!=='string')return h;
   /* 3b) obras por situação (iam todas para a lista inteira) */
   const o0=h.indexOf('id="v146-obras"');
   if(o0>=0){const o1=h.indexOf('</div></div>',o0);const end=o1>0?o1:h.length;let c=h.slice(o0,end);
-    c=c.replace(/<a href="#\/obras" class="vx-door">(\d[\d.]*) ([^<]+)<\/a>/g,(m,nn,sit)=>{const s=sit.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');return `<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit('${__H(J(s))}')">${nn} ${sit}</a>`});
+    c=c.replace(/<a href="#\/obras" class="vx-door">(\d[\d.]*) ([^<]+)<\/a>/g,(m,nn,sit)=>{const s=sit.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');return `<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit('${J(s)}')">${nn} ${sit}</a>`});
     c=c.replace(/<a href="#\/obras" class="vx-door">(\d[\d.]*)<\/a>/,`<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit(null)">$1</a>`);
     /* cartão da v151 (filtro de consultor): "60 Concluída · 40 Em andamento" era texto — cada termo vira porta */
-    if(/OBRAS DE /.test(c))c=c.replace(/(<span class="sub">)([^<]*)(<\/span>)/,(m,a,txt,z)=>a+txt.split(' · ').map(t=>{const mm=/^(\d[\d.]*) (.+)$/.exec(t);if(!mm)return t;const s0=mm[2].replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');return `<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit('${__H(J(s0))}')">${mm[1]} ${mm[2]}</a>`}).join(' · ')+z);
+    if(/OBRAS DE /.test(c))c=c.replace(/(<span class="sub">)([^<]*)(<\/span>)/,(m,a,txt,z)=>a+txt.split(' · ').map(t=>{const mm=/^(\d[\d.]*) (.+)$/.exec(t);if(!mm)return t;const s0=mm[2].replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');return `<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit('${J(s0)}')">${mm[1]} ${mm[2]}</a>`}).join(' · ')+z);
     h=h.slice(0,o0)+c+h.slice(end)}
   /* 3b2) KPIs do topo: "OBRAS 359" (abria Obras nas ativas = 95) e "VENDIDO 2026" (sem porta) */
   h=h.replace(/<a href="#\/obras" class="vx-door">(\d[\d.]*)<\/a>/g,`<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.obrasSit(null)">$1</a>`);
@@ -118,7 +118,7 @@ function gestaoHTML(h){if(typeof h!=='string')return h;
     const b=h.indexOf('<div class="col-md-6">',a);const t3=h.indexOf('</div></div></div>',a);const z=b>0?b:(t3>0?t3+6:h.length);/* +6: a última barra fecha o próprio </div> (sem isso ela ficava sem porta e a v138 adivinhava DRE) */
     let blk=h.slice(a,z);const fk=W==='CONSULTOR'?'consultor':'parc';
     blk=blk.replace(/<div class="d-flex align-items-center gap-2 py-1" style="font-size:12px"><span style="([^"]*)" title="([^"]*)">([^<]*)<\/span>([\s\S]*?)<b style="width:70px;text-align:right">(\d[\d.]*)<\/b><\/div>/g,(m,st,ti,lb,mid,nn)=>{const v=ti.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
-      return `<div class="d-flex align-items-center gap-2 py-1" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.negF({res:'fechada',${fk}:'${__H(J(v))}'})" title="abrir as ${nn} negociações fechadas de ${E(v)}"><span style="${st}" title="${ti}">${lb}</span>${mid}<b style="width:70px;text-align:right;text-decoration:underline dotted">${nn}</b></div>`});
+      return `<div class="d-flex align-items-center gap-2 py-1" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.negF({res:'fechada',${fk}:'${J(v)}'})" title="abrir as ${nn} negociações fechadas de ${E(v)}"><span style="${st}" title="${ti}">${lb}</span>${mid}<b style="width:70px;text-align:right;text-decoration:underline dotted">${nn}</b></div>`});
     blk=blk.replace(mk,mk.replace('">FECHADAS','" data-v156l="'+(W==='CONSULTOR'?'consultores':'parceiros')+'">FECHADAS'));
     h=h.slice(0,a)+blk+h.slice(z)});
   /* 3e) gráficos de barras / legendas da Gestão (Comercial, RP, Visão Geral): cada número abre as negociações dele */
@@ -143,13 +143,13 @@ function gestaoHTML(h){if(typeof h!=='string')return h;
   bloco('PROPOSTAS POR STATUS',seg=>seg.replace(/<div><b>(\d[\d.]*)<\/b> · ([^<]+)<\/div>/g,(m,nn,l)=>{const k=APL[DEC(l).trim()];if(!k||!+nn.replace(/\./g,''))return m;
     return `<div style="cursor:pointer" onclick="event.stopPropagation();V156.propSt('${k}')" title="abrir as ${nn} propostas"><b style="text-decoration:underline dotted">${nn}</b> · ${l}</div>`}));
   bloco('PROPOSTAS POR TIPO',seg=>seg.replace(barRe,(m,st,ti,lb,mid,nn)=>{if(!+nn.replace(/\./g,''))return m;
-    return `<div class="d-flex align-items-center gap-2 py-1" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.propTipo('${__H(J(DEC(ti)))}')" title="abrir as ${nn} propostas"><span style="${st}" title="${ti}">${lb}</span>${mid}<b style="width:70px;text-align:right;text-decoration:underline dotted">${nn}</b></div>`}));
+    return `<div class="d-flex align-items-center gap-2 py-1" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.propTipo('${J(DEC(ti))}')" title="abrir as ${nn} propostas"><span style="${st}" title="${ti}">${lb}</span>${mid}<b style="width:70px;text-align:right;text-decoration:underline dotted">${nn}</b></div>`}));
   /* 3g) bloco do CRM (v146): cada número abre a lista do CRM filtrada nos registros dele */
   const c0=h.indexOf('id="v146-crm"');if(c0>=0){const c1=h.indexOf('Os mesmos números do CRM',c0);const end=c1>0?c1:h.length;let c=h.slice(c0,end);
     const ks=['inter','pend','atr','parc'];let i=0;
     c=c.replace(/<a href="javascript:void 0" class="vx-door" onclick="location\.hash='#\/crmhome';setTimeout\(\(\)=>\{try\{const f=document\.getElementById\('crmFrame'\);f&&f\.contentWindow&&f\.contentWindow\.go&&f\.contentWindow\.go\('[a-z]+'\)\}catch\(e\)\{\}\},600\)">/g,()=>`<a href="javascript:void 0" class="vx-door" onclick="event.stopPropagation();V156.crmN('${ks[i++]||'inter'}')">`);
     c=c.replace(/<span style="width:60px">(\d{2})\/(\d{2})<\/span>([\s\S]*?)<b style="width:40px;text-align:right">(\d+)<\/b>/g,(m,mm,yy,mid,nn)=>`<span style="width:60px;cursor:pointer" onclick="event.stopPropagation();V156.crmN('mes','20${yy}-${mm}')">${mm}/${yy}</span>${mid}<b style="width:40px;text-align:right;cursor:pointer;text-decoration:underline dotted" onclick="event.stopPropagation();V156.crmN('mes','20${yy}-${mm}')">${nn}</b>`);
-    c=c.replace(/<div class="d-flex justify-content-between" style="font-size:12px"><span>([^<]*)<\/span><b>(\d+)<\/b><\/div>/g,(m,r,nn)=>`<div class="d-flex justify-content-between" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.crmN('resp','${__H(J(DEC(r)))}')"><span>${r}</span><b style="text-decoration:underline dotted">${nn}</b></div>`);
+    c=c.replace(/<div class="d-flex justify-content-between" style="font-size:12px"><span>([^<]*)<\/span><b>(\d+)<\/b><\/div>/g,(m,r,nn)=>`<div class="d-flex justify-content-between" style="font-size:12px;cursor:pointer" onclick="event.stopPropagation();V156.crmN('resp','${J(DEC(r))}')"><span>${r}</span><b style="text-decoration:underline dotted">${nn}</b></div>`);
     h=h.slice(0,c0)+c+h.slice(end)}
   return h}
 const subProps=()=>{const f=S.comF||{};return (S.db.propostas||[]).filter(p=>(!f.frente||p.linha===f.frente)&&temCons(p,f.cons))};
