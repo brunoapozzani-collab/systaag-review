@@ -29,7 +29,7 @@ V.dados=()=>{
 V.lista=(k)=>{ const D=V.dados(); const rows=k==='rec'?D.recSem:D.custoSem; const titulo=k==='rec'?'Recebimentos sem proposta':'Custos de obra sem obra';
   T_(()=>{ Object.keys(LX.f).forEach(x=>{ LX.f[x]=''; }); LX.f.per='tudo'; LX.f.ids=rows.map(l=>l.id); LX.f.idsInfo={titulo,tot:soma(rows),n:rows.length}; LX.lim=60; LX.sel&&LX.sel.clear&&LX.sel.clear(); });
   location.hash='#/finlanc'; T_(()=>renderMain()); };
-const card=(falta,titulo,num,txt,acao)=>`<div class="col-md-6 col-xl-4"><div class="card p-3 h-100 v248falta" data-falta="${falta?1:0}" style="border-left:5px solid ${falta?'#dc3545':'#198754'}"><div style="font-size:12px;font-weight:700;color:${falta?'#dc3545':'#198754'}">${falta?'FALTA':'✓ PRONTO'}</div><div style="font-weight:700;font-size:16px;margin:4px 0">${titulo}</div><div style="font-size:26px;font-weight:800;line-height:1.15">${num}</div><div class="sub" style="font-size:13px;margin-top:4px">${txt}</div>${acao?`<div class="mt-2">${acao}</div>`:''}</div></div>`;
+const card=(falta,titulo,num,txt,acao)=>`<div class="col-md-6 col-xl-4"><div class="card p-3 h-100 v248falta" data-falta="${falta?1:0}" style="border-left:5px solid ${falta?'#dc3545':'#198754'}"><div style="font-size:12px;font-weight:700;color:${falta?'#dc3545':'#198754'}">${falta?'FALTA':'✓ PRONTO'}</div><div style="font-weight:700;font-size:16px;margin:4px 0">${__H(titulo)}</div><div style="font-size:26px;font-weight:800;line-height:1.15">${num}</div><div class="sub" style="font-size:13px;margin-top:4px">${txt}</div>${acao?`<div class="mt-2">${acao}</div>`:''}</div></div>`;
 const btn=(href,lb,js)=>`<a class="btn-soft" href="${href||'javascript:void 0'}"${js?` onclick="${js}"`:''}>${lb}</a>`;
 SCREENS.ffalta=function(){
   const D=V.dados();

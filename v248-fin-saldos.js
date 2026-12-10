@@ -25,7 +25,7 @@ function mov(conta){ const ls=T_(()=>FST.lancamentos,[]); const h=hoje(); const 
     else if(l.tipo==='transferencia'){ if(l.contaDestino===conta){o.ti+=+l.valor;o.nt++} else if(l.conta===conta){o.to+=+l.valor;o.nt++} } }
   Object.keys(o).forEach(k=>o[k]=r2(o[k])); return o; }
 window.V905={ abrir(conta,tipo){ T_(()=>{ if(window.LX&&LX.f){ Object.keys(LX.f).forEach(k=>{ if(!['per','ini','fim'].includes(k))LX.f[k]=''; }); LX.f.conta=conta; LX.f.tipo=tipo||''; LX.f.per='tudo'; LX.f.ini=''; LX.f.fim=''; LX.lim=60; } }); location.hash='#/finlanc'; } };
-const link=(txt,conta,tipo,cls)=>`<a href="javascript:void 0" class="${cls||''}" style="text-decoration:underline dotted;white-space:nowrap;color:inherit" onclick="V905.abrir('${E(conta).replace(/'/g,"\\'")}','${tipo||''}')">${txt}</a>`;
+const link=(txt,conta,tipo,cls)=>`<a href="javascript:void 0" class="${cls||''}" style="text-decoration:underline dotted;white-space:nowrap;color:inherit" onclick="V905.abrir('${__H(E(conta).replace(/'/g,"\\'"))}','${tipo||''}')">${txt}</a>`;
 SCREENS.fsaldos=function(){
   const tot={BRL:{i:0,e:0,s:0,t:0,h:0},USD:{i:0,e:0,s:0,t:0,h:0},EUR:{i:0,e:0,s:0,t:0,h:0}};
   const linha=c=>{ const nome=c.nome, m=moedaDe(nome), x=mov(nome), ini=r2(+c.saldoInicial||0), tr=r2(x.ti-x.to), h=r2(ini+x.e-x.s+tr);

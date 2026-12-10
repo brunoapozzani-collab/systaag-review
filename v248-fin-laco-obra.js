@@ -98,7 +98,7 @@ if(typeof FS==='object'&&typeof FS.obraRow==='function'&&!FS.obraRow.__v916){ co
   w.__v916=true; FS.obraRow=w; }
 /* a tela Obras: "sem valor" em vez de R$ 0; custo previsto "sem lista"; a régua diz de onde vem cada número */
 T_(()=>{ const f=SCREENS.fobras; if(!f||f.__v916)return; const w=function(arg){ const h=f.apply(this,arguments); if(arg||typeof h!=='string')return h; return T_(()=>{
-  const d=document.createElement('div'); d.innerHTML=h; const t=d.querySelector('#fs_obras'); if(!t)return h;
+  const d=__DIV(); d.innerHTML=h; const t=d.querySelector('#fs_obras'); if(!t)return h;
   const ths=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim()); const iC=ths.indexOf('Contratado'), iP=ths.indexOf('Custo previsto'), iLP=ths.indexOf('Lucro previsto'), iLR=ths.indexOf('Lucro real'), iM=ths.indexOf('Margem');
   t.querySelectorAll('tbody tr').forEach(tr=>{ const m=/#\/fobras\/([^'"]+)/.exec(tr.getAttribute('onclick')||''); if(!m)return; const o=T_(()=>get('obras',m[1]),null); if(!o)return; const k=V.obra(o); const td=tr.children;
     if(k.propostas.length&&!k.contratado&&td[iC]){ td[iC].innerHTML='<span class="chip">sem valor</span>'; if(td[iLP])td[iLP].innerHTML='<span class="sub">—</span>'; if(td[iLR])td[iLR].innerHTML='<span class="sub">aguardando valor</span>'; if(td[iM])td[iM].innerHTML='<span class="sub">—</span>'; }

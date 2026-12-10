@@ -1,3 +1,10 @@
 .vercel
 dist/
 node_modules/
+# 10/12/2026 — nunca publicar planilhas/bases neste repositório PÚBLICO (camada 25b)
+*.xlsx
+*.xlsb
+*.xls
+*.csv
+*.sqlite
+*.db

@@ -65,7 +65,7 @@ function montar(row){
   const rot=['Frente','Consultor'];const tags=[];let n=0;
   const sels=gs.map((g,i)=>{const lb=rot[i]||'Filtro';const todo=g[0];
     const opts=g.map((b,j)=>{const k=reg(b.getAttribute('onclick')||'');const on=b.classList.contains('info');if(on&&j>0){n++;tags.push(`<span class="v160-tag">${E(lb)}: ${E(nome(b))} <b onclick="V160.run('${reg(todo.getAttribute('onclick')||'')}')" title="tirar este filtro">×</b></span>`)}
-      return `<option value="${k}"${on?' selected':''}>${E(j===0?(i===0?'Todas as frentes':'Todos os consultores'):nome(b))}</option>`}).join('');
+      return `<option value="${__H(k)}"${on?' selected':''}>${E(j===0?(i===0?'Todas as frentes':'Todos os consultores'):nome(b))}</option>`}).join('');
     return `<span><label>${E(lb)}</label><select onchange="V160.sel(this)">${opts}</select></span>`}).join('');
   const f=S.comF||{};const fr=(S.db.negociacoes||[]).filter(n=>(!f.frente||n.frente===f.frente)&&(!f.cons||(typeof negCons==='function'?negCons(n).includes(f.cons):true)));
   const L=listaInd(fr);const ki=f.ind||'';

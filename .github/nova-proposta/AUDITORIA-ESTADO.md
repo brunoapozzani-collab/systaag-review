@@ -192,3 +192,6 @@ elemento, tipo, estado, esperado, resultado, OK, defeito, correção, commit, pr
 Ao terminar as 27 fatias: refazer o Excel, PR final com o relatório e este arquivo, merge, confirmar o deploy, e responder ao Bruno com a
 tabela e a seção de responsabilidade (o que a prova anterior não pegou e por quê: rodou numa build sem foto (SEM_FOTO) e com a biblioteca do
 PowerPoint servida localmente, o navegador de teste aceita todo download, e não havia conferência de repetição na tela).
+
+> **10/12/2026 — segurança (camada 25b):** as 6 planilhas `.xlsx` desta pasta (dados da base real) saíram do repositório, que é PÚBLICO.
+> Ficam com o Bruno, fora do GitHub. Nenhum relatório com dados reais volta a ser gravado aqui: gere-os na pasta de trabalho e entregue-os direto.

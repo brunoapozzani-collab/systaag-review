@@ -34,7 +34,7 @@ const MAPA=[[/^Receita bruta/i,'receita'],[/Deduç/i,'deducoes'],[/Receita líqu
   [/Despesas variáveis operacionais/i,'varop'],[/Despesas variáveis|Comissão e RT/i,'comissao,rt,varop'],[/^Comissão$/i,'comissao'],[/^RT$/i,'rt'],[/Margem de contribuição/i,'receita,deducoes,cmv,tecnicos,viagens,terceiros,comissao,rt,varop'],[/Despesas fixas/i,'fixas'],
   [/EBITDA/i,'receita,deducoes,cmv,tecnicos,viagens,terceiros,comissao,rt,varop,fixas'],[/Financeiro/i,'financeiro'],[/Resultado$/i,'receita,deducoes,cmv,tecnicos,viagens,terceiros,comissao,rt,varop,fixas,financeiro']];
 const chaveDe=t=>{ t=t.replace(/^[=(−+\-) ]+/,'').replace(/\(\d.*%\)\s*$/,'').trim(); const x=MAPA.find(([re])=>re.test(t)); return x?x[1]:null; };
-T_(()=>{ const f=SCREENS.dre; if(!f||f.__v914)return; const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h;
+T_(()=>{ const f=SCREENS.dre; if(!f||f.__v914)return; const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=__DIV(); d.innerHTML=h;
   const on=[...d.querySelectorAll('button.on')]; const mm=on.map(b=>/dreSet\('m','([^']+)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean); const uu=on.map(b=>/dreSet\('u','([^']*)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean);
   const m=mm?mm[1]:T_(()=>today().slice(0,7),''); const uni=uu?uu[1]:'';
   d.querySelectorAll('[onclick*="dreDoor"]').forEach(el=>{ const lb=(el.tagName==='TR'?el.children[0].textContent:(el.querySelector('.lbl,.k,small,h6')||el).textContent).trim(); const k=chaveDe(lb.split('\n')[0]); if(!k){el.removeAttribute('onclick');return;}
@@ -61,6 +61,6 @@ function chips(){ const f=T_(()=>LX.f,{}); const out=[];
   if(cs.length)out.push(`<div class="d-flex gap-2 flex-wrap align-items-center mb-2" id="v914chips">${cs.join('')}<a href="javascript:void 0" style="font-size:12px" onclick="V914.limpar()">limpar todos</a><span class="sub" style="font-size:11.5px">· escolha outro valor no mesmo filtro para somar</span></div>`);
   return out.join(''); }
 T_(()=>{ const f=SCREENS.finlanc; if(!f||f.__v914)return; const w=function(arg){ const h=f.apply(this,arguments); if(typeof h!=='string'||(arg&&arg!=='lancamentos'))return h; const c=chips(); if(!c)return h;
-  return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h; const box=document.createElement('div'); box.innerHTML=c; const ref=d.querySelector('#v908uni')||d.querySelector('#lx_tbl'); if(ref){ [...box.children].reverse().forEach(n=>ref.parentNode.insertBefore(n,ref)); } return d.innerHTML; },h); }; w.__v914=true; SCREENS.finlanc=w; });
+  return T_(()=>{ const d=__DIV(); d.innerHTML=h; const box=__DIV(); box.innerHTML=c; const ref=d.querySelector('#v908uni')||d.querySelector('#lx_tbl'); if(ref){ [...box.children].reverse().forEach(n=>ref.parentNode.insertBefore(n,ref)); } return d.innerHTML; },h); }; w.__v914=true; SCREENS.finlanc=w; });
 /* as bolhas de unidade (v908) marcam todas as escolhidas */
 })();

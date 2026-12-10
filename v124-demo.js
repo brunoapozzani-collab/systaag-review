@@ -74,8 +74,12 @@ const linhaDe=pid=>linhas().find(l=>l.produto_id===pid);
 function passo1(){
   const I=st().ids;
   /* 1a · o vendedor (Base › Pessoas › Novo colaborador) e o projetista */
-  if(!(S.db.folha||[]).some(f=>f.nome===CFG.vendedor))rodar('vendedor',()=>A.novoColaborador({nome:CFG.vendedor,cargo:'Consultora comercial',dep:'Comercial',salario:6000,empresa:'e_matriz'}));
-  if(!(S.db.folha||[]).some(f=>f.nome===CFG.projetista))rodar('projetista',()=>A.novoColaborador({nome:CFG.projetista,cargo:'Projetista',dep:'Projetos',salario:5500,empresa:'e_matriz'}));
+  /* v300 (10/12/2026, auditoria camada 25c): as duas pessoas fictícias da história entram na Base › Pessoas (um registro por pessoa),
+     sem ficha de RH — nenhum salário é digitado no código (regra de confidencialidade de 21/11). */
+  const temPessoa=n=>(S.db.pessoas||[]).some(p=>p.nome===n)||(S.db.folha||[]).some(f=>f.nome===n);
+  const pessoaDemo=(n,o)=>{if(typeof window.V123P_novaPessoa!=='function')throw new Error('cadastro de pessoas indisponível');window.V123P_novaPessoa(n,Object.assign({origem:'História demo'},o));save()};
+  if(!temPessoa(CFG.vendedor))rodar('vendedor',()=>pessoaDemo(CFG.vendedor,{cargo:'Consultora comercial',dep:'Comercial'}));
+  if(!temPessoa(CFG.projetista))rodar('projetista',()=>pessoaDemo(CFG.projetista,{cargo:'Projetista',dep:'Projetos'}));
   /* ======== 1A · Relacionamento (CRM) — a história começa aqui ======== */
   st().crmAntes=crmContagem();
   /* 1b · CRM › Parceiros › Novo parceiro — o MESMO registro de Base › Parceiros (o frame do CRM manda isto) */

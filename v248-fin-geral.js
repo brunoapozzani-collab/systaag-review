@@ -37,7 +37,7 @@ const _h=SCREENS.fhoje;
 SCREENS.fhoje=function(){
   const h=_h.apply(this,arguments); if(typeof h!=='string')return h;
   return T_(()=>{
-    const d=document.createElement('div'); d.innerHTML=h;
+    const d=__DIV(); d.innerHTML=h;
     const txt=e=>(e.textContent||'').replace(/\s+/g,' ').trim();
     // aviso de auditoria e frases de explicação do cabeçalho
     [...d.children].forEach(e=>{ if(/^Dinheiro gravado fora da regra/.test(txt(e)))e.remove(); });
@@ -60,7 +60,7 @@ SCREENS.fhoje=function(){
     d.querySelectorAll('.col-lg-8').forEach(c=>{ if(/Caixa nas próximas 13 semanas/.test(txt(c)))c.className=c.className.replace('col-lg-8','col-12'); });
     // saldo das contas logo depois do gráfico (antes de Obras)
     const obrasH=[...d.querySelectorAll('h6')].find(x=>txt(x)==='Obras');
-    const box=document.createElement('div'); box.innerHTML=cardSaldos(caixa);
+    const box=__DIV(); box.innerHTML=cardSaldos(caixa);
     if(obrasH)obrasH.before(box.firstElementChild); else d.appendChild(box.firstElementChild);
     return d.innerHTML;
   },h);

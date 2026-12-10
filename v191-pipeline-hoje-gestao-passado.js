@@ -121,7 +121,7 @@ function historia(){
   const comV=fe.filter(n=>valor(n)>0);const vt=comV.reduce((a,n)=>a+valor(n),0);
   const conv=xs.length?Math.round(fe.length/xs.length*100):null;
   const ids=a=>a.map(n=>n.id);const per=st.ano==='*'?'todos os anos':st.ano;
-  const chips=`<div class="v191-chips">${['*'].concat(anos).map(a=>`<button class="v191-chip${st.ano===a?' on':''}" onclick="V191.ano='${J(a)}';renderMain()">${a==='*'?'Todos os anos':E(a)}</button>`).join('')}</div>`;
+  const chips=`<div class="v191-chips">${['*'].concat(anos).map(a=>`<button class="v191-chip${st.ano===a?' on':''}" onclick="V191.ano='${__H(J(a))}';renderMain()">${a==='*'?'Todos os anos':E(a)}</button>`).join('')}</div>`;
   /* gráfico por ano: fechadas × perdidas (cada barra abre a lista) */
   const porAno=anos.map(a=>({a,f:all.filter(n=>anoDe(n)===a&&n.resultado==='fechada'),p:all.filter(n=>anoDe(n)===a&&n.resultado==='perdida')}));
   const mx=Math.max(1,...porAno.map(x=>Math.max(x.f.length,x.p.length)));const H=120,bw=26,gap=14,gw=bw*2+gap+26;

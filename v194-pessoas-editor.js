@@ -134,7 +134,7 @@ const ORDEM=FAMILIAS.map(f=>f[0]).concat([SEM_DEP[0]]);
 function busca(p){const u=usuarioDe(p.id);return norm([p.nome,p.nomeCompleto,p.cargo,p.dep,u&&u.login].concat(p.apelidos||[]).join(' '))}
 function cartao(p){const u=usuarioDe(p.id),off=desligada(p);
   const tag=off?'desligado':(!u||u.ativo===false?'sem acesso':'');
-  return `<button class="v194-c${off?' off':''}" onclick="V194.abrir('${J(p.id)}')" title="Editar ${E(p.nome)}">${tag?`<span class="v194-tag">${tag}</span>`:''}<span class="v194-av" style="background:${corDe(p)}">${E(ini(p.nome))}</span><span class="v194-n">${E(limpo(p.nome))}</span><span class="v194-s">${E(p.cargo||'')}</span></button>`}
+  return `<button class="v194-c${off?' off':''}" onclick="V194.abrir('${__H(J(p.id))}')" title="Editar ${E(p.nome)}">${tag?`<span class="v194-tag">${tag}</span>`:''}<span class="v194-av" style="background:${corDe(p)}">${E(ini(p.nome))}</span><span class="v194-n">${E(limpo(p.nome))}</span><span class="v194-s">${E(p.cargo||'')}</span></button>`}
 function grade(){
   css();const all=pessoas(),on=all.filter(p=>!desligada(p)),off=all.length-on.length;
   const semAcesso=on.filter(p=>{const u=usuarioDe(p.id);return !u||u.ativo===false}).length;
