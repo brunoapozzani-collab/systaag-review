@@ -36,7 +36,9 @@ function aplica(){var caps=window.GUIA_CAPS;if(!Array.isArray(caps)||!window.V29
     {id:'cRc09',tela:T,menu:M+' › passo 7',faca:'Confira a tabela e clique em “Salvar regras”.',digite:[],alvo:{css:'#v290_av',texto:'Salvar regras',frame:null},
      porque:'A revisão mostra tudo o que foi digitado, unidade por unidade. Ao salvar, vale para as vendas que ainda não foram confirmadas.',pronto:SALVO},
     {id:'cRc10',tela:T,menu:M+' › Testar numa proposta',faca:'Em “Testar numa proposta”, escolha uma proposta de uma unidade da pessoa.',digite:[],alvo:{css:'#v290_teste',texto:'',frame:null},
-     porque:'O teste usa a margem por frente da própria proposta e mostra quem ganha o quê, sem gravar nada: margem = comissões + o que fica com a unidade.',pronto:"!!(window.V290H&&V290H.t().pid)"}
+     porque:'O teste usa a margem por frente da própria proposta e mostra quem ganha o quê, sem gravar nada: margem = comissões + o que fica com a unidade.',pronto:"!!(window.V290H&&V290H.t().pid)"},
+    {id:'cRc11',tela:'Comercial › Propostas › (a proposta) › Valores e margem',menu:'Comercial › Propostas › abra uma proposta da pessoa › 4 Valores e margem',faca:'Abra uma proposta dessa pessoa, vá em “4 · Valores e margem” e desça até “Comissões desta proposta”.',digite:[],alvo:{css:'#v290_prop',texto:'',frame:null},
+     porque:'É aqui que a proposta mostra quem recebe, quanto (em % da Margem TAAG, depois de custo, impostos, RT e bonificação) e o que fica para a TAAG. A bonificação (4,5%) nunca aparece aqui: ela é despesa administrativa, não comissão.',pronto:"!!document.getElementById('v290_prop')"}
    ],
    aprendeu:['Status → degrau → unidades → % por frente: nada vem preenchido.','Tudo é sobre a margem de cada venda (mão de obra × equipamentos); Pós-venda é sobre o contrato inteiro.','O % de equipe conta uma vez por venda.','Salário fixo: “recebe o maior” ou “salário + comissão”.','Quem define é Pessoas & Cultura e a gestão; quem escolhe como pagar é o Financeiro (Financeiro › Comissões).','Bônus por meta não é regra: o Financeiro lança no Bônus do mês.']});
   return true}
