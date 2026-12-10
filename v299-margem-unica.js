@@ -17,11 +17,12 @@
    Margins of sold work are already after the discount, so comparing them with
    margem_final flat is the same rule A. */
 (function(){
-  var last=null;
+  var last=null,lastDb=null;
   function num(v){v=+v;return isFinite(v)?v:null}
   function sync(){
     try{
-      if(!window.S||!S.db)return;
+      if(typeof S==='undefined'||!S||!S.db)return;
+      if(S.db!==lastDb){last=null;lastDb=S.db;} /* base recarregada (nuvem/treino): margem_final manda */
       var P=S.db.params=S.db.params||{};P.fin=P.fin||{};var R=S.db.regras=S.db.regras||{};
       if(P.margem_final==null)P.margem_final=30;
       var vals={final:num(P.margem_final),min:num(P.fin.margemMin),minima:num(P.fin.margemMinima),alvoVenda:num(R.margem_alvo)};
@@ -36,7 +37,7 @@
     }catch(e){}
   }
   window.margemVerde=function(p){ /* single rule for any screen that needs it */
-    var after=num(S.db.params.margem_final)||30;
+    var after=(typeof S!=='undefined'&&S.db&&S.db.params)?num(S.db.params.margem_final):null||30;
     return {aposDesconto:after/100,antesDoDesconto:(typeof window.margemAlvo==='function'?margemAlvo(p):after)/100};
   };
   sync();
