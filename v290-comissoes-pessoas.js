@@ -234,4 +234,45 @@ if(typeof SCREENS.fcontas==='function'){const _fc=SCREENS.fcontas;SCREENS.fconta
     if(sub!=='pessoas')return h;
     const k=h.indexOf('Três motivações, um motor');if(k<0)return h;const s=h.lastIndexOf('<div class="card',k);if(s<0)return h;
     return h.slice(0,s)+telaFin()}catch(e){console.warn('v290 fin',e);return h}}}
+
+/* ───── 10/12 (Bruno): a comissão de uma proposta é SÓ a regra que a pessoa tem em Pessoas › RH,
+   em % da Margem TAAG (depois de custo, impostos, RT e bonificação). Os 4,5% (bonificação) nunca pagam ninguém. ───── */
+const CATC='Comissão / RT';
+const ehBonif=x=>x&&x.origem==='bonificação da proposta';
+/* 1 · um gancho antigo (Confirmar venda) punha o consultor com o % da bonificação quando ninguém tinha regra: sai,
+      e o que ele gerou na mesma confirmação também sai; entram as regras de cada pessoa */
+if(typeof A==='object'&&typeof A.confirmarVenda==='function'&&!A.confirmarVenda.__v290b){const _cv=A.confirmarVenda;
+  A.confirmarVenda=function(pr){const antes=(S.db.lancamentos||[]).length;const r=_cv.apply(A,arguments);
+    try{const p=get('propostas',pr);const ps=p&&p.fin&&p.fin.participantes;if(ps&&ps.some(ehBonif)){
+      const ruins=new Set(ps.filter(ehBonif).map(x=>x.nome));
+      S.db.lancamentos=(S.db.lancamentos||[]).filter((l,i)=>!(i>=antes&&l.categoria===CATC&&l.origem_id===p.id&&!l.pago_em&&ruins.has(l.pessoa)&&l.papel==='consultor'));
+      p.fin.participantes=ps.filter(x=>!ehBonif(x));
+      const C=window.V123C;let novos=[];try{novos=(C.defaultParts(p)||[]).filter(x=>x.papel!=='rt'&&!p.fin.participantes.some(y=>y.nome===x.nome&&y.papel===x.papel))}catch(e){}
+      novos.forEach(x=>p.fin.participantes.push(x));put('propostas',p,'participações pelas regras de cada pessoa (a bonificação não é comissão)');
+      if(p.fin.confirmada)novos.forEach(x=>{try{C.sync(p,x,'regra da pessoa')}catch(e){}})}}catch(e){console.warn('v290 conf',e)}
+    return r};A.confirmarVenda.__v290b=1}
+/* 2 · bônus por meta não é regra (é o Bônus do mês): o % é só o da regra */
+try{if(window.V123C)window.V123C.pctEff=(p,x)=>+x.pct||0}catch(e){}
+/* 3 · nenhuma participação antiga com a bonificação é lida como comissão */
+try{const C=window.V123C;if(C&&typeof C.parts==='function'&&!C.parts.__v290b){const _pa=C.parts;C.parts=function(p){const a=_pa.apply(this,arguments)||[];return a.some(ehBonif)?a.filter(x=>!ehBonif(x)):a};C.parts.__v290b=1}}catch(e){}
+/* 4 · a proposta mostra quem recebe, quanto e de onde — e o que sobra para a TAAG */
+function blocoProposta(p){const C=window.V123C;if(!C||!p)return '';const conf=!!(p.fin&&p.fin.confirmada);
+  let ps=[];try{ps=(conf?C.parts(p):C.defaultParts(p)).filter(x=>x.papel!=='rt')}catch(e){}
+  const mt=(()=>{try{return +MF.base(p,'margem_total')||0}catch(e){return 0}})();
+  const R=v=>(v<0?'−':'')+'R$ '+Math.abs(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cons=(p.consultores||[]).filter(Boolean).join(', ')||'—';
+  const PL={consultor:'vendeu',socio:'sócio',equipe:'equipe'};
+  if(!ps.length)return `<div class="card p-3 mt-3" id="v290_prop"><b>Comissões desta proposta</b><div class="sub" style="font-size:12.5px">Ninguém tem regra para esta venda — o consultor (${E(cons)}) não recebe comissão até ter uma regra em <a href="#/rh/comissoes">Pessoas › RH › Remuneração e comissão</a>. A bonificação (despesas administrativas) não é comissão.</div></div>`;
+  const rows=ps.map(x=>{const v=C.T(p,x);return `<tr><td><b>${E(x.nome)}</b> <span class="sub">· ${E(PL[x.papel]||x.papel)}</span><div class="sub" style="font-size:11.5px">${E(x.detalhe||'')}</div></td><td class="text-end">${(+x.pct||0).toLocaleString('pt-BR',{maximumFractionDigits:2})}%</td><td class="text-end"><b>${R(v)}</b></td></tr>`}).join('');
+  const tot=ps.reduce((a,x)=>a+C.T(p,x),0);
+  return `<div class="card p-3 mt-3" id="v290_prop"><b>Comissões desta proposta</b><div class="sub mb-2" style="font-size:12.5px">Só a regra de cada pessoa (Pessoas › RH), em % da <b>Margem TAAG</b> — depois de custo, impostos, RT e bonificação. ${conf?'Venda confirmada: estes valores ficaram guardados.':'Prévia com as regras de hoje.'}</div>
+  <table class="tbl" style="font-size:13px"><thead><tr><th>Pessoa</th><th class="text-end">% da Margem TAAG</th><th class="text-end">Recebe</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td>Margem TAAG ${R(mt)} − comissões ${R(tot)}</td><td></td><td class="text-end"><b>fica para a TAAG ${R(mt-tot)}</b></td></tr></tfoot></table></div>`}
+window.V290.blocoProposta=blocoProposta;
+const pintaProposta=()=>{try{const m=document.getElementById('main');if(!m||!/^#\/editor\//.test(location.hash))return;const old=m.querySelector('#v290_prop');
+  const alvo=[...m.querySelectorAll('div')].find(d=>/^Base das comissões/.test((d.textContent||'').trim())&&d.children.length<6);if(!alvo){if(old)old.remove();return}
+  const p=get('propostas',decodeURIComponent(location.hash.split('/')[2]||'').split('?')[0]);if(!p)return;const html=blocoProposta(p);
+  if(old){if(old.outerHTML!==html)old.outerHTML=html;return}alvo.insertAdjacentHTML('afterend',html)}catch(e){console.warn('v290 prop',e)}};
+if(typeof window.renderMain==='function'&&!window.renderMain.__v290b){const _rm=window.renderMain;window.renderMain=function(){const r=_rm.apply(this,arguments);pintaProposta();return r};window.renderMain.__v290b=1}
+window.addEventListener('hashchange',()=>setTimeout(pintaProposta,60));
 })();
