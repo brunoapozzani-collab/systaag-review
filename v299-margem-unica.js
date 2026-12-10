@@ -4,16 +4,12 @@
    margem_final + margem_fator_desc × discount (35% for 10%, 32,5% for 5%) — that is
    the existing margemAlvo(p) on the proposal screen.
 
-   Before this layer, four settings each held a separate "minimum margin":
-     S.db.params.margem_final      30  proposal screen (after discount)
-     S.db.params.fin.margemMin     15  Início profitability colours, obra alerts, commission lock
-     S.db.params.fin.margemMinima  30  Diretoria "vendas abaixo da margem mínima"
-     S.db.regras.margem_alvo       30  approval needed to confirm a sale below it
-   NOT unified on purpose: S.db.regras.margem_min (commission lock, 15%) — it measures the margin AFTER the
-   commissions, so tying it to 30% would hold the commission of sales sitting right at target. Pending Bruno's ruling.
-   Now there is ONE number for green: S.db.params.margem_final. The other three always mirror it.
-   An edit made on any of the old fields (Parâmetros, Diretoria) is taken as an edit of
-   the single number and copied to all four places, so every screen says the same thing.
+   What the code had (10/12/2026, after reading v123-partners RULE_ALIAS):
+     · margem_final = params.fin.margemMinima = regras.margem_alvo  → already one value (30%) through aliases
+     · params.fin.margemMin = regras.margem_min (15%)               → the COMMISSION LOCK (trava). The owner kept it (10/12).
+     · But Início profitability colours, obra alerts and the Focal card used margemMin (15%) to decide GREEN.
+   Fix: those readers now use margem_final (index.html obra alerts, v161 and v296 tiles). The lock keeps its own 15%.
+   This layer keeps margem_final / margemMinima / margem_alvo equal even if a stale copy of the base arrives.
    Margins of sold work are already after the discount, so comparing them with
    margem_final flat is the same rule A. */
 (function(){
@@ -25,14 +21,14 @@
       if(S.db!==lastDb){last=null;lastDb=S.db;} /* base recarregada (nuvem/treino): margem_final manda */
       var P=S.db.params=S.db.params||{};P.fin=P.fin||{};var R=S.db.regras=S.db.regras||{};
       if(P.margem_final==null)P.margem_final=30;
-      var vals={final:num(P.margem_final),min:num(P.fin.margemMin),minima:num(P.fin.margemMinima),alvoVenda:num(R.margem_alvo)};
+      var vals={final:num(P.margem_final),minima:num(P.fin.margemMinima),alvoVenda:num(R.margem_alvo)};
       var alvo=vals.final;
       if(last!=null){ /* a field that moved away from the last synced value is the user's edit */
-        ['min','minima','alvoVenda','final'].forEach(function(k){if(vals[k]!=null&&vals[k]!==last)alvo=vals[k]});
+        ['minima','alvoVenda','final'].forEach(function(k){if(vals[k]!=null&&vals[k]!==last)alvo=vals[k]});
       }
       if(alvo==null)alvo=30;
-      var mudou=P.margem_final!==alvo||P.fin.margemMin!==alvo||P.fin.margemMinima!==alvo||R.margem_alvo!==alvo;
-      P.margem_final=alvo;P.fin.margemMin=alvo;P.fin.margemMinima=alvo;R.margem_alvo=alvo;last=alvo;
+      var mudou=P.margem_final!==alvo||P.fin.margemMinima!==alvo||R.margem_alvo!==alvo;
+      P.margem_final=alvo;P.fin.margemMinima=alvo;R.margem_alvo=alvo;last=alvo;
       if(mudou&&typeof window.save==='function'){try{save()}catch(e){}}
     }catch(e){}
   }

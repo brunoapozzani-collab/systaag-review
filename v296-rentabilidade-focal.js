@@ -26,7 +26,7 @@ const VEND=['vendida','em_obra','concluida'];
 const REAL=/METAS 2026|Planilha Mestra|Painel de Controle|Controle de AT/i;
 const daPlanilha=p=>REAL.test(String(p.fonte||p.origem||''));
 const ano=()=>String(T(()=>S.db.meta.ano,'')||new Date().getFullYear());
-const margemMin=()=>{const v=T(()=>+S.db.params.fin.margemMin,NaN);return isFinite(v)?v/100:0.15};
+/* 10/12/2026: verde = margem após desconto ≥ margem_final (regra A do dono, 30%); a trava de comissão (margem_min) é outra coisa */ const margemMin=()=>{const v=T(()=>+S.db.params.margem_final,NaN);return isFinite(v)?v/100:0.30};
 const contato=id=>T(()=>(S.db.focal_contatos||[]).find(c=>c.id===id),null);
 const nomeCli=p=>T(()=>(get('clientes',p.cliente_id)||{}).nome,'')||p.cliente_nome||p.nome||'';
 

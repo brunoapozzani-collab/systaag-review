@@ -55,7 +55,7 @@ const COR={verde:'#12a150',amb:'#e0a400',verm:'#d03b3b',cinza:'#a3a29c'};
 const VEND=['vendida','em_obra','concluida'];
 const REAL=/METAS 2026|Planilha Mestra|Painel de Controle|Controle de AT/i;
 const real=p=>!!p&&!p.demo&&!p.seed&&REAL.test(String(p.fonte||p.origem||''));
-const margemMin=()=>{const v=T(()=>+S.db.params.fin.margemMin,NaN);return isFinite(v)?v/100:0.15};
+/* 10/12/2026: verde = margem após desconto ≥ margem_final (regra A do dono, 30%); a trava de comissão (margem_min) é outra coisa */ const margemMin=()=>{const v=T(()=>+S.db.params.margem_final,NaN);return isFinite(v)?v/100:0.30};
 const unidadeDe=p=>T(()=>FX1.unidadeDaProposta(p),'TAAG')||'TAAG';
 
 /* ───────── 0 · causa: dentro do escopo da obra, a venda histórica real conta ───────── */
