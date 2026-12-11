@@ -94,17 +94,17 @@ try{const _rm=window.renderMain;if(typeof _rm==='function'&&!_rm.__v167){window.
 
 /* ───────────────────────── 2 · a população "sem custo" (a MESMA dos valores: T8().units) ───────────────────────── */
 function pop(){const t=T(()=>T8(),null);const us=t?t.units:unidades().filter(u=>u.estado!=='baixado');const bucket=u=>T(()=>bucketOf(u),'');
-  const com=[],sem=[],cli=[];let vCom=0,vSem=0;
-  us.forEach(u=>{if(bucket(u)==='cliente')return;if(isCli(u)){cli.push(u);return}const c=+u.custo>0?+u.custo:0;if(c>0){com.push(u);vCom+=c}else{sem.push(u);vSem+=(+prod(u.produto_id).custo||0)}});
+  const com=[],sem=[],cli=[],consig=[];let vCom=0,vSem=0;
+  us.forEach(u=>{if(bucket(u)==='cliente')return;if(isCli(u)){cli.push(u);return}/* v300 11/12: consignado é do fornecedor — nunca entra no nosso custo (regra de 01/12) */if(String(u.natureza||'')==='consignado'){consig.push(u);return}const c=+u.custo>0?+u.custo:0;if(c>0){com.push(u);vCom+=c}else{sem.push(u);vSem+=(+prod(u.produto_id).custo||0)}});
   const prods=[...new Set(sem.map(u=>u.produto_id))];
-  return {us,com,sem,cli,vCom:r2(vCom),vSem:r2(vSem),total:r2(vCom+vSem),totalMotor:t?r2(+t.custoTotal):null,prods}}
+  return {us,com,sem,cli,consig,vCom:r2(vCom),vSem:r2(vSem),total:r2(vCom+vSem),totalMotor:t?r2(+t.custoTotal):null,prods}}
 V167.pop=pop;
 /* a ponte que toda tela de valor mostra: R$ X = R$ A · N com custo + R$ B · M sem custo › (+ do cliente) */
 V167.ponteCusto=function(prefixo){const p=pop();
   const sem=p.sem.length?`<a href="javascript:void 0" onclick="V167.irSemCusto()">${N0(p.sem.length)} un. sem custo de compra ›</a>`:'<b>0 un. sem custo de compra</b>';
-  const cli=p.cli.length?` + <a href="javascript:void 0" onclick="V167.irCliente()">${N0(p.cli.length)} un. do cliente (não contam)</a>`:'';
-  const dif=p.totalMotor!=null&&Math.abs(p.totalMotor-p.total)>0.5?` <span class="sub">(o motor do Painel soma ${R$(p.totalMotor)})</span>`:'';
-  return `<span class="v167-ponte" data-v167-ponte="1" data-com="${p.com.length}" data-sem="${p.sem.length}" data-cli="${p.cli.length}">${prefixo||''}<a href="javascript:void 0" onclick="V167.irGrupo('tudo')" title="Abrir os produtos que somam este custo"><b>${R$(p.total)}</b></a> = ${R$(p.vCom)} · <a href="javascript:void 0" onclick="V167.irGrupo('com')">${N0(p.com.length)} un. com custo de compra</a> + ${R$(p.vSem)} · ${sem}${p.sem.length?' <span class="sub">(pelo custo do catálogo)</span>':''}${cli}${dif}</span>`};
+  const cli=p.cli.length?` + <a href="javascript:void 0" onclick="V167.irCliente()">${N0(p.cli.length)} un. do cliente (não contam)</a>`:'';const csg=p.consig.length?` <span class="sub">· ${N0(p.consig.length)} un. consignadas (de terceiros) fora do nosso valor</span>`:'';
+  const vCsg=p.consig.reduce((x,u)=>x+(+u.custo>0?+u.custo:0),0);const dif=p.totalMotor!=null&&Math.abs(p.totalMotor-p.total)>0.5?` <span class="sub">(o motor do Painel soma ${R$(p.totalMotor)})</span>`:'';
+  return `<span class="v167-ponte" data-v167-ponte="1" data-com="${p.com.length}" data-sem="${p.sem.length}" data-cli="${p.cli.length}" data-consig="${p.consig.length}">${prefixo||''}<a href="javascript:void 0" onclick="V167.irGrupo('tudo')" title="Abrir os produtos que somam este custo"><b>${R$(p.total)}</b></a> = ${R$(p.vCom)} · <a href="javascript:void 0" onclick="V167.irGrupo('com')">${N0(p.com.length)} un. com custo de compra</a> + ${R$(p.vSem)} · ${sem}${p.sem.length?' <span class="sub">(pelo custo do catálogo)</span>':''}${cli}${csg}${dif}</span>`};
 /* o link "sem custo" cai em Base › Produtos já filtrado nos produtos dessas unidades */
 /* v300 11/12: o total do custo também é porta — abre os produtos cujas unidades somam o número (com custo de compra + sem custo, pelo catálogo) */
 V167.irGrupo=function(qual){const p=pop();const us=qual==='com'?p.com:p.com.concat(p.sem);const ids=[...new Set(us.map(u=>u.produto_id))];const recs=ids.map(id=>({ids:[id],name:prod(id).nome||id,h:'#/produto/'+id}));

@@ -98,8 +98,9 @@ function painel(){try{
     if(links[1])links[1].innerHTML='Consignado (de terceiro, não é nosso): '+BR(vT)+' em '+ter.length.toLocaleString('pt-BR')+' un. — fora do nosso valor';
     [...bar.childNodes].forEach(n=>{if(n.nodeType===3&&/^\s*[=+]\s*$/.test(n.textContent))n.textContent=' · '});
     const sub=bar.querySelector('.v167-ponte');if(sub){const com=sub.dataset.com,sem=sub.dataset.sem,cli=sub.dataset.cli;
-      const a=sub.querySelectorAll('a');
-      sub.innerHTML='Das '+U.length.toLocaleString('pt-BR')+' un. no inventário: '+(com||'?')+' com custo de compra · '+(a[0]?a[0].outerHTML:(sem+' sem custo de compra'))+(cli&&+cli?' · '+(a[1]?a[1].outerHTML:cli+' do cliente'):'')}}
+      const aSem=sub.querySelector('a[onclick*="irSemCusto"]'),aCli=sub.querySelector('a[onclick*="irCliente"]'),aCom=sub.querySelector('a[onclick*="irGrupo(\'com\')"]');const csg=+sub.dataset.consig||0;const nn=x=>(+x||0).toLocaleString('pt-BR');
+      /* v300 11/12: a ponte fecha — inventário = nossas (com custo + sem custo) + consignadas + do cliente */
+      sub.innerHTML='Das '+U.length.toLocaleString('pt-BR')+' un. no inventário = '+nn(+com+ +sem)+' nossas ('+(aCom?aCom.outerHTML:nn(com)+' com custo de compra')+' + '+(aSem?aSem.outerHTML:nn(sem)+' sem custo de compra')+') + '+nn(csg)+' consignadas (de terceiros)'+(cli&&+cli?' + '+(aCli?aCli.outerHTML:nn(cli)+' do cliente'):'')+(nossa.length===(+com+ +sem+(+cli||0))&&+cli?' <span class="sub">· '+nn(+com+ +sem)+' + '+nn(cli)+' do cliente = '+nn(nossa.length)+' do Nosso estoque acima ✓</span>':'')}}
   const dev=[...m.querySelectorAll('.sub')].find(e=>/enviado além do vendido|vendidas ·/.test(e.textContent||'')&&/propostas ainda pedem/.test(e.textContent||''));
   if(dev&&!dev.__v283){dev.__v283=1;const t=T8();const sep=+t.alocado||0;const pede=(+t.reservado||0)+(+t.aguardando||0)+(+t.acomprar||0);
     const alem=dev.querySelector('b[onclick*="alemvendido"]');

@@ -141,3 +141,9 @@ try{arruma(document);badge();contrasteDe(document.body)}catch(e){}
     A[k]=function(pr){try{var p=get('propostas',pr);if(p&&(!p.aprov||typeof p.aprov!=='object'))p.aprov={status:'',rodolfo:null,thais:null,hist:[]};else if(p&&!Array.isArray(p.aprov.hist))p.aprov.hist=[]}catch(e){}return f.apply(this,arguments)}});
   A.__v300aprov=true;return true}
  if(!liga()){var n=0,iv=setInterval(function(){if(liga()||++n>120)clearInterval(iv)},500)}})();
+
+/* v300 · 11/12 · busca simples para tabelas pequenas sem filtro (ex.: Comercial › O que já aconteceu, por consultor): esconde as linhas
+   que não contêm o texto; a linha Total fica sempre, e a contagem "Mostrando N de M" aparece abaixo da busca */
+window.V300filtraTabela=function(inp){try{var w=inp.nextElementSibling;if(w&&!w.querySelector('tbody'))w=w.nextElementSibling;var tb=w&&w.querySelector('tbody');if(!tb)return;var q=String(inp.value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');var n=0,t=0;
+  [].forEach.call(tb.rows,function(r){var tot=/^Total/.test((r.cells[0]&&r.cells[0].textContent)||'');if(tot)return;t++;var ok=!q||r.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').indexOf(q)>=0;r.style.display=ok?'':'none';if(ok)n++});
+  var c=inp.__cont;if(!c){c=document.createElement('div');c.className='sub mb-1';c.style.fontSize='12px';inp.after(c);inp.__cont=c;w=c.nextElementSibling}c.textContent='Mostrando '+n+' de '+t}catch(e){}};
