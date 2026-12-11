@@ -75,10 +75,13 @@ function arruma(root){
   try{root.querySelectorAll('button:not([aria-label]),a[href]:not([aria-label]),[role=button]:not([aria-label])').forEach(function(el){
     if(txt(el))return;var n=el.title||nomeDoIcone(el);if(n)el.setAttribute('aria-label',n)})}catch(e){}
   try{root.querySelectorAll('[onclick]:not([tabindex])').forEach(function(el){
-    if(ROLEOK.test(el.tagName)||el.getAttribute('role'))return;
+    if(ROLEOK.test(el.tagName))return;
     var oc=el.getAttribute('onclick')||'';if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(oc))return;
-    el.setAttribute('role',/location\.hash\s*=/.test(oc)?'link':'button');el.setAttribute('tabindex','0');
-    if(!txt(el)&&!el.getAttribute('aria-label')){var n=el.title||nomeDoIcone(el);if(n)el.setAttribute('aria-label',n)}})}catch(e){}}
+    if(!el.getAttribute('role'))el.setAttribute('role',/location\.hash\s*=/.test(oc)?'link':'button');el.setAttribute('tabindex','0')})}catch(e){}
+  /* todo controle (botão/link de verdade ou de papel) sem texto recebe um nome: title, ícone, ou o nome de quem o contém */
+  try{root.querySelectorAll('[role=button]:not([aria-label]),[role=link]:not([aria-label])').forEach(function(el){
+    if(txt(el))return;var c=el.closest('[title],[aria-label]');var n=el.title||nomeDoIcone(el)||(c&&c!==el?(c.getAttribute('aria-label')||c.title):'');
+    el.setAttribute('aria-label',n||'Abrir')})}catch(e){}}
 window.V300.arruma=arruma;
 document.addEventListener('keydown',function(ev){
   if(ev.key!=='Enter'&&ev.key!==' ')return;var el=ev.target;if(!el||!el.getAttribute)return;
