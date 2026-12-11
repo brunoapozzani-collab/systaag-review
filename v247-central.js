@@ -443,8 +443,9 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
       else h+=vis.map(([key,nome,d])=>link(key,nome,d,num(ps.n))).join('')});
     const resto=MAIS.filter(key=>tem[key]).concat(Object.keys(tem).filter(key=>!usados.has(key)&&!MAIS.includes(key)));
     if(resto.length){const guia=T_(()=>!!(window.V148&&V148.ligado())||!!(window.GUIA&&GUIA.estado().on),false);const aberto=T_(()=>COP.ui.posnav&&COP.ui.posnav.Mais===true,false)||resto.includes(k)||guia;
-      h+=`<h6 class="pos-mais" style="margin-top:14px" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}"></i></h6>`+
-        (aberto?resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}">${E(tem[key].txt)}${tem[key].cnt}</a>`).join(''):'')}
+      /* v300 (11/12/2026, auditoria camada 24 · um lugar por função): o grupo "Mais" existe em TODAS as telas do Pós-venda — fechado continua fechado (decisão de 30/11), só não some do menu */
+      h+=`<h6 class="pos-mais" style="margin-top:14px" role="button" tabindex="0" aria-expanded="${aberto?'true':'false'}" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}"></i></h6>`+
+        resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}"${aberto?'':' hidden'}>${E(tem[key].txt)}${tem[key].cnt}</a>`).join('')}
     sn.innerHTML=h;
     if(!document.getElementById('v258-css')){const st=document.createElement('style');st.id='v258-css';st.textContent=
       `#subnav .pos-passo{display:flex;align-items:center;padding:9px 10px 3px;font-size:13px;font-weight:600;color:var(--tx)}

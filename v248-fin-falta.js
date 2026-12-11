@@ -45,8 +45,9 @@ SCREENS.ffalta=function(){
   ];
   const nF=cards.filter(c=>/data-falta="1"/.test(c)).length;
   return head('O que falta','O que ainda falta nos registros para os números do Financeiro ficarem completos. Verde = pronto. Vermelho = falta alguém completar. Cada cartão abre a tela onde se resolve.')+
-   `<div class="sub mb-3" style="font-size:13.5px"><b>${N(cards.length)}</b> conferências = <b class="${nF?'neg':''}">${N(nF)}</b> com algo faltando + <b class="pos">${N(cards.length-nF)}</b> prontas</div><div class="row g-3">${cards.join('')}</div>`;
+   `<div class="sub mb-3" style="font-size:13.5px"><a href="javascript:void 0" onclick="V300FF('')" title="Mostrar as ${N(cards.length)}"><b>${N(cards.length)}</b> conferências</a> = <a href="javascript:void 0" onclick="V300FF('1')" title="Mostrar só as que têm algo faltando"><b class="${nF?'neg':''}">${N(nF)}</b> com algo faltando</a> + <a href="javascript:void 0" onclick="V300FF('0')" title="Mostrar só as prontas"><b class="pos">${N(cards.length-nF)}</b> prontas</a></div><div class="row g-3" id="v300ff">${cards.join('')}</div>`;
 };
+/* v300 11/12: a ponte filtra os cartões abaixo */window.V300FF=k=>{const g=document.getElementById('v300ff');if(!g)return;[...g.children].forEach(c=>{const f=/data-falta="1"/.test(c.outerHTML);c.style.display=(k===''||(k==='1')===f)?'':'none'})};
 T_(()=>{ LABEL.ffalta='O que falta'; SEC_OF.ffalta='fin'; if(typeof OWNER==='object')OWNER.ffalta=OWNER.fhoje||'fin'; });
 T_(()=>{ if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.ffalta=['lancamentos','fin','contas','propostas','pedidos']; });
 })();

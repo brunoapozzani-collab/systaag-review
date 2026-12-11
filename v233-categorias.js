@@ -217,8 +217,8 @@ function painel(){
     <div class="d-flex gap-2 flex-wrap mt-1">
       <button class="btn-soft" onclick="V233CAT.carrega().then(()=>{V233CAT.simular();V233CAT.ver(1)}).catch(e=>toast(e.message,true))">1 · Simular</button>
       <button class="btn-soft" ${sim?'':'disabled'} onclick="V233CAT.arquivoDesfazer();V233CAT.ver(1)">2 · Salvar arquivo de desfazer${V._desfazerOk?' ✓':''}</button>
-      <button class="btn-apple" ${sim&&V._desfazerOk?'':'disabled'} onclick="if(confirm('Gravar as categorias em '+(V233CAT._grava||[]).length+' produtos, em lotes de 150?'))V233CAT.gravar().then(r=>{toast('Categorias gravadas: '+r.gravados+' · conferência '+(r.conferencia.fecha?'fecha ✓':'NÃO fecha'))}).catch(e=>toast(e.message,true))">3 · Gravar em lotes</button>
-      ${P.em?`<button class="btn-soft" onclick="if(confirm('Voltar as categorias de todos os produtos ao que eram antes da carga?'))toast('Desfeito em '+V233CAT.desfazer()+' produtos')">Desfazer a carga</button>`:''}
+      <button class="btn-apple" ${sim&&V._desfazerOk?'':'disabled'} onclick="if(askConfirm('Gravar as categorias em '+(V233CAT._grava||[]).length+' produtos, em lotes de 150?'))V233CAT.gravar().then(r=>{toast('Categorias gravadas: '+r.gravados+' · conferência '+(r.conferencia.fecha?'fecha ✓':'NÃO fecha'))}).catch(e=>toast(e.message,true))">3 · Gravar em lotes</button>
+      ${P.em?`<button class="btn-soft" onclick="if(askConfirm('Voltar as categorias de todos os produtos ao que eram antes da carga?'))toast('Desfeito em '+V233CAT.desfazer()+' produtos')">Desfazer a carga</button>`:''}
     </div>
     ${V._progresso?`<div class="sub mt-1">gravando… ${N0(V._progresso.feitos)} de ${N0(V._progresso.total)}</div>`:''}
     ${sim?`<div class="sub mt-1" style="font-size:11.5px">Simulação (${E(new Date(sim.em).toLocaleTimeString('pt-BR'))}): ${N0(sim.naBase)} do arquivo estão na Base · <b>${N0(sim.gravar)}</b> a gravar (estoque ${N0(sim.mudaEstoque)}, comercial ${N0(sim.mudaComercial)}, conta como ${N0(sim.mudaContaComo)}) · soma das categorias comerciais do arquivo ${N0(sim.somaComercial)} ${sim.somaComercial===D.total?'= '+N0(D.total)+' ✓':'≠ '+N0(D.total)+' ✗'}

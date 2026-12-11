@@ -82,7 +82,7 @@ SCREENS.blackbox=function(){const L=V.lista();const ed=T(()=>S.db.params.black_b
  <p class="bbx-mut" style="max-width:720px">Produtos de margem alta. O cliente vê e paga este produto; a obra recebe outro do mesmo tipo, mais barato, que o Estoque escolhe e compra. Só <b>cabo</b> e <b>amplificador</b> podem ser black box. Preço e custo vêm da Tabela de preços.</p>
  <div class="bbx-card">${grupo('Cabo')}${grupo('Amplificador')}
  <input class="form-control bbx-in" placeholder="+ colocar outro cabo ou amplificador: buscar pelo nome…" value="${E(UI.q)}" oninput="V269.busca(this.value)"><div id="bbx-res">${resultadosBase()}</div>
- <div class="bbx-mut" style="margin-top:10px;font-size:12px">${ed?`Última mudança: ${E(T(()=>new Date(ed.em).toLocaleDateString('pt-BR'),''))} · ${E(ed.por)}${ed.padrao?' (lista inicial)':''} · `:'Lista inicial (19 produtos das fotos do time) · '}<a href="javascript:void 0" onclick="V269.padrao()/* abre confirm() — o diálogo da página (v300, 11/12) */">voltar à lista inicial</a></div></div></div>`};
+ <div class="bbx-mut" style="margin-top:10px;font-size:12px">${ed?`Última mudança: ${E(T(()=>new Date(ed.em).toLocaleDateString('pt-BR'),''))} · ${E(ed.por)}${ed.padrao?' (lista inicial)':''} · `:'Lista inicial (19 produtos das fotos do time) · '}<a href="javascript:void 0" onclick="V269.padrao()/* abre askConfirm() — o diálogo da página (v300, 11/12) */">voltar à lista inicial</a></div></div></div>`};
 
 /* ───── na proposta: o cartão "★ Black box" no passo Sistemas / Cabeamento ───── */
 const vendida=p=>!!p&&(['vendida','em_obra','concluida'].includes(p.estado)||!!p.vendida_em);

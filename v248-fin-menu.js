@@ -61,7 +61,7 @@ T_(()=>{ const f=SCREENS.fcativos; if(f&&!f.__v912){ const w=function(){ const h
 T_(()=>{ const st=document.createElement('style'); st.textContent='#subnav a[href="#/apontamento"],a[href^="#/fcemprest"],a[href^="#/fccontratos"]{display:none!important}'; /* v248: o link do apontamento só some do menu — dentro de um texto (ex.: Pessoas › Política) ele continua, senão a frase ficava com um buraco */ document.head.appendChild(st); });
 /* RH vai para Pessoas & Cultura */
 function rhParaPessoas(){ T_(()=>{ ['ffolha','fsaldos','pagrec','ffalta','nf','impostos','fcativos','fcontas','fobras'].forEach(k=>{ if(!SEC_OF[k]||SEC_OF[k]==='home')SEC_OF[k]='fin'; }); ['rh','rhop','colaboradores'].forEach(k=>{ SEC_OF[k]='pes'; if(window.OWNER)OWNER[k]='pes'; });
-  const pes=NAV.find(s=>s.id==='pes'); if(pes&&!pes.items.some(i=>i[0]==='rh'))pes.items.splice(pes.items.length-1,0,['rh','RH (folha e colaboradores)']);
+  /* v300 (11/12/2026, auditoria camada 24): UM lugar e UM nome para o RH no menu de Pessoas — logo depois de Pessoas (o mesmo que a correção de tela abaixo fazia tarde demais, em outro lugar) */ const pes=NAV.find(s=>s.id==='pes'); if(pes&&!pes.items.some(i=>i[0]==='rh')){const ip=pes.items.findIndex(i=>i[0]==='pcpessoas');pes.items.splice(ip>=0?ip+1:pes.items.length-1,0,['rh','RH · folha e colaboradores'])}
   if(typeof FS==='object'&&Array.isArray(FS.MENU)){ for(const k of ['rh','fobras','apontamento']){} const i=FS.MENU.findIndex(([k])=>k==='rh'); if(i>=0)FS.MENU.splice(i,1); } }); }
 T_(()=>{ LABEL.fhoje='Geral'; const m=FS.MENU.find(([k])=>k==='fhoje'); if(m)m[1]='Geral'; });
 rhParaPessoas(); setTimeout(rhParaPessoas,1500); setTimeout(rhParaPessoas,5000);

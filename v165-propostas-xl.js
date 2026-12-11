@@ -28,7 +28,7 @@ const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().
 const head=s=>String(s||'').split(' — ')[0];
 const mkid=p=>T(()=>uid(p),p+Math.random().toString(36).slice(2,10));
 const BY=new Map(D.props.map(x=>[x.id,x]));
-const ST={CONFERE:['confere','✓ Arquivo confere com a METAS','#198754'],AJUSTE:['ajuste','≈ Arquivo com pequena diferença — mostrada como ajuste','#0d6efd'],PARCIAL:['parcial','◐ Só parte foi vendida — falta o arquivo da parte vendida','#fd7e14'],'A CONFIRMAR':['a confirmar','? Arquivo provável — total diferente da METAS; o Comercial confirma','#b8860b'],'SEM ARQUIVO':['sem','✗ Sem arquivo Excel no Drive','#6c757d']};
+const ST={CONFERE:['confere','✓ Arquivo confere com a METAS','#198754'],AJUSTE:['ajuste','≈ Arquivo com pequena diferença — mostrada como ajuste','#0d6efd'],PARCIAL:['parcial','◐ Só parte foi vendida — falta o arquivo da parte vendida','#fd7e14'],'A CONFIRMAR':['arquivo a conferir','? Arquivo provável — total diferente da METAS; o Comercial confirma','#b8860b'],'SEM ARQUIVO':['sem','✗ Sem arquivo Excel no Drive','#6c757d']};
 /* A CONFIRMAR (Bruno, 08/11): arquivo provável mostrado inteiro (produtos, miscelâneas, diárias, custo) mas FORA da proposta —
    não entra em estoque, custo ou margem; a venda segue com o valor da METAS. Ao confirmar, os produtos entram na proposta,
    o valor continua o da METAS e a diferença vira ajuste (igual às vendas "ajuste"). A confirmação fica em db.v165_conf e sobrevive a novas cargas. */

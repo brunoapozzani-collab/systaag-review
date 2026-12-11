@@ -142,8 +142,8 @@ function grade(){
   const grupos={};L.forEach(p=>{const f=familia(p);(grupos[f[0]]=grupos[f[0]]||{c:f[1],l:[]}).l.push(p)});
   const corpo=ORDEM.filter(k=>grupos[k]).map(k=>`<div class="v194-gh"><i style="background:${grupos[k].c}"></i>${E(k)} · ${grupos[k].l.length}</div><div class="v194-grid">${grupos[k].l.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(cartao).join('')}</div>`).join('')
     ||'<div class="card p-4 text-center sub" style="border-radius:18px">Ninguém encontrado.</div>';
-  const top=`<div class="card v194-top"><div style="text-align:center"><div class="v194-big">${all.length}</div><div class="v194-eq">pessoas na Base</div></div>
-    <div class="v194-eq">= <b>${on.length}</b> ativas <span style="opacity:.7">(${on.length-semAcesso} entram no SYSTAAG + ${semAcesso} sem acesso)</span><br>+ <a onclick="V194.desl(${ST.desl?0:1})"><b>${off}</b> desligadas</a> ${ST.desl?'· mostrando':''}</div>
+  const top=`<div class="card v194-top"><div style="text-align:center"><a href="javascript:void 0" class="v194-big" style="color:inherit;text-decoration:none;display:block" onclick="V194.desl(1)" title="Mostrar todas as ${all.length} pessoas (ativas e desligadas)">${all.length}</a><div class="v194-eq">pessoas na Base</div></div>
+    <div class="v194-eq">= <a href="javascript:void 0" onclick="V194.desl(0)" title="Mostrar só as ativas"><b>${on.length}</b> ativas</a> <span style="opacity:.7">(${on.length-semAcesso} entram no SYSTAAG + ${semAcesso} sem acesso)</span><br>+ <a onclick="V194.desl(${ST.desl?0:1})"><b>${off}</b> desligadas</a> ${ST.desl?'· mostrando':''}</div>
     <input class="form-control v194-q" id="v194-q" placeholder="Buscar nome, cargo, departamento…" value="${E(ST.q)}" oninput="V194.busca(this.value)"></div>`;
   const aviso=gestor()?'':`<div class="card p-2 mb-3 sub" style="border-radius:12px"><i class="bi bi-lock me-1"></i>Só Gestor (Diretoria ou Tecnologia) muda pessoas. Você pode ver.</div>`;
   return top+aviso+corpo}

@@ -104,8 +104,12 @@ V167.ponteCusto=function(prefixo){const p=pop();
   const sem=p.sem.length?`<a href="javascript:void 0" onclick="V167.irSemCusto()">${N0(p.sem.length)} un. sem custo de compra ›</a>`:'<b>0 un. sem custo de compra</b>';
   const cli=p.cli.length?` + <a href="javascript:void 0" onclick="V167.irCliente()">${N0(p.cli.length)} un. do cliente (não contam)</a>`:'';
   const dif=p.totalMotor!=null&&Math.abs(p.totalMotor-p.total)>0.5?` <span class="sub">(o motor do Painel soma ${R$(p.totalMotor)})</span>`:'';
-  return `<span class="v167-ponte" data-v167-ponte="1" data-com="${p.com.length}" data-sem="${p.sem.length}" data-cli="${p.cli.length}">${prefixo||''}<b>${R$(p.total)}</b> = ${R$(p.vCom)} · ${N0(p.com.length)} un. com custo de compra + ${R$(p.vSem)} · ${sem}${p.sem.length?' <span class="sub">(pelo custo do catálogo)</span>':''}${cli}${dif}</span>`};
+  return `<span class="v167-ponte" data-v167-ponte="1" data-com="${p.com.length}" data-sem="${p.sem.length}" data-cli="${p.cli.length}">${prefixo||''}<a href="javascript:void 0" onclick="V167.irGrupo('tudo')" title="Abrir os produtos que somam este custo"><b>${R$(p.total)}</b></a> = ${R$(p.vCom)} · <a href="javascript:void 0" onclick="V167.irGrupo('com')">${N0(p.com.length)} un. com custo de compra</a> + ${R$(p.vSem)} · ${sem}${p.sem.length?' <span class="sub">(pelo custo do catálogo)</span>':''}${cli}${dif}</span>`};
 /* o link "sem custo" cai em Base › Produtos já filtrado nos produtos dessas unidades */
+/* v300 11/12: o total do custo também é porta — abre os produtos cujas unidades somam o número (com custo de compra + sem custo, pelo catálogo) */
+V167.irGrupo=function(qual){const p=pop();const us=qual==='com'?p.com:p.com.concat(p.sem);const ids=[...new Set(us.map(u=>u.produto_id))];const recs=ids.map(id=>({ids:[id],name:prod(id).nome||id,h:'#/produto/'+id}));
+  const lb=qual==='com'?N0(p.com.length)+' un. com custo de compra':N0(us.length)+' un. que somam '+R$(p.total);
+  const nav=()=>{location.hash='#/dbprodutos'};const W=window.V156;if(W&&typeof W.ir==='function')W.ir({path:'#/dbprodutos',lb,unid:'produtos',recs,nav,ponte:`${lb} em ${N0(ids.length)} produto(s) — uma linha por produto`});else nav()};
 V167.irSemCusto=function(){const p=pop();const recs=p.prods.map(id=>({ids:[id],name:prod(id).nome||id,h:'#/produto/'+id}));
   const nav=()=>{S.v167sc=1;if((location.hash||'').split('?')[0]==='#/dbprodutos')rerender();else location.hash='#/dbprodutos'};
   const W=window.V156;if(W&&typeof W.ir==='function')W.ir({path:'#/dbprodutos',lb:N0(p.sem.length)+' un. sem custo de compra',unid:'produtos',recs,nav,limpa(){S.v167sc=0;rerender()},ponte:`${N0(p.sem.length)} un. em ${N0(p.prods.length)} produto(s) — uma linha por produto`});else nav()};
