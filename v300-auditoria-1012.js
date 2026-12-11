@@ -84,6 +84,8 @@ function arruma(root){
      continua abrindo com clique e com Enter, e os botões de dentro seguem sendo botões */
   try{root.querySelectorAll('[role=button][onclick],[role=link][onclick]').forEach(function(el){
     if(ROLEOK.test(el.tagName))return;if(/^T[DH]$/.test(el.tagName)){el.setAttribute('role',el.tagName==='TD'?'cell':'columnheader');return}if(el.tagName==='LI'){el.setAttribute('role','listitem');return}if(el.querySelector(FOCO))el.setAttribute('role',el.tagName==='TR'?'row':'group')})}catch(e){}
+  /* tabela com rolagem própria: dá para chegar nela com o teclado (WCAG 2.1.1) */
+  try{root.querySelectorAll('.tblwrap:not([tabindex]),.table-responsive:not([tabindex])').forEach(function(el){var cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)){el.setAttribute('tabindex','0');el.setAttribute('role','region');if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','Tabela (role para ver tudo)')}})}catch(e){}
   /* o nome lido em voz alta começa pelo texto que se vê (WCAG 2.5.3) */
   try{root.querySelectorAll('[aria-label]').forEach(nomeConfere)}catch(e){}
   /* as fatias da barra empilhada repetiam as portas da legenda logo abaixo, em alvos de poucos pixels: a porta fica na legenda (número + nome), a fatia só mostra o valor ao passar o mouse */
@@ -96,7 +98,7 @@ function arruma(root){
    nos blocos de número do Início, em caixas de 88 px. Os números desses blocos não quebram por dentro, e no telefone a letra
    diminui um pouco para caber. */
 try{var st2=document.createElement('style');st2.textContent='.vx-tile b,.vx-tile u,.vx-ponte u,.vx149-bar b{overflow-wrap:normal;word-break:normal}@media (max-width:700px){.vx-tile b{font-size:clamp(11px,3.4vw,17px)!important;letter-spacing:-.01em}.vx-ponte u,.vx149-bar b{font-size:clamp(10.5px,3.1vw,13.5px)}}';document.head.appendChild(st2)}catch(e){}
-try{var st3=document.createElement('style');st3.textContent=':root{--mut:#4b5563}.sub,.text-muted,.inicio-greet-label,.hello,.lead,.v161-deonde,.v161d-dif{color:#4b5563}.chip.ok{color:#11612f}.chip.warn{color:#8a4006}.chip.info{color:#1f5f8b}.chip.bad{color:#a3202d}span.chip[style*="#ffa41c"],span.chip[style*="#fd7e14"]{color:#2b1700!important}.vx-door,.v167-mais{color:#0a58ca}.v161-bad{color:#b02a37}#main a.chip{min-height:24px;line-height:18px}#main span[role=link]{text-decoration:underline dotted}.v155-tr,a[aria-label^="caret"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}.vx149-dot{box-sizing:content-box!important;border:8px solid transparent!important;background-clip:padding-box!important;margin:-8px!important}';document.head.appendChild(st3)}catch(e){}
+try{var st3=document.createElement('style');st3.textContent=':root{--mut:#4b5563}.sub,.text-muted,.inicio-greet-label,.hello,.lead,.v161-deonde,.v161d-dif{color:#4b5563}.chip.ok{color:#11612f}.chip.warn{color:#8a4006}.chip.info{color:#1f5f8b}.chip.bad{color:#a3202d}span.chip[style*="#ffa41c"],span.chip[style*="#fd7e14"]{color:#2b1700!important}.vx-door,.v167-mais{color:#0a58ca}.v161-bad{color:#b02a37}#main a.chip{min-height:24px;line-height:18px}#main span[role=link]{text-decoration:underline dotted}.v155-tr,a[aria-label^="caret"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}#main a.sub[href]{display:inline-block;min-height:24px;line-height:24px}.vx149-dot{box-sizing:content-box!important;border:8px solid transparent!important;background-clip:padding-box!important;margin:-8px!important}';document.head.appendChild(st3)}catch(e){}
 try{var st=document.createElement('style');st.textContent='.opt[aria-current]{cursor:default}';document.head.appendChild(st)}catch(e){}
 document.addEventListener('keydown',function(ev){
   if(ev.key!=='Enter'&&ev.key!==' ')return;var el=ev.target;if(!el||!el.getAttribute)return;
@@ -119,7 +121,7 @@ function contraste(el){try{if(!temTexto(el))return;var r=el.getBoundingClientRec
   for(var t=.9;t>=0;t-=.1){var c=mix(f,alvo,t);if(ratio(mix(c,b,o),b)>=need+.15){el.style.setProperty('color','rgb('+c.slice(0,3).map(Math.round).join(',')+')','important');return}}
   el.style.setProperty('color',claro?'#000':'#fff','important');if(o<1){for(var e=el;e&&e.nodeType===1&&e.id!=='main';e=e.parentElement)if(parseFloat(getComputedStyle(e).opacity)<1){e.style.setProperty('opacity','1','important')}}}catch(e){}}
 var cfila=[],cagend=false,RIC=window.requestIdleCallback||function(f){return setTimeout(f,60)};
-function contrasteDe(root){if(!root||!root.querySelectorAll)return;cfila.push(root);if(cagend)return;cagend=true;Promise.resolve().then(function(){passo(60)})}
+function contrasteDe(root){if(!root||!root.querySelectorAll)return;cfila.push(root);if(cagend)return;cagend=true;Promise.resolve().then(function(){passo(150)})}
 var lote=null,li=0;
 function passo(lim){var t0=Date.now(),L=typeof lim==='number'?lim:25;MB=new Map();MO=new Map();
   while(Date.now()-t0<L){if(!lote||li>=lote.length){if(!cfila.length){lote=null;cagend=false;return}var r0=cfila.shift();if(!r0.isConnected)continue;lote=[r0].concat([].slice.call(r0.querySelectorAll('*')));li=0}
