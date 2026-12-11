@@ -221,7 +221,7 @@ function ponteObras(){const all=S.db.obras||[];/* v161d: as fundidas em outra ob
 function painel(inner){const r=P.resumo();const ea=r.ea;const b=r.b;const nb=k=>b[k].length;
   const go=k=>`V161P.filtro('${k}')`;
   const kp=`<div class="row g-3 mb-3">
-   ${kbtn('Obras com a fase Projetos em andamento',nb('andamento'),'têm entregável (A) em andamento na planilha','bl',go('andamento'))}
+   ${kbtn('Obras com a fase Projetos em andamento',nb('andamento'),'de '+N0(ea.length)+' obras em andamento · têm entregável (A) em andamento na planilha','bl',go('andamento'))}
    ${kbtn('Aguardando arquivos do arquiteto',nb('aguardando'),'próximo entregável (A/P) ou arquitetura não recebida',nb('aguardando')?'rd':'gr',go('aguardando'))}
    ${kbtn('Obras com projeto pronto',nb('pronto'),'todos os entregáveis aplicáveis (C)','gr',go('pronto'))}
    ${kbtn('Entregáveis em elaboração',r.elab.length,'(A) nas obras em andamento','bl',`COP.prj.go('prjcrono',{st:'Em elaboração'})`)}

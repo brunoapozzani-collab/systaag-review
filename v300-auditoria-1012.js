@@ -82,7 +82,11 @@ function arruma(root){
   try{root.querySelectorAll('[role=button]:not([aria-label]),[role=link]:not([aria-label])').forEach(function(el){
     if(txt(el))return;var c=el.closest('[title],[aria-label]');var n=el.title||nomeDoIcone(el)||(c&&c!==el?(c.getAttribute('aria-label')||c.title):'');
     el.setAttribute('aria-label',n||'Abrir')})}catch(e){}}
-window.V300.arruma=arruma;
+/* 15 · número nunca quebra no meio (Início no telefone: "R$ 36.020.000" partido em duas linhas). Causa: overflow-wrap:anywhere
+   nos blocos de número do Início, em caixas de 88 px. Os números desses blocos não quebram por dentro, e no telefone a letra
+   diminui um pouco para caber. */
+try{var st2=document.createElement('style');st2.textContent='.vx-tile b,.vx-tile u,.vx-ponte u,.vx149-bar b{overflow-wrap:normal;word-break:normal}@media (max-width:700px){.vx-tile b{font-size:clamp(11px,3.4vw,17px)!important;letter-spacing:-.01em}.vx-ponte u,.vx149-bar b{font-size:clamp(10.5px,3.1vw,13.5px)}}';document.head.appendChild(st2)}catch(e){}
+try{var st=document.createElement('style');st.textContent='.opt[aria-current]{cursor:default}';document.head.appendChild(st)}catch(e){}
 document.addEventListener('keydown',function(ev){
   if(ev.key!=='Enter'&&ev.key!==' ')return;var el=ev.target;if(!el||!el.getAttribute)return;
   var r=el.getAttribute('role');if((r==='button'||r==='link')&&el.hasAttribute('onclick')&&!ROLEOK.test(el.tagName)){ev.preventDefault();el.click()}},true);
