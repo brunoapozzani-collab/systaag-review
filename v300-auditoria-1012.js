@@ -65,7 +65,9 @@ function nomeDoCampo(el){
   if(el.type==='checkbox'){var row=el.closest('tr,label,.card');if(row&&txt(row))return 'Selecionar '+txt(row).slice(0,50)}
   return el.name||el.id||(el.type==='search'?'Buscar':'Campo')}
 var FOCO='a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"]),[onclick]';
-function papel(el,oc){if(el.tagName==='TD')return 'cell';if(el.tagName==='TH')return 'columnheader';if(el.querySelector(FOCO))return el.tagName==='TR'?'row':'group';if(el.tagName==='TR')return 'row';return /location\.hash\s*=/.test(oc)?'link':'button'}
+function papel(el,oc){if(el.tagName==='TD')return 'cell';if(el.tagName==='TH')return 'columnheader';if(el.tagName==='LI')return 'listitem';if(el.querySelector(FOCO))return el.tagName==='TR'?'row':'group';if(el.tagName==='TR')return 'row';return /location\.hash\s*=/.test(oc)?'link':'button'}
+function nzA(x){return String(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function nomeConfere(el){try{var t=(el.innerText||'').replace(/\s+/g,' ').trim();if(!t||t.length>120)return;var l=el.getAttribute('aria-label')||'';if(!l||l.indexOf(t)===0||/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||!/\p{L}{3}/u.test(t))return;/* com texto visível, o nome é o próprio texto; a explicação fica no title */if(!el.title)el.title=l;el.removeAttribute('aria-label')}catch(e){}}
 var ROLEOK=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|OPTION|DETAILS|IFRAME|VIDEO|AUDIO|FORM|BODY|HTML)$/;
 function arruma(root){
   root=root||document;
@@ -81,7 +83,11 @@ function arruma(root){
   /* um controle nunca fica dentro de outro (WCAG nested-interactive): a linha/caixa que contém botões ou links vira "row"/"group",
      continua abrindo com clique e com Enter, e os botões de dentro seguem sendo botões */
   try{root.querySelectorAll('[role=button][onclick],[role=link][onclick]').forEach(function(el){
-    if(ROLEOK.test(el.tagName))return;if(/^T[DH]$/.test(el.tagName)){el.setAttribute('role',el.tagName==='TD'?'cell':'columnheader');return}if(el.querySelector(FOCO))el.setAttribute('role',el.tagName==='TR'?'row':'group')})}catch(e){}
+    if(ROLEOK.test(el.tagName))return;if(/^T[DH]$/.test(el.tagName)){el.setAttribute('role',el.tagName==='TD'?'cell':'columnheader');return}if(el.tagName==='LI'){el.setAttribute('role','listitem');return}if(el.querySelector(FOCO))el.setAttribute('role',el.tagName==='TR'?'row':'group')})}catch(e){}
+  /* o nome lido em voz alta começa pelo texto que se vê (WCAG 2.5.3) */
+  try{root.querySelectorAll('[aria-label]').forEach(nomeConfere)}catch(e){}
+  /* as fatias da barra empilhada repetiam as portas da legenda logo abaixo, em alvos de poucos pixels: a porta fica na legenda (número + nome), a fatia só mostra o valor ao passar o mouse */
+  try{root.querySelectorAll('.vx149-stack > i[onclick],.vx149-stack > i[role]').forEach(function(el){el.removeAttribute('onclick');el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label');el.style.cursor='default'})}catch(e){}
   /* todo controle (botão/link de verdade ou de papel) sem texto recebe um nome: title, ícone, ou o nome de quem o contém */
   try{root.querySelectorAll('[role=button]:not([aria-label]),[role=link]:not([aria-label])').forEach(function(el){
     if(txt(el))return;var c=el.closest('[title],[aria-label]');var n=el.title||nomeDoIcone(el)||(c&&c!==el?(c.getAttribute('aria-label')||c.title):'');
@@ -90,11 +96,11 @@ function arruma(root){
    nos blocos de número do Início, em caixas de 88 px. Os números desses blocos não quebram por dentro, e no telefone a letra
    diminui um pouco para caber. */
 try{var st2=document.createElement('style');st2.textContent='.vx-tile b,.vx-tile u,.vx-ponte u,.vx149-bar b{overflow-wrap:normal;word-break:normal}@media (max-width:700px){.vx-tile b{font-size:clamp(11px,3.4vw,17px)!important;letter-spacing:-.01em}.vx-ponte u,.vx149-bar b{font-size:clamp(10.5px,3.1vw,13.5px)}}';document.head.appendChild(st2)}catch(e){}
-try{var st3=document.createElement('style');st3.textContent=':root{--mut:#4b5563}.sub,.text-muted,.inicio-greet-label,.hello,.lead,.v161-deonde,.v161d-dif{color:#4b5563}.chip.ok{color:#11612f}.chip.warn{color:#8a4006}.chip.info{color:#1f5f8b}.chip.bad{color:#a3202d}span.chip[style*="#ffa41c"],span.chip[style*="#fd7e14"]{color:#2b1700!important}.vx-door,.v167-mais{color:#0a58ca}.v161-bad{color:#b02a37}#main a.chip{min-height:24px;line-height:18px}.v155-tr,a[aria-label^="caret"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}.vx149-dot{box-sizing:content-box!important;border:7px solid transparent!important;background-clip:padding-box!important;margin:-7px!important}';document.head.appendChild(st3)}catch(e){}
+try{var st3=document.createElement('style');st3.textContent=':root{--mut:#4b5563}.sub,.text-muted,.inicio-greet-label,.hello,.lead,.v161-deonde,.v161d-dif{color:#4b5563}.chip.ok{color:#11612f}.chip.warn{color:#8a4006}.chip.info{color:#1f5f8b}.chip.bad{color:#a3202d}span.chip[style*="#ffa41c"],span.chip[style*="#fd7e14"]{color:#2b1700!important}.vx-door,.v167-mais{color:#0a58ca}.v161-bad{color:#b02a37}#main a.chip{min-height:24px;line-height:18px}#main span[role=link]{text-decoration:underline dotted}.v155-tr,a[aria-label^="caret"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}.vx149-dot{box-sizing:content-box!important;border:8px solid transparent!important;background-clip:padding-box!important;margin:-8px!important}';document.head.appendChild(st3)}catch(e){}
 try{var st=document.createElement('style');st.textContent='.opt[aria-current]{cursor:default}';document.head.appendChild(st)}catch(e){}
 document.addEventListener('keydown',function(ev){
   if(ev.key!=='Enter'&&ev.key!==' ')return;var el=ev.target;if(!el||!el.getAttribute)return;
-  var r=el.getAttribute('role');if((r==='button'||r==='link'||r==='row'||r==='group'||r==='cell'||r==='columnheader')&&el.hasAttribute('onclick')&&!ROLEOK.test(el.tagName)){ev.preventDefault();el.click()}},true);
+  var r=el.getAttribute('role');if((r==='button'||r==='link'||r==='row'||r==='group'||r==='cell'||r==='columnheader'||r==='listitem')&&el.hasAttribute('onclick')&&!ROLEOK.test(el.tagName)){ev.preventDefault();el.click()}},true);
 /* 27a · contraste: todo texto da tela precisa ler bem (WCAG AA: 4,5 : 1; letra grande 3 : 1). Muitas telas usam cinza claro
    ou cor com transparência sobre fundo cinza. Em vez de corrigir cor por cor em 300 arquivos, a tela confere o texto que
    acabou de aparecer e escurece só o que não passa — a cor continua a mesma família, só mais firme. */
@@ -121,9 +127,17 @@ function passo(lim){var t0=Date.now(),L=typeof lim==='number'?lim:25;MB=new Map(
   RIC(passo)}
 window.__V300contraste=function(){contrasteDe(document.body)};
 var fila=[],pend=false;
-var mo=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){if(muts[i].type==='attributes'){fila.push(muts[i].target.parentElement||muts[i].target);continue}var a=muts[i].addedNodes;for(var j=0;j<a.length;j++)if(a[j].nodeType===1)fila.push(a[j])}
+var mo=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){if(muts[i].type==='attributes'){if(muts[i].attributeName==='aria-label'){nomeConfere(muts[i].target);continue}fila.push(muts[i].target.parentElement||muts[i].target);continue}var a=muts[i].addedNodes;for(var j=0;j<a.length;j++)if(a[j].nodeType===1)fila.push(a[j])}
   if(pend||!fila.length)return;pend=true;Promise.resolve().then(function(){pend=false;var q=fila;fila=[];
     for(var k=0;k<q.length;k++){var n=q[k];if(!n.isConnected)continue;arruma(n);if(n.matches&&n.matches('[onclick],input,select,textarea,button,a'))arruma(n.parentElement||n);contrasteDe(n)}badge()})});
-try{mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['onclick']})}catch(e){}
+try{mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['onclick','aria-label']})}catch(e){}
 try{arruma(document);badge();contrasteDe(document.body)}catch(e){}
 })();
+/* v300 · 11/12 · propostas reais (importadas da METAS/planilha) não têm o bloco de aprovação. "Enviar para aprovação", "Aprovar",
+   "Assinar", "Pedir ajuste", "Reprovar", "Cancelar" e o RT da diretoria quebravam nelas ("Cannot read … 'hist'"). Antes de cada uma
+   dessas ações, a proposta ganha o bloco vazio (status em branco, sem assinaturas, sem histórico) — só a proposta tocada, nada mais. */
+(function(){function liga(){if(typeof A!=='object'||!A||A.__v300aprov)return !!(A&&A.__v300aprov);
+  ['enviarAprovacao','assinar','aprovarInterno','pedirAjuste','reprovar','cancelarProp','rtDiretoria'].forEach(function(k){var f=A[k];if(typeof f!=='function')return;
+    A[k]=function(pr){try{var p=get('propostas',pr);if(p&&(!p.aprov||typeof p.aprov!=='object'))p.aprov={status:'',rodolfo:null,thais:null,hist:[]};else if(p&&!Array.isArray(p.aprov.hist))p.aprov.hist=[]}catch(e){}return f.apply(this,arguments)}});
+  A.__v300aprov=true;return true}
+ if(!liga()){var n=0,iv=setInterval(function(){if(liga()||++n>120)clearInterval(iv)},500)}})();
