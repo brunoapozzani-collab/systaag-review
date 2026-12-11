@@ -1,0 +1,17 @@
+{
+  "_": "Layers 22-23 spec for the unified SYSTAAG ERP. identity_fields = what must never change by accident; pages = detail families with the words the operator needs and the order he reads them in (history LAST).",
+  "identity_fields": ["serie","produto_id","nf","custo","preco","fornecedor","entrada","garantia","natureza"],
+  "pages": [
+    {"name":"unidade","route":"unidade/{id}","ids":"S.db.unidades.map(u=>u.id)",
+     "must_have":["status","natureza","proposta","fornecedor","nota fiscal","data da entrada","preço de custo","garantia","onde está","histórico da série","agora:"],
+     "order":["status","onde está","outros detalhes","histórico da série"],
+     "names_record":"(get('unidades',location.hash.split('/')[2].split('?')[0])||{}).serie||''"},
+    {"name":"proposta (estoque)","route":"ocprop/{id}","ids":"S.db.propostas.filter(p=>['vendida','em_obra','concluida'].includes(p.estado)).map(p=>p.id)",
+     "must_have":["itens vendidos","no cliente","pendente","produto","situação"],
+     "order":["itens vendidos","produto"],
+     "names_record":"(get('propostas',location.hash.split('/')[2])||{}).numero||''"}
+  ],
+  "unit_lists": [
+    {"route":"entradas","prepare":"S.db.produtos.filter(p=>p.rastreio==='serial').slice(0,4).forEach(p=>estOpen[p.id]=true);renderMain()"}
+  ]
+}

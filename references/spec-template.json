@@ -1,0 +1,204 @@
+{
+ "main_selector": "#main",
+ "reset": "localStorage.clear();location.reload()",
+ "reload_wait_ms": 1500,
+ "stub_patterns": [
+  "fake",
+  "próxima sessão",
+  "em breve",
+  "(fake)"
+ ],
+ "_comment": "Fill every key. routes: all hash routes. canon.expr: ONE JS expression returning the headline numbers from the canonical functions. labels: [regex with one capture group, canon key]. tree: nodes/stats/children/cols. entities: ids + presence screens + agreement tuple/regexes + integrity expressions over the raw store. forms: open/fields/assert (+expect_refused for negatives, user for role cases). loops: ordered js steps with an invariant and per-step expect / expect_error; scratch globals must be prefixed window.AU_. propagate: reads + mutations. If you cannot fill canon.expr because no single function owns the numbers, build that function first — that is finding #1. See spec-systaag-estoque.json for a full real example.",
+ "routes": [
+  "route1",
+  "route2",
+  "detail/{real-id}"
+ ],
+ "banned_words": [
+  "words the owner ruled out, as regex"
+ ],
+ "canon": {
+  "expr": "(()=>({inv:0}))()",
+  "scopes": "({})",
+  "route_scopes": {},
+  "labels": [
+   [
+    "(\\d+)\\s*label text",
+    "inv"
+   ]
+  ]
+ },
+ "tree": {
+  "nodes": "S.db.tree",
+  "stats": "(id)=>stats(id)",
+  "children": "(id)=>children(id)",
+  "cols": [
+   "total"
+  ],
+  "root_check": ""
+ },
+ "entities": [
+  {
+   "kind": "thing",
+   "ids": "S.db.things.map(t=>t.numero)",
+   "presence": [
+    {
+     "route": "list",
+     "setup": ""
+    }
+   ],
+   "agreement": {
+    "tuple": "Object.fromEntries(S.db.things.map(t=>[t.numero,[t.id,1,2]]))",
+    "screens": [
+     {
+      "route": "page/{id}",
+      "regex": "A (\\d+) B (\\d+)"
+     }
+    ]
+   },
+   "integrity": [
+    {
+     "name": "orphans",
+     "expr": "[]"
+    }
+   ]
+  }
+ ],
+ "forms": [
+  {
+   "name": "x.add",
+   "open": "xForm()",
+   "fields": {
+    "nome": "X"
+   },
+   "assert": "!!X('X')"
+  },
+  {
+   "name": "x.required",
+   "open": "xForm()",
+   "fields": {
+    "nome": ""
+   },
+   "assert": "true",
+   "expect_refused": true
+  },
+  {
+   "name": "role",
+   "user": "operador.login",
+   "open": "xForm()",
+   "fields": {
+    "nome": "N"
+   },
+   "assert": "!X('N')",
+   "expect_refused": true
+  }
+ ],
+ "loops": [
+  {
+   "name": "loop",
+   "invariant": "auditReal().ok",
+   "steps": [
+    {
+     "name": "step",
+     "js": "window.AU_X=...",
+     "expect": "true"
+    },
+    {
+     "name": "refusal",
+     "js": "...",
+     "expect_error": "regex"
+    }
+   ]
+  }
+ ],
+ "propagate": {
+  "reads": [
+   {
+    "name": "r",
+    "route": "route",
+    "regex": "(\\d+)"
+   }
+  ],
+  "reads_must_change": [
+   "r"
+  ],
+  "mutations": [
+   {
+    "name": "m",
+    "js": "...",
+    "must_change_all": true,
+    "expect": {
+     "r": [
+      "1"
+     ]
+    }
+   },
+   {
+    "name": "m2",
+    "js": "...",
+    "must_change_all": false,
+    "expect_change": [
+     "r"
+    ]
+   }
+  ]
+ },
+ "shots": [
+  "route1"
+ ],
+ "capabilities": {
+  "_comment": "One growth scenario per axis in the SKILL.md checklist that applies to this prototype.",
+  "invariant": "auditReal().ok",
+  "crud": [
+   {
+    "table": "things",
+    "route": "dados/things",
+    "affordances": [
+     "Novo thing"
+    ]
+   },
+   {
+    "table": "tree",
+    "route": "dados/tree",
+    "levels": {
+     "expr": "[...new Set(S.db.tree.map(n=>n.nivel))]",
+     "affordance": {
+      "1": "+ Root",
+      "2": "+ Child"
+     }
+    }
+   }
+  ],
+  "growth": [
+   {
+    "name": "open a new <axis item>",
+    "route": "dados/things",
+    "affordance": "Novo thing",
+    "fields": {
+     "nome": "Novo X"
+    },
+    "assert": "!!THINGS().includes('Novo X')",
+    "visible_on": [
+     {
+      "route": "painel",
+      "regex": "Novo X"
+     }
+    ],
+    "usable": [
+     {
+      "name": "can be selected where it matters",
+      "js": "someForm()",
+      "expect": "[...document.querySelectorAll('.card select option')].some(o=>o.value==='Novo X')"
+     }
+    ]
+   }
+  ],
+  "literals": [
+   {
+    "name": "things",
+    "values": "THINGS()",
+    "allow": 0
+   }
+  ]
+ }
+}
