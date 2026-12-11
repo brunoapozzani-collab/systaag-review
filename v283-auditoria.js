@@ -139,6 +139,10 @@ function corta(h,k){try{if(typeof h!=='string'||window.__v283todos[k])return h;
   if(k==='focal'){const ps=h.split(MK);const n=ps.length-1;if(n<=80)return h;
     const mais='<div class="col-12"><div class="card p-3" style="text-align:center"><span class="sub">Mostrando 60 de '+n.toLocaleString('pt-BR')+' produtos — use a busca ou a marca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\'focal\']=1;renderMain()">Mostrar todos os '+n.toLocaleString('pt-BR')+'</button></div></div>';
     return ps[0]+ps.slice(1,61).map(x=>MK+x).join('')+mais+'<div class="col-6 col-md-4 col-xl-3" style="display:none">'+ps[n]}
+  /* v300 11/12: Pós-venda › Relatórios gerenciais — um cartão por proposta (769 cartões, 34 mil elementos, 8 s): mostra 50; "Mostrar todas" para imprimir */
+  if(k==='posgerencial'||k==='gerencial'){const MC='<div class="card p-3 mb-3 rowlink"';const ps=h.split(MC);const n=ps.length-1;if(n>70){
+    const mais='<div class="card p-3 mb-3" style="text-align:center"><span class="sub">Mostrando 50 de '+n.toLocaleString('pt-BR')+' — use a busca, ou mostre todas para imprimir</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+n.toLocaleString('pt-BR')+'</button></div>';
+    return ps[0]+ps.slice(1,51).map(x=>MC+x).join('')+mais+'<div class="card p-3 mb-3 rowlink" style="display:none"'+ps[n]}}
   /* tabelas: corta a MAIOR tabela da tela (a primeira pode ser um aviso pequeno) */
   let best=null,pos=0;while(true){const a=h.indexOf('<tbody',pos);if(a<0)break;const a2=h.indexOf('>',a)+1;const b=h.indexOf('</tbody>',a2);if(b<0)break;pos=b+8;
     const corpo=h.slice(a2,b);if(corpo.indexOf('<tbody')>=0)continue;let n=0,i=0,cut=-1;while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;if(n===LIM)cut=j+5;i=j+5}
@@ -147,7 +151,7 @@ function corta(h,k){try{if(typeof h!=='string'||window.__v283todos[k])return h;
   const th=h.lastIndexOf('<thead',best.a);const cols=Math.max(1,th>=0?(h.slice(th,best.a).match(/<th[\s>]/g)||[]).length:1);
   const mais='<tr><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando '+LIM.toLocaleString('pt-BR')+' de '+best.n.toLocaleString('pt-BR')+' — use a busca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+best.n.toLocaleString('pt-BR')+'</button></td></tr>';
   return h.slice(0,best.a2)+best.corpo.slice(0,best.cut)+mais+h.slice(best.b)}catch(e){return h}}
-function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas','pospropostas'].forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;
+function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas','pospropostas','posgerencial','gerencial','entradas','programacao','chamados','lugar']/* v300 11/12: telas mais lentas da medição de velocidade (26c) também mostram 100 linhas + 'Mostrar todas' */.forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;
   const g=function(){return corta(f.apply(this,arguments),k)};Object.keys(f).forEach(x=>{try{g[x]=f[x]}catch(e){}});g.__v283=1;SCREENS[k]=g}catch(e){ok=false}});return ok}
 window.addEventListener('hashchange',()=>{const k=(location.hash||'').replace(/^#\/?/,'').split('/')[0];Object.keys(window.__v283todos).forEach(x=>{if(x!==k)delete window.__v283todos[x]})});
 
