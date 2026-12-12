@@ -52,7 +52,7 @@ function painelObras(sp){const D=DR();if(typeof D.abrir!=='function')return;
     recs:sp.xs.map(o=>({ids:[o.id],name:o.nome||o.id,h:(sp.recH||'#/obras/')+o.id})),porque:sp.porque||''})}
 
 /* ═════════════════════════ §1 PAINEL DE CONTROLE → SISTEMA ═════════════════════════ */
-const TIPO_LB={'sistema completo':'sistema completo','projeto':'projeto','cabeamento':'cabeamento','':'sem status na planilha'};
+const TIPO_LB={'sistema completo':'sistema completo','projeto':'projeto','cabeamento':'cabeamento','':'sem tipo de obra na planilha'};
 const FIM=new Set(['concluido','cancelada','on hold','assistencia tecnica']);
 function mestra(){const P=window.V161_PAINEL;const D=DR();if(!P||!Array.isArray(P.rows)||typeof D.obras!=='function')return null;
   const r=D.obras();const vivas=(S.db.obras||[]).filter(o=>o&&!D.fundida(o));

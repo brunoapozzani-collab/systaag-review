@@ -30478,7 +30478,7 @@ if(typeof FST!=='object'||typeof SCREENS!=='object'||typeof SCREENS.finlanc!=='f
 
 /* ---------- helpers (pt-BR) ---------- */
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const J=s=>String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const J=s=>E(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"));/* v300 11/12: J só vai dentro de on…="…" — escapa também para HTML (25d) */
 const n2=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const R=v=>'R$ '+n2(v);
 const nI=v=>(+v||0).toLocaleString('pt-BR');
@@ -30800,7 +30800,7 @@ try{if(/^#\/dbfiliais/.test(location.hash))render()}catch(e){}
 if(window.__FILIAL02||!window.FIL)return;window.__FILIAL02=true;
 const FIL=window.FIL,ADM=FIL.ADM;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const J=s=>String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const J=s=>E(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"));/* v300 11/12: J só vai dentro de on…="…" — escapa também para HTML (25d) */
 const n2=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const R=v=>(v<0?'−':'')+'R$ '+n2(Math.abs(v));
 const nI=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
