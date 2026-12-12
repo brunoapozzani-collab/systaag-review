@@ -269,7 +269,7 @@ const ok='<span style="color:#198754">✓</span>',nok='<span style="color:#dc354
 const tile=(l,v,s,cls,on)=>`<div class="col-md-3 col-6"><div class="card p-3 h-100" ${on?`style="cursor:pointer" onclick="${on}"`:''}><div class="sub" style="font-size:11px;letter-spacing:.06em">${l}</div><div style="font-size:${String(v).length>12?20:26}px;font-weight:800;white-space:nowrap" class="${cls||''}">${v}</div><div class="sub" style="font-size:12px">${s}</div></div></div>`;
 const fmtV=(v,u)=>v==null?'—':u==='BRL'?BRL(Math.round(v*100)):N0(v);
 const nomeTela=t=>t.replace('Dashboard de Atendimento · month=2026-11&half=1','Dashboard · nov/2026 · 1ª quinzena').replace('Dashboard de Atendimento · month=2026-11&half=2','Dashboard · nov/2026 · 2ª quinzena').replace('Dashboard de Atendimento · month=2026-11','Dashboard · nov/2026').replace(/^Dashboard de Atendimento · $/,'Dashboard · tudo');
-const lista=(titulo,items,fmt,sub)=>items.length?`<div class="card p-3 mb-3"><div class="d-flex justify-content-between align-items-center mb-2"><h6 class="m-0">${titulo} <span class="chip">${N0(items.length)}</span></h6>${sub?`<span class="sub">${sub}</span>`:''}</div><div class="table-responsive"><table class="table table-sm mb-0">${items.map(fmt).join('')}</table></div></div>`:'';
+const lista=(titulo,items,fmt,sub)=>items.length?`<div class="card p-3 mb-3"><div class="d-flex justify-content-between align-items-center mb-2"><h6 class="m-0">${__H(titulo)} <span class="chip">${N0(items.length)}</span></h6>${sub?`<span class="sub">${sub}</span>`:''}</div><div class="table-responsive"><table class="table table-sm mb-0">${items.map(fmt).join('')}</table></div></div>`:'';
 function telaCentral(){const db=S.db;const F=db._v247||{};const car=!!F.quando;const u=(window.__v247ui=window.__v247ui||{});
   const fonte=(D&&D.fonte)||F.fonte||'dashboard.taagbrasil.com.br, versão 82';const cab=head('Conferência Central',`A Central do Pós-venda (${E(fonte)}) comparada com o que está na Base. Cada diferença aparece aqui.`);
   if(!car&&!D)return cab+`<div class="card p-3 mb-3" style="border-left:4px solid #fd7e14"><h6 class="mb-1">A Central ainda não foi carregada na Base</h6>
@@ -443,8 +443,9 @@ try{SCREENS.posdash=telaDash;LABEL.posdash='Dashboard de Atendimento';SEC_OF.pos
       else h+=vis.map(([key,nome,d])=>link(key,nome,d,num(ps.n))).join('')});
     const resto=MAIS.filter(key=>tem[key]).concat(Object.keys(tem).filter(key=>!usados.has(key)&&!MAIS.includes(key)));
     if(resto.length){const guia=T_(()=>!!(window.V148&&V148.ligado())||!!(window.GUIA&&GUIA.estado().on),false);const aberto=T_(()=>COP.ui.posnav&&COP.ui.posnav.Mais===true,false)||resto.includes(k)||guia;
-      h+=`<h6 class="pos-mais" style="margin-top:14px" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}"></i></h6>`+
-        (aberto?resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}">${E(tem[key].txt)}${tem[key].cnt}</a>`).join(''):'')}
+      /* v300 (11/12/2026, auditoria camada 24 · um lugar por função): o grupo "Mais" existe em TODAS as telas do Pós-venda — fechado continua fechado (decisão de 30/11), só não some do menu */
+      h+=`<h6 class="pos-mais" style="margin-top:14px" role="button" tabindex="0" aria-expanded="${aberto?'true':'false'}" onclick="COP.ui.posnav=COP.ui.posnav||{};COP.ui.posnav.Mais=${aberto?'false':'true'};renderNav()">Mais<i class="bi bi-chevron-${aberto?'down':'right'}"></i></h6>`+
+        resto.map(key=>`<a data-v252 href="#/${key}" class="${key===k?'on':''}"${aberto?'':' hidden'}>${E(tem[key].txt)}${tem[key].cnt}</a>`).join('')}
     sn.innerHTML=h;
     if(!document.getElementById('v258-css')){const st=document.createElement('style');st.id='v258-css';st.textContent=
       `#subnav .pos-passo{display:flex;align-items:center;padding:9px 10px 3px;font-size:13px;font-weight:600;color:var(--tx)}

@@ -82,7 +82,7 @@ SCREENS.blackbox=function(){const L=V.lista();const ed=T(()=>S.db.params.black_b
  <p class="bbx-mut" style="max-width:720px">Produtos de margem alta. O cliente vê e paga este produto; a obra recebe outro do mesmo tipo, mais barato, que o Estoque escolhe e compra. Só <b>cabo</b> e <b>amplificador</b> podem ser black box. Preço e custo vêm da Tabela de preços.</p>
  <div class="bbx-card">${grupo('Cabo')}${grupo('Amplificador')}
  <input class="form-control bbx-in" placeholder="+ colocar outro cabo ou amplificador: buscar pelo nome…" value="${E(UI.q)}" oninput="V269.busca(this.value)"><div id="bbx-res">${resultadosBase()}</div>
- <div class="bbx-mut" style="margin-top:10px;font-size:12px">${ed?`Última mudança: ${E(T(()=>new Date(ed.em).toLocaleDateString('pt-BR'),''))} · ${E(ed.por)}${ed.padrao?' (lista inicial)':''} · `:'Lista inicial (19 produtos das fotos do time) · '}<a href="javascript:void 0" onclick="V269.padrao()">voltar à lista inicial</a></div></div></div>`};
+ <div class="bbx-mut" style="margin-top:10px;font-size:12px">${ed?`Última mudança: ${E(T(()=>new Date(ed.em).toLocaleDateString('pt-BR'),''))} · ${E(ed.por)}${ed.padrao?' (lista inicial)':''} · `:'Lista inicial (19 produtos das fotos do time) · '}<a href="javascript:void 0" onclick="V269.padrao()/* abre askConfirm() — o diálogo da página (v300, 11/12) */">voltar à lista inicial</a></div></div></div>`};
 
 /* ───── na proposta: o cartão "★ Black box" no passo Sistemas / Cabeamento ───── */
 const vendida=p=>!!p&&(['vendida','em_obra','concluida'].includes(p.estado)||!!p.vendida_em);
@@ -115,7 +115,7 @@ const ROTAS=/^#\/(editor|np|cotacoes|cotacao|obrascompras|compras|estoque|epaine
 let mapa=null,mapaChave='';
 function nomes(){const ids=V.ids();const k=ids.join('|');if(mapa&&k===mapaChave)return mapa;mapaChave=k;mapa=new Map();
  ids.forEach(id=>{const p=get('produtos',id);if(p)mapa.set(up(modelo(p)),p)});return mapa}
-function achar(txt){const t=up(txt);if(!t||t.length>160)return null;const m=nomes();if(m.has(t))return m.get(t);
+function achar(txt,mm){if(!txt||txt.length>400)return null;const t=up(txt);if(!t||t.length>160)return null;const m=mm||nomes();if(m.has(t))return m.get(t);
  const i=t.indexOf(' — ');if(i>0&&m.has(t.slice(0,i)))return m.get(t.slice(0,i));return null}
 /* o cartão também entra direto na tela (outras camadas trocam SCREENS.editor depois desta; assim não depende da ordem) */
 function cartaoNaTela(){const r=location.hash||'';if(!/^#\/(editor|np)\//.test(r)||document.getElementById('v269-np'))return;
@@ -167,11 +167,13 @@ V.escolher=function(pid,tipo){const p=get('propostas',pid);const bl=T(()=>blocos
   ${bl.length?`<div class="frm" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div><label>Em qual sistema</label><select onchange="V269.sel(${J(pid)},this.value)">${bl.map(b=>`<option value="${E(b.id)}"${b.id===sel?' selected':''}>${E(b.nome)}</option>`).join('')}</select></div></div>`:'<p style="color:#b45309">Crie um sistema primeiro (escolha um kit ou "Novo ambiente").</p>'}
   ${L.map(x=>`<div class="ccard" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>${E(modelo(x))}</b><div style="font-size:12px;color:#64748b">${E(x.marca||'')} · margem <b style="color:#16a34a">${PC(margem(x))}</b></div></div><div style="text-align:right"><b class="mono">${RS(x.preco)}</b><div><button class="btn2 pri" ${bl.length?'':'disabled'} onclick="V269.passo2(${J(pid)},${J(x.id)})">usar</button></div></div></div></div>`).join('')||'<p>Nenhum produto nesta lista.</p>'}`;
  try{NP.fecha()}catch(e){}const d=document.createElement('div');d.id='np-ov';d.className='np-ov';d.innerHTML=`<div class="box np">${html}</div>`;d.onclick=e=>{if(e.target===d)NP.fecha()};document.body.appendChild(d)};
-function marca(){const r=location.hash||'';if(!ROTAS.test(r))return;const naProposta=/^#\/(editor|np)/.test(r);
+/* v300 (11/12/2026, auditoria camada 26): cada célula é conferida UMA vez (enquanto o texto dela não mudar) e o mapa de nomes é montado uma vez por passada — antes, cada mudança na tela reconferia milhares de células e remontava o mapa para cada uma (~60% do tempo de desenho do Início). Mesmo resultado. */
+const _visto=new WeakMap();
+function marca(){const r=location.hash||'';if(!ROTAS.test(r))return;const naProposta=/^#\/(editor|np)/.test(r);const _m=nomes();
  try{bolha()}catch(e){console.error('v269 bolha',e)}
  const els=document.querySelectorAll('#main b, #main td, #main strong, #main a, #main span, .np b, table b, table td');
  els.forEach(el=>{if(el.dataset.bbx||el.childElementCount>0||el.closest('.bbx-np,.bbx-page,.bbx-chip,[data-cliente],.modo-cliente'))return;
-  const p=achar(el.textContent);if(!p)return;el.dataset.bbx='1';
+  const _t=el.textContent,_k=_t+'\u0001'+mapaChave;if(_visto.get(el)===_k)return;_visto.set(el,_k);const p=achar(_t,_m);if(!p)return;el.dataset.bbx='1';
   const s=document.createElement('span');s.className='bbx-chip';s.title='Black box: o cliente vê este produto; a obra recebe outro '+V.tipo(p).toLowerCase()+' mais barato, escolhido pelo Estoque';
   s.textContent=naProposta?'★ black box':'★ black box · comprar outro '+V.tipo(p).toLowerCase();el.appendChild(s)})}
 let fila=0;const agenda=()=>{if(fila)return;fila=requestAnimationFrame(()=>{fila=0;try{marca()}catch(e){console.error('v269 marca',e)}})};

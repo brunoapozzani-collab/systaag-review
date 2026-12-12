@@ -63,10 +63,10 @@ V.card=(titulo,fams,porQue,id)=>{ const M=ultimos(6); const L=T_(()=>FST.lancame
   const tot=m=>ks.reduce((a,k)=>a+(G[k][m]||0),0); const totL=k=>M.reduce((a,m)=>a+(G[k][m]||0),0);
   const cel=(v,c,m)=>v?`<a href="javascript:void 0" onclick="V913.abrir('${c}','${m||''}')">${R(v)}</a>`:'<span class="sub">—</span>';
   const linhas=ks.map(k=>`<tr><td><b>${E(k)}</b> <span class="sub">${E(nomeCod(k)||(window.FAM909||[]).find(x=>x[0]===k)?.[1]||'')}</span></td>${M.map(m=>`<td class="text-end">${cel(G[k][m]||0,k,m)}</td>`).join('')}<td class="text-end"><b>${cel(totL(k),k,'')}</b></td></tr>`).join('');
-  return `<div class="card p-3 mb-3" id="${id}"><div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2"><h6 class="mb-0">${titulo}</h6><span class="sub" style="font-size:12px">pago, pelos códigos ${fams.join(' · ')} nos Lançamentos — clique num valor para ver os lançamentos</span></div>
+  return `<div class="card p-3 mb-3" id="${id}"><div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2"><h6 class="mb-0">${__H(titulo)}</h6><span class="sub" style="font-size:12px">pago, pelos códigos ${fams.join(' · ')} nos Lançamentos — clique num valor para ver os lançamentos</span></div>
    <div class="tblwrap mt-2"><table class="tbl"><thead><tr><th>Código</th>${M.map(m=>`<th class="text-end">${mLb(m)}</th>`).join('')}<th class="text-end">6 meses</th></tr></thead><tbody>${linhas||`<tr><td colspan="${M.length+2}" class="sub">Nenhum lançamento com esses códigos nos últimos 6 meses.</td></tr>`}</tbody>
    <tfoot><tr><th>Total</th>${M.map(m=>`<th class="text-end">${R(tot(m))}</th>`).join('')}<th class="text-end">${R(ks.reduce((a,k)=>a+totL(k),0))}</th></tr></tfoot></table></div></div>`; };
-function injeta(h,card){ if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h; const hd=d.querySelector('h1,h2,h3,h4'); const box=document.createElement('div'); box.innerHTML=card; const c=box.firstElementChild;
+function injeta(h,card){ if(typeof h!=='string')return h; return T_(()=>{ const d=__DIV(); d.innerHTML=h; const hd=d.querySelector('h1,h2,h3,h4'); const box=__DIV(); box.innerHTML=card; const c=box.firstElementChild;
   if(hd){ let t=hd; while(t.parentElement&&t.parentElement!==d)t=t.parentElement; t.after(c); } else d.prepend(c); return d.innerHTML; },h); }
 const embrulha=(k,fn)=>T_(()=>{ const f=SCREENS[k]; if(!f||f.__v913)return; const w=function(arg){ const h=f.apply(this,arguments); return fn(h,arg); }; w.__v913=true; SCREENS[k]=w; });
 /* v248 · Impostos: a tela é do MOTOR FISCAL, que confere se a função dele é a que está no ar (identidade). Embrulhar a tela — como a
@@ -74,8 +74,8 @@ const embrulha=(k,fn)=>T_(()=>{ const f=SCREENS[k]; if(!f||f.__v913)return; cons
    número de imposto" e barrava a apuração. A função da tela fica intacta; o cartão "Impostos pagos" entra DEPOIS do desenho. */
 const poeImp=()=>T_(()=>{ if(T_(()=>route().k,'')!=='impostos')return; const m=document.getElementById('main')||document.querySelector('main'); if(!m)return;
   const html=V.card('Impostos pagos',['102'],'cod','v913imp'); const old=m.querySelector('#v913imp');
-  if(old){ const box=document.createElement('div'); box.innerHTML=html; if(old.innerHTML!==box.firstElementChild.innerHTML)old.innerHTML=box.firstElementChild.innerHTML; return; }
-  const hd=m.querySelector('h1,h2,h3,h4'); const box=document.createElement('div'); box.innerHTML=html; const c=box.firstElementChild;
+  if(old){ const box=__DIV(); box.innerHTML=html; if(old.innerHTML!==box.firstElementChild.innerHTML)old.innerHTML=box.firstElementChild.innerHTML; return; }
+  const hd=m.querySelector('h1,h2,h3,h4'); const box=__DIV(); box.innerHTML=html; const c=box.firstElementChild;
   if(hd){ let x=hd; while(x.parentElement&&x.parentElement!==m)x=x.parentElement; x.after(c); } else m.prepend(c); });
 T_(()=>{ const rm=window.renderMain; if(typeof rm!=='function'||rm.__v913imp)return; const w=function(){ const r=rm.apply(this,arguments); poeImp(); setTimeout(poeImp,200); return r; }; Object.keys(rm).forEach(k=>{try{w[k]=rm[k]}catch(e){}}); w.__v913imp=true; window.renderMain=w; });
 window.addEventListener('hashchange',()=>{ setTimeout(poeImp,150); setTimeout(poeImp,600); });
@@ -89,7 +89,7 @@ embrulha('ffolha',h=>injeta(h,V.card('Folha e pró-labore pagos',['202','301','5
 /* DRE: o texto "De onde vem o dado" passa a dizer a regra nova */
 (function(){ const T_=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
 const f=SCREENS.dre; if(!f||f.__v913t)return;
-const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h;
+const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=__DIV(); d.innerHTML=h;
   const t=[...d.querySelectorAll('h5,h6,b,strong,div')].find(e=>e.childElementCount===0&&/^De onde vem o dado/.test(e.textContent.trim()));
   if(t){ const card=t.closest('.card')||t.parentElement; card.innerHTML=`<h6>De onde vem o dado</h6><ul class="sub" style="font-size:12.5px;padding-left:18px;margin:0">
     <li><b>Todo mês</b> (inclusive o atual, até hoje) sai dos <a href="#/finlanc">Lançamentos</a>: cada código do plano de contas da Thaís cai na sua linha.</li>

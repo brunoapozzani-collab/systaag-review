@@ -181,7 +181,7 @@ const CSS=`<style id="v161css">
 #v161_obra .v161-pl td,#v161_obra .v161-pl th{padding:5px 8px}
 @media(max-width:600px){.vx .v161-row{grid-template-columns:1fr}.vx .v161-row .r{text-align:left}}
 </style>`;
-function css(){if(document.getElementById('v161css'))return;const d=document.createElement('div');d.innerHTML=CSS;const st=d.firstElementChild;if(st)(document.head||document.documentElement).appendChild(st)}
+function css(){if(document.getElementById('v161css'))return;const d=__DIV();d.innerHTML=CSS;const st=d.firstElementChild;if(st)(document.head||document.documentElement).appendChild(st)}
 const AGUARDA='resultado: aguardando custos (produtos entregues e despesas do Financeiro)';
 const lk=(t,on)=>`<u role="button" onclick="event.stopPropagation();${on}">${t}</u>`;
 /* v161e (Bruno 06/11): cada linha conta as obras que têm proposta DAQUELA unidade; "com valor" = venda com valor NAQUELA unidade.

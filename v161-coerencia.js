@@ -192,7 +192,7 @@ function portas(){const m=document.getElementById('main');if(!m)return;m.querySe
 
 /* Negociações: o seletor de chance com a mesma régua */
 function negs(h){const F=S.negF||{};const L=D.CH_LB();
-  h=h.replace(/(<select[^>]*>)<option value="">Toda chance<\/option>[\s\S]*?<\/select>/,(m,a)=>a+`<option value="">Toda chance</option>`+D.FAIXAS.map(k=>`<option value="${k}" ${F.faixa===k?'selected':''}>${E(L[k])}</option>`).join('')+'</select>');
+  h=h.replace(/(<select[^>]*>)<option value="">Toda chance<\/option>[\s\S]*?<\/select>/,(m,a)=>a+`<option value="">Toda chance</option>`+D.FAIXAS.map(k=>`<option value="${__H(k)}" ${F.faixa===k?'selected':''}>${E(L[k])}</option>`).join('')+'</select>');
   if(F.faixa&&L[F.faixa])h=h.replace(/(Negociações <span class="sub" style="font-size:15px;font-weight:400">[^<]*?)(Sem info)/,(m,a)=>a+L[F.faixa]);return h}
 
 /* Operação › Obras: a lista diz o que contém e o que fica de fora */

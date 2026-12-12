@@ -141,7 +141,7 @@ const doReg=k=>{const r=REG[k];if(!r)return null;const by=new Map(PS().map(p=>[p
 const A=(txt,js,tt)=>`<a href="#" class="v157-a" title="${E(tt||'Abrir exatamente estes registros')}" onclick="event.preventDefault();event.stopPropagation();(window.top||window).V157.${js};return false">${txt}</a>`;
 /* "345 parceiros = 324 na lista do CRM + 21 fora da planilha do CRM (desde 02/11) ›" */
 V.ponte=function(list,lb,o={}){const fo=list.filter(fora),de=list.filter(p=>!fora(p));if(!fo.length)return '';const k=V.reg(list,lb);
-  const tot=o.semTotal?'':`<b>${N0(list.length)}</b>${lb?' '+E(lb):''} = `;
+  const tot=o.semTotal?'':A(`<b>${N0(list.length)}</b>`,`base('${k}')`,'Abrir Base › Parceiros com todos estes')+`${lb?' '+E(lb):''} = `;/* v300 11/12: o total também é porta (Base › Parceiros com os N) */
   const dentro=o.semLinkCRM?`<b>${N0(de.length)}</b> na lista do CRM`:A(`${N0(de.length)} na lista do CRM`,`crm('${k}')`,'Abrir CRM › Parceiros só com estes');
   return `${tot}${dentro} + ${A(`${N0(fo.length)} fora da planilha do CRM (desde ${E(desde(fo))}) ›`,`base('${k}')`,'Abrir Base › Parceiros só com estes')}`};
 V.porque=list=>{const fo=list.filter(fora);return fo.length?`saíram da planilha do CRM lida em ${E(desde(fo))}: continuam na Base (podem ter propostas e indicações), mas a lista do CRM só mostra a planilha`:''};

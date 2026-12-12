@@ -66,6 +66,7 @@ P.depLabel=depLabel;
 let NOVAS=0;
 function novaPessoa(nome,o){o=o||{};const dep=o.dep||'';const p={id:uid('pes'),nome:String(nome).trim(),nomeCompleto:String(nome).trim(),cargo:o.cargo||'',dep,departamento:dep?depKey(dep):'',setores:[],perfil:'',email:o.email||'',telefone:'',unidade:o.unidade||'',status:o.ativo===false?'A confirmar':'Ativo',ativo:o.ativo!==false,lider:false,liderDe:[],respProjetos:false,responsabilidade:'',competencias:'',dataAdmissao:'',desligado:false,validar:o.validar||'',origem:'Cadastro único v123 · '+(o.origem||'')};
   S.db.pessoas=S.db.pessoas||[];S.db.pessoas.push(p);NOVAS++;log_('pessoas',p.id,'pessoa criada (cadastro único) a partir de '+(o.origem||'?'));return p}
+/* v300 (10/12/2026): a mesma função, para quem precisa criar uma pessoa na Base sem ficha de RH (ex.: história demo) */try{window.V123P_novaPessoa=novaPessoa}catch(e){}
 const PERFIL_PAPEL={ti:'gestor',diretoria:'gestor',financeiro:'gestor',gestao:'aprovador',prevendas:'aprovador'};
 const papelDoPerfil=pf=>PERFIL_PAPEL[pf]||'operador';
 P.papelDoPerfil=papelDoPerfil;

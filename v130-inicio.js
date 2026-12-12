@@ -363,7 +363,7 @@ const secHead=(n,t,q,link)=>`<div class="vx-sh"><div><a class="vx-n" href="javas
 
 function barra(){
   const ms=MESES();const cur=ymOf(hoje());
-  const per=`<select class="per" aria-label="Período" onchange="VD.ym=this.value;VD.drawer=null;V130.dr=null;window.VD_R?VD_R():V130_close()">${ms.map(m=>`<option value="${m}" ${m===VD.ym?'selected':''}>${ymLb(m)}${m===cur?' · este mês':''}</option>`).join('')}</select>`;
+  const per=`<select class="per" aria-label="Período" onchange="VD.ym=this.value;VD.drawer=null;V130.dr=null;window.VD_R?VD_R():V130_close()">${ms.map(m=>`<option value="${__H(m)}" ${m===VD.ym?'selected':''}>${ymLb(m)}${m===cur?' · este mês':''}</option>`).join('')}</select>`;
   const sel=(k,v)=>`VD.${k}='${J(v)}';VD.drawer=null;V130.dr=null;window.VD_R?VD_R():V130_close()`;
   const us=[['','Empresa']].concat(UNIS().map(u=>[u,uniLb(u)]));
   const fs=[['','Todas as filiais']].concat(FILS().map(f=>[f,f])).concat([[ADM(),'Sem obra (Adm.)']]);
@@ -447,7 +447,7 @@ function s05(){if(!AC.obr())return '';const o=obr();if(!o)return '';
 /* 06 · resumo dos departamentos */
 function s06(){
   const cards=[];const L_=(lb,v,on,cls)=>`<div class="vx-dl" onclick="event.stopPropagation();${on}" role="button"><span>${lb}</span><b class="${cls||''}">${v}</b></div>`;
-  const card=(ic,nome,cor,linhas,href,lb)=>`<div class="card vx-dep" style="--dc:${cor}"><div class="vx-dh"><i class="bi ${ic}"></i><b>${nome}</b></div>${linhas.join('')}<a class="vx-dlink" href="javascript:void 0" onclick="V130_go('${J(href)}')">${E(lb||'Ver relatório')} ›</a></div>`;
+  const card=(ic,nome,cor,linhas,href,lb)=>`<div class="card vx-dep" style="--dc:${cor}"><div class="vx-dh"><i class="bi ${ic}"></i><b>${__H(nome)}</b></div>${linhas.join('')}<a class="vx-dlink" href="javascript:void 0" onclick="V130_go('${J(href)}')">${E(lb||'Ver relatório')} ›</a></div>`;
   if(AC.com()){const c=com();cards.push(card('bi-briefcase','Comercial','#2a78d6',[L_('Meta do mês',c.mMes>0?P0(c.vMes/c.mMes):'—',"V130_open('vendMes')"),L_('Vendido em '+ymLb(VD.ym),R$(c.vMes),"V130_open('vendMes')"),L_('Propostas em aberto',N0(c.abertas.length),"V130_open('abertas')")],'#/gestao','Ver Gestão'))}
   if(AC.fin()){const x=cx();cards.push(card('bi-wallet2','Financeiro','#0f766e',[L_('Caixa hoje',R$(x.c0),EXEC()?"VD_open('caixa')":"V130_go('#/fincontas')"),L_('A receber vencido',R$(x.vVenc),"V130_open('venc')",x.vVenc?'neg':''),L_('Menor saldo em 13 semanas',x.menor?R$(x.menor.saldoFinal):'—',"V130_go('#/fluxo')",x.menor&&x.menor.saldoFinal<0?'neg':'')],'#/fhoje'))}
   if(AC.est()){const e=est();cards.push(card('bi-box-seam','Estoque','#008300',[L_('Livre',N0(e.g.livre.length+e.g.ped.length)+' un.',"V130_open('est_livre')"),L_('… dos quais pedidos por propostas',N0(e.g.ped.length)+' un.',"V130_open('est_ped')"),L_('Falta comprar',N0(e.qNec)+' un.',"V130_open('nec')",e.qNec?'neg':'')],'#/epainel'));
@@ -622,7 +622,7 @@ function bloco2(){if(!AC.custo())return '';const d=pedidos();if(!d)return '';con
     `<tr class="click" onclick="V130_open('pedido','${J(x.p.id)}')"><td><b>${E(propLb(x.p))}</b><div class="lead">${E(nomeCli(x.p))} · ${E(uniP(x.p)||'')}</div></td><td>${R$(x.venda)}</td><td>${R$(-x.imp)}</td><td>${R$(-x.prod)}</td><td>${R$(-x.com)}</td><td>${R$(-x.obra)}</td><td>${x.gar?R$(-x.gar):'—'}</td><td class="${x.lucro<0?'neg':'pos'}"><b>${R$(x.lucro)}</b><div class="lead">${P1(x.marg)}</div></td></tr>`).join('');
   return `<section class="sec vx-s" id="v130_s_b2">${secHead('3','Lucro por pedido de venda','Venda − impostos − custo do produto − comissão/RT − despesas da obra − garantia = lucro.')}
    <div class="rx"><div class="card wide"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><div class="pt" style="margin:0">Pedidos vendidos em <b>${ymLb(VD.ym)}</b> · valores previstos para a obra inteira (custo real quando já passou do planejado). Clique num pedido para ver a conta.${(()=>{const sm=(S.db.propostas||[]).filter(p=>p.fonte==='METAS 2026'&&!(p.blocos&&p.blocos.length)&&!p.demo&&ymOf(p.vendida_em)===VD.ym);return sm.length?` <span class="sub">${sm.length} venda(s) da planilha METAS neste mês (${R$(sm.reduce((a,p)=>a+(+p.valor_venda||0),0))}) ainda não têm itens — o lucro delas aparece quando a proposta ganhar itens.</span>`:''})()}</div>
-    <select class="per" aria-label="Mês" onchange="VD.ym=this.value;V130.dr=null;V130_close()">${ms.map(m=>`<option value="${m}" ${m===VD.ym?'selected':''}>${ymLb(m)}${m===cur?' · este mês':''}</option>`).join('')}</select></div>
+    <select class="per" aria-label="Mês" onchange="VD.ym=this.value;V130.dr=null;V130_close()">${ms.map(m=>`<option value="${__H(m)}" ${m===VD.ym?'selected':''}>${ymLb(m)}${m===cur?' · este mês':''}</option>`).join('')}</select></div>
     ${d.rows.length?`<div class="tw"><table class="no-filter vx-ped"><thead><tr><th>Pedido</th><th>Venda</th><th>Impostos</th><th>Custo do produto<div class="lead">catálogo</div></th><th>Comissão/RT</th><th>Despesas da obra</th><th>Garantia</th><th>Lucro</th></tr></thead><tbody>${rows}<tr class="tot click" onclick="V130_pedMes()"><td>Total · ${plural(d.ok.length,'pedido','pedidos')}</td><td>${R$(t.venda)}</td><td>${R$(-t.imp)}</td><td>${R$(-t.prod)}</td><td>${R$(-t.com)}</td><td>${R$(-t.obra)}</td><td>${t.gar?R$(-t.gar):'—'}</td><td class="${t.lucro<0?'neg':'pos'}"><b>${R$(t.lucro)}</b><div class="lead">${P1(t.marg)}</div></td></tr></tbody></table></div>
     <div class="vx-ponte">${D(R$(t.venda),'V130_pedMes()')} − ${D(R$(t.imp),'V130_pedMes()')} − ${D(R$(t.prod),'V130_pedMes()')} − ${D(R$(t.com),"V130_go('#/comissoes')")} − ${D(R$(t.obra),"V130_go('#/fobras')")} − ${D(R$(t.gar),"V130_go('#/fpvgar')")} = <b>${D(R$(t.lucro),'V130_pedMes()')}</b> ${Math.abs(r2(t.venda-t.imp-t.prod-t.com-t.obra-t.gar)-t.lucro)<0.02?'<span class="ok">✓ fecha</span>':''}</div>`:'<div class="vazio">Nenhum pedido vendido neste mês.</div>'}
    </div></div></section>`}
@@ -649,7 +649,7 @@ function bloco4(){if(!AC.fin())return '';const l=linhas();if(!l)return '';
   const soma=sum(l.ls,x=>x.res);
   return `<section class="sec vx-s" id="v130_s_b4">${secHead('2','Lucro por linha','Cada linha: o que vendeu − os custos dela − os gastos diretos dela. Os gastos compartilhados ficam só no total da empresa.',['DRE','#/dre'])}
    <div class="rx"><div class="card wide"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><div class="pt" style="margin:0">${ymLb(VD.ym)} · receita conforme o avanço das obras (o mesmo da DRE).</div>
-    <select class="per" aria-label="Mês" onchange="VD.ym=this.value;V130.dr=null;V130_close()">${MESES().map(m=>`<option value="${m}" ${m===VD.ym?'selected':''}>${ymLb(m)}</option>`).join('')}</select></div>
+    <select class="per" aria-label="Mês" onchange="VD.ym=this.value;V130.dr=null;V130_close()">${MESES().map(m=>`<option value="${__H(m)}" ${m===VD.ym?'selected':''}>${ymLb(m)}</option>`).join('')}</select></div>
     <div class="tw"><table class="no-filter"><thead><tr><th>Linha</th><th>Receita</th><th>Custos da linha</th><th>Gastos diretos</th><th>Resultado</th><th></th></tr></thead><tbody>${rows}
      <tr class="sub2 click" onclick="V130_go('#/dre')"><td colspan="4"><b>Soma das linhas</b></td><td class="${soma<0?'neg':'pos'}"><b>${R$(soma)}</b></td><td></td></tr>
      <tr class="click" onclick="V130_open('linha','Corporativo')"><td colspan="4">− Gastos compartilhados (Administrativo, aluguel, estrutura)</td><td class="neg">${R$(-l.adm.desp)}</td><td></td></tr>
@@ -696,7 +696,7 @@ const DIR=SCREENS.diretoria;const isHome=()=>T(()=>route().k==='home',false);
 function ceoParts(){
   if(typeof DIR!=='function')return {css:''};
   const h=T(()=>DIR.call(SCREENS),'');if(typeof h!=='string')return {css:''};
-  const box=document.createElement('div');box.innerHTML=h;
+  const box=__DIV();box.innerHTML=h;
   const P={};P.css=[...box.querySelectorAll('style')].map(s=>{const o=s.outerHTML;s.remove();return o}).join('');
   const root=box.querySelector('#vd_root');if(!root||!EXEC())return P;
   const k6=root.querySelector('.k6');P.k6=k6?k6.outerHTML:'';
@@ -959,7 +959,7 @@ function build(){topVar();
 const HOME0=SCREENS.home;
 function entrada(args){let h='';try{h=HOME0.apply(SCREENS,args)}catch(e){console.error('Início v130',e);h=''}
   if(typeof h!=='string'||!h)return h;
-  try{const box=document.createElement('div');box.innerHTML=h;
+  try{const box=__DIV();box.innerHTML=h;
     box.querySelectorAll('.inicio-old').forEach(x=>x.remove());
     box.querySelectorAll('.inicio-more-btn').forEach(b=>{if(/__inicioMore/.test(b.getAttribute('onclick')||'')){b.setAttribute('onclick',"V130_sec('b1')");b.setAttribute('title','Desce até a visão da empresa');const ch=b.querySelector('.bi-chevron-down,.bi-chevron-up');if(ch)ch.className='bi bi-arrow-down'}});
     return box.innerHTML}catch(e){return h}}

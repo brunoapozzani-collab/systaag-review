@@ -63,7 +63,7 @@ const sec=(id,head,inner)=>`<section class="sec vx-s vx149" id="v130_s_${id}">${
 
 /* ───────── ler os KPIs de uma tela do sistema (o MESMO número, o MESMO clique) ───────── */
 let KMEMO={};
-function kpisDe(fn){if(KMEMO[fn])return KMEMO[fn];return KMEMO[fn]=T(()=>{const h=typeof SCREENS[fn]==='function'?SCREENS[fn]():'';if(typeof h!=='string')return {};const d=document.createElement('div');d.innerHTML=h;const out={};
+function kpisDe(fn){if(KMEMO[fn])return KMEMO[fn];return KMEMO[fn]=T(()=>{const h=typeof SCREENS[fn]==='function'?SCREENS[fn]():'';if(typeof h!=='string')return {};const d=__DIV();d.innerHTML=h;const out={};
   d.querySelectorAll('.stat').forEach(s=>{const lb=(s.querySelector('.lb')||{}).textContent||'';const v=(s.querySelector('.v')||{}).textContent||'';const sb=(s.querySelector('.s')||{}).textContent||'';const h0=s.closest('[onclick]')||s.querySelector('[onclick]');const on=h0?h0.getAttribute('onclick'):'';
     const k=lb.trim().toUpperCase();if(k&&!out[k])out[k]={lb:lb.trim(),n:+String(v).replace(/\./g,'').replace(',','.')||0,v:v.trim(),s:sb.trim(),on:on||''}});
   out.__doc=d;return out},{})}

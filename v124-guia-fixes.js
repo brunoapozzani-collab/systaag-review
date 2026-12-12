@@ -238,7 +238,7 @@ if(typeof S==='undefined'||!S.db||typeof FN==='undefined')return;
         const os=(S.db.os||[]).find(o=>o.id===id);if(!os)return;
         const td=tr.children;
         if(td[1])td[1].insertAdjacentHTML('beforeend',herdou(os));
-        if(td[0])td[0].insertAdjacentHTML('beforeend',`<div><button class="btn-soft" style="font-size:12px;margin-top:4px" data-c6-abrir-os="${esc(id)}" onclick="location.hash='${hashOS(id).replace(/'/g,"\\'")}'">${os.estado==='aberta'?'Abrir OS':'Ver OS'}</button></div>`)});
+        if(td[0])td[0].insertAdjacentHTML('beforeend',`<div><button class="btn-soft" style="font-size:12px;margin-top:4px" data-c6-abrir-os="${esc(id)}" onclick="location.hash='${__H(hashOS(id).replace(/'/g,"\\'"))}'">${os.estado==='aberta'?'Abrir OS':'Ver OS'}</button></div>`)});
       return t.innerHTML}catch(e){console.warn('[fix-cap6] chamados',e);return h}};
   f.__c6=true;Object.keys(_ch).forEach(k=>{try{f[k]=_ch[k]}catch(e){}});SCREENS.chamados=f;
   try{if(typeof route==='function'&&route().k==='chamados')renderMain()}catch(e){}

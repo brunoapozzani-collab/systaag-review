@@ -22,7 +22,7 @@ function baloes(){
   return `<div class="d-flex gap-2 flex-wrap mb-2" id="v908uni">${UN.map(([k,t])=>{const a=ag(k),on=k?CUR.includes(k):!CUR.length;return `<button class="btn-soft" style="text-align:left;padding:6px 12px;border-radius:12px;line-height:1.25;${on?'outline:2px solid var(--bs-primary,#0d6efd);':''}" onclick="LX.set('uni','${k}')"><div style="font-size:12.5px;font-weight:700">${t} <span class="sub" style="font-weight:400">${a.n.toLocaleString('pt-BR')}</span></div><div style="font-size:11.5px"><span class="pos">↑ ${Rk(a.e)}</span> <span class="neg">↓ ${Rk(a.s)}</span></div></button>`}).join('')}${sem?`<button class="btn-soft" style="padding:6px 12px;border-radius:12px;font-size:12px;${CUR.includes('__sem')?'outline:2px solid var(--bs-primary,#0d6efd);':''}" onclick="LX.set('uni','__sem')">sem unidade <b>${sem.toLocaleString('pt-BR')}</b></button>`:''}</div>`;
 }
 function enxugar(h){
-  const d=document.createElement('div'); d.innerHTML=h; const lx=d.querySelector('.lx'); if(!lx)return h;
+  const d=__DIV(); d.innerHTML=h; const lx=d.querySelector('.lx'); if(!lx)return h;
   const txt=e=>(e.textContent||'').replace(/\s+/g,' ').trim();
   // frase do cabeçalho
   [...lx.querySelectorAll('.sub,p')].forEach(e=>{ if(/^Uma linha por movimento/.test(txt(e)))e.remove(); });
@@ -36,7 +36,7 @@ function enxugar(h){
     if(busca)busca.className=busca.className.replace(/col-md-\d+/,fam?'col-md-4':'col-md-6'); row.after(more);
     if(card){ card.style.padding='10px 14px'; card.querySelectorAll('.lx-lab').forEach(l=>l.style.fontSize='10.5px'); } }
   // explicação → balões por unidade
-  const rec=lx.querySelector('#lx_recon'); const box=document.createElement('div'); box.innerHTML=baloes(); if(rec)rec.replaceWith(box.firstElementChild); else if(card)card.after(box.firstElementChild);
+  const rec=lx.querySelector('#lx_recon'); const box=__DIV(); box.innerHTML=baloes(); if(rec)rec.replaceWith(box.firstElementChild); else if(card)card.after(box.firstElementChild);
   // clique na linha abre o lançamento
   lx.querySelectorAll('#lx_tbl tbody tr').forEach(tr=>{ const cb=tr.querySelector('input[data-lid]'); if(!cb)return; tr.style.cursor='pointer'; tr.setAttribute('onclick',`V908.row(event,'${E(cb.dataset.lid)}')`); });
   return d.innerHTML;

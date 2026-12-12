@@ -128,12 +128,12 @@ UI.limpar=()=>{UI.f={};T(()=>renderMain())};
 UI.abrir=id=>{S.deal=id;S.pipeTab='quadro';T(()=>renderMain())};
 function filtradas(){const f=UI.f;const q=nz(f.q);return linhas().filter(n=>(!f.st||stKey(n)===f.st)&&(!f.cons||nz(n.planilha.c[CONS])===f.cons)&&(!f.tipo||nz(n.planilha.c[TIPO])===f.tipo)&&(!f.grupo||(f.grupo==='abertas'?ABERTOS.includes(stKey(n)):true))&&(!q||nz(n.planilha.c.join(' ')).includes(q)))}
 function corpo(){const xs=filtradas();UI._n=N0(xs.length)+' de '+N0(linhas().length)+' linhas';
-  return xs.map(n=>{const c=n.planilha.c;return `<tr onclick="V159.abrir('${J(n.id)}')" title="Abrir a negociação">`+
+  return xs.map(n=>{const c=n.planilha.c;return `<tr onclick="V159.abrir('${__H(J(n.id))}')" title="Abrir a negociação">`+
     `<td class="v159-ln">${n.planilha.linha}</td>`+c.map((v,i)=>`<td class="${i===0&&v?'v159-ch':''}${i===ST&&!v?' v159-vz':''}">${i===ST&&!v?'(em branco)':E(v)}</td>`).join('')+'</tr>'}).join('')||`<tr><td colspan="18" class="sub" style="padding:16px">Nenhuma linha com este filtro.</td></tr>`}
 function vista(){const all=linhas();const f=UI.f;const G=D.rows.length;const st=rotulos(all,ST);
   const ab=all.filter(n=>ABERTOS.includes(stKey(n))).length,vz=all.filter(n=>stKey(n)==='_vazio').length;
-  const chip=(k,v,lb,n,on)=>`<span role="button" class="v159-chip${on?' on':''}" onclick="V159.set('${k}','${J(v)}')"><b>${N0(n)}</b> ${E(lb)}</span>`;
-  const ponte=`${N0(all.length)} linhas = `+st.map(g=>`<u role="button" onclick="V159.set('st','${J(g.k)}')">${N0(g.n)} ${E(g.lb)}</u>`).join(' + ')+
+  const chip=(k,v,lb,n,on)=>`<span role="button" class="v159-chip${on?' on':''}" onclick="V159.set('${k}','${__H(J(v))}')"><b>${N0(n)}</b> ${E(lb)}</span>`;
+  const ponte=`${N0(all.length)} linhas = `+st.map(g=>`<u role="button" onclick="V159.set('st','${__H(J(g.k))}')">${N0(g.n)} ${E(g.lb)}</u>`).join(' + ')+
     ` · abertas: <u role="button" onclick="V159.set('grupo','abertas')">${N0(ab)}</u> = `+st.filter(g=>ABERTOS.includes(g.k)).map(g=>`${N0(g.n)} ${E(g.lb.toLowerCase())}`).join(' + ')+
     (vz?` · <u role="button" onclick="V159.set('st','_vazio')">${N0(vz)} sem status</u> (STATUS em branco na planilha — não contam como abertas)`:'');
   const sel=(k,i,lb)=>`<select class="form-select form-select-sm" style="width:auto" onchange="V159.set('${k}',this.value)"><option value="">${lb}: todos</option>${rotulos(all,i).map(g=>`<option value="${E(g.k)}"${f[k]===g.k?' selected':''}>${E(g.lb)} (${N0(g.n)})</option>`).join('')}</select>`;

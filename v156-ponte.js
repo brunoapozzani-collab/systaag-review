@@ -201,7 +201,7 @@ V.painel=function(D,ctx){const u=V.ult||{};const recente=Date.now()-(u.t||0)<10*
 /* o porquê da ponte, quando a diferença tem uma causa conhecida nos dados */
 V.ajusta=function(sp){if(!sp||!sp.recs)return;if(/^#\/crmparceiros/.test(sp.path)){const fora=new Set((S.db.parceiros||[]).filter(p=>p.crm_fora_planilha).map(p=>String(p.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()));
   const n=sp.recs.filter(r=>fora.has(r.nn)).length;if(n)sp.porque=`${n} estão no sistema marcados "fora da planilha do CRM" — a lista do CRM só mostra a planilha`}};
-const txtOf=h=>{const d=document.createElement('div');d.innerHTML=h||'';return String(d.textContent||'').replace(/\s+/g,' ').trim()};
+const txtOf=h=>{const d=__DIV();d.innerHTML=h||'';return String(d.textContent||'').replace(/\s+/g,' ').trim()};
 
 /* ───────── portas que as camadas de DOM desenham depois do render ───────── */
 const POS=[];V.pos=POS;

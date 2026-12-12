@@ -51,7 +51,7 @@ if(typeof FS==='object'&&typeof FS.dre==='function'&&!FS.dre.__v915){ const _d=F
 /* ── a tela da DRE: a linha nova, com a sua porta ── */
 const R=v=>(v<0?'−':'')+'R$ '+Math.abs(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 T_(()=>{ const f=SCREENS.dre; if(!f||f.__v915)return; const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{
-  const d=document.createElement('div'); d.innerHTML=h;
+  const d=__DIV(); d.innerHTML=h;
   const on=[...d.querySelectorAll('button.on')]; const mm=on.map(b=>/dreSet\('m','([^']+)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean); const uu=on.map(b=>/dreSet\('u','([^']*)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean);
   const m=mm?mm[1]:T_(()=>today().slice(0,7),''); const uni=uu?uu[1]:''; const D=FS.dre(m,uni); const Rb=+D.receita||1;
   const tb=d.querySelector('#fs_dre tbody'); if(!tb)return d.innerHTML;
@@ -83,7 +83,7 @@ window.V915S={ abrir(tipo){ T_(()=>{ const cs=S.db.contas.map(c=>c.nome).filter(
     Object.keys(LX.f).forEach(k=>{ if(!['per','ini','fim'].includes(k))LX.f[k]=''; }); LX.f.conta=cs; LX.f.tipo=tipo||''; LX.f.per='tudo'; LX.f.ini=''; LX.f.fim=''; LX.lim=60; });
   location.hash=tipo==='inicio'?'#/fcontas/contas':'#/finlanc'; } };
 const f=SCREENS.fsaldos; if(!f||f.__v915)return;
-const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h;
+const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{ const d=__DIV(); d.innerHTML=h;
   const MAP={'SALDO INICIAL':'inicio','+ ENTRADAS':'entrada','− SAÍDAS':'saida','± TRANSFERÊNCIAS':'transferencia','= HOJE':''};
   d.querySelectorAll('.card').forEach(c=>{ const lb=c.querySelector('.sub'); if(!lb)return; const k=lb.textContent.trim(); if(!(k in MAP))return;
     c.setAttribute('onclick',`V915S.abrir('${MAP[k]}')`); c.style.cursor='pointer'; c.title=MAP[k]==='inicio'?'ver o saldo inicial de cada conta':'ver os lançamentos em reais que somam este número'; });

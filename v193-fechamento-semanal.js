@@ -72,7 +72,7 @@ function tela(){css();
   const ult=T(()=>EST.ultimo,'');
   const agenda=`<div class="card v193-c"><b style="font-size:15px"><i class="bi bi-calendar-week me-1"></i>Quando enviar</b>
     <div class="v193-row"><label>Envio</label><span class="v193-sw"><button class="${ag.ligado?'on':''}" onclick="V193.liga(true)"${dis}>Ligado</button><button class="${ag.ligado?'':'on'}" onclick="V193.liga(false)"${dis}>Desligado</button></span></div>
-    <div class="v193-row"><label>Dia</label><select id="v193-dia"${dis}>${[1,2,3,4,5,6,7].map(d=>`<option value="${d}"${d===ag.dia?' selected':''}>${DIAS[d]}</option>`).join('')}</select>
+    <div class="v193-row"><label>Dia</label><select id="v193-dia"${dis}>${[1,2,3,4,5,6,7].map(d=>`<option value="${__H(d)}"${d===ag.dia?' selected':''}>${__H(DIAS[d])}</option>`).join('')}</select>
       <label style="min-width:auto">às</label><input type="time" id="v193-hora" value="${E(ag.hora)}"${dis}></div>
     <div class="sub"><b>Próximo envio:</b> ${E(proxima())}</div>
     <div class="sub">Semana já enviada: ${ag.semana_enviada?E(br(ag.semana_enviada))+' a '+E(br(addD(ag.semana_enviada,6))):'—'}${ag.semana_enviada===EST.semana.ini?' (esta semana — não envia de novo)':''}</div>

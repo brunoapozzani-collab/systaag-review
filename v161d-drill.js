@@ -246,7 +246,7 @@ function atvScreen(){const u=C().ui.opeatividades=C().ui.opeatividades||{};const
     return {t,tb,rows:tb?[...tb.querySelectorAll('tbody > tr')].filter(x=>x.children.length>1):[]}}).filter(Boolean);
   const seen=new Set();const rows=[];let thead='';ls.forEach(l=>{if(l.tb&&!thead)thead=l.tb.querySelector('thead')?l.tb.querySelector('thead').outerHTML:'';l.rows.forEach(r=>{const k=r.outerHTML;if(seen.has(k))return;seen.add(k);rows.push(r.outerHTML)})});
   const nA=(capAtv('atrasadas')||{t:''}).t.match(/\((\d+)\)/),nP=(capAtv('prox7')||{t:''}).t.match(/\((\d+)\)/);
-  const sel=`<select class="form-select form-select-sm" style="max-width:300px" onchange="COP.ui.opeatividades={tipo:this.value};render()"><option value="">Atrasadas + próximos 7 dias</option>${Object.entries(ATVT).map(([v,l])=>`<option value="${v}"${tipo===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  const sel=`<select class="form-select form-select-sm" style="max-width:300px" onchange="COP.ui.opeatividades={tipo:this.value};render()"><option value="">Atrasadas + próximos 7 dias</option>${Object.entries(ATVT).map(([v,l])=>`<option value="${__H(v)}"${tipo===v?' selected':''}>${__H(l)}</option>`).join('')}</select>`;
   const hd=T(()=>head('Atividades',`OPERAÇÃO · atividades das obras ativas · ${nA?N0(+nA[1]):'—'} atrasadas · ${nP?N0(+nP[1]):'—'} nos próximos 7 dias`),'<h1 class="h1">Atividades</h1>');
   return hd+`<div class="card p-2 mb-2"><div class="d-flex flex-wrap gap-2 align-items-center">${sel}<span class="sub ms-auto" style="font-size:12px">${N0(rows.length)} atividade(s)</span></div></div>`+
     `<div class="tblwrap"><table class="tbl">${thead}<tbody>${rows.join('')||'<tr><td colspan="4" class="sub">nenhuma atividade</td></tr>'}</tbody></table></div>`}

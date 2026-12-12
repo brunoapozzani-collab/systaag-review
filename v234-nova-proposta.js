@@ -258,7 +258,7 @@ function passoOk(p,s){const bl=T(()=>blocosDe(p),[]);const R=numeros(p).R;
 /* ───── cabeçalho (hero + opções + passos) ───── */
 function hero(p){const t=TIPOS[tipoDe(p)];const g=grupoDe(p);const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;
  const cli=T(()=>cliente(p.id),p.sigla||'');const est=vendida(p)?'<span class="pill sold">Vendida</span>':`<span class="pill draft">${E(T(()=>({rascunho:'Rascunho',enviada:'Enviada',alternativa:'Alternativa',em_prevendas:'Pré-vendas',revisao:'Revisão',aprovada_cliente:'Aprovada pelo cliente',perdida:'Perdida'})[p.estado],p.estado)||p.estado)}</span>`;
- const tabs=g.map((q,i)=>{const R=numeros(q).R;return `<button class="opt ${q.id===p.id?'on':''}" onclick="NP.abrir(${J(q.id)})"><b>Opção ${E(letraDe(q,i))} · #${E(q.numero)}</b><span>${RS(R.tot)}${q.estado==='alternativa'?' · alternativa':''}</span></button>`}).join('');
+ const tabs=g.map((q,i)=>{const R=numeros(q).R;return `<button class="opt ${q.id===p.id?'on':''}" ${q.id===p.id?'disabled aria-current="page" title="Opção aberta agora"':`onclick="NP.abrir(${J(q.id)})"`}><b>Opção ${E(letraDe(q,i))} · #${E(q.numero)}</b><span>${RS(R.tot)}${q.estado==='alternativa'?' · alternativa':''}</span></button>`}).join('');
  return `<div class="np-crumbs"><span>Unidade: <b style="color:${FRENTES[t.frente]}">${E(t.frente)}</b></span><span>Obra: ${o?'<b>'+E(o.numero?'Obra '+o.numero:o.nome)+'</b>':'—'}</span><span><a href="#/propostas">← Propostas</a></span></div>
  <section class="np-hero"><div class="np-eb">Comercial · Proposta</div><h1>${E(cli)}${o?' — '+E(String(o.nome||'').split('—')[0].trim()):''} <small>#${E(p.numero)}</small></h1>
  <div class="np-pills"><span class="pill" style="background:${FRENTES[t.frente]};color:#fff">${E(t.frente)}</span><span class="pill">${t.ic} ${E(t.nome)}</span>${p.categoria?`<span class="pill">${E(p.categoria)}</span>`:''}${est}<span>${E((p.consultores||[]).join(', ')||'sem consultor')} · ${E(rtTexto(p))}</span></div>
@@ -316,7 +316,7 @@ NP.criar=function(){const f=UI.nova||{};const t=f.tipo||'sistema';
  const dados={cliente_id:f.cli||'',obra_id:f.obra||'',nome:f.nome||'',tipo:t==='focal'?'sistema':t,linha:t==='focal'?'focal':(t==='acustica'?'acustica':'taag'),consultores:(f.cons||[]).slice(),rt_pid:f.rt||''};
  const id=run(()=>A.novaPropostaTipo(dados),'Proposta criada');if(id){UI.nova=null;UI.passo[id]='sis';NP.abrir(id)}};
 function cadastro(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;const cid=p.cliente_id||(o&&o.cliente_id)||'';const g=grupoDe(p);const vd=vendida(p);
- const dist=Object.entries(T(()=>DIST_LB,{capital:'Capital'})).map(([k,l])=>`<option value="${k}"${(p.distancia||'capital')===k?' selected':''}>${E(l)}</option>`).join('');
+ const dist=Object.entries(T(()=>DIST_LB,{capital:'Capital'})).map(([k,l])=>`<option value="${__H(k)}"${(p.distancia||'capital')===k?' selected':''}>${E(l)}</option>`).join('');
  return intro('Cadastro',(g.length>1?'As '+g.length+' opções usam este cadastro: mudar aqui muda em todas. ':'')+'A RT vem do cadastro do parceiro e fica travada aqui (Fechamento › RT muda).')+
  `<div class="ccard"><div class="frm">
  <div><label>Tipo</label><input value="${E(TIPOS[tipoDe(p)].nome)}" disabled></div>
@@ -347,7 +347,7 @@ function blocoCard(p,b,modo){const vd=vendida(p);const k='b:'+b.id;const aberto=
  return `<div class="sys"><div class="sys-h" onclick="NP.toggle('${k}')"><span style="font-size:22px">${fam?fam.ic:'🧩'}</span><div style="flex:1"><b>${E(b.nome)}</b><div class="sub2">${b.kit?E(b.kit)+' · ':''}${(b.itens||[]).length} linha(s) · ${N2(dias)} diárias${b.ocultar?' · oculto para o cliente':''}</div></div>
  <div style="text-align:right"><b class="mono">${RS(eq+mo)}</b><div class="sub2">equip. ${RS(eq)} · m.o. ${RS(mo)}</div></div><span>${aberto?'▾':'›'}</span></div>
  ${aberto?`<div class="sys-b">${linhasTab(p,b,vd)}${vd?'':addProduto(p,b,modo)}${modo==='foc'?'':diasTab(p,b,ef)}
- ${vd?'':`<div style="text-align:right;margin-top:8px"><button class="lnk" style="color:#dc2626" onclick="if(confirm('Remover ${E(b.nome).replace(/'/g,'')} da proposta?'))run(()=>A.rmBloco(${J(p.id)},${J(b.id)}),'Removido')">remover este ${modo==='foc'?'grupo':'sistema'}</button></div>`}</div>`:''}</div>`}
+ ${vd?'':`<div style="text-align:right;margin-top:8px"><button class="lnk" style="color:#dc2626" onclick="if(askConfirm('Remover ${E(b.nome).replace(/'/g,'')} da proposta?'))run(()=>A.rmBloco(${J(p.id)},${J(b.id)}),'Removido')">remover este ${modo==='foc'?'grupo':'sistema'}</button></div>`}</div>`:''}</div>`}
 function linhasTab(p,b,vd){const L=b.itens||[];if(!L.length)return '<div class="sub2" style="color:#64748b;font-size:12.5px;margin-bottom:8px">Nenhum produto ainda.</div>';
  return `<div class="np-tw"><table class="t np-prod"><thead><tr><th>Produto</th><th class="r">Qtd</th><th class="r">Unitário</th><th class="r">Misc. da linha</th><th class="r">Total</th><th></th></tr></thead><tbody>${L.map(l=>{const pr=prod(l.produto_id)||{};const sub=l.substituto?prod(l.substituto):null;
   return `<tr class="${sub?'sold-line':''}"><td><b class="${sub?'swapped':''}">${E(pr.nome||l.produto_id)}</b><div style="font-size:11px;color:#64748b">${E(pr.marca||'')}${pr.apelido?' · '+E(pr.apelido):''}</div><div style="margin-top:3px">${catCom(pr)?`<span class="chipc">${E(catCom(pr))}</span>`:'<span class="chipc warn">sem categoria</span>'}</div>${sub?`<div style="font-size:11.5px;color:#9a3412">↳ atendido com <b>${E(sub.nome)}</b> — preço do cliente mantido</div>`:''}</td>
@@ -549,7 +549,7 @@ function legado(id,pane){const ant=(typeof edPane!=='undefined')?edPane:'propost
  try{edPane=pane}catch(e){}
  try{h=String(window.__editorClassico(id)||'')}catch(e){h='<div class="ccard">Esta parte não abriu: '+E(e.message)+'</div>'}
  finally{try{edPane=ant}catch(e){}}
- const d=document.createElement('div');d.innerHTML=h;
+ const d=__DIV();d.innerHTML=h;
  const kids=[...d.children];const dk=kids.findIndex(x=>x.classList&&x.classList.contains('dk'));if(dk>=0)kids.slice(0,dk+1).forEach(x=>x.remove());   /* cabeçalho antigo e o que vinha antes dele */
  const proc=[];[...d.querySelectorAll('.card')].forEach(c=>{if(proc.some(x=>x.contains(c)))return;const b=c.querySelector('b');const t=(c.innerText||c.textContent||'');
    if((b&&/^Fluxo/.test(b.textContent.trim()))||/Status interno:/.test(t)){if(![...c.querySelectorAll('.card')].length)proc.push(c)}});

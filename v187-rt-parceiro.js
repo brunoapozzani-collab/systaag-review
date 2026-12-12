@@ -216,7 +216,7 @@ window.V187={
   formDica(){return TIPOS.map(([k,l])=>pctDe(k)+'% = '+l).join(' · ')},
   formSel(crmId){const p=crmId!=null?parcByCrm(crmId):null;const t=tipoDe(p);const m=JSON.stringify(Object.fromEntries(TIPOS.map(([k])=>[k,pctDe(k)]))).replace(/"/g,"'");
     const on=`var m=${m},t=this.value;document.getElementById('f_rt').value=t?m[t]:'';document.getElementById('f_excl').value=t==='exclusivo'?'Sim':'Não';document.getElementById('f_rtshow').textContent=t?('RT '+m[t]+'%'):'escolha o tipo'`;
-    return `<div style="display:flex;gap:10px;align-items:center"><select id="f_rttipo" onchange="${on}" style="flex:1"><option value="">Escolher…</option>${TIPOS.map(([k,l,d])=>`<option value="${k}" ${t===k?'selected':''} title="${E(d)}">${E(l)} — ${pctDe(k)}%</option>`).join('')}</select><b id="f_rtshow" style="white-space:nowrap">${t?'RT '+pctDe(t)+'%':'escolha o tipo'}</b></div>`},
+    return `<div style="display:flex;gap:10px;align-items:center"><select id="f_rttipo" onchange="${on}" style="flex:1"><option value="">Escolher…</option>${TIPOS.map(([k,l,d])=>`<option value="${__H(k)}" ${t===k?'selected':''} title="${E(d)}">${E(l)} — ${pctDe(k)}%</option>`).join('')}</select><b id="f_rtshow" style="white-space:nowrap">${t?'RT '+pctDe(t)+'%':'escolha o tipo'}</b></div>`},
   rtHtml(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);
     return t?`<b>${pctDe(t)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="${E((TIPOS.find(x=>x[0]===t)||[])[2])}">${E(nomeTipo(t))}</span>`
       :`<span class="tag" style="background:#fde2e1;color:#b42318" title="Sem o tipo, proposta com este parceiro não pode ser enviada. Defina em Editar.">Tipo de parceria a definir</span>`},
@@ -306,7 +306,7 @@ function trata(root){
     else if((m=oc.match(/RTF2\.pct\('([^']+)',(?:decodeURIComponent\('([^']+)'\)|'([^']+)')/))){const p=T(()=>get('propostas',m[1]),null);pid=m[2]?decodeURIComponent(m[2]):m[3];trava=p&&propTravada(p)}
     else if((m=oc.match(/A\.setIndicador\('([^']+)','rt_pct'/))){pid=m[1];
       const pa=parcById(pid);el.__v187=true;const s=document.createElement('select');s.className='form-select form-select-sm';s.style.cssText='width:200px;display:inline-block';
-      s.innerHTML=SEL_TIPOS().map(([v,l])=>`<option value="${v}" ${tipoDe(pa)===v?'selected':''}>${E(l)}</option>`).join('');
+      s.innerHTML=SEL_TIPOS().map(([v,l])=>`<option value="${__H(v)}" ${tipoDe(pa)===v?'selected':''}>${E(l)}</option>`).join('');
       s.onchange=function(){try{setTipo(pid,this.value);T(()=>toast('Tipo de parceria salvo — a RT vem dele'))}catch(e){T(()=>toast(e.message,true))}T(()=>renderMain())};
       s.title='A RT vem do tipo de parceria';el.replaceWith(s);return}
     el.__v187=true;if(!trava)return;const pa=parcById(pid);const t=tipoDe(pa);

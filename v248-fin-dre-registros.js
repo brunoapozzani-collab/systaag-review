@@ -10,7 +10,7 @@ const f=SCREENS.dre;
 const w=function(){ const was=window.__DRE_REAL; window.__DRE_REAL=true; let h;
   try{ h=f.apply(this,arguments); }finally{ window.__DRE_REAL=was; }
   if(typeof h!=='string')return h;
-  return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h;
+  return T_(()=>{ const d=__DIV(); d.innerHTML=h;
     const w2=document.createTreeWalker(d,NodeFilter.SHOW_TEXT); let n; const ns=[]; while((n=w2.nextNode()))ns.push(n);
     ns.forEach(x=>{ let v=x.nodeValue; if(!v)return; const v0=v;
       v=v.replace('lançamentos do mês (planilha + ERP) pela linha do plano de contas','os lançamentos do mês, cada código do plano de contas na sua linha')

@@ -361,7 +361,7 @@ function depois(col,id){try{const {k,arg}=route();if(arg===id){const volta={obra
   if(col==='negociacoes'&&S.deal===id)S.deal=null}catch(e){}}
 
 function confirmarDialogo(titulo,texto,botao,fn){css();fechar();const ov=document.createElement('div');ov.id='v155-ov';
-  ov.innerHTML=`<div id="v155-dlg"><div class="ico"><i class="bi bi-exclamation-octagon"></i></div><h5>${titulo}</h5><p class="lead">${texto}</p><div class="acts"><button class="btn-x btn-c" id="v155-no">Cancelar</button><button class="btn-x btn-d" id="v155-ok">${botao}</button></div></div>`;
+  ov.innerHTML=`<div id="v155-dlg"><div class="ico"><i class="bi bi-exclamation-octagon"></i></div><h5>${__H(titulo)}</h5><p class="lead">${texto}</p><div class="acts"><button class="btn-x btn-c" id="v155-no">Cancelar</button><button class="btn-x btn-d" id="v155-ok">${botao}</button></div></div>`;
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)fechar()});ov.querySelector('#v155-no').onclick=fechar;ov.querySelector('#v155-ok').onclick=()=>{fechar();fn()}}
 
 /* ───────────────────────── 7 · Base › Lixeira ───────────────────────── */
@@ -375,7 +375,7 @@ function telaLixeira(){css();const L=lix();const pode=podeExcluir();
     return `<div class="card v155-lx" data-v155b="${E(b.id)}"><div class="ic"><i class="bi ${t.i||'bi-file'}"></i></div><div style="min-width:0;flex:1"><div class="sub" style="font-size:11px;letter-spacing:.06em;text-transform:uppercase">${E(b.raiz.tipo)}</div><div class="nm">${E(b.raiz.nome)}</div>
       <div class="chips">${veio.length?veio.map(v=>`<span title="${E((v.nomes||[]).join(' · '))}">+ ${E(qt(v.n,v.c))}</span>`).join(''):'<span>sozinh'+(t.g==='a'?'a':'o')+'</span>'}${(b.desligados||[]).length?`<span title="ligações desfeitas — voltam no Restaurar" style="background:rgba(13,110,253,.1)">↺ ligação desfeita: ${E(b.desligados.join(', '))}</span>`:''}</div>
       <div class="sub mt-1" style="font-size:12px">Excluído em ${E(dBR(b.quando))} por <b>${E(b.quem)}</b>${antes.length?` · <span style="color:${RED}">restaure antes ${antes.map(o=>'«'+E(o.raiz.nome)+'»').join(', ')}</span>`:''}</div></div>
-      ${pode?`<div class="bt"><button class="btn-apple" onclick="V155.restaurar('${J(b.id)}')"><i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar</button><button class="btn-soft" style="color:${RED};font-size:12px" onclick="V155.purgar('${J(b.id)}')">Excluir definitivamente</button></div>`:''}</div>`}).join('');
+      ${pode?`<div class="bt"><button class="btn-apple" onclick="V155.restaurar('${__H(J(b.id))}')"><i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar</button><button class="btn-soft" style="color:${RED};font-size:12px" onclick="V155.purgar('${__H(J(b.id))}')">Excluir definitivamente</button></div>`:''}</div>`}).join('');
   return hd+topo+cards}
 
 /* ───────────────────────── 8 · botões nas telas ───────────────────────── */
@@ -400,7 +400,7 @@ function idDaLinha(tr,k){
     if((q=/formObra\('([^']+)'\)/.exec(s))&&find('obras',q[1]))return ['obras',q[1]]}
   if(PREF[k]){const re=/'([^']{2,60})'/g;for(const el of els){const s=el.getAttribute('onclick')||'';let q;while((q=re.exec(s))){if(find(PREF[k],q[1]))return [PREF[k],q[1]]}}}
   return null}
-const btnLinha=(c,id)=>`<button class="v155-tr" data-v155="${E(c)}|${E(id)}" title="Excluir ${E(tipo(c).s)} (vai para a Lixeira)" onclick="event.stopPropagation();event.preventDefault();V155.excluir('${J(c)}','${J(id)}')"><i class="bi bi-trash3"></i></button>`;
+const btnLinha=(c,id)=>`<button class="v155-tr" data-v155="${E(c)}|${E(id)}" title="Excluir ${E(tipo(c).s)} (vai para a Lixeira)" onclick="event.stopPropagation();event.preventDefault();V155.excluir('${__H(J(c))}','${__H(J(id))}')"><i class="bi bi-trash3"></i></button>`;
 /* exclusões antigas, sem volta: escondidas onde o botão novo aparece */
 const VELHO=/S\.db\.fornecedores=S\.db\.fornecedores\.filter|S\.db\.produtos=S\.db\.produtos\.filter|A\.rmObra\(|A\.excluirObra\(|S\.s64\.confirm\[/;
 let decorando=false;
@@ -443,10 +443,10 @@ function decorarPermissoes(){try{const m=document.getElementById('main');if(!m||
   let html='';
   if(us){const login=us.value;const u=usr(login);if(!u)return;const p=perfilA(u.perfil);const herd=!!(p&&p.regra&&p.regra.acoes?p.regra.acoes.excluir:u.papel==='gestor');const ov=u.acoes&&typeof u.acoes.excluir==='boolean'?u.acoes.excluir:null;const ef=podeExcluir(login);
     html=`<div class="card p-3 mb-2" id="v155-perm" style="border-left:4px solid ${RED};border-radius:14px"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b><i class="bi bi-trash3 me-1"></i>Excluir registros</b> <span class="chip ${ef?'bad':''}" style="margin-left:6px">${ef?'pode':'não pode'}</span><div class="sub" style="font-size:12px">Mandar obras, clientes, propostas, pessoas, produtos… para a Lixeira, restaurar e excluir definitivamente. Do perfil <b>${E(p?p.nome:u.perfil)}</b>: ${herd?'sim':'não'}.</div></div>
-      <select class="form-select form-select-sm" style="width:auto" ${adm?'':'disabled'} onchange="V155.setUsuario('${J(login)}',this.value)"><option value="" ${ov===null?'selected':''}>Herdar do perfil (${herd?'sim':'não'})</option><option value="1" ${ov===true?'selected':''}>Sim — exceção desta pessoa</option><option value="0" ${ov===false?'selected':''}>Não — exceção desta pessoa</option></select></div></div>`}
+      <select class="form-select form-select-sm" style="width:auto" ${adm?'':'disabled'} onchange="V155.setUsuario('${__H(J(login))}',this.value)"><option value="" ${ov===null?'selected':''}>Herdar do perfil (${herd?'sim':'não'})</option><option value="1" ${ov===true?'selected':''}>Sim — exceção desta pessoa</option><option value="0" ${ov===false?'selected':''}>Não — exceção desta pessoa</option></select></div></div>`}
   else if(dep){const q=/UQ\.setDep\('([^']+)'/.exec(dep.getAttribute('onchange'));const p=q&&perfilA(q[1]);if(!p)return;const on=!!(p.regra&&p.regra.acoes&&p.regra.acoes.excluir);
     html=`<div class="card p-3 mb-2" id="v155-perm" style="border-left:4px solid ${RED};border-radius:14px"><label class="d-flex justify-content-between align-items-center gap-3 mb-0" style="cursor:${adm?'pointer':'default'}"><div><b><i class="bi bi-trash3 me-1"></i>Excluir registros</b><div class="sub" style="font-size:12px">Ação especial: mandar registros para a Lixeira, restaurar e excluir definitivamente. Vem ligada nos perfis de Gestor.</div></div>
-      <input type="checkbox" class="form-check-input" style="width:2.6em;height:1.4em" ${on?'checked':''} ${adm?'':'disabled'} onchange="V155.setPerfil('${J(p.id)}',this.checked)"></label></div>`}
+      <input type="checkbox" class="form-check-input" style="width:2.6em;height:1.4em" ${on?'checked':''} ${adm?'':'disabled'} onchange="V155.setPerfil('${__H(J(p.id))}',this.checked)"></label></div>`}
   if(html)leg.insertAdjacentHTML('beforebegin',html)}catch(e){console.error('v155 perm ui',e)}}
 
 /* ───────────────────────── 9 · API ───────────────────────── */
@@ -487,7 +487,7 @@ try{window.V139_excluir=function(key){try{if(!podeExcluir()){toast(NEGADO,true);
   if(r0&&r0.id!=null)return confirmar(t0,r0.id);toast('Esta pessoa não tem cadastro com número — use Base › Pessoas › unir antes.',true)}catch(err){console.error('v155 pessoa',err)}}}catch(e){}
 try{if(window.AF107)AF107.apagarCliente=function(id){confirmar('clientes',id)}}catch(e){}
 /* a gaveta da negociação (Pipeline) também ganha o botão */
-try{const _dd=window.dealDrawer;if(typeof _dd==='function'&&!_dd.__v155){const g=function(){const h=_dd.apply(this,arguments);try{if(typeof h==='string'&&S.deal&&naBase()&&podeExcluir()&&find('negociacoes',S.deal)&&h.indexOf('data-v155d')<0)return h+`<div class="mt-3" data-v155d="1"><button class="btn-soft v155-hd" onclick="V155.excluir('negociacoes','${J(S.deal)}')"><i class="bi bi-trash3 me-1"></i>Excluir negociação</button></div>`}catch(e){}return h};g.__v155=1;window.dealDrawer=g}}catch(e){}
+try{const _dd=window.dealDrawer;if(typeof _dd==='function'&&!_dd.__v155){const g=function(){const h=_dd.apply(this,arguments);try{if(typeof h==='string'&&S.deal&&naBase()&&podeExcluir()&&find('negociacoes',S.deal)&&h.indexOf('data-v155d')<0)return h+`<div class="mt-3" data-v155d="1"><button class="btn-soft v155-hd" onclick="V155.excluir('negociacoes','${__H(J(S.deal))}')"><i class="bi bi-trash3 me-1"></i>Excluir negociação</button></div>`}catch(e){}return h};g.__v155=1;window.dealDrawer=g}}catch(e){}
 try{const _rm=window.renderMain;if(typeof _rm==='function'&&!_rm.__v155){const g=function(){menu();const r=_rm.apply(this,arguments);try{decorar();decorarPermissoes()}catch(e){}return r};g.__v155=1;window.renderMain=g;try{renderMain=g}catch(e){}}}catch(e){console.error('v155 renderMain',e)}
 try{const mo=new MutationObserver(ms=>{if(decorando)return;if(ms.some(x=>x.addedNodes&&x.addedNodes.length&&![...x.addedNodes].every(n=>n.nodeType===1&&(n.classList.contains('v155-tr')||n.id==='v155-hdbtn'||n.id==='v155-perm'))))
   {clearTimeout(window.__v155t);window.__v155t=setTimeout(()=>{decorar();decorarPermissoes()},90)}});

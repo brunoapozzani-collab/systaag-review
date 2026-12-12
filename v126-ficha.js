@@ -12,7 +12,7 @@ SCREENS.colaboradores=function(arg){let h=_s.apply(this,arguments);if(!arg||type
   const nome=decodeURIComponent(arg);const f=(S.db.folha||[]).find(x=>x.nome===nome);if(!f)return h;
   const k="A.setFolha('"+nome+"','regime',this.value)";const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</select></div>',i);if(j<0)return h;
   let CL={};try{CL=CLASSE_LB}catch(e){}const J=nome.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  const add=`<div class="col-6"><label class="sub">Classificação</label><select class="form-select form-select-sm" data-g126="classe" onchange="run(()=>A.setClasse126('${E(J)}',this.value),'Classificação salva')">${Object.entries(CL).map(([v,l])=>`<option value="${v}" ${f.classe===v?'selected':''}>${E(l)}</option>`).join('')}</select></div>`+
-    (f.classe==='cmv'?`<div class="col-6"><label class="sub">Disciplina (técnico)</label><select class="form-select form-select-sm" data-g126="disc" onchange="run(()=>A.setFolha('${E(J)}','disc',this.value),'Disciplina salva')">${Object.entries(DL).map(([v,l])=>`<option value="${v}" ${f.disc===v?'selected':''}>${l}</option>`).join('')}</select></div>`:'');
+  const add=`<div class="col-6"><label class="sub">Classificação</label><select class="form-select form-select-sm" data-g126="classe" onchange="run(()=>A.setClasse126('${E(J)}',this.value),'Classificação salva')">${Object.entries(CL).map(([v,l])=>`<option value="${__H(v)}" ${f.classe===v?'selected':''}>${E(l)}</option>`).join('')}</select></div>`+
+    (f.classe==='cmv'?`<div class="col-6"><label class="sub">Disciplina (técnico)</label><select class="form-select form-select-sm" data-g126="disc" onchange="run(()=>A.setFolha('${E(J)}','disc',this.value),'Disciplina salva')">${Object.entries(DL).map(([v,l])=>`<option value="${__H(v)}" ${f.disc===v?'selected':''}>${__H(l)}</option>`).join('')}</select></div>`:'');
   const fim=j+'</select></div>'.length;return h.slice(0,fim)+add+h.slice(fim)};
 })();

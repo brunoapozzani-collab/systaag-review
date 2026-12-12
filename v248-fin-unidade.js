@@ -57,14 +57,14 @@ function telaRev(tabs){ const L=V.lista(); const semCod=L.filter(x=>/sem código
   const F=V.filtro&&grupos[V.filtro]?grupos[V.filtro]:L;
   const pill=(k,n,v)=>`<button class="btn-soft" style="padding:5px 12px;border-radius:12px;font-size:12.5px;${V.filtro===k?'outline:2px solid var(--bs-primary,#0d6efd);':''}" onclick="V911.filtro='${k}';renderMain()">${E(k||'Todos')} <b>${n.toLocaleString('pt-BR')}</b> <span class="sub">${R(v)}</span></button>`;
   const tot=a=>a.reduce((s,x)=>s+(+x.l.valor||0),0);
-  const sel=l=>`<select class="form-select form-select-sm" style="width:auto;display:inline-block" onclick="event.stopPropagation()" onchange="V911.uni('${E(l.id)}',this.value,event)"><option value="">Unidade…</option>${UNIS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
+  const sel=l=>`<select class="form-select form-select-sm" style="width:auto;display:inline-block" onclick="event.stopPropagation()" onchange="V911.uni('${E(l.id)}',this.value,event)"><option value="">Unidade…</option>${UNIS.map(([v,t])=>`<option value="${__H(v)}">${__H(t)}</option>`).join('')}</select>`;
   const rows=F.slice(0,200).map(({l,t})=>`<tr style="cursor:pointer" onclick="V907.abrir('${E(l.id)}')"><td>${dB(l.data||l.vencimento)}</td><td><b>${E(l.favorecido||l.quem||'')}</b><div class="sub" style="font-size:11.5px">${E(l.descricao||l.categoria||'')}</div></td><td class="mono">${E(codTxt(l.cdc)||'—')}</td><td>${t?'<span class="chip">título em aberto</span>':'<span class="chip">pago</span>'}</td><td><span class="chip warn">${E(l.revisao_motivo)}</span></td><td>${/sem unidade/.test(l.revisao_motivo||'')?sel(l):''}</td><td class="text-end"><b>${R(l.valor)}</b></td></tr>`).join('');
     return `<div class="v911rev">${tabs}<div class="d-flex align-items-baseline gap-2 mb-1"><h4 class="mb-0">Para revisão</h4><span class="sub">${L.length.toLocaleString('pt-BR')} = ${semUni.toLocaleString('pt-BR')} sem unidade + ${(L.length-semUni).toLocaleString('pt-BR')} só sem código</span></div>
   <div class="sub mb-2" style="font-size:12.5px">Só aparece aqui o que falta de verdade: <b>código</b> ou <b>unidade de negócio</b>. Obra nunca é obrigatória. Escolha a unidade na própria linha, ou clique para abrir.</div>
   <div class="d-flex gap-2 flex-wrap mb-2">${pill('',L.length,tot(L))}${Object.entries(grupos).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>pill(k,a.length,tot(a))).join('')}</div>
   <div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Data</th><th>Favorecido · descrição</th><th>Código</th><th></th><th>Falta</th><th>Unidade</th><th class="text-end">Valor</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="sub text-center py-3">Nada para revisar.</td></tr>'}</tbody></table></div></div><div class="sub mt-1">Mostrando ${Math.min(200,F.length).toLocaleString('pt-BR')} de ${F.length.toLocaleString('pt-BR')}</div></div>`; }
 T_(()=>{ const f=SCREENS.finlanc; if(f&&!f.__v911r){ const w=function(arg){ const h=f.apply(this,arguments); if(arg!=='revisao'||typeof h!=='string')return h;
-    return T_(()=>{ const d=document.createElement('div'); d.innerHTML=h; const tb=d.querySelector('#fs_ltabs'); if(tb)tb.querySelectorAll('a,button').forEach(a=>{ if(/^\s*Para Revis/i.test(a.textContent))a.textContent='Para Revisão '+V.lista().length.toLocaleString('pt-BR'); }); let tabs=tb?tb.outerHTML:''; return telaRev(tabs); },h); }; w.__v911r=true; w.__v911=f.__v911; SCREENS.finlanc=w; } });
+    return T_(()=>{ const d=__DIV(); d.innerHTML=h; const tb=d.querySelector('#fs_ltabs'); if(tb)tb.querySelectorAll('a,button').forEach(a=>{ if(/^\s*Para Revis/i.test(a.textContent))a.textContent='Para Revisão '+V.lista().length.toLocaleString('pt-BR'); }); let tabs=tb?tb.outerHTML:''; return telaRev(tabs); },h); }; w.__v911r=true; w.__v911=f.__v911; SCREENS.finlanc=w; } });
 /* o número na aba "Para Revisão" é o desta lista */
 T_(()=>{ const _c=window.counts; if(typeof _c==='function'&&!_c.__v911){ const w=function(){ const c=_c.apply(this,arguments)||{}; T_(()=>{ const n=V.lista().length; if(c.finlanc!=null&&c.finlanc===c.finrevisao)c.finlanc=n; c.finrevisao=n; }); return c; }; w.__v911=true; window.counts=w; } });
 T_(()=>{ const st=setInterval(()=>{ T_(()=>{ const n=V.lista().length; document.querySelectorAll('#fs_ltabs a, #fs_ltabs button').forEach(a=>{ if(/^\s*Para Revis/i.test(a.textContent)){ const t='Para Revisão '+n.toLocaleString('pt-BR'); if(a.textContent.replace(/\s+/g,' ').trim()!==t)a.textContent=t; } }); }); },800); });
@@ -73,7 +73,7 @@ T_(()=>{ const st=document.createElement('style'); st.textContent='a[href="#/fin
 T_(()=>{ if(typeof SCREENS==='object'){ SCREENS.fincc=function(){ setTimeout(()=>{location.hash='#/dre'},0); return '<div class="p-4 sub">A DRE se abre por unidade de negócio…</div>'; };
   if(typeof FS==='object'&&Array.isArray(FS.MENU)){ const i=FS.MENU.findIndex(([k])=>k==='fincc'); if(i>=0)FS.MENU.splice(i,1); } } });
 function limpa(h){ if(typeof h!=='string'||!/[Cc]entro de custo|fd1_rev|resolverTitulo\('[^']*','cc'/.test(h))return h;
-  const d=document.createElement('div'); d.innerHTML=h;
+  const d=__DIV(); d.innerHTML=h;
   d.querySelectorAll('.frow').forEach(e=>{ if(/^\s*Centro de custo:/.test(e.textContent))e.remove(); });
   d.querySelectorAll('select').forEach(e=>{ if(/'cc'/.test(e.getAttribute('onchange')||'')||/FUI\.setCC/.test(e.getAttribute('onchange')||''))e.remove(); });
   const rv=d.querySelector('#fd1_rev h2'); if(rv&&rv.firstChild&&rv.firstChild.nodeType===3)rv.firstChild.textContent='Sem código ou sem unidade ';
@@ -87,7 +87,7 @@ const T_=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}};
 const R=v=>(v<0?'−':'')+'R$ '+Math.abs(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const f=SCREENS.dre; if(!f||f.__v911)return;
 const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')return h; return T_(()=>{
-  const d=document.createElement('div'); d.innerHTML=h;
+  const d=__DIV(); d.innerHTML=h;
   d.querySelectorAll('button').forEach(b=>{ if(b.textContent.trim()==='Administrativo')b.textContent='Administração'; });
   const on=[...d.querySelectorAll('button.on')]; const mb=on.map(b=>/dreSet\('m','([^']+)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean); const ub=on.map(b=>/dreSet\('u','([^']*)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean);
   if(!mb||!ub||ub[1]!=='')return d.innerHTML;
@@ -98,7 +98,7 @@ const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')retu
   const card=`<div class="card p-3 mb-3" id="v911ponte" style="font-size:13px"><h6 class="mb-1">Consolidado = soma das unidades</h6>
    <div>Receita bruta <b>${R(C.receita)}</b> = ${P.map(x=>t(x[1],x[2],x[0])).join(' + ')} + <a href="#/finlanc/revisao">sem unidade (Para revisão) <b>${R(gr)}</b></a></div>
    <div class="mt-1">Resultado <b>${R(C.res)}</b> = ${P.map(x=>t(x[1],x[3],x[0])).join(' + ')} + <a href="#/finlanc/revisao">sem unidade <b>${R(gs)}</b></a></div></div>`;
-  const kp=d.querySelector('.row'); const box=document.createElement('div'); box.innerHTML=card; if(kp)kp.after(box.firstElementChild); else d.appendChild(box.firstElementChild);
+  const kp=d.querySelector('.row'); const box=__DIV(); box.innerHTML=card; if(kp)kp.after(box.firstElementChild); else d.appendChild(box.firstElementChild);
   return d.innerHTML; },h); };
 w.__v911=true; SCREENS.dre=w;
 })();

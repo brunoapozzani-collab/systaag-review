@@ -29,7 +29,7 @@ V.dados=()=>{
 V.lista=(k)=>{ const D=V.dados(); const rows=k==='rec'?D.recSem:D.custoSem; const titulo=k==='rec'?'Recebimentos sem proposta':'Custos de obra sem obra';
   T_(()=>{ Object.keys(LX.f).forEach(x=>{ LX.f[x]=''; }); LX.f.per='tudo'; LX.f.ids=rows.map(l=>l.id); LX.f.idsInfo={titulo,tot:soma(rows),n:rows.length}; LX.lim=60; LX.sel&&LX.sel.clear&&LX.sel.clear(); });
   location.hash='#/finlanc'; T_(()=>renderMain()); };
-const card=(falta,titulo,num,txt,acao)=>`<div class="col-md-6 col-xl-4"><div class="card p-3 h-100 v248falta" data-falta="${falta?1:0}" style="border-left:5px solid ${falta?'#dc3545':'#198754'}"><div style="font-size:12px;font-weight:700;color:${falta?'#dc3545':'#198754'}">${falta?'FALTA':'✓ PRONTO'}</div><div style="font-weight:700;font-size:16px;margin:4px 0">${titulo}</div><div style="font-size:26px;font-weight:800;line-height:1.15">${num}</div><div class="sub" style="font-size:13px;margin-top:4px">${txt}</div>${acao?`<div class="mt-2">${acao}</div>`:''}</div></div>`;
+const card=(falta,titulo,num,txt,acao)=>`<div class="col-md-6 col-xl-4"><div class="card p-3 h-100 v248falta" data-falta="${falta?1:0}" style="border-left:5px solid ${falta?'#dc3545':'#198754'}"><div style="font-size:12px;font-weight:700;color:${falta?'#dc3545':'#198754'}">${falta?'FALTA':'✓ PRONTO'}</div><div style="font-weight:700;font-size:16px;margin:4px 0">${__H(titulo)}</div><div style="font-size:26px;font-weight:800;line-height:1.15">${num}</div><div class="sub" style="font-size:13px;margin-top:4px">${txt}</div>${acao?`<div class="mt-2">${acao}</div>`:''}</div></div>`;
 const btn=(href,lb,js)=>`<a class="btn-soft" href="${href||'javascript:void 0'}"${js?` onclick="${js}"`:''}>${lb}</a>`;
 SCREENS.ffalta=function(){
   const D=V.dados();
@@ -45,8 +45,9 @@ SCREENS.ffalta=function(){
   ];
   const nF=cards.filter(c=>/data-falta="1"/.test(c)).length;
   return head('O que falta','O que ainda falta nos registros para os números do Financeiro ficarem completos. Verde = pronto. Vermelho = falta alguém completar. Cada cartão abre a tela onde se resolve.')+
-   `<div class="sub mb-3" style="font-size:13.5px"><b>${N(cards.length)}</b> conferências = <b class="${nF?'neg':''}">${N(nF)}</b> com algo faltando + <b class="pos">${N(cards.length-nF)}</b> prontas</div><div class="row g-3">${cards.join('')}</div>`;
+   `<div class="sub mb-3" style="font-size:13.5px"><a href="javascript:void 0" onclick="V300FF('')" title="Mostrar as ${N(cards.length)}"><b>${N(cards.length)}</b> conferências</a> = <a href="javascript:void 0" onclick="V300FF('1')" title="Mostrar só as que têm algo faltando"><b class="${nF?'neg':''}">${N(nF)}</b> com algo faltando</a> + <a href="javascript:void 0" onclick="V300FF('0')" title="Mostrar só as prontas"><b class="pos">${N(cards.length-nF)}</b> prontas</a></div><div class="row g-3" id="v300ff">${cards.join('')}</div>`;
 };
+/* v300 11/12: a ponte filtra os cartões abaixo */window.V300FF=k=>{const g=document.getElementById('v300ff');if(!g)return;let n=0;[...g.children].forEach(c=>{const f=/data-falta="1"/.test(c.outerHTML);const on=(k===''||(k==='1')===f);c.style.display=on?'':'none';if(on)n++});let st=document.getElementById('v300ffst');if(!st){st=document.createElement('div');st.id='v300ffst';st.className='sub mb-2';g.parentNode.insertBefore(st,g)}st.textContent='Mostrando '+n+' de '+g.children.length+' conferências'+(k==='1'?' · só as que têm algo faltando':k==='0'?' · só as prontas':'');g.scrollIntoView({behavior:'smooth',block:'start'})};
 T_(()=>{ LABEL.ffalta='O que falta'; SEC_OF.ffalta='fin'; if(typeof OWNER==='object')OWNER.ffalta=OWNER.fhoje||'fin'; });
 T_(()=>{ if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.ffalta=['lancamentos','fin','contas','propostas','pedidos']; });
 })();
