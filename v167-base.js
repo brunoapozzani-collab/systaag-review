@@ -115,7 +115,7 @@ V167.irSemCusto=function(){const p=pop();const recs=p.prods.map(id=>({ids:[id],n
   const W=window.V156;if(W&&typeof W.ir==='function')W.ir({path:'#/dbprodutos',lb:N0(p.sem.length)+' un. sem custo de compra',unid:'produtos',recs,nav,limpa(){S.v167sc=0;rerender()},ponte:`${N0(p.sem.length)} un. em ${N0(p.prods.length)} produto(s) — uma linha por produto`});else nav()};
 /* o termo "do cliente" cai no Estoque filtrado no produto do cliente */
 V167.irCliente=function(){const cl=V167.unidadesCliente();const pids=[...new Set(cl.map(u=>u.produto_id))];const recs=pids.map(id=>({ids:[id],name:prod(id).nome||id,h:'#/produto/'+id}));
-  const W=window.V156;if(W&&typeof W.ir==='function')W.ir({path:'#/estoque',lb:N0(cl.length)+' un. do cliente (não contam)',unid:'produtos',recs,nav(){location.hash='#/estoque'}});else location.hash='#/estoque'};
+  const W=window.V156;if(W&&typeof W.ir==='function')W.ir({path:'#/estoque',lb:N0(cl.length)+' un. do cliente (não contam)',unid:'produtos',recs,nav(){/* v300 11/12: já no Estoque, redesenha com o filtro */if((location.hash||'').split('?')[0]==='#/estoque'){try{rerender()}catch(e){try{renderMain()}catch(_){}}}else location.hash='#/estoque'}});else location.hash='#/estoque'};
 
 /* ───────────────────────── 2 · Base › Produtos: o filtro "sem custo de compra" ───────────────────────── */
 V167.semCusto=function(on){S.v167sc=on?1:0;if(!on)try{V155_limpar()}catch(e){}rerender()};
