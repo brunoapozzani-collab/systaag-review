@@ -58,11 +58,11 @@ const FONTES=[
   {k:'tarefas',rot:'próximas ações (RP)',onde:()=>W.CRM_T,d:t=>norm(t.data_prevista)||norm(t.criado_em),quieto:true}
 ];
 /* ---------- o recorte: troca, desenha, devolve ---------- */
-let pilha=null;
+let pilha=null,fichas=0;
 function recorta(f){if(pilha)return false;const p=[];
   FONTES.forEach(F=>{let o;try{o=F.onde()}catch(e){}if(!o||!Array.isArray(o[F.k]))return;const all=o[F.k];
     p.push({o,k:F.k,all});o[F.k]=all.filter(x=>{try{return dentro(F.d(x),f)}catch(e){return false}})});
-  pilha=p;return true}
+  p.f=f;p.tok=++fichas;pilha=p;return true}
 function devolve(){if(!pilha)return;const p=pilha;pilha=null;p.forEach(x=>{try{x.o[x.k]=x.all}catch(e){}})}
 st.devolve=devolve;st.recortado=()=>!!pilha;
 function conta(f){return FONTES.map(F=>{let o;try{o=F.onde()}catch(e){}const all=(o&&Array.isArray(o[F.k]))?o[F.k]:[];
@@ -70,11 +70,12 @@ function conta(f){return FONTES.map(F=>{let o;try{o=F.onde()}catch(e){}const all
   return {k:F.k,rot:F.rot,semRot:F.semRot,totRot:F.totRot,soDatadas:F.soDatadas,quieto:F.quieto,total:all.length,dentro:d,fora:fo,sem:s}})}
 st.conta=()=>{const f=faixa();return f?conta(f):null};st.faixa=faixa;st.dNeg=dNeg;st.dProp=dProp;
 
-/* nenhuma gravação sai com o recorte: devolve a Base inteira antes de gravar */
+/* nenhuma gravação sai com o recorte: devolve a Base inteira, grava, e só então volta ao recorte */
+const inteiro=(f0,eu,args)=>{if(!pilha)return f0.apply(eu,args);const f=pilha.f,tok=pilha.tok;devolve();try{return f0.apply(eu,args)}finally{try{if(recorta(f))pilha.tok=tok}catch(e){}}};
 function guarda(nome,alvo){try{const f0=alvo[nome];if(typeof f0!=='function'||f0.__v303)return;
-  const g=function(){if(pilha)devolve();return f0.apply(this,arguments)};g.__v303=true;Object.keys(f0).forEach(k=>{try{g[k]=f0[k]}catch(e){}});alvo[nome]=g}catch(e){}}
+  const g=function(){return inteiro(f0,this,arguments)};g.__v303=true;Object.keys(f0).forEach(k=>{try{g[k]=f0[k]}catch(e){}});alvo[nome]=g}catch(e){}}
 function guardas(){guarda('save',W);guarda('put',W);guarda('CRM_persistT',W);
-  try{if(!Storage.prototype.setItem.__v303){const s0=Storage.prototype.setItem;const g=function(){if(pilha)devolve();return s0.apply(this,arguments)};g.__v303=true;Storage.prototype.setItem=g}}catch(e){}}
+  try{if(!Storage.prototype.setItem.__v303){const s0=Storage.prototype.setItem;const g=function(){return inteiro(s0,this,arguments)};g.__v303=true;Storage.prototype.setItem=g}}catch(e){}}
 
 const naGestao=()=>{try{return (typeof route==='function'?route().k:'')==='gestao'}catch(e){return false}};
 
@@ -128,19 +129,32 @@ const ruim=v=>{if(v&&!real(v)){try{toast('Data inválida — use dia/mês/ano, e
 st.de=v=>{if(ruim(v))return redesenha();const p=per();const o={m:'de',de:norm(v),ate:p.m==='de'?p.ate:''};S.gPer=(o.de||o.ate)?o:{m:'tudo'};redesenha()};
 st.ate=v=>{if(ruim(v))return redesenha();const p=per();const o={m:'de',de:p.m==='de'?p.de:'',ate:norm(v)};S.gPer=(o.de||o.ate)?o:{m:'tudo'};redesenha()};
 
-/* ---------- por fora de tudo: o desenho da Gestão enxerga a Base pelo período ---------- */
+/* ---------- o desenho da Gestão enxerga a Base pelo período ----------
+   Onde o recorte entra: no desenho da TELA Gestão (SCREENS.gestao) — depois que as outras camadas já conferiram/consertaram
+   a Base inteira no começo do renderMain (ex.: v142 reaplica as vendas da METAS) — e fica até o fim do renderMain, para os
+   retoques de tela feitos em seguida. É devolvido ali, no mesmo instante. Partes desenhadas logo depois, na fila de
+   microtarefas (ex.: "O que já aconteceu"), ganham o recorte de novo só enquanto essa fila roda — nenhum timer, rede ou
+   sincronização roda nesse intervalo. */
+let desenhando=false,fundo=0;
+function micro(f){let n=0,tok=0;
+  const passo=()=>{
+    if(n===0){if(pilha||!naGestao())return;const fa=faixa();if(!fa||fa.de!==f.de||fa.ate!==f.ate)return;try{recorta(fa);tok=pilha.tok}catch(e){devolve();return}}
+    else if(!pilha||pilha.tok!==tok)return;
+    if(++n<12)Promise.resolve().then(passo);else devolve()};
+  Promise.resolve().then(passo);setTimeout(()=>{if(tok&&pilha&&pilha.tok===tok)devolve()},0)}
 function instala(){guardas();
+  try{const f0=(typeof SCREENS!=='undefined'&&SCREENS)?SCREENS.gestao:null;if(typeof f0==='function'&&!f0.__v303){
+    const G=function(){if(desenhando&&!pilha){try{const f=faixa();if(f)recorta(f)}catch(e){console.error('v303 recorte',e);devolve()}}return f0.apply(this,arguments)};
+    Object.keys(f0).forEach(k=>{try{G[k]=f0[k]}catch(e){}});G.__v303=true;SCREENS.gestao=G}}catch(e){}
   const rm=W.renderMain;if(typeof rm!=='function'||rm.__v303)return;
-  const g=function(){let cortou=false;
-    /* um desenho anterior ainda recortado (mesmo instante)? devolve antes: o recorte é sempre o do período de agora */
-    if(pilha)devolve();
-    try{if(naGestao()){const f=faixa();if(f)cortou=recorta(f)}}catch(e){console.error('v303 recorte',e);devolve()}
+  /* algumas camadas chamam renderMain de dentro do próprio renderMain: só a chamada de FORA abre e fecha o recorte */
+  const g=function(){const fora=fundo===0;let na=false;
+    if(fora){if(pilha)devolve();try{na=naGestao()}catch(e){}desenhando=na}
+    fundo++;
     try{return rm.apply(this,arguments)}
-    finally{try{poe()}catch(e){console.error('v303 faixa',e)}
-      /* Partes da Gestão (ex.: "O que já aconteceu") são desenhadas logo DEPOIS do miolo, na fila de microtarefas do mesmo instante.
-         O recorte fica até essa fila esvaziar e é devolvido ali mesmo — antes de qualquer timer, rede ou sincronização poder rodar. */
-      if(cortou){const meu=pilha;let n=0;const passo=()=>{if(pilha!==meu)return;if(++n<12)Promise.resolve().then(passo);else devolve()};Promise.resolve().then(passo);
-        setTimeout(()=>{if(pilha===meu)devolve()},0)}}};
+    finally{fundo--;
+      if(fora){desenhando=false;const f=pilha?pilha.f:null;devolve();
+        if(na){try{poe()}catch(e){console.error('v303 faixa',e)}if(f)micro(f)}}}};
   g.__v303=true;Object.keys(rm).forEach(k=>{try{g[k]=rm[k]}catch(e){}});W.renderMain=g;try{renderMain=g}catch(e){}}
 instala();
 /* camadas posteriores (ou que se reinstalam) podem envolver de novo: v303 volta para fora; e a faixa volta se alguém redesenhar o miolo */
