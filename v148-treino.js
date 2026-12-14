@@ -45,6 +45,11 @@ if(ON){try{
   if(localStorage.getItem(FRESH)==='1'){localStorage.removeItem(FRESH);
     var zerou=false;
     if(typeof window.aplicarZero==='function'&&typeof S!=='undefined'&&S&&S.db){window.aplicarZero(S.db);delete S.db.af107_cons;delete S.db.af107_usr;
+      /* 14/12/2026 (conferido no link ao vivo): a empresa do treino começa SEM a equipe de verdade. As listas de técnicos e programadores
+         da base real ficavam no treino e viravam pessoas; a história do guia cria “Marcos” e “Cleiton”, e com o “Marcos Fontenele” real
+         na lista o sistema gravava “Marcos (Técnico de instalação)” — o passo 6 de Cadastros nunca dava por feito. No treino, quem
+         existe é quem a história cadastra. */
+      S.db.tecnicos=[];S.db.programadores=[];
       /* 14/12/2026 — O TREINO NÃO FICAVA VAZIO NO LINK PUBLICADO. Desde que a publicação passou a segurar as gravações enquanto o sistema
          monta (v208, 22/11), o salvaAgora() daqui não gravava nada e a página recarregava logo em seguida: o cofre do treino ficava com a
          CÓPIA INTEIRA da base real (clientes, propostas, pessoas…). O guia, que conta uma empresa vazia, esbarrava nas pessoas de verdade
