@@ -116,10 +116,10 @@ function fundo(el){if(!el||el.nodeType!==1)return [255,255,255,1];if(MB.has(el))
 function opac(el){if(!el||el.nodeType!==1)return 1;if(MO.has(el))return MO.get(el);var v=parseFloat(getComputedStyle(el).opacity);var r=(v<1?v:1)*opac(el.parentElement);MO.set(el,r);return r}
 function temTexto(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&/\S/.test(n.nodeValue))return true;return false}
 function contraste(el){try{if(!temTexto(el))return;var r=el.getBoundingClientRect();if(!r.width||!r.height)return;var st=getComputedStyle(el);if(st.visibility==='hidden')return;
-  var f=rgb(st.color),b=fundo(el);if(!f||!b)return;var o=opac(el)*f[3];var fs=parseFloat(st.fontSize),bold=+st.fontWeight>=700;var need=(fs>=24||(fs>=18.66&&bold))?3:4.5;
+  var f=rgb(st.color),b=fundo(el);if(!f||!b)return;if(opac(el)<.35)return;/* v302: quase transparente = escondido de propósito (janela fechada, painel em transição) — não mexe */var o=opac(el)*f[3];var fs=parseFloat(st.fontSize),bold=+st.fontWeight>=700;var need=(fs>=24||(fs>=18.66&&bold))?3:4.5;
   if(el.closest('[disabled],[aria-disabled="true"],.disabled'))return;var ef=mix(f,b,o);if(ratio(ef,b)>=need)return;var claro=ratio([0,0,0,1],b)>=ratio([255,255,255,1],b),alvo=claro?[0,0,0,1]:[255,255,255,1];
   for(var t=.9;t>=0;t-=.1){var c=mix(f,alvo,t);if(ratio(mix(c,b,o),b)>=need+.15){el.style.setProperty('color','rgb('+c.slice(0,3).map(Math.round).join(',')+')','important');return}}
-  el.style.setProperty('color',claro?'#000':'#fff','important');if(o<1){for(var e=el;e&&e.nodeType===1&&e.id!=='main';e=e.parentElement)if(parseFloat(getComputedStyle(e).opacity)<1){e.style.setProperty('opacity','1','important')}}}catch(e){}}
+  el.style.setProperty('color',claro?'#000':'#fff','important');if(o<1){for(var e=el;e&&e.nodeType===1&&e.id!=='main';e=e.parentElement){var oe=parseFloat(getComputedStyle(e).opacity);if(oe<1&&oe>=.35&&!e.closest('#taag-chat-window,#um-win,[role=dialog]'))e.style.setProperty('opacity','1','important')}}}catch(e){}}
 var cfila=[],cagend=false,RIC=window.requestIdleCallback||function(f){return setTimeout(f,60)};
 function contrasteDe(root){if(!root||!root.querySelectorAll)return;cfila.push(root);if(cagend)return;cagend=true;Promise.resolve().then(function(){passo(150)})}
 var lote=null,li=0;
