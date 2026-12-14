@@ -250,3 +250,11 @@ the planta to here … the kit is a help"). Aprovou o rascunho do chat (claude.a
 - **Faixa "Da planta: N sistemas · M equipamentos · ← voltar à planta"** no topo do passo (`KITSOL.faixa`).
 - As regras de quantidade e de modelo não mudaram. Provas: regras 33/33, tela 27/27, 1.383/1.383 propostas abrem sem erro e sem
   mudança nova na memória; 0 escritas.
+
+### 14/12/2026 (21h) — auditoria do passo Sistemas depois do v306 (v306b)
+O kit completo da auditoria (27 camadas, `runall.py`) mora no Mac do Bruno, que estava desligado da ponte: **não foi rodado**.
+Rodadas aqui, só no passo Sistemas (`auditoria/audita-sistemas-v306.cjs`, fonte e build de produção, 11 de 11 nas duas):
+camada 1 (abre sem erro), 2 (sem undefined/NaN, sem botão que só avisa), 12 (178 de 178 controles do passo com efeito, 0 erro),
+15 (1400 px e 390 px), 25d (nome com marcação em kit, grupo, produto, marca e sistema: aparece como texto, não executa),
+27a (axe-core WCAG 2.2 AA, 0 violação nos controles novos) e 27b (teclado). Dois achados, corrigidos: a lista "outro kit…" não
+tinha nome para leitor de tela e a linha "O kit também traz" só abria com o mouse.

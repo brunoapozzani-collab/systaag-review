@@ -150,7 +150,7 @@ K.rodape=function(p,b){const c=K.compara(b);if(!c)return '';
 /* o que o kit acrescenta além da planta fica dobrado ("O kit também traz") — só em sistema que tem linha da planta */
 K.dobra=function(b){if(!b||!b.kit_id)return null;const L=b.itens||[];if(!L.some(l=>l.planta_tipo))return null;const ex=L.filter(l=>l.do_kit&&!l.planta_tipo);if(!ex.length)return null;
  const pri=L.filter(l=>!ex.includes(l));const tot=ex.reduce((a,l)=>a+(+l.qtd||0)*(+l.preco_unit||0)+(+l.misc||0),0);const nomes=ex.map(l=>String((prod(l.produto_id)||{}).nome||'').split(' — ')[0]);
- return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="4"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono">R$ ${N0(tot)}</td><td class="r">${ab?'▾':'›'}</td></tr>`}};
+ return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra role="button" tabindex="0" aria-expanded="${ab?'true':'false'}" onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="4"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono">R$ ${N0(tot)}</td><td class="r">${ab?'▾':'›'}</td></tr>`}};
 /* a ponte com o passo anterior: o que veio da planta */
 K.faixa=function(p){const bs=T(()=>blocosDe(p),[]).filter(b=>b.planta_key&&(b.itens||[]).some(l=>l.planta_tipo));if(!bs.length)return '';css();
  const eq=bs.reduce((a,b)=>a+(b.itens||[]).reduce((x,l)=>x+(l.planta_tipo?(+l.qtd||0):0),0),0);
@@ -188,7 +188,7 @@ K.topo=function(p,b,vd){css();if(vd)return '';const g=grupoDaPlanta(b);
  const bts=g?g.kits.slice().sort((a,c)=>NP.kitValor(a).v-NP.kitValor(c).v).map(k=>`<button class="${b.kit_id===k.id?'on':''}" data-k306-kit="${E(k.id)}" onclick="KITSOL.troca(${J(p.id)},${J(b.id)},${J(b.kit_id===k.id?'':k.id)},null)">${E(curto(k))}</button>`).join(''):'';
  const fora=b.kit_id&&(!g||!g.kits.some(k=>k.id===b.kit_id));
  return `<div class="k306-kits" data-k306-kits><span>Começar por um kit${g?' · '+E(g.grupo):''} <em>(opcional)</em>:</span>${bts}
- <select id="k306-${E(b.id)}" class="in k306-sel${fora?' on':''}" onchange="KITSOL.troca(${J(p.id)},${J(b.id)},this.value,this)"><option value="">${g?'outro kit…':(b.kit_id?'— tirar o kit —':'escolher o kit…')}</option>${opcoes(b,fora||!g)}</select></div>`};
+ <select id="k306-${E(b.id)}" aria-label="Kit deste sistema" class="in k306-sel${fora?' on':''}" onchange="KITSOL.troca(${J(p.id)},${J(b.id)},this.value,this)"><option value="">${g?'outro kit…':(b.kit_id?'— tirar o kit —':'escolher o kit…')}</option>${opcoes(b,fora||!g)}</select></div>`};
 
 let cssOk=false;function css(){if(cssOk||document.getElementById('k306-css'))return;cssOk=true;const s=document.createElement('style');s.id='k306-css';s.textContent=`
 .np .k306-kits{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#64748b;margin-bottom:10px}.np .k306-kits em{font-style:normal;opacity:.75}
