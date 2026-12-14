@@ -317,6 +317,7 @@ async function gerar(job, opts) {
     const mw = 0.45 * W; if (x1 - x0 < mw) { const dd = mw - (x1 - x0); x0 -= dd / 2; x1 += dd / 2; }
     const asp = BOX[2] / BOX[3]; const cw = x1 - x0, ch = y1 - y0;
     if (cw / ch < asp) { const dd = ch * asp - cw; x0 -= dd / 2; x1 += dd / 2; } else { const dd = cw / asp - ch; y0 -= dd / 2; y1 += dd / 2; }
+    if (fl.rec) { x0 = 0; y0 = 0; x1 = W; y1 = H; } /* v305: imagem recortada/colada pelo consultor entra inteira */
     if (x1 - x0 > W) { x0 = 0; x1 = W; }
     if (y1 - y0 > H) { y0 = 0; y1 = H; }
     if (x0 < 0) { x1 -= x0; x0 = 0; }
@@ -337,7 +338,7 @@ async function gerar(job, opts) {
     }
     const M = 0.75;
     for (const it of its) {
-      const sm = symMedia(P[it.p].sym); const [w, h] = fit(sm.w, sm.h, M, M);
+      const mz = M * Math.max(.2, Math.min(4, +it.z || 1)); /* v305: o tamanho que o consultor deu ao símbolo */ const sm = symMedia(P[it.p].sym); const [w, h] = fit(sm.w, sm.h, mz, mz);
       await pic(slide, d, sm, sx(it.x) - w / 2, sy(it.y) - h / 2, w, h);
     }
     const cnt = Counter(); its.forEach(it => cnt.add(it.p));
@@ -359,7 +360,7 @@ async function gerar(job, opts) {
 
   /* ───── page plan ───── */
   const order = [T(1), T(2), T(3)];
-  const zoneRooms = [];
+  const zoneRooms = []; const zoneKeys = [];
   for (const sid of SYS_ORDER) {
     if (!used.includes(sid)) continue;
     for (const n of BLOCK[sid]) {
@@ -375,7 +376,7 @@ async function gerar(job, opts) {
         let title = a || SYS[sid].planta;
         if ((a && areasMulti.get(a) > 1) || (!a && floorsUsed.size > 1)) title += ' — ' + floors.get(f).n;
         const zones = [];
-        if (sid === 'som') for (const i of its) if (i.room && !zones.some(z => z[1] === i.room) && (i.p === 'cx_int' || i.p === 'cx_ext')) { zoneRooms.push(i.room); zones.push([zoneRooms.length, i.room]); }
+        if (sid === 'som') for (const i of its) if (i.room && !zones.some(z => z[1] === i.room) && (i.p === 'cx_int' || i.p === 'cx_ext')) { /* v305: o mesmo ambiente na planta inteira e numa imagem recortada é UMA zona só */ const zk = ((floors.get(f) || {}).pav || f) + '|' + i.room; let zi = zoneKeys.indexOf(zk); if (zi < 0) { zoneKeys.push(zk); zoneRooms.push(i.room); zi = zoneRooms.length - 1; } zones.push([zi + 1, i.room]); }
         await fillPlanta(page, title, f, its, k === 0 ? rack : new Map(), zones);
         order.push(page);
       }
@@ -400,7 +401,7 @@ async function gerar(job, opts) {
   if (extras.energia) names.push('Gerenciamento Remoto de Energia');
   names.push('Integração de Sistema e Controle');
   { const d = await sdoc(T(2));
-    const fl = job.floors || []; const nrooms = fl.reduce((a, f) => a + (f.rooms || []).length, 0);
+    const fl = (job.floors || []).filter(f => !f.rec); const nrooms = job.nAmbientes != null ? job.nAmbientes : fl.reduce((a, f) => a + (f.rooms || []).length, 0);
     setText(shape(d, 'Descrição O PROJETO'), job.projeto || (job.cliente + ' — ' + nrooms + ' ambientes em ' + fl.length + ' pavimentos (' + fl.map(f => f.n).join(' e ') + ').'));
     if (job.prioridades) setText(shape(d, 'Descrição SUAS PRIORIDADES'), job.prioridades);
     const nz = zoneRooms.length; const summ = [];
