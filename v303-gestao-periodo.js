@@ -135,29 +135,68 @@ st.ate=v=>{if(ruim(v))return redesenha();const p=per();const o={m:'de',de:p.m===
    retoques de tela feitos em seguida. É devolvido ali, no mesmo instante. Partes desenhadas logo depois, na fila de
    microtarefas (ex.: "O que já aconteceu"), ganham o recorte de novo só enquanto essa fila roda — nenhum timer, rede ou
    sincronização roda nesse intervalo. */
-let desenhando=false,fundo=0;
-function micro(f){let n=0,tok=0;
+/* ---------- o período acompanha o clique: um número da Gestão abre a lista já no mesmo período ----------
+   Regra do Bruno: número clicável cai na tela de destino já FILTRADA naquele número. Com período ligado, o clique num número
+   da Gestão leva o período junto para a lista de destino (Propostas, Pipeline, Negociações, Hoje, Pós-venda, CRM); a lista
+   mostra uma faixa dizendo isso, com "Ver tudo". Sair dessa tela para outra desliga. */
+const LISTAS=new Set(['propostas','pipeline','hoje','negs','posvisao','posatend','crminteracoes','crmtarefas']);
+const tela=()=>{try{return typeof route==='function'?(route().k||''):''}catch(e){return ''}};
+document.addEventListener('click',ev=>{try{if(!naGestao())return;const f=faixa();if(!f)return;const t=ev.target;
+  if(!t||!t.closest||!t.closest('#main')||t.closest('[data-v303] button,[data-v303] input,[data-v303] select'))return;st.clique=Date.now();st.cliqueF=f}catch(e){}},true);
+/* o período que vale para a tela de agora (null = sem recorte) */
+function alvo(){const k=tela();if(k==='gestao'){return faixa()}
+  if(S.gVai){if(S.gVai.k===k)return S.gVai.f;delete S.gVai}
+  if(LISTAS.has(k)&&st.cliqueF&&Date.now()-(st.clique||0)<2500){S.gVai={k,f:st.cliqueF};st.clique=0;return S.gVai.f}
+  return null}
+st.tudoAqui=()=>{try{delete S.gVai}catch(e){}st.clique=0;redesenha()};
+function poeVai(){const m=document.getElementById('main');if(!m)return;const old=m.querySelector('[data-v303]');if(old)old.remove();
+  if(!S.gVai||S.gVai.k!==tela())return;css();const f=S.gVai.f;
+  const d=document.createElement('div');d.innerHTML=`<div class="v303 on" data-v303="vai"><div class="v303-l"><span class="v303-t">Período da Gestão</span>
+    <span class="q" style="font-size:15px;font-weight:700;color:#111827">${E(br(f.de))} a ${E(br(f.ate))}</span>
+    <span class="v303-s">esta tela mostra só o que aconteceu nesse período (o mesmo recorte do número em que você clicou)</span>
+    <button type="button" class="v303-c on" onclick="V303.tudoAqui()">Ver tudo ×</button>
+    <button type="button" class="v303-c" onclick="location.hash='#/gestao'">← Voltar à Gestão</button></div></div>`;
+  m.insertBefore(d.firstElementChild,m.firstChild)}
+/* com período, os títulos deixam de dizer "2026" / "todos os anos": dizem "no período" (a meta continua sendo a do ano) */
+const TROCAS=[[/\bVENDIDO 2026\b/g,'VENDIDO NO PERÍODO'],[/\bPROPOSTAS VENDIDAS 2026\b/g,'PROPOSTAS VENDIDAS NO PERÍODO'],[/\bMetas & Vendido 2026\b/g,'Metas & Vendido no período'],
+  [/\b(Fechadas|Perdidas) · todos os anos\b/g,'$1 · no período'],[/\bDecididas · todos os anos\b/g,'Decididas · no período']];
+function rotulos(){try{if(!naGestao()||!faixa())return;const m=document.getElementById('main');if(!m)return;
+  const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;const xs=[];while((n=w.nextNode())){if(/2026|todos os anos/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest('[data-v303],button,select,option,script,style')))xs.push(n)}
+  xs.forEach(n=>{let v=n.nodeValue;TROCAS.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==n.nodeValue)n.nodeValue=v})}catch(e){}}
+
+/* ---------- o desenho da tela enxerga a Base pelo período ----------
+   Onde o recorte entra: no desenho da TELA (SCREENS[tela]) — depois que as outras camadas já conferiram/consertaram
+   a Base inteira no começo do renderMain (ex.: v142 reaplica as vendas da METAS) — e fica até o fim do renderMain, para os
+   retoques de tela feitos em seguida. É devolvido ali, no mesmo instante. Partes desenhadas logo depois, na fila de
+   microtarefas (ex.: "O que já aconteceu"), ganham o recorte de novo só enquanto essa fila roda — nenhum timer, rede ou
+   sincronização roda nesse intervalo. */
+let fAgora=null,fundo=0;
+const igual=(a,b)=>!!a&&!!b&&a.de===b.de&&a.ate===b.ate;
+function micro(f,k){let n=0,tok=0;
   const passo=()=>{
-    if(n===0){if(pilha||!naGestao())return;const fa=faixa();if(!fa||fa.de!==f.de||fa.ate!==f.ate)return;try{recorta(fa);tok=pilha.tok}catch(e){devolve();return}}
+    if(n===0){if(pilha||tela()!==k)return;let fa=null;try{fa=k==='gestao'?faixa():(S.gVai&&S.gVai.k===k?S.gVai.f:null)}catch(e){}if(!igual(fa,f))return;try{recorta(fa);tok=pilha.tok}catch(e){devolve();return}}
     else if(!pilha||pilha.tok!==tok)return;
-    if(++n<12)Promise.resolve().then(passo);else devolve()};
-  Promise.resolve().then(passo);setTimeout(()=>{if(tok&&pilha&&pilha.tok===tok)devolve()},0)}
-function instala(){guardas();
-  try{const f0=(typeof SCREENS!=='undefined'&&SCREENS)?SCREENS.gestao:null;if(typeof f0==='function'&&!f0.__v303){
-    const G=function(){if(desenhando&&!pilha){try{const f=faixa();if(f)recorta(f)}catch(e){console.error('v303 recorte',e);devolve()}}return f0.apply(this,arguments)};
-    Object.keys(f0).forEach(k=>{try{G[k]=f0[k]}catch(e){}});G.__v303=true;SCREENS.gestao=G}}catch(e){}
+    if(++n<12)Promise.resolve().then(passo);else{devolve();rotulos()}};
+  Promise.resolve().then(passo);setTimeout(()=>{if(tok&&pilha&&pilha.tok===tok)devolve();rotulos()},0)}
+function envolveTela(k){try{if(typeof SCREENS==='undefined'||!SCREENS)return;const f0=SCREENS[k];if(typeof f0!=='function'||f0.__v303)return;
+  const G=function(){if(fAgora&&!pilha){try{recorta(fAgora)}catch(e){console.error('v303 recorte',e);devolve()}}return f0.apply(this,arguments)};
+  Object.keys(f0).forEach(x=>{try{G[x]=f0[x]}catch(e){}});G.__v303=true;SCREENS[k]=G}catch(e){}}
+function instala(){guardas();envolveTela('gestao');
   const rm=W.renderMain;if(typeof rm!=='function'||rm.__v303)return;
   /* algumas camadas chamam renderMain de dentro do próprio renderMain: só a chamada de FORA abre e fecha o recorte */
-  const g=function(){const fora=fundo===0;let na=false;
-    if(fora){if(pilha)devolve();try{na=naGestao()}catch(e){}desenhando=na}
+  const g=function(){const fora=fundo===0;let k='';
+    if(fora){if(pilha)devolve();fAgora=null;try{k=tela();fAgora=alvo();if(fAgora)envolveTela(k)}catch(e){fAgora=null}}
     fundo++;
     try{return rm.apply(this,arguments)}
     finally{fundo--;
-      if(fora){desenhando=false;const f=pilha?pilha.f:null;devolve();
-        if(na){try{poe()}catch(e){console.error('v303 faixa',e)}if(f)micro(f)}}}};
-  g.__v303=true;Object.keys(rm).forEach(k=>{try{g[k]=rm[k]}catch(e){}});W.renderMain=g;try{renderMain=g}catch(e){}}
+      if(fora){const f=pilha?pilha.f:null;fAgora=null;devolve();
+        try{if(k==='gestao'){poe();rotulos()}else poeVai()}catch(e){console.error('v303 faixa',e)}
+        if(f)micro(f,k)}}};
+  g.__v303=true;Object.keys(rm).forEach(x=>{try{g[x]=rm[x]}catch(e){}});W.renderMain=g;try{renderMain=g}catch(e){}}
 instala();
 /* camadas posteriores (ou que se reinstalam) podem envolver de novo: v303 volta para fora; e a faixa volta se alguém redesenhar o miolo */
-setInterval(()=>{try{instala();if(naGestao()){const m=document.getElementById('main');if(m&&!m.querySelector('[data-v303]')){if(faixa())redesenha();else poe()}}}catch(e){}},900);
+setInterval(()=>{try{instala();const m=document.getElementById('main');if(!m||pilha)return;
+  if(naGestao()){if(!m.querySelector('[data-v303]')){if(faixa())redesenha();else poe()}else rotulos()}
+  else if(S.gVai&&S.gVai.k===tela()&&!m.querySelector('[data-v303]'))redesenha()}catch(e){}},900);
 try{if(naGestao())redesenha()}catch(e){}
 })();

@@ -100,7 +100,7 @@ const contaP=p=>contaCtx(p.id);
 /* ───────────── peso e medidas (produto.frete › ficha do fabricante) ───────────── */
 const chaveProd=pr=>norm(String(pr.nome||'').split(' — ')[0]);
 function pesoDe(pr){if(!pr)return null;const o=pr.frete;if(o&&+o.kg>0)return {kg:+o.kg,a:+o.a||0,l:+o.l||0,p:+o.p||0,fonte:'Base',base:true};
-  const D=W.V301_PESOS||{};const k=chaveProd(pr);const d=D[k]||D[norm(pr.apelido)]||null;return d&&+d.kg>0?{kg:+d.kg,a:+d.a||0,l:+d.l||0,p:+d.p||0,fonte:d.f||'ficha do fabricante',conj:!!d.c}:null}
+  const D=W.V301_PESOS||{},AL=W.V301_PESOS_ALIAS||{};const k=chaveProd(pr);const d=D[k]||D[AL[k]]||D[norm(pr.apelido)]||null;return d&&+d.kg>0?{kg:+d.kg,a:+d.a||0,l:+d.l||0,p:+d.p||0,fonte:d.f||'ficha do fabricante',conj:!!d.c}:null}
 function volumes(ctx){const c=cfg();const vols=[],sem=[];itensDe(ctx).forEach(it=>{if(!(it.qtd>0))return;if(T(()=>it.pr.servico||/^servi/i.test(it.pr.categoria||''),false))return;
     const w=pesoDe(it.pr);if(!w||!(w.a>0&&w.l>0&&w.p>0)){sem.push(it.pr);return}
     vols.push({pid:it.pr.id,nome:String(it.pr.nome||'').split(' — ')[0],qtd:it.qtd,peso:r2(w.kg*(1+(+c.emb_peso_pct||0)/100)),alt:Math.ceil(w.a+(+c.emb_folga_cm||0)),larg:Math.ceil(w.l+(+c.emb_folga_cm||0)),comp:Math.ceil(w.p+(+c.emb_folga_cm||0))})});
