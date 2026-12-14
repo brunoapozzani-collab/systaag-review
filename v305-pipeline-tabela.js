@@ -15,6 +15,8 @@
    GESTÃO
      · cartão "FOCO": quantas negociações em cada % (barras — cada uma abre o Pipeline já filtrado) e a lista dos
        clientes da maior chance. É o retrato de hoje: não muda com o Período.
+   14/12 (auditoria, camadas 15 e 27): a coluna Etapa cabia cortada ("Aguardando apresentação") e o azul do 50% tinha contraste 4,41 —
+     coluna mais larga e azul mais escuro (#1d5fb3).
    Uma fonte: tudo lê S.db.negociacoes e grava com as mesmas ações da ficha (A.setDeal · A.moverEtapa · A.setProxima).
    ===================================================================================================== */
 (function(){
@@ -53,11 +55,11 @@ function css(){if(document.getElementById('v305-css'))return;const s=document.cr
 .v305-c{border:1px solid var(--bd,rgba(0,0,0,.12));background:var(--card,#fff);color:inherit;border-radius:12px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.2;display:inline-flex;align-items:baseline;gap:6px}
 .v305-c span{font-weight:400;opacity:.65;font-variant-numeric:tabular-nums}
 .v305-c:hover{border-color:#2a78d6}
-.v305-c.on{border-color:#2a78d6;box-shadow:0 0 0 2px rgba(42,120,214,.25);color:#2a78d6}
+.v305-c.on{border-color:#2a78d6;box-shadow:0 0 0 2px rgba(42,120,214,.25);color:#1d5fb3}
 .v305-sel{font-size:12.5px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd,rgba(0,0,0,.15));background:var(--card,#fff);color:inherit}
 .v305-info{font-size:12.5px;opacity:.7;margin-left:auto}
 .v305-wrap{overflow:auto;max-height:72vh;border-radius:14px}
-.v305-t{width:100%;min-width:1250px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.v305-t{width:100%;min-width:1285px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .v305-t th:first-child,.v305-t td:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);box-shadow:1px 0 0 var(--bd-subtle,rgba(127,127,127,.18))}
 .v305-t thead th:first-child{z-index:3;background:var(--card-subtle,var(--card,#fafbfd))}
 .v305-t thead th{position:sticky;top:0;z-index:2;background:var(--card-subtle,var(--card,#fafbfd));border-bottom:1px solid var(--bd,#e2e8f0);padding:9px 8px;text-align:left;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#64748b);white-space:nowrap;cursor:pointer;user-select:none}
@@ -68,12 +70,12 @@ function css(){if(document.getElementById('v305-css'))return;const s=document.cr
 .v305-t tbody tr:hover td:first-child{background:var(--card,#fff);box-shadow:inset 3px 0 0 #2a78d6,1px 0 0 var(--bd-subtle,rgba(127,127,127,.18))}
 .v305-t tfoot td{position:sticky;bottom:0;background:var(--card,#fff);border-top:2px solid var(--bd,#e2e8f0);font-weight:700;padding:9px 8px;font-size:12.5px}
 .v305-nome{font-weight:700;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis}
-.v305-nome:hover{color:#2a78d6;text-decoration:underline}
+.v305-nome:hover{color:#1d5fb3;text-decoration:underline}
 .v305-cell{border:1px solid transparent;background:transparent;font-size:12.5px;padding:3px 4px;border-radius:7px;width:100%;color:inherit;font-family:inherit}
 .v305-cell:hover,.v305-cell:focus{border-color:var(--bd,#cbd5e1);background:var(--card,#fff);outline:none}
 .v305-cell:focus{border-color:#2a78d6;box-shadow:0 0 0 2px rgba(42,120,214,.2)}
 select.v305-cell{cursor:pointer;font-weight:600}
-.v305-ch.q{color:#146c43}.v305-ch.m{color:#2a78d6}.v305-ch.s{color:#b45309;font-weight:400}
+.v305-ch.q{color:#146c43}.v305-ch.m{color:#1d5fb3}.v305-ch.s{color:#b45309;font-weight:400}
 .v305-venc{color:#c6303e!important;font-weight:700}
 .v305-t td .v162-ic{margin-right:4px}
 /* Gestão · Foco */
@@ -93,7 +95,7 @@ select.v305-cell{cursor:pointer;font-weight:600}
 .v305-li:hover{background:rgba(42,120,214,.08)}
 .v305-pct{font-weight:800;font-size:15px;color:#146c43;font-variant-numeric:tabular-nums}
 .v305-eq{font-size:11.5px;opacity:.7;margin-top:8px}
-.v305-door{color:#2a78d6;cursor:pointer;text-decoration:underline;font-size:12.5px}`;document.head.appendChild(s)}
+.v305-door{color:#1d5fb3;cursor:pointer;text-decoration:underline;font-size:12.5px}`;document.head.appendChild(s)}
 
 /* ═════════════ ações (as mesmas da ficha) ═════════════ */
 const grava=(fn,msg)=>{try{return run(fn,msg)}catch(e){console.error('v305',e)}};
@@ -127,7 +129,7 @@ function linha(n,ic){const id=J(n.id);const k=chKey(n);const c=k==='sem'?null:+n
   return `<tr data-neg="${E(n.id)}">
 <td><span class="v305-nome" onclick="V305.abre('${id}')" title="Abrir a ficha de ${E(cliente(n))}">${E(cliente(n))}</span><span class="sub" style="font-size:11px">${E(frLb(n.frente))}${n.codinome&&n.codinome!==n.cliente_nome?' · '+E(n.codinome):''}</span></td>
 <td title="${E(consNome(n))}">${E(consNome(n))}</td>
-<td><select class="v305-cell" aria-label="Etapa" onchange="V305.etapa('${id}',this.value)">${vazio?`<option value="${E(SEM)}" selected>Status vazio — escolher…</option>`:''}${etps.map(e=>`<option value="${E(e[0])}"${!vazio&&e[0]===n.etapa?' selected':''}>${E(e[1])}</option>`).join('')}</select></td>
+<td><select class="v305-cell" aria-label="Etapa" onchange="V305.etapa('${id}',this.value)">${vazio?`<option value="${E(SEM)}" selected>Status vazio…</option>`:''}${etps.map(e=>`<option value="${E(e[0])}"${!vazio&&e[0]===n.etapa?' selected':''}>${E(e[1])}</option>`).join('')}</select></td>
 <td><select class="v305-cell v305-ch ${c==null?'s':c>=75?'q':c>=50?'m':''}" aria-label="Chance" onchange="V305.chance('${id}',this.value)"><option value=""${c==null?' selected':''}>—</option>${vals.map(x=>`<option value="${x}"${c===x?' selected':''}>${x}%</option>`).join('')}</select></td>
 <td class="num">${v?R0(v):'<span class="sub" title="Sem proposta com valor ligada a esta negociação">—</span>'}${pr?` <span class="sub" style="font-size:10.5px" title="${plural(pr,'proposta ligada','propostas ligadas')}">📄${pr}</span>`:''}</td>
 <td><input class="v305-cell" aria-label="Próxima ação" title="${E(p.acao||'')}" value="${E(p.acao||'')}" placeholder="próxima ação…" onchange="V305.prox('${id}','acao',this.value)"></td>
@@ -142,7 +144,7 @@ function tabela(base,icones){const m=document.getElementById('main');
   const etSel=`<select class="v305-sel" aria-label="Etapa" onchange="V305.filtro('et',this.value)"><option value="">Todas as etapas</option>${ETAPAS().map(e=>{const c=base.filter(n=>n.etapa===e[0]&&n.resultado!=='sem_status').length;return `<option value="${E(e[0])}"${st.et===e[0]?' selected':''}>${E(e[1])} (${N0(c)})</option>`}).join('')}${vaz?`<option value="_vazio"${st.et==='_vazio'?' selected':''}>Status vazio (${N0(vaz)})</option>`:''}</select>`;
   const tot=xs.reduce((a,n)=>a+valor(n),0);const filtrado=st.ch||st.et;
   return `<div id="v305-pipe"><div class="card p-2 mb-2"><div class="v305-f"><span class="v305-lab">Chance de fechar</span>${chips(base)}<span style="width:8px"></span>${etSel}${filtrado?`<button class="btn-soft" style="font-size:12px" onclick="V305.limpar()">Limpar</button>`:''}<span class="v305-info">Mostrando <b>${N0(xs.length)}</b> de <b>${N0(base.length)}</b> · clique no título da coluna para ordenar</span></div></div>
-<div class="card p-0"><div class="v305-wrap"><table class="v305-t no-filter" id="v305-tbl" data-n="${xs.length}" data-total="${base.length}"><thead><tr>${th('cliente','Cliente','','210px')}${th('cons','Consultor','','135px')}${th('etapa','Etapa','','185px')}${th('chance','Chance','','80px')}${th('valor','Valor (R$)','num','125px')}${th('acao','Próxima ação','','210px')}${th('data','Data','','132px')}${th('parado','Parado','num','70px')}${th('ind','Indicador','','165px')}</tr></thead>
+<div class="card p-0"><div class="v305-wrap"><table class="v305-t no-filter" id="v305-tbl" data-n="${xs.length}" data-total="${base.length}"><thead><tr>${th('cliente','Cliente','','210px')}${th('cons','Consultor','','135px')}${th('etapa','Etapa','','220px')}${th('chance','Chance','','80px')}${th('valor','Valor (R$)','num','125px')}${th('acao','Próxima ação','','210px')}${th('data','Data','','132px')}${th('parado','Parado','num','70px')}${th('ind','Indicador','','165px')}</tr></thead>
 <tbody>${xs.map(n=>linha(n,icones[n.id])).join('')||`<tr><td colspan="9" class="text-center sub" style="padding:28px;position:static">Nenhuma negociação com estes filtros. <a href="#" onclick="event.preventDefault();V305.limpar()">Limpar filtros</a></td></tr>`}</tbody>
 <tfoot><tr><td colspan="4" style="position:sticky;left:0;bottom:0;overflow:visible">${filtrado?`${plural(xs.length,'negociação','negociações')} neste filtro · de ${N0(base.length)}`:`${plural(base.length,'negociação','negociações')} = ${N0(jogo)} em jogo${vaz?` + ${N0(vaz)} status vazio`:''} ✓`}</td><td class="num">${tot?R0(tot):'—'}</td><td colspan="4" class="sub" style="font-weight:400">Etapa, Chance, Próxima ação e Data mudam aqui mesmo · o nome abre a ficha</td></tr></tfoot></table></div></div></div>`}
 function pipeline(m){
