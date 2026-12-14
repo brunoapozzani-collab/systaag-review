@@ -236,3 +236,17 @@ o contêiner não alcança o Supabase, então a Base real não foi lida):**
   lista de kit em 36 (as não vendidas com sistemas), 0 em vendidas; 0 fileiras de bolhas.
 
 **Falta:** conferir no link real (Chrome do Bruno) com a Base real — abrir uma proposta em rascunho, passo Sistemas.
+
+### 14/12/2026 (noite) — v306 redesenhado pelo rascunho aprovado no chat
+O Bruno não gostou da faixa "Planta e kit não batem" nem da lista comprida de kits ("overwhelming … it should be something smooth from
+the planta to here … the kit is a help"). Aprovou o rascunho do chat (claude.ai/artifact/9SAZGKUanvW55jdpb5VtG2) e mandou publicar.
+- **Sem faixa e sem selo.** No fim do sistema, uma linha cinza: "Comparado ao kit X: +1 caixa · 1 modelo trocado · +1 produto
+  acrescentado" (ou "igual ao kit ✓") — `KITSOL.compara/rodape`. Só informa.
+- **Kit = atalho opcional:** "Começar por um kit · <grupo> (opcional): [Basic] [Standart] [Full] [Invisible]" + "outro kit…".
+  O grupo (o formato) sai da planta: o grupo de kits cuja quantidade do tipo principal (caixas, keypads, access points, câmeras) fica
+  mais perto da contada na planta (`grupoDaPlanta`). Tocar de novo no botão marcado tira o kit.
+- **"O kit também traz"**: o que o kit acrescenta além da planta fica dobrado numa linha com o total (`KITSOL.dobra`); só em sistema
+  que veio da planta. A quantidade das linhas da planta aparece destacada.
+- **Faixa "Da planta: N sistemas · M equipamentos · ← voltar à planta"** no topo do passo (`KITSOL.faixa`).
+- As regras de quantidade e de modelo não mudaram. Provas: regras 33/33, tela 27/27, 1.383/1.383 propostas abrem sem erro e sem
+  mudança nova na memória; 0 escritas.
