@@ -214,7 +214,7 @@ const zLabel=z=>{const lb=document.getElementById('p277-zl');if(lb)lb.textConten
 const guias=(el,gx,gy)=>{el.querySelectorAll('.p277-g').forEach(g=>g.remove());if(gx!=null){const d=document.createElement('div');d.className='p277-g v';d.style.left=gx+'%';el.appendChild(d)}if(gy!=null){const d=document.createElement('div');d.className='p277-g h';d.style.top=gy+'%';el.appendChild(d)}};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.p277-plan');if(!el||e.button>0)return;const pid=el.dataset.pid,fid=el.dataset.fid,rc=el.dataset.rc||'';const ro=el.dataset.ro==='1';const p=pct(el,e);
  const hd=e.target.closest('.p277-hd'),mk=e.target.closest('.p277-mk');
- if(hd&&mk&&!ro){const b=mk.getBoundingClientRect();drag={k:'tam',el,pid,cx:b.left+b.width/2,cy:b.top+b.height/2};el.setPointerCapture(e.pointerId);e.preventDefault();return}
+ if(hd&&mk&&!ro){const b=mk.getBoundingClientRect();const cx=b.left+b.width/2,cy=b.top+b.height/2;/* v305b: o tamanho cresce na proporção do arrasto — pegar a alça não muda nada */drag={k:'tam',el,pid,cx,cy,d0:Math.max(Math.abs(e.clientX-cx),Math.abs(e.clientY-cy),1),z0:+mk.dataset.z||1};el.setPointerCapture(e.pointerId);e.preventDefault();return}
  if(mk){const id=mk.dataset.id;const s=UI.sels||[];
   if(e.shiftKey||e.metaKey||e.ctrlKey){UI.sels=s.includes(id)?s.filter(x=>x!==id):s.concat(id);UI.sel=UI.sels[UI.sels.length-1]||null;rer();return}
   if(!s.includes(id))UI.sels=[id];UI.sel=id;pintaSel();if(ro){rer();return}
@@ -225,7 +225,7 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.
  if(UI.tipo){roda(()=>A.p277Item(pid,UI.tipo,fid,p.x,p.y,rc,UI.z),'Colocado na planta');return}
  const b=document.createElement('div');b.className='p277-box lasso';el.appendChild(b);drag={k:'sel',el,pid,fid,x0:p.x,y0:p.y,b};el.setPointerCapture(e.pointerId);e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(!drag)return;
- if(drag.k==='tam'){const d=Math.max(Math.abs(e.clientX-drag.cx),Math.abs(e.clientY-drag.cy));const z=lim(+(d*2/BASE).toFixed(2),ZMIN,ZMAX);drag.zn=z;const s=selSet();mkEls().forEach(m=>{if(s.has(m.dataset.id))tamEl(m,z)});zLabel(z);return}
+ if(drag.k==='tam'){const d=Math.max(Math.abs(e.clientX-drag.cx),Math.abs(e.clientY-drag.cy));const z=lim(+(drag.z0*d/drag.d0).toFixed(2),ZMIN,ZMAX);if(z===drag.z0&&!drag.zn)return;drag.zn=z;const s=selSet();mkEls().forEach(m=>{if(s.has(m.dataset.id))tamEl(m,z)});zLabel(z);return}
  const p=pct(drag.el,e);
  if(drag.k==='mv'){const r=drag.el.getBoundingClientRect();let dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;if(!drag.moved&&Math.hypot(dx*r.width,dy*r.height)/100<3)return;/* 3 px de folga: clique não é arrasto */
   drag.moved=true;let gx=null,gy=null;
@@ -296,8 +296,8 @@ const CSS=`.p277{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px
 .p277 .tabs .lb{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-right:2px}.p277 .tabs small{opacity:.7;font-variant-numeric:tabular-nums;margin-left:3px}
 .p277-rcb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#475569;margin:-2px 0 8px}.p277-rcb select{font-size:12px;padding:3px;border:1px solid #e2e8f0;border-radius:6px}
 .p277-tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;margin-bottom:8px}
-.p277-tb label{display:flex;align-items:center;gap:6px;margin:0}.p277-tb input[type=range]{width:130px}.p277-tb b{min-width:40px;font-variant-numeric:tabular-nums;color:#0f172a}
-.p277-tb .al{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#0f172a}.p277-tb .al:hover{background:#eff6ff;border-color:#93c5fd}.p277-tb .sep{width:1px;height:18px;background:#e2e8f0;margin:0 2px}
+.p277-tb label{display:flex;align-items:center;gap:6px;margin:0}.p277-tb input[type=range]{width:110px}.p277-tb b{min-width:40px;font-variant-numeric:tabular-nums;color:#0f172a}
+.p277-tb .al{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#0f172a}.p277-tb .al:hover{background:#eff6ff;border-color:#93c5fd}.p277-tb .al:disabled{opacity:.35;cursor:default;background:#fff;border-color:#e2e8f0}.p277-tb .q{display:inline-block;width:178px;white-space:nowrap}.p277-tb .sep{width:1px;height:18px;background:#e2e8f0;margin:0 2px}
 .p277-plan{position:relative;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff;touch-action:none;user-select:none;margin:0 auto}.p277-plan img.base{display:block;width:100%;height:auto;pointer-events:none}
 .p277-plan.place{cursor:copy}.p277-plan.amb,.p277-plan.rec{cursor:crosshair}
 .p277-am{position:absolute;border:1.5px dashed rgba(37,99,235,.45);border-radius:4px;pointer-events:none}.p277-am span{position:absolute;left:2px;top:2px;font-size:10.5px;font-weight:600;color:#1e3a8a;background:rgba(255,255,255,.9);padding:0 4px;border-radius:4px;white-space:nowrap}
@@ -342,12 +342,13 @@ function pane(p){css();if(!UI.cat||!UI.sym){if(!UI.carregando&&!UI.erro)PL.carre
   const naTela=(pl.itens||[]).filter(i=>i.f===pv.id&&(rc?i.rc===rc.id:!i.rc));const ambs=rc?(rc.crop?recRooms(pv,rc):[]):(pv.ambientes||[]);
   const hot=new Set(naTela.filter(doSis).map(i=>T(()=>salaDe(pl,i).id)).filter(Boolean));
   const set=new Set(UI.sels||[]);const selIt=naTela.filter(i=>set.has(i.id));const nsel=selIt.length;const zAt=nsel?(selIt[0].z||1):(UI.z||1);
-  const al=(m,t,l)=>`<button class="al" title="${t}" onclick="PLANTANP.alinha('${m}')">${l}</button>`;
-  const barra=ro?'':`<div class="p277-tb"><span>${nsel?`<b>${N0(nsel)}</b> selecionado${nsel>1?'s':''}`:'Tamanho dos próximos símbolos'}</span>
-   <label>${nsel?'Tamanho':''}<input id="p277-zr" type="range" min="20" max="300" step="5" value="${Math.round(zAt*100)}" oninput="PLANTANP.tamVer(this.value)" onchange="PLANTANP.tam(this.value)"><b id="p277-zl">${Math.round(zAt*100)}%</b></label>
-   ${nsel>=2?`<i class="sep"></i><span>Alinhar</span>${al('esq','Alinhar à esquerda','⇤ Esquerda')}${al('cx','Centralizar na vertical','↔ Centro')}${al('dir','Alinhar à direita','⇥ Direita')}${al('topo','Alinhar em cima','⤒ Topo')}${al('cy','Centralizar na horizontal','↕ Meio')}${al('base','Alinhar embaixo','⤓ Base')}`:''}
-   ${nsel>=3?`<i class="sep"></i>${al('dh','Mesmo espaço entre eles, na horizontal','⋯ Espaços iguais ↔')}${al('dv','Mesmo espaço entre eles, na vertical','⋮ Espaços iguais ↕')}`:''}
-   ${nsel?`<span style="flex:1"></span><button class="al" style="color:#b91c1c" onclick="PLANTANP.apagaSel(${J(pid)})">Retirar ${nsel>1?N0(nsel)+' símbolos':'símbolo'}</button>`:''}</div>`;
+  /* v305b: a barra tem sempre os mesmos botões (apagados quando não valem) — assim ela nunca muda de altura e a planta não pula ao selecionar */
+  const al=(m,t,l,min)=>`<button class="al" title="${t}" ${nsel>=min?'':'disabled'} onclick="PLANTANP.alinha('${m}')">${l}</button>`;
+  const barra=ro?'':`<div class="p277-tb"><span class="q">${nsel?`<b>${N0(nsel)}</b> selecionado${nsel>1?'s':''} · tamanho`:'Tamanho dos próximos'}</span>
+   <label><input id="p277-zr" type="range" min="20" max="300" step="5" value="${Math.round(zAt*100)}" oninput="PLANTANP.tamVer(this.value)" onchange="PLANTANP.tam(this.value)"><b id="p277-zl">${Math.round(zAt*100)}%</b></label>
+   <i class="sep"></i><span>Alinhar</span>${al('esq','Alinhar à esquerda (selecione 2 ou mais)','⇤ Esquerda',2)}${al('cx','Centralizar na vertical (selecione 2 ou mais)','↔ Centro',2)}${al('dir','Alinhar à direita (selecione 2 ou mais)','⇥ Direita',2)}${al('topo','Alinhar em cima (selecione 2 ou mais)','⤒ Topo',2)}${al('cy','Centralizar na horizontal (selecione 2 ou mais)','↕ Meio',2)}${al('base','Alinhar embaixo (selecione 2 ou mais)','⤓ Base',2)}
+   <i class="sep"></i>${al('dh','Mesmo espaço entre eles, na horizontal (selecione 3 ou mais)','Espaços iguais ↔',3)}${al('dv','Mesmo espaço entre eles, na vertical (selecione 3 ou mais)','Espaços iguais ↕',3)}
+   <i class="sep"></i><button class="al" style="color:#b91c1c" ${nsel?'':'disabled'} onclick="PLANTANP.apagaSel(${J(pid)})">Retirar</button></div>`;
   meio=`<div class="tabs">${pavs.map(v=>`<button class="btn2 ${v.id===pv.id?'pri':''}" onclick="PLANTANP.pav(${J(r.id)},${J(v.id)})">${E(v.nome)}</button>`).join('')}
    ${ro?'':`<button class="btn2" onclick="PLANTANP.subir(${J(pid)})" ${UI.subindo?'disabled':''}>${UI.subindo?'Enviando…':'＋ Pavimento'}</button><span style="flex:1"></span>
    <button class="btn2 ${UI.modo==='amb'?'pri':''}" onclick="PLANTANP.modoAmb()">✎ Desenhar ambiente</button>`}</div>
