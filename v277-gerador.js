@@ -287,7 +287,7 @@ async function gerar(job, opts) {
     let near = null, nd = Infinity; for (const r of rooms) { const v = dist(r); if (v < nd) { nd = v; near = r; } }
     return near && nd <= 4 ? near : null;
   }
-  const items = (job.items || []).filter(it => P[it.p]).map(it => { const r = roomAt(it.f, it.x, it.y); return Object.assign({}, it, { room: r ? r.n : null, area: r ? (r.area || 'Demais Áreas') : 'Demais Áreas' }); });
+  const items = (job.items || []).filter(it => P[it.p]).map(it => { const r = roomAt(it.f, it.x, it.y); /* v307: a planta nova já diz o ambiente e a área de cada produto (área pintada) */ if (it.room !== undefined || it.area !== undefined) return Object.assign({}, it, { room: it.room || null, area: it.area || 'Demais Áreas' }); return Object.assign({}, it, { room: r ? r.n : null, area: r ? (r.area || 'Demais Áreas') : 'Demais Áreas' }); });
   /* systems of the proposal: job.sistemas (from its blocos — a kit system may have no planta symbol) ∪ systems with planta items */
   const pedidos = Array.isArray(job.sistemas) ? job.sistemas.filter(s => SYS[s]) : [];
   const used = CAT.systems.map(s => s.id).filter(sid => pedidos.includes(sid) || items.some(i => P[i.p].s === sid));
@@ -332,12 +332,12 @@ async function gerar(job, opts) {
     await pic(slide, d, fm, px, py, pw, ph, crop);
     const sx = x => px + (x / 100 * W - x0) / (x1 - x0) * pw;
     const sy = y => py + (y / 100 * H - y0) / (y1 - y0) * ph;
-    for (const [z, rn] of zones) {
+    if (!fl.flat) for (const [z, rn] of zones) { /* v307: no desenho achatado, zonas e produtos já estão na imagem */
       const r = fl.rooms.find(m => m.n === rn);
       tb(d, sx(r.x + r.w / 2) - 1.2, sy(r.y + 3), 2.4, .5, 'ZONA ' + String(z).padStart(2, '0'), 8, RED, true, 'ctr');
     }
     const M = 0.75;
-    for (const it of its) {
+    if (!fl.flat) for (const it of its) {
       const mz = M * Math.max(.2, Math.min(4, +it.z || 1)); /* v305: o tamanho que o consultor deu ao símbolo */ const sm = symMedia(P[it.p].sym); const [w, h] = fit(sm.w, sm.h, mz, mz);
       await pic(slide, d, sm, sx(it.x) - w / 2, sy(it.y) - h / 2, w, h);
     }
