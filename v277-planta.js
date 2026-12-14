@@ -159,7 +159,7 @@ A.p277PavNome=function(pid,fid,nome){const r=ensure(prop(pid));trava(r);const v=
 A.p277PavApaga=function(pid,fid){const r=ensure(prop(pid));trava(r);r.planta.pavs=r.planta.pavs.filter(x=>x.id!==fid);r.planta.itens=r.planta.itens.filter(i=>i.f!==fid);r.planta.des=r.planta.des.filter(i=>i.f!==fid);return sincroniza(r,'planta: pavimento retirado')};
 A.p277Sinc=function(pid,msg){const r=ensure(prop(pid));trava(r);return sincroniza(r,msg||'planta')};
 A.p277Doc=function(pid,campo,val){const r=ensure(prop(pid));if(!r.planta.extras)r.planta.extras={ar:'',energia:false};if(campo==='ar')r.planta.extras.ar=val;else if(campo==='energia')r.planta.extras.energia=!!val;else if(campo==='prioridades')r.planta.prioridades=String(val||'');put('propostas',r,'planta: dados do documento')};
-const avisaFalta=f=>{if(f&&f.length)T(()=>toast('Sem produto padrão na Base para: '+f.map(t=>rot(t)).join(', ')+' — a quantidade está na planta; escolha o produto em Sistemas.',true))};
+const avisaFalta=f=>{UI.faltaVisto=UI.faltaVisto||{};f=(f||[]).filter(t=>!UI.faltaVisto[t]);f.forEach(t=>UI.faltaVisto[t]=1);/* avisa uma vez por tipo, não a cada clique */if(f&&f.length)T(()=>toast('Sem produto padrão na Base para: '+f.map(t=>rot(t)).join(', ')+' — a quantidade está na planta; escolha o produto em Sistemas.',true))};
 const aviso1=m=>T(()=>toast(m,true));
 
 /* quem está na tela: a proposta aberta no passo Plantas */
@@ -167,7 +167,9 @@ const cx=()=>{const el=document.querySelector('.p7[data-pid]');if(!el)return nul
 /* antes de mexer: garante a planta, guarda uma cópia para o Desfazer e devolve a planta viva */
 const HMAX=40;
 function ed(){const c=cx();if(!c||c.ro)return null;const r=ensure(prop(c.pid));const pl=r.planta;const h=(UI.hist[r.id]=UI.hist[r.id]||[]);h.push(JSON.stringify({pavs:pl.pavs,itens:pl.itens,des:pl.des}));if(h.length>HMAX)h.shift();return pl}
-const grava=msg=>{const c=cx();if(!c)return;let f=null;run(()=>{f=A.p277Sinc(c.pid,'planta: '+msg)},msg);avisaFalta(f)};
+/* grava pelo run() de sempre, mas sem o aviso "Feito · mudou: propostas" a cada clique: na planta ele caía em cima do desenho e segurava o clique seguinte (os avisos de erro continuam) */
+const grava=msg=>{const c=cx();if(!c)return;let f=null;const tz=document.getElementById('toasts');const n0=tz?tz.children.length:0;run(()=>{f=A.p277Sinc(c.pid,'planta: '+msg)},msg);
+ if(tz)for(let i=tz.children.length-1;i>=n0;i--){const d=tz.children[i];if(d&&!/\berr\b/.test(d.className||''))d.remove()}avisaFalta(f)};
 PL.desfaz=()=>{const c=cx();if(!c||c.ro)return;const h=UI.hist[c.r.id]||[];const s=h.pop();if(!s){aviso1('Nada para desfazer.');return}const d=JSON.parse(s);const pl=ensure(prop(c.pid)).planta;pl.pavs=d.pavs;pl.itens=d.itens;pl.des=d.des;UI.sels=[];UI.draft=null;grava('Desfeito')};
 
 /* ───── o pavimento entra colado (Ctrl+V), arrastado ou por arquivo (imagem ou PDF) → JPEG reduzido → /api/arquivo ───── */
@@ -296,6 +298,7 @@ PL.camada=camada;
 
 /* ───── a tela (entra no topo do passo Plantas — v234 plantas()) ───── */
 const CSS=`.p7{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}@media(max-width:820px){.p7{grid-template-columns:minmax(0,1fr)}}
+/* a coluna das ferramentas acompanha a rolagem: pintar, produtos e marcar ficam sempre à mão ao lado da planta */.p7>div:first-child{position:sticky;top:68px;max-height:calc(100vh - 84px);overflow:auto;padding-right:2px}@media(max-width:820px){.p7>div:first-child{position:static;max-height:none}}
 .p7 .pc{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px}.p7 .pc+.pc{margin-top:10px}.p7 h4{margin:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748b}
 .p7 .sisb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:9px;font-size:13.5px;cursor:pointer;color:inherit}.p7 .sisb:hover{background:#f1f5f9}.p7 .sisb.on{background:#eff6ff;color:#1d4ed8;font-weight:600}
 .p7 .sisb i{width:10px;height:10px;border-radius:50%;flex:none}.p7 .sisb span{margin-left:auto;font-variant-numeric:tabular-nums;color:#64748b;font-size:12px}
