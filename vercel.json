@@ -58,6 +58,9 @@
     },
     "api/cotacao-email.js": {
       "maxDuration": 30
+    },
+    "api/frete-correios.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
