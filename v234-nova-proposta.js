@@ -78,7 +78,7 @@ const kits=()=>(S.db.kits||[]).filter(k=>k&&!k._apagado);
 const famDoKit=k=>(FAMILIAS.find(f=>f.re.test(k.grupo||''))||{id:'outros'}).id;
 /* valor de um kit = soma das linhas pelo catálogo de hoje (o mesmo que A.addLinha grava) */
 const kitValor=k=>{let v=0,falta=[];(k.itens||[]).forEach(i=>{const pr=prod(i.produto_id);if(!pr){falta.push(i.nome||i.produto_id);return}v+=(+i.qtd||0)*(+pr.preco||0)});return {v,falta}};
-NP.kitValor=kitValor;
+NP.kitValor=kitValor;NP.FAMILIAS=FAMILIAS;NP.famDoKit=famDoKit;NP.kits=kits;
 
 /* ───── ações novas (mesmo formato do editor de hoje; nada além de blocos/linhas) ───── */
 const travaVendida=(p,o)=>{if(vendida(p))throw new RuleError('Proposta vendida: '+(o||'a composição muda por substituição (preço mantido) ou Ret/Troc.'))};
@@ -115,7 +115,7 @@ A.npUsarKit=function(pr,kid,nome){
  const falta=(k.itens||[]).filter(i=>!prod(i.produto_id));
  if(falta.length)throw new RuleError('Este kit tem '+falta.length+' produto(s) que não estão mais na Base ('+falta.map(i=>i.nome||i.produto_id).slice(0,3).join(', ')+'). Corrija o kit em Base › Kits.');
  const b={id:uid('b'),nome:String(nome||k.nome).trim()||k.nome,kit:k.grupo+' · '+k.nome,kit_id:k.id,itens:[],servicos:{}};
- (k.itens||[]).forEach(i=>{const x=prod(i.produto_id);b.itens.push({id:uid('ln'),produto_id:x.id,qtd:+i.qtd||1,preco_unit:x.preco,custo_unit:x.custo,misc:0,ocultar:false,numero_proposta:p.numero,preco:x.preco})});
+ (k.itens||[]).forEach(i=>{const x=prod(i.produto_id);b.itens.push({id:uid('ln'),produto_id:x.id,qtd:+i.qtd||1,preco_unit:x.preco,custo_unit:x.custo,misc:0,ocultar:false,numero_proposta:p.numero,preco:x.preco,do_kit:k.id})});
  blocosDe(p).push(b);syncItens(p);T(()=>blocoEfetivo(b));put('propostas',p,'kit '+k.nome);return b.id};
 /* trocar o produto de UMA linha antes da venda: entra o preço e o custo do catálogo do produto novo */
 A.npTrocarLinha=function(pr,lid,pid){
@@ -210,7 +210,10 @@ const CSS=`
 .np .lnk{border:0;background:none;color:var(--acc);font-weight:600;font-size:12px;cursor:pointer;padding:0}
 .np .btn2{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.np .btn2.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .np .btn2:disabled{opacity:.45;cursor:not-allowed}
-.np .meter{position:sticky;top:12px}.np .mcard{background:#0b0f19;color:#e2e8f0;border-radius:18px;padding:16px}
+.np .meter{position:sticky;top:var(--k306-top,72px)}/* v306: para logo abaixo da barra de cima e acompanha a rolagem (ver v306-kit-na-solucao.js) */
+.np .np-filtros{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.np .np-filtros label{display:flex;flex-direction:column;gap:2px;margin:0;flex:0 1 190px;min-width:140px}
+.np .np-filtros label span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;font-weight:700}
+.np .np-filtros select.in{width:100%;height:34px;padding:4px 8px;font-size:13px;background:#fff}.np .np-filtros input.in.wide{flex:1 1 240px;width:auto;height:34px;min-width:200px}.np .mcard{background:#0b0f19;color:#e2e8f0;border-radius:18px;padding:16px}
 .np .mcard .lbl{font-size:10.5px;letter-spacing:.14em;color:#94a3b8;text-transform:uppercase;margin-bottom:6px}
 .np .mcard .big{font-size:24px;font-weight:700}.np .mrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #1e293b;font-size:12.5px}
 .np .mrow b{font-family:'JetBrains Mono',ui-monospace,monospace;color:#fff}.np .ok{color:#4ade80!important}.np .bad{color:#f87171!important}.np .warn{color:#fbbf24!important}
@@ -238,6 +241,7 @@ function css(){if(document.getElementById('np-css'))return;const s=document.crea
 /* ───── modal ───── */
 NP.fecha=()=>{const m=document.getElementById('np-ov');if(m)m.remove()};
 function abreModal(html){NP.fecha();const d=document.createElement('div');d.id='np-ov';d.className='np-ov';d.innerHTML=`<div class="box np">${html}</div>`;d.onclick=e=>{if(e.target===d)NP.fecha()};document.body.appendChild(d)}
+NP.modal=abreModal;
 
 /* ───── navegação ───── */
 NP.go=(pid,passo)=>{UI.passo[pid]=passo;rer();T(()=>window.scrollTo({top:0,behavior:'smooth'}))};
@@ -344,40 +348,51 @@ function blocoCard(p,b,modo){const vd=vendida(p);const k='b:'+b.id;const aberto=
  const eq=(b.itens||[]).filter(l=>!l.substituto||true).reduce((a,l)=>a+linhaTot(l),0);const ef=T(()=>blocoEfetivo(b),b.servicos||{});
  const dias=DISC.reduce((a,x)=>a+(+ef[x]||0),0);const mo=DISC.reduce((a,x)=>a+(+ef[x]||0)*valDia(p,x),0)+(b.serv_linhas||[]).filter(x=>x.tipo==='avulso').reduce((a,x)=>a+(+x.valor||0),0);
  const fam=b.kit?FAMILIAS.find(f=>f.re.test(b.kit)):null;
- return `<div class="sys"><div class="sys-h" onclick="NP.toggle('${k}')"><span style="font-size:22px">${fam?fam.ic:'🧩'}</span><div style="flex:1"><b>${E(b.nome)}</b><div class="sub2">${b.kit?E(b.kit)+' · ':''}${(b.itens||[]).length} linha(s) · ${N2(dias)} diárias${b.ocultar?' · oculto para o cliente':''}</div></div>
+ return `<div class="sys"><div class="sys-h" onclick="NP.toggle('${k}')"><span style="font-size:22px">${fam?fam.ic:'🧩'}</span><div style="flex:1"><b>${E(b.nome)}</b><div class="sub2">${b.kit?E(b.kit)+' · ':''}${(b.itens||[]).length} linha(s) · ${N2(dias)} diárias${b.ocultar?' · oculto para o cliente':''}${T(()=>window.KITSOL.selo(b),'')}</div></div>
  <div style="text-align:right"><b class="mono">${RS(eq+mo)}</b><div class="sub2">equip. ${RS(eq)} · m.o. ${RS(mo)}</div></div><span>${aberto?'▾':'›'}</span></div>
- ${aberto?`<div class="sys-b">${linhasTab(p,b,vd)}${vd?'':addProduto(p,b,modo)}${modo==='foc'?'':diasTab(p,b,ef)}
+ ${aberto?`<div class="sys-b">${modo==='sis'?T(()=>window.KITSOL.topo(p,b,vd),''):''}${linhasTab(p,b,vd)}${vd?'':addProduto(p,b,modo)}${modo==='foc'?'':diasTab(p,b,ef)}
  ${vd?'':`<div style="text-align:right;margin-top:8px"><button class="lnk" style="color:#dc2626" onclick="if(askConfirm('Remover ${E(b.nome).replace(/'/g,'')} da proposta?'))run(()=>A.rmBloco(${J(p.id)},${J(b.id)}),'Removido')">remover este ${modo==='foc'?'grupo':'sistema'}</button></div>`}</div>`:''}</div>`}
 function linhasTab(p,b,vd){const L=b.itens||[];if(!L.length)return '<div class="sub2" style="color:#64748b;font-size:12.5px;margin-bottom:8px">Nenhum produto ainda.</div>';
  return `<div class="np-tw"><table class="t np-prod"><thead><tr><th>Produto</th><th class="r">Qtd</th><th class="r">Unitário</th><th class="r">Misc. da linha</th><th class="r">Total</th><th></th></tr></thead><tbody>${L.map(l=>{const pr=prod(l.produto_id)||{};const sub=l.substituto?prod(l.substituto):null;
-  return `<tr class="${sub?'sold-line':''}"><td><b class="${sub?'swapped':''}">${E(pr.nome||l.produto_id)}</b><div style="font-size:11px;color:#64748b">${E(pr.marca||'')}${pr.apelido?' · '+E(pr.apelido):''}</div><div style="margin-top:3px">${catCom(pr)?`<span class="chipc">${E(catCom(pr))}</span>`:'<span class="chipc warn">sem categoria</span>'}</div>${sub?`<div style="font-size:11.5px;color:#9a3412">↳ atendido com <b>${E(sub.nome)}</b> — preço do cliente mantido</div>`:''}</td>
+  return `<tr class="${sub?'sold-line':''}"><td><b class="${sub?'swapped':''}">${E(pr.nome||l.produto_id)}</b><div style="font-size:11px;color:#64748b">${E(pr.marca||'')}${pr.apelido?' · '+E(pr.apelido):''}</div><div style="margin-top:3px">${catCom(pr)?`<span class="chipc">${E(catCom(pr))}</span>`:'<span class="chipc warn">sem categoria</span>'}${T(()=>window.KITSOL.tag(l),'')}</div>${sub?`<div style="font-size:11.5px;color:#9a3412">↳ atendido com <b>${E(sub.nome)}</b> — preço do cliente mantido</div>`:''}</td>
   <td class="r">${vd?N2(l.qtd):`<input class="in" type="number" min="0" step="1" value="${E(l.qtd)}" onchange="run(()=>A.setLinha(${J(p.id)},${J(l.id)},'qtd',+this.value),'Quantidade')">`}</td>
   <td class="r mono">${vd?RS(l.preco_unit):`<input class="in" style="width:96px" value="${E(N2(l.preco_unit))}" onchange="run(()=>A.setLinha(${J(p.id)},${J(l.id)},'preco',this.value.replace(/\\./g,'')),'Preço unitário')">`}</td>
   <td class="r">${vd?RS(l.misc||0):`<input class="in" style="width:86px" value="${E(N2(l.misc||0))}" onchange="run(()=>A.setLinha(${J(p.id)},${J(l.id)},'misc',+String(this.value).replace(/\\./g,'').replace(',','.')||0),'Miscelânea da linha')">`}</td>
   <td class="r mono">${RS(linhaTot(l))}</td>
   <td class="r" style="white-space:nowrap">${vd?(sub?'':`<button class="lnk" onclick="rtSubstDialog(${J(p.id)},${J(l.id)})">trocar (preço mantido)</button>`):`<button class="lnk" onclick="NP.trocar(${J(p.id)},${J(l.id)})">trocar</button>`}</td></tr>`}).join('')}</tbody>${(()=>{const sem=L.reduce((a,l)=>a+(+l.qtd||0)*(+l.preco_unit||0),0),mi=L.reduce((a,l)=>a+(+l.misc||0),0);
   return `<tfoot><tr class="np-tot"><td><b>Total equipamentos</b><div style="font-size:11px;color:#64748b">como no Excel: preço × qtd + miscelânea</div></td><td class="r mono" colspan="2">${RS(sem)}<div style="font-size:10.5px;color:#64748b;font-family:inherit">preço × qtd</div></td><td class="r mono">${RS(mi)}</td><td class="r mono"><b>${RS(sem+mi)}</b></td><td></td></tr></tfoot>`})()}</table></div>`}
-function addProduto(p,b,modo){const k=b.id;const q=UI.busca[k]||{q:'',c:''};const cats=T(()=>V233CAT.comerciais(),[]);
- const pre=modo==='cab'?'Cabos e infraestrutura':'';const cc=q.c||(q.q?'':pre);
- let rs=q.q||cc?catalogo(q.q,cc).slice(0,40):[];let fora='';if(!rs.length&&q.q&&cc){rs=catalogo(q.q,'').slice(0,40);if(rs.length)fora=cc}
- return `<div style="margin-top:10px"><div class="cats">${cats.map(c=>`<button class="${cc===c?'on':''}" onclick="NP.busca(${J(k)},'c',${J(cc===c?'':c)})">${E(c)}</button>`).join('')}</div>
- <input class="in wide" placeholder="+ acrescentar produto: buscar por nome, marca ou modelo…" value="${E(q.q)}" oninput="NP.busca(${J(k)},'q',this.value,true)">
- <div id="np-res-${E(k)}">${resultados(p,b,rs,q.q||cc,fora)}</div></div>`}
+/* v306 (Bruno, 14/12/2026): no lugar da fileira de bolhas, DUAS LISTAS — Solução (as mesmas categorias comerciais) e Marca — que
+   filtram a busca. A lista de marcas mostra só as marcas que têm produto na solução escolhida. */
+const semMarca='(sem marca)';const marcaDe=x=>String(x&&x.marca||'').trim()||semMarca;
+function marcasDe(c){const m=new Map();(S.db.produtos||[]).forEach(x=>{if(!vendavel(x)||(c&&catCom(x)!==c))return;const k=marcaDe(x);m.set(k,(m.get(k)||0)+1)});
+ return [...m.keys()].sort((a,b)=>(a===semMarca)-(b===semMarca)||a.localeCompare(b,'pt-BR',{sensitivity:'base'}))}
+NP.marcasDe=marcasDe;
+function filtroDe(k,modo){const q=UI.busca[k]=UI.busca[k]||{q:'',c:'',m:''};if(q.m==null)q.m='';if(modo==='cab'&&!q._pre){q._pre=1;if(!q.c&&!q.q)q.c='Cabos e infraestrutura'}return q}
+function achar(q){let rs=q.q||q.c||q.m?catalogo(q.q,q.c,q.m).slice(0,40):[];let fora='';
+ if(!rs.length&&q.q&&(q.c||q.m)){rs=catalogo(q.q,'','').slice(0,40);if(rs.length)fora=[q.c,q.m].filter(Boolean).join(' · ')}return {rs,fora}}
+function addProduto(p,b,modo){const k=b.id;const q=filtroDe(k,modo);const cats=T(()=>V233CAT.comerciais(),[]);const ms=marcasDe(q.c);if(q.m&&!ms.includes(q.m))q.m='';
+ const {rs,fora}=achar(q);
+ return `<div class="np-add" style="margin-top:10px"><div class="np-filtros">
+ <label><span>Solução</span><select class="in" data-np-f="c" onchange="NP.busca(${J(k)},'c',this.value)"><option value="">Todas</option>${cats.map(c=>`<option value="${E(c)}"${q.c===c?' selected':''}>${E(c)}</option>`).join('')}</select></label>
+ <label><span>Marca</span><select class="in" data-np-f="m" onchange="NP.busca(${J(k)},'m',this.value)"><option value="">Todas</option>${ms.map(m=>`<option value="${E(m)}"${q.m===m?' selected':''}>${E(m)}</option>`).join('')}</select></label>
+ <input class="in wide" placeholder="+ acrescentar produto: buscar por nome, marca ou modelo…" value="${E(q.q)}" oninput="NP.busca(${J(k)},'q',this.value,true)"></div>
+ <div id="np-res-${E(k)}">${resultados(p,b,rs,q.q||q.c||q.m,fora)}</div></div>`}
 /* v239 (29/11/2026): com uma categoria marcada, a busca só olhava dentro dela e dizia “nenhum produto” mesmo quando o produto
    existia noutra categoria (Bruno digitou THEVA N2 com “Som ambiente” marcada). Agora, se a categoria marcada não tem o que foi
-   digitado, a lista mostra o que há nas outras categorias, dizendo de onde vem. */
+   digitado, a lista mostra o que há nas outras categorias, dizendo de onde vem. (v306: vale também para a Marca escolhida.) */
 function resultados(p,b,rs,ativo,fora){if(!ativo)return '';if(!rs.length)return '<div class="res"><div>nenhum produto</div></div>';
- return `<div class="res">${fora?`<div style="cursor:default;background:#fff7ed;color:#9a3412;font-size:12.5px">Nada em “${E(fora)}” com esse texto — estes são de outras categorias:</div>`:''}${rs.map(x=>`<div onclick="run(()=>A.addLinha(${J(p.id)},${J(b.id)},${J(x.id)},1),'Produto acrescentado')"><span><b>${E(x.nome)}</b> <span style="color:#64748b">${E(x.marca||'')}</span> ${catCom(x)?`<span class="chipc">${E(catCom(x))}</span>`:''}${x.status&&String(x.status).toUpperCase()!=='OK'?` <span class="chipc warn" title="status na Tabela de preços">${E(x.status)}</span>`:''}</span><span class="mono">${RS(x.preco)}</span></div>`).join('')}</div>`}
+ return `<div class="res">${fora?`<div style="cursor:default;background:#fff7ed;color:#9a3412;font-size:12.5px">Nada em “${E(fora)}” com esse texto — estes são de fora desse filtro:</div>`:''}${rs.map(x=>`<div onclick="run(()=>A.addLinha(${J(p.id)},${J(b.id)},${J(x.id)},1),'Produto acrescentado')"><span><b>${E(x.nome)}</b> <span style="color:#64748b">${E(x.marca||'')}</span> ${catCom(x)?`<span class="chipc">${E(catCom(x))}</span>`:''}${x.status&&String(x.status).toUpperCase()!=='OK'?` <span class="chipc warn" title="status na Tabela de preços">${E(x.status)}</span>`:''}</span><span class="mono">${RS(x.preco)}</span></div>`).join('')}</div>`}
 /* catálogo: produtos da Base que se vendem (sem os 16 de demonstração p1–p16, sem diárias/visitas, sem inativos).
    26/11: os produtos _TF (LUTRON_TF, SAVANT_TF…) são linhas reais da Tabela de preços e voltam à busca; status ≠ OK aparece marcado. */
 const DEMO=/^p([1-9]|1[0-6])$/;
 function vendavel(x){return x&&!x.inativo&&!x._apagado&&!x.merged_into&&!DEMO.test(x.id)&&catCom(x)!=='Serviços (não é produto)'&&!/^di[aá]ria|^visita/i.test(String(x.nome||''))}
 /* busca por palavras: "300 icw6" acha "300-ICW6" (pontuação vira espaço; toda palavra digitada tem de aparecer) */
 const palavras=t=>nz(t).replace(/[^a-z0-9]+/g,' ').trim();
-function catalogo(q,c){const qs=palavras(q).split(' ').filter(Boolean);return (S.db.produtos||[]).filter(x=>{if(!vendavel(x)||(c&&catCom(x)!==c))return false;if(!qs.length)return true;const h=' '+palavras(x.nome+' '+(x.marca||'')+' '+(x.apelido||'')+' '+x.id)+' ';const hj=h.replace(/ /g,'');return qs.every(w=>h.includes(w)||hj.includes(w))}).sort((a,b)=>((String(a.status||'OK').toUpperCase()==='OK'?0:1)-(String(b.status||'OK').toUpperCase()==='OK'?0:1))||String(a.marca+a.nome).localeCompare(String(b.marca+b.nome),'pt-BR'))}
+function catalogo(q,c,m){const qs=palavras(q).split(' ').filter(Boolean);return (S.db.produtos||[]).filter(x=>{if(!vendavel(x)||(c&&catCom(x)!==c)||(m&&marcaDe(x)!==m))return false;if(!qs.length)return true;const h=' '+palavras(x.nome+' '+(x.marca||'')+' '+(x.apelido||'')+' '+x.id)+' ';const hj=h.replace(/ /g,'');return qs.every(w=>h.includes(w)||hj.includes(w))}).sort((a,b)=>((String(a.status||'OK').toUpperCase()==='OK'?0:1)-(String(b.status||'OK').toUpperCase()==='OK'?0:1))||String(a.marca+a.nome).localeCompare(String(b.marca+b.nome),'pt-BR'))}
 NP.catalogo=catalogo;
-NP.busca=function(k,campo,v,soLista){const q=UI.busca[k]=UI.busca[k]||{q:'',c:''};q[campo]=v;
- if(soLista){const el=document.getElementById('np-res-'+k);const p=prop((location.hash.split('/')[2]||''));const b=p&&T(()=>blocosDe(p).find(x=>x.id===k),null);if(el&&p&&b){let rs=catalogo(q.q,q.c).slice(0,40),fora='';if(!rs.length&&q.q&&q.c){rs=catalogo(q.q,'').slice(0,40);if(rs.length)fora=q.c}el.innerHTML=resultados(p,b,rs,q.q||q.c,fora);return}}rer()};
+NP.busca=function(k,campo,v,soLista){const q=UI.busca[k]=UI.busca[k]||{q:'',c:'',m:''};q[campo]=v;if(q.m==null)q.m='';
+ if(campo==='c'&&q.m&&!marcasDe(q.c).includes(q.m))q.m='';
+ if(soLista){const el=document.getElementById('np-res-'+k);const p=prop((location.hash.split('/')[2]||''));const b=p&&T(()=>blocosDe(p).find(x=>x.id===k),null);if(el&&p&&b){const {rs,fora}=achar(q);el.innerHTML=resultados(p,b,rs,q.q||q.c||q.m,fora);return}}rer()};
 function diasTab(p,b,ef){const adj=b.servicos_adj||{};const vd=vendida(p);
  const outras=(b.serv_linhas||[]).filter(x=>x.tipo==='avulso'&&!faseDe(x));
  const base=k=>(+ef[k]||0)*valDia(p,k),mi=k=>miscFase(b,k),lin=k=>base(k)+mi(k);

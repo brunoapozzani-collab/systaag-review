@@ -30,8 +30,8 @@ const TROCA={
    porque:'São 10 caixas de embutir no teto da sala: o total da linha é quantidade × preço.',
    pronto:'('+LINHA('c218')+'||{}).qtd===10'})],
  c1p27:[
-  novo({id:'c1p27a',faca:'Agora clique na categoria “Áudio Hi-Fi” (a lista de produtos troca para essa categoria).',
-   digite:[],alvo:{css:'.np .cats button[onclick*="NP.busca("]',texto:'Áudio Hi-Fi',frame:null},
+  novo({id:'c1p27a',faca:'Agora, na lista “Solução”, escolha “Áudio Hi-Fi” (a lista de produtos troca para essa solução).',
+   digite:[],alvo:{css:'.np .np-filtros select[data-np-f="c"]',texto:'',frame:null},
    porque:'Cada produto mora numa categoria comercial; a caixa de chão THEVA N2 é de Áudio Hi-Fi.',
    pronto:"Object.values((S.np&&S.np.busca)||{}).some(b=>b&&b.c==='Áudio Hi-Fi')||!!"+LINHA('c181')}),
   novo({id:'c1p27b',faca:'Digite theva n2 na busca e clique em “THEVA N2 - Dark Wood — FLOORSTAND SPEAKER” na lista (há três cores: escolha a Dark Wood).',

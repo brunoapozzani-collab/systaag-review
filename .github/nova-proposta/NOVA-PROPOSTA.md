@@ -188,3 +188,51 @@ do Consolidado, link, Briefing) e quatro botões só mostravam um aviso, sem arq
 - .pptx e .csv (geradores de hoje) baixados numa cópia rotulada “TESTE v254” de cada tipo (10 arquivos); nenhum registro real mudou.
 - Aprender fazendo (Comercial): c1n11 aponta “Gerar .pptx” no cartão Apresentação; novos c1n18 (Gerar .pdf da Proposta para o cliente) e c1n19
   (clicar na linha âmbar “Nome na NF” leva ao Pagamento e NF).
+
+## 14/12/2026 — Kit na solução · planta ≠ kit · Solução + Marca · a margem acompanha a tela (v306)
+
+Pedido do Bruno: a planta decide o TIPO e a QUANTIDADE, não o modelo; o sistema decide o modelo para quem monta a proposta; em cada
+solução dá para escolher o kit (e qualquer produto); dentro da solução, duas listas (as soluções da fileira de bolhas + marca); o
+quadro "Margem e miscelâneas" tem de descer junto com a pessoa. Respostas dele (14/12): **o kit escolhe o modelo** · quantidade
+diferente entre planta e kit: **vale a planta, com aviso mostrando os dois números** · as listas **filtram a busca** · **as bolhas saem**.
+
+| Arquivo | O que mudou |
+|---|---|
+| `v306-kit-na-solucao.js` (`KITSOL`, novo) | `A.npKitNoBloco(proposta, sistema, kit)`; lista "Kit desta solução" no topo de cada sistema (kits da família do sistema primeiro); aviso "Planta e kit não batem — vale a planta" (tipo · na planta · no kit · na proposta); selo no cabeçalho do sistema; marca em cada linha (📐 planta · tipo / do kit / do kit · não está na planta); estilo da margem que acompanha. |
+| `v234-nova-proposta.js` | `addProduto`: listas **Solução** e **Marca** no lugar das bolhas (`catalogo(q,c,m)`, `NP.marcasDe`); a Marca só mostra marcas que têm produto na solução; ganchos `KITSOL.topo/selo/tag`; `A.npUsarKit` marca as linhas (`do_kit`); `.meter` para abaixo da barra de cima. |
+| `v277-planta.js` | `sincroniza`: tipo novo num sistema com kit entra com o modelo do kit (`KITSOL.novoTipo`); um tipo pode ter mais de uma linha (`reparte` / `KITSOL.redivide`); grava `planta_qtd` no sistema; documento: tipo com mais de um modelo lista os ambientes sem contagem por modelo. |
+| `v124-guia-data.js`, `v239-guia-comercial.js` | Aprender fazendo: passos c1n02 e c1p27a apontam a lista "Solução" (antes: a bolha). |
+
+**Regras do kit num sistema**
+- linha que veio da planta: o modelo vira o do kit; a quantidade continua a da planta;
+- tipo com mais de um modelo no kit (cinema 7.1: 3 LCR + 4 surround para o símbolo "caixa"): segue a ordem do kit até a quantidade de
+  cada modelo; o que sobra da planta vai para o último, o que falta sai dos últimos. Se a pessoa repartir à mão e o total bater com a
+  planta, fica como ela deixou; se trocar o modelo, a troca fica;
+- o que o kit traz e a planta não conta (receiver, amplificador, cabos, energia…): quantidade do kit;
+- tipo contável que não foi colocado na planta (ex.: subwoofer do kit sem símbolo): fica a quantidade do kit, avisado "não está na
+  planta"; quando o símbolo for colocado, a linha passa a seguir a planta;
+- tipo da planta que o kit não tem: produto padrão do tipo (v277), com nota;
+- sistema sem planta: o kit entra inteiro; trocar de kit troca só as linhas do kit (pergunta antes), o que foi acrescentado à mão fica;
+- quem é o tipo de um produto do kit: o SISTEMA do bloco + o tipo genérico do produto (carga v233). A Categoria comercial não decide —
+  as caixas dos kits de cinema estão em "Som ambiente" na Base;
+- preço e custo de toda linha = catálogo (como `A.npUsarKit` / `A.npTrocarLinha`); o motor (`M.resumo`) não mudou; vendida: sem lista de kit.
+
+**Por que a margem não acompanhava:** o quadro já era `position:sticky`, mas o `<main>` tem `overflow-y:auto` sem ser quem rola (rola a
+página) — o quadro ficava preso ao `<main>`. Na proposta (tela larga) o `<main>` passa a `overflow-x:clip` e o quadro para 12 px abaixo da
+barra de cima; se a tela for baixa, o quadro rola por dentro. Tela estreita (uma coluna) e as outras telas: como antes.
+
+**Prova (cópia local só leitura, base embutida com as categorias v233 aplicadas em memória; escritas ao Supabase abortadas = 0;
+o contêiner não alcança o Supabase, então a Base real não foi lida):**
+- regras do kit e da planta: **32 de 32** (fonte) e **32 de 32** (build de produção, `node build.mjs`): planta 8 × kit 7 → 3 + 5 com aviso
+  8 · 7 · 8; sub fora da planta → 1 do kit, avisado; sub colocado ×2 → linha da planta com 2; planta 7 → 3 + 4 sem aviso; planta 2 → 8
+  volta 3 + 5; repartir 2 + 6 à mão e mover um símbolo → fica 2 + 6; troca de kit com confirmação (Cancelar não muda nada); produto à mão
+  fica; som 6 × 8; keypads 4×4 5 × 10 e 4×2 3 × 10 no modelo certo; quadro 1 = 1 e o kit de instalação como extra; sistema sem planta;
+  sistema antigo sem marca; Equipamentos do motor = soma das linhas; em TODOS os tipos, quantidade na proposta = símbolos na planta;
+- tela: **24 de 24** (fonte e build): listas, marcas só da solução, Som ambiente + Focal = 28 de 28, digitar mantém o foco, texto fora do
+  filtro avisa, margem em 626 px no topo e 72 px em 700 / 1.500 / 2.600 px de rolagem, inteira na tela, sem rolagem para o lado, tela de
+  560 px de altura, tela de 900 px de largura, outras telas iguais, vendida sem lista de kit;
+- população: passo Sistemas de **1.383 de 1.383** propostas da base local abre sem erro; o que muda na memória ao abrir é igual ao
+  `main` (mesmos campos, mesmas contagens: calc_xl 77 · comp+revisoes 39 · blocos+comp+revisoes+calc_xl 31 · blocos+comp+revisoes 3);
+  lista de kit em 36 (as não vendidas com sistemas), 0 em vendidas; 0 fileiras de bolhas.
+
+**Falta:** conferir no link real (Chrome do Bruno) com a Base real — abrir uma proposta em rascunho, passo Sistemas.
