@@ -24,7 +24,7 @@ const ABERTOS=['proposta enviada','desenvolver proposta','revisao de proposta','
 const SEM='Sem status na planilha';
 
 /* ---------- §1 a linha da planilha entra na Base ---------- */
-function liga(){const db=S.db;const N=db.negociacoes||[];let mud=0;
+function liga(){const db=S.db;/* 14/12/2026: no Modo treino a empresa começa vazia — a leitura da planilha não entra (ela punha 8 clientes e 8 negociações de verdade no treino) */if(window.__TREINO||db.af113_zero)return 0;const N=db.negociacoes||[];let mud=0;
   const iso=d=>{const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
   /* 19/11: as negociações novas da planilha nascem aqui (id fixo, o mesmo em todos os computadores) — antes da ligação */
   T(()=>criaNovas(db,iso),null);

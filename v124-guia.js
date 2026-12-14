@@ -34,11 +34,14 @@ function visivel(el){if(!el)return false;const r=el.getBoundingClientRect();if(r
 /* v236: alvo mais alto que a tela (um quadro inteiro) — o contorno vai no título dele, que cabe na tela */
 function encolhe(h){try{if(!h||!h.el)return h;const W=(h.el.ownerDocument.defaultView||window);let e=h.el;for(let i=0;i<4&&e.getBoundingClientRect().height>W.innerHeight*0.7;i++){const c=[...e.children].find(visivel);if(!c)break;e=c}return e===h.el?h:{el:e,f:h.f}}catch(e){return h}}
 function acha(alvo){if(alvo&&alvo.el)return alvo.el.isConnected?{el:alvo.el,f:alvo.f||null}:null;const h=acha0(alvo);return h?encolhe(h):h}
+/* 14/12/2026: quem digita no teclado escreve “-”, o guia mostra “—”. Para achar o alvo pelo texto, travessão, hífen e espaços a mais contam como iguais
+   (antes, um nome digitado com hífen fazia o guia não achar mais o cartão/linha daquele nome) */
+const tn=x=>String(x==null?'':x).replace(/\u00a0/g,' ').replace(/[\u2010-\u2015\u2212-]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
 function acha0(alvo){if(!alvo)return null;
   for(const {d,f} of docs(alvo)){
-    if(alvo.css){try{let els=[...d.querySelectorAll(alvo.css)].filter(visivel);/* v239: alvo.linha — o campo da LINHA da tabela que tem este texto (não “a 2ª linha”: a ordem muda se a pessoa acrescentou outro produto) */if(alvo.linha){const lx=String(alvo.linha).toLowerCase();els=els.filter(e=>{const tr=e.closest('tr');return !!tr&&(tr.innerText||'').toLowerCase().includes(lx)})}if(els.length){const t=alvo.texto?els.find(e=>(e.innerText||e.value||'').trim().toLowerCase().includes(String(alvo.texto).toLowerCase())):null;/* v239: alvo.exato — sem o texto pedido não vale “o primeiro da lista” (apontaria para outro produto) */if(alvo.exato&&alvo.texto&&!t)continue;return {el:t||els[0],f}}}catch(e){}}
+    if(alvo.css){try{let els=[...d.querySelectorAll(alvo.css)].filter(visivel);/* v239: alvo.linha — o campo da LINHA da tabela que tem este texto (não “a 2ª linha”: a ordem muda se a pessoa acrescentou outro produto) */if(alvo.linha){const lx=tn(alvo.linha);els=els.filter(e=>{const tr=e.closest('tr');return !!tr&&tn(tr.innerText||'').includes(lx)})}if(els.length){const t=alvo.texto?els.find(e=>tn(e.innerText||e.value||'').includes(tn(alvo.texto))):null;/* v239: alvo.exato — sem o texto pedido não vale “o primeiro da lista” (apontaria para outro produto) */if(alvo.exato&&alvo.texto&&!t)continue;return {el:t||els[0],f}}}catch(e){}}
     if(alvo.exato)continue;
-    if(alvo.texto){const tx=String(alvo.texto).toLowerCase();const cand=[...d.querySelectorAll('button,a,[role=button],[onclick],label,.card,tr,option,summary,input[type=submit]')].filter(visivel).filter(e=>((e.innerText||e.value||'').trim().toLowerCase().includes(tx)));
+    if(alvo.texto){const tx=tn(alvo.texto);const cand=[...d.querySelectorAll('button,a,[role=button],[onclick],label,.card,tr,option,summary,input[type=submit]')].filter(visivel).filter(e=>(tn(e.innerText||e.value||'').includes(tx)));
       if(cand.length){cand.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);return {el:cand[0],f}}}}
   return null}
 /* on the wrong screen: the menu control that leads there — the sub-menu link if its section is open, else the
@@ -69,6 +72,8 @@ function campoEl(root,campo){const k=sa(campo).replace(/[\s*:]+$/,'');if(!k)retu
     let pa=l.parentElement;for(let n=0;n<3&&pa;n++,pa=pa.parentElement){
       const c=[...pa.querySelectorAll(CTL)].filter(visivel).find(c=>l.compareDocumentPosition(c)&4);
       if(c){const entre=[...pa.querySelectorAll('label,.sub,.form-label,.lbl')].some(x=>x!==l&&!x.contains(l)&&!x.contains(c)&&(l.compareDocumentPosition(x)&4)&&(x.compareDocumentPosition(c)&4)&&lbTxt(x));if(!entre)return c;break}}}
+  /* 14/12/2026: campo sem rótulo ao lado (célula de tabela: linha “Mão de obra” × coluna “Vendas próprias (%)”) — vale o nome acessível do campo, quando só UM campo visível termina com o nome pedido */
+  try{const al=[...root.querySelectorAll(CTL)].filter(visivel).filter(c=>{const a=sa(c.getAttribute('aria-label')||'').replace(/[\s*:]+$/,'');return !!a&&(a===k||a.endsWith(' '+k))});if(al.length===1)return al[0]}catch(e){}
   return null}
 function compara(c,valor){const e=esperado(valor);if(e==null)return null;const vs=variantes(valor);
   if(c.tagName==='SELECT'){const op=[...c.options];let m=op.filter(o=>vs.some(x=>sa(o.text)===sa(x)));if(!m.length)m=op.filter(o=>sa(o.text).startsWith(sa(e)));if(m.length!==1)return null;const cur=c.options[c.selectedIndex];
@@ -81,7 +86,7 @@ function compara(c,valor){const e=esperado(valor);if(e==null)return null;const v
 let CHK=null,ESCOPO=null;
 function confereCampos(p,h){if(!p||!(p.digite||[]).length||!h||!h.el)return null;
   const ds=p.digite;let best=null;
-  if(ESCOPO&&ESCOPO.id===p.id&&ESCOPO.alvo===h.el&&ESCOPO.root.isConnected)best=ESCOPO.root;
+  if(ESCOPO&&ESCOPO.id===p.id&&ESCOPO.alvo===h.el&&ESCOPO.root&&ESCOPO.root.isConnected)best=ESCOPO.root;/* 14/12/2026: sem o “ESCOPO.root&&”, um passo cujo formulário ainda não estava na tela guardava “nenhum” e a conferência dos campos quebrava calada a cada segundo — os ✓/✗ nunca apareciam */
   else{let el=h.el.parentElement,bn=0;for(let n=0;el&&n<9;n++,el=el.parentElement){const k=ds.filter(d=>campoEl(el,d.campo)).length;if(k>bn){bn=k;best=el}if(k===ds.length)break;if(el.id==='main'||el.tagName==='BODY')break}
     ESCOPO={id:p.id,alvo:h.el,root:best}}
   if(!best)return {id:p.id,rows:ds.map(d=>({campo:d.campo,ok:null}))};
@@ -240,6 +245,9 @@ function desvia(r){if(!box||!r||ST.pos)return;if(box.classList.contains('fino'))
    preenche a tela certa). Quem arrastou o painel (ST.pos) continua mandando. */
 function ajeita(p){try{if(!box||ST.pos||ST.min||ST.lista)return;const cl=box.classList;
   const campos=(p&&CHK&&CHK.id===p.id&&(!p.tela||sameScreen(p.tela)))?CHK.rows.filter(r=>r.el&&r.ok!==true&&r.el.isConnected).map(r=>{const fe=r.el.ownerDocument.defaultView.frameElement;return rectDe({el:r.el,f:fe||null})}).map(r=>({left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.top+r.height})).filter(r=>r.width>2&&r.bottom>0&&r.top<innerHeight):[];
+  /* 14/12/2026: p.usa — o que mais a pessoa clica NESTE passo além do alvo (ex.: os cartões de uma escada e o “Continuar”). Conta como um
+     campo: o painel procura o lugar que não fique em cima. (Na Remuneração, o painel tapava “Vendedores” e “Continuar”.) */
+  try{if(p&&p.usa&&(!p.tela||sameScreen(p.tela)))(Array.isArray(p.usa)?p.usa:[p.usa]).forEach(sel=>{document.querySelectorAll(sel).forEach(el=>{if(!visivel(el))return;const r=el.getBoundingClientRect();if(r.width>2&&r.bottom>0&&r.top<innerHeight)campos.push({left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.bottom})})})}catch(e){}
   if(!campos.length){if(cl.contains('fino'))cl.remove('fino');return}
   const h=acha(p.alvo);const ra=h?rectDe(h):null;
   const m=document.getElementById('main');const ml=m?m.getBoundingClientRect().left:0;const cabe=ml>=250;
@@ -340,8 +348,8 @@ async function mostra236(){mostrar=true;let p=passo();if(!p)return fimCap();
      v239: vem ANTES de “o passo anterior abre” — o passo sabe melhor do que o guia o que falta — e pode ser uma lista. */
   for(const al of (p.alt?(Array.isArray(p.alt)?p.alt:[p.alt]):[])){const ha=await chega(Object.assign({tela:p.tela,ir:p.ir},al));if(ha){aponta(p.id,al.alvo);if(al.diz)try{toast(al.diz)}catch(e){}ULTIMO={passo:p.id,ok:naTela(ha),como:'alt',texto:txt(ha.el)};return ULTIMO}}
   /* o alvo ainda não existe: o que o abre está num passo anterior (ex.: o botão que abre o formulário) */
-  const c=cap();for(let k=ST.passo-1;k>=Math.max(0,ST.passo-4);k--){const q=c.passos[k];if(!q||!q.alvo||(q.tela&&!sameScreen(q.tela)))continue;const ho=acha(q.alvo);if(ho&&await rola(ho)){
-    aponta(p.id,q.alvo);try{toast('Antes, clique em “'+(txt(ho.el).slice(0,40)||'o botão contornado')+'” — é ele que abre o que este passo pede.')}catch(e){}ULTIMO={passo:p.id,ok:naTela(ho),como:'abre',texto:txt(ho.el)};return ULTIMO}}
+  const c=cap();for(let k=ST.passo-1;k>=Math.max(0,ST.passo-4);k--){const q=c.passos[k];if(!q||!q.alvo||(q.tela&&!sameScreen(q.tela)))continue;/* 14/12/2026: só vale o próprio botão do passo anterior (pelo seletor). Antes, sem o campo na tela, a busca caía no texto e contornava qualquer coisa com a mesma palavra (ex.: o título da coluna “Parceiro”) em vez do botão que abre o formulário */const qa=q.alvo.css?{css:q.alvo.css,frame:q.alvo.frame,linha:q.alvo.linha}:q.alvo;const ho=acha(qa);if(ho&&await rola(ho)){
+    aponta(p.id,qa);try{toast('Antes, clique em “'+(txt(ho.el).slice(0,40)||'o botão contornado')+'” — é ele que abre o que este passo pede.')}catch(e){}ULTIMO={passo:p.id,ok:naTela(ho),como:'abre',texto:txt(ho.el)};return ULTIMO}}
   {const r=await abrePor(p);if(r){aponta(p.id,r.alvo);try{toast('Abra a tela do passo por aqui: “'+txt(r.h.el).slice(0,40)+'”.')}catch(e){}ULTIMO={passo:p.id,ok:naTela(r.h),como:'abre',texto:txt(r.h.el)};return ULTIMO}}
   /* falta um passo anterior (ex.: a proposta ainda não existe): leva até ele */
   for(let k=0;k<ST.passo;k++){const q=c.passos[k];if(!q||evalPronto(q)||LATCH[q.id])continue;const hq=await chega(q);if(hq){aponta(p.id,acha(q.alvo)?q.alvo:{el:hq.el,f:hq.f});try{toast('Antes falta o passo '+(k+1)+': '+q.faca)}catch(e){}ULTIMO={passo:p.id,ok:naTela(hq),como:'falta',texto:txt(hq.el)};return ULTIMO}break}
@@ -407,6 +415,8 @@ window.GUIA={
   _corrige(){try{if(CF&&CF.bot)CF.bot.fn()}catch(e){}},
   _ir(id){CAPS().forEach((c,ci)=>(c.passos||[]).forEach((x,pi)=>{if(x.id===id){ST.on=true;ST.cap=ci;ST.passo=pi;ST.lista=false}}));sv(ST);ultimo='';desenha()},
   _camposDe(id){let p=null;for(const c of CAPS())for(const x of c.passos||[])if(x.id===id)p=x;const h=p&&acha(p.alvo);ESCOPO=null;const c=confereCampos(p,h);return c&&c.rows.map(r=>({campo:r.campo,ok:r.ok,agora:r.agora,tag:r.el&&(r.el.tagName+'#'+r.el.id+'.'+r.el.className)}))},
+  /* 14/12/2026: para a conferência automática do guia — os mesmos campos que o guia confere, na ordem de p.digite */
+  _els(){const p=passo();const h=p&&acha(p.alvo);const c=confereCampos(p,h);return c?c.rows.map(r=>r.el||null):null},
   _campos(){const p=passo();const h=p&&acha(p.alvo);const c=confereCampos(p,h);return c&&c.rows.map(r=>({campo:r.campo,ok:r.ok,agora:r.agora,bloq:r.bloq}))},
   copia(v){try{navigator.clipboard.writeText(v);toast('Copiado: '+v)}catch(e){}},
   estado:()=>JSON.parse(JSON.stringify(ST)),
