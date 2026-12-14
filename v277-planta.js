@@ -63,7 +63,7 @@ function padraoDe(t){const f=padroes().find(x=>x&&x.id===t&&!x._apagado);if(f&&p
  const u=usos();const cs=candidatos(t);if(!cs.length)return null;
  const pref={kp44:/4\s*x\s*4/i,kp42:/4\s*x\s*2/i,cam_ext:/bullet|extern|outdoor|turret/i,cam_int:/dome|intern|indoor|flex/i}[t];
  cs.sort((a,b)=>(pref?(+pref.test(b.nome)-+pref.test(a.nome)):0)||(u[b.id]||0)-(u[a.id]||0)||(+a.preco||0)-(+b.preco||0));return cs[0]}
-PL.padraoDe=padraoDe;
+PL.padraoDe=padraoDe;PL.sisDoBloco=b=>sisDoBloco(b);
 
 /* ───── a planta mora na proposta principal do grupo (opções A/B/C: mesmas posições) ───── */
 const raizDe=p=>p&&p.opcao_de?(prop(p.opcao_de)||p):p;
@@ -88,17 +88,29 @@ PL.salaDe=salaDe;PL.recs=recs;
 const chaveDe=(pl,it)=>{const tp=TP(it.t);if(!tp)return null;const s=tp.s;if(s==='som'||s==='luz'){const r=salaDe(pl,it);return s+'|'+((r&&r.area)||'Demais Áreas')}return s};
 const nomeBloco=k=>{const [s,a]=k.split('|');const n=T(()=>SYSN(s).n,s);return a?n+' — '+a:n};
 
+/* v306: um tipo de símbolo pode ter MAIS DE UM modelo (o kit de cinema traz 3 caixas LCR + 4 surround para o mesmo símbolo "caixa").
+   A planta manda no TOTAL do tipo: se as linhas já somam o total, ficam como estão; se faltar, o resto vai para a última linha;
+   se sobrar, sai das últimas (linha que zera sai). Com uma linha só, é a regra de sempre: a quantidade é a da planta. */
+function reparte(b,ls,n){let s=ls.reduce((a,l)=>a+(+l.qtd||0),0);if(s===n)return;const u=ls[ls.length-1];if(s<n){u.qtd=(+u.qtd||0)+(n-s);return}
+ let sobra=s-n;for(let i=ls.length-1;i>=0&&sobra>0;i--){const tira=Math.min(+ls[i].qtd||0,sobra);ls[i].qtd=(+ls[i].qtd||0)-tira;sobra-=tira}
+ const zer=ls.filter((l,i)=>i>0&&!(+l.qtd>0));if(zer.length)b.itens=b.itens.filter(l=>!zer.includes(l))}
+PL.reparte=reparte;
 /* ───── sincronia planta → linhas (todas as opções não vendidas do grupo) ───── */
 function sincroniza(r,msg){const pl=r.planta;const falta=new Set();
  const cnt={};(pl.itens||[]).forEach(it=>{const tp=TP(it.t);if(!tp||!ALVO[it.t])return;const k=chaveDe(pl,it);if(!k)return;(cnt[k]=cnt[k]||{})[it.t]=(cnt[k][it.t]||0)+1});
  grupo(r).forEach(q=>{if(vendida(q))return;const bl=blocosDe(q);
   Object.keys(cnt).forEach(k=>{let b=bl.find(x=>x.planta_key===k);
    if(!b){b={id:uid('b'),nome:nomeBloco(k),itens:[],servicos:{},planta_key:k};bl.push(b)}
-   Object.keys(cnt[k]).forEach(t=>{let l=b.itens.find(x=>x.planta_tipo===t);
-    if(!l){const x=padraoDe(t);if(!x){falta.add(t);return}l={id:uid('ln'),produto_id:x.id,qtd:0,preco_unit:x.preco,custo_unit:x.custo,misc:0,ocultar:false,numero_proposta:q.numero,preco:x.preco,planta_tipo:t};b.itens.push(l)}
-    l.qtd=cnt[k][t]});
-   b.itens=b.itens.filter(l=>!l.planta_tipo||cnt[k][l.planta_tipo])});
-  for(let i=bl.length-1;i>=0;i--){const b=bl[i];if(!b.planta_key||cnt[b.planta_key])continue;b.itens=(b.itens||[]).filter(l=>!l.planta_tipo);
+   Object.keys(cnt[k]).forEach(t=>{const n=cnt[k][t];let ls=b.itens.filter(x=>x.planta_tipo===t);
+    /* v306: sistema com KIT escolhido → o tipo novo entra com os modelos do kit (KITSOL.novoTipo); sem kit, o produto padrão do tipo */
+    if(!ls.length&&b.kit_id&&T(()=>window.KITSOL.novoTipo(q,b,t,n),false))return;
+    if(!ls.length){const x=padraoDe(t);if(!x){falta.add(t);return}const l={id:uid('ln'),produto_id:x.id,qtd:0,preco_unit:x.preco,custo_unit:x.custo,misc:0,ocultar:false,numero_proposta:q.numero,preco:x.preco,planta_tipo:t};b.itens.push(l);ls=[l]}
+    /* v306: o total do tipo mudou num sistema com kit → reparte de novo pelos modelos do kit (se a pessoa não trocou o modelo) */
+    if(b.kit_id&&ls.reduce((a,l)=>a+(+l.qtd||0),0)!==n&&T(()=>window.KITSOL.redivide(q,b,t,n),false))return;
+    if(ls.length===1)ls[0].qtd=n;else reparte(b,ls,n)});
+   b.itens=b.itens.filter(l=>!l.planta_tipo||cnt[k][l.planta_tipo]);
+   b.planta_qtd=Object.assign({},cnt[k])});
+  for(let i=bl.length-1;i>=0;i--){const b=bl[i];if(!b.planta_key||cnt[b.planta_key])continue;b.itens=(b.itens||[]).filter(l=>!l.planta_tipo);if(b.planta_qtd)b.planta_qtd={};
    const temServ=Object.values(b.servicos||{}).some(v=>+v>0)||Object.values(b.servicos_adj||{}).some(v=>v!==''&&v!=null&&+v>0)||(b.serv_linhas||[]).length;
    if(!b.itens.length&&!temServ)bl.splice(i,1)}
   T(()=>syncItens(q));bl.forEach(b=>T(()=>blocoEfetivo(b)));if(q!==r)put('propostas',q,msg)});
@@ -405,7 +417,7 @@ function montaJob(p){const r=raizDe(p);const pl=plantaDe(p);const g=grupo(r).fil
  /* lista por opção: uma linha por produto (nome genérico), com os ambientes */
  const listas=g.map(q=>{const m=new Map();T(()=>blocosDe(q),[]).forEach(b=>{if(b.ocultar)return;const s=sisDoBloco(b)||'integ';(b.itens||[]).forEach(l=>{if(T(()=>!nomeCliente.mostra(l),!(+l.qtd>0)))return;
    const x=prod(l.substituto||l.produto_id);const nome=T(()=>nomeCliente(x),(x&&x.nome)||'Equipamento');const k=s+'|'+nome;const e=m.get(k)||{sis:s,nome,qtd:0,amb:{}};e.qtd+=+l.qtd||0;
-   if(l.planta_tipo){(pl.itens||[]).filter(i=>i.t===l.planta_tipo&&chaveDe(pl,i)===b.planta_key).forEach(i=>{const a=T(()=>salaDe(pl,i).n,'A definir');e.amb[a]=(e.amb[a]||0)+1})}
+   if(l.planta_tipo){const varios=(b.itens||[]).filter(z=>z.planta_tipo===l.planta_tipo).length>1;/* v306 */(pl.itens||[]).filter(i=>i.t===l.planta_tipo&&chaveDe(pl,i)===b.planta_key).forEach(i=>{const a=T(()=>salaDe(pl,i).n,'A definir');e.amb[a]=varios?1:(e.amb[a]||0)+1})}
    else{const a=b.planta_key?'Rack de equipamentos':String(b.nome||'').trim()||'—';e.amb[a]=(e.amb[a]||0)+(+l.qtd||0)}
    m.set(k,e)})});
   return [...m.values()].map(e=>({sis:e.sis,nome:e.nome,qtd:e.qtd,ambientes:Object.entries(e.amb).map(([a,n])=>n>1?a+' ('+N0(n)+')':a).join(', ')}))});
