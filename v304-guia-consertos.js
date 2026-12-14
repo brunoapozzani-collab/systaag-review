@@ -37,6 +37,15 @@ function aplica(){var caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false
     var OS={alvo:{css:'#main [onclick^="COP.pos.osModal("]',texto:'',frame:null},diz:'Antes, abra a ordem de serviço: clique no cartão dela.'};
     if(p.id==='c6p21'&&!p.alt)p.alt=[OS];
     if(p.id==='c6p22'&&!p.alt)p.alt=[{alvo:{css:'button[onclick*="COP.pos.horarios("]',texto:'Ajustar horários',frame:null},diz:'Antes, clique em “Ajustar horários”.'},OS]})});
+  /* 9. Comercial, passos 1 a 3: desde 14/12 (v305) o Pipeline é uma TABELA — não há mais colunas nem cartões. O clique continua o mesmo
+        lugar (o nome do cliente abre a ficha), mas o texto ainda falava em “coluna” e “cartão”. */
+  caps.forEach(function(k){(k.passos||[]).forEach(function(p){if(!/^c1p(19|20|21)$/.test(p.id))return;
+    ['faca','menu','porque'].forEach(function(f){if(typeof p[f]!=='string')return;
+      p[f]=p[f].replace('No Pipeline, coluna “Desenvolver proposta”: clique no cartão “','No Pipeline, na tabela, clique no nome “')
+        .replace('No painel do cartão “','Na ficha de “').replace('No mesmo painel do cartão “','Na mesma ficha de “')
+        .replace('› cartão “','› “')
+        .replace('O cartão passa sozinho para a coluna “Proposta desenvolvida”.','Na tabela, a Etapa passa sozinha para “Proposta desenvolvida”.')});
+    if(p.id==='c1p19')p.alvo={css:'#v305-tbl .v305-nome, main .card.rowlink[onclick^="S.deal="]',texto:'Cliente Exemplo — Residência São Paulo',frame:null}})});
   return true}
 if(!aplica()){var n=0,t=setInterval(function(){if(aplica()||++n>80)clearInterval(t)},300)}
 })();
