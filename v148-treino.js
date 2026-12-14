@@ -43,11 +43,30 @@ function congela(){try{var set0=Storage.prototype.setItem,rm0=Storage.prototype.
 /* ───── ao carregar dentro do treino: aplicar o zero uma vez, abrir o guia se pedido ───── */
 if(ON){try{
   if(localStorage.getItem(FRESH)==='1'){localStorage.removeItem(FRESH);
-    if(typeof window.aplicarZero==='function'&&typeof S!=='undefined'&&S&&S.db){window.aplicarZero(S.db);delete S.db.af107_cons;delete S.db.af107_usr;salvaAgora()}
+    var zerou=false;
+    if(typeof window.aplicarZero==='function'&&typeof S!=='undefined'&&S&&S.db){window.aplicarZero(S.db);delete S.db.af107_cons;delete S.db.af107_usr;
+      /* 14/12/2026 — O TREINO NÃO FICAVA VAZIO NO LINK PUBLICADO. Desde que a publicação passou a segurar as gravações enquanto o sistema
+         monta (v208, 22/11), o salvaAgora() daqui não gravava nada e a página recarregava logo em seguida: o cofre do treino ficava com a
+         CÓPIA INTEIRA da base real (clientes, propostas, pessoas…). O guia, que conta uma empresa vazia, esbarrava nas pessoas de verdade
+         (o Cleiton real tem o login cleiton.silva, o passo espera “cleiton”) e empacava. Agora a base zerada é gravada na hora, direto no
+         cofre do treino, sem depender do save(). */
+      try{var txt=JSON.stringify(S.db);localStorage.setItem('systaag_erp1z',typeof LZString!=='undefined'?LZString.compressToUTF16(txt):txt);try{localStorage.removeItem('systaag_erp1')}catch(e){}zerou=true}
+      catch(e){console.error('v148: não deu para gravar o treino vazio',e);salvaAgora()}}
     var auto=localStorage.getItem(AUTO)==='1';localStorage.removeItem(AUTO);
     if(auto){try{if(window.GUIA&&GUIA.iniciar){GUIA.iniciar(0);const cap=+(localStorage.getItem('systaag_treino_cap')||0);localStorage.removeItem('systaag_treino_cap');if(cap>0)GUIA.cap(cap)}}catch(e){}}
+    /* depois de gravada, nenhuma gravação tardia desta página (que ainda tem camadas por montar) pode pôr outra coisa por cima antes do reload */
+    if(zerou){window.__semGravar=true;try{congela()}catch(e){}}
     location.reload()}
 }catch(e){console.error('v148 fresh',e)}}
+/* 14/12/2026 — TREINO ABERTO ANTES DO CONSERTO: o cofre de quem entrou no treino entre 22/11 e 14/12 ficou com a cópia inteira da base
+   real (sem a marca de “empresa vazia”). Esse cofre nunca deveria existir: na primeira abertura depois do conserto ele é refeito vazio
+   (a partir da base real de agora) e o guia volta ao começo. Acontece uma vez só; a base real não é tocada. */
+if(ON){try{window.addEventListener('load',function(){setTimeout(function(){try{
+  if(RAW.get('systaag_treino_refeito')==='1'){RAW.rm('systaag_treino_refeito');tst('O treino foi recomeçado vazio: a cópia antiga tinha vindo com a base inteira (defeito corrigido em 14/12). A base real não mudou.')}
+  if(typeof S==='undefined'||!S||!S.db||S.db.af113_zero)return;
+  if(localStorage.getItem(FRESH)==='1'||RAW.get('systaag_treino_cura')==='1')return;      /* uma vez só — nunca em laço */
+  RAW.set('systaag_treino_cura','1');RAW.set('systaag_treino_refeito','1');
+  if(window.V148&&V148._zeroCom)V148._zeroCom(0)}catch(e){console.error('v148 cura',e)}},1800)})}catch(e){}}
 
 /* ───── a faixa ───── */
 var COR='#ff7a00';
