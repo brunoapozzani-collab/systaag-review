@@ -35,6 +35,7 @@ const N1=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const pn=s=>{if(typeof s==='number')return s;s=String(s==null?'':s).replace(/[R$\s%]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?v:0};
 const BR=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
 const hojeISO=()=>T(()=>today(),new Date().toISOString().slice(0,10));
+const dBR=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:String(s||'')};
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'');
 const cepDig=s=>String(s||'').replace(/\D/g,'').slice(0,8);
 const cepFmt=s=>{const d=cepDig(s);return d.length===8?d.slice(0,5)+'-'+d.slice(5):d};
@@ -247,14 +248,35 @@ function painel(p){const c=contaP(p);const ed=!fechada(p);const semDados=!p.foca
       <div class="v301sec">${entSel}${c.ent==='entrega'?'<div class="mt-3">'+secFrete(p.id,c,ed)+'</div>':''}</div>
       <div class="v301sec">${secPag(p.id,c,ed)}</div></div>
      <div class="col-lg-5"><div class="lb">Resumo</div>${secResumo(c)}${secMargens(c)}</div></div></div>`}
-function editorDOM(){if(tela()!=='editor')return;const pid=T(()=>route().arg,null)||T(()=>route().id,null);const p=pid&&get('propostas',pid);if(!ehFocal(p))return;const g=document.querySelector('#main .np-grid');if(!g)return;
-  const h=g.querySelector('h1,h2,h3,h4');const passo=h?h.textContent.trim():'';
+function editorDOM(){if(tela()!=='editor')return;const pid=T(()=>route().arg,null)||T(()=>route().id,null);const p=pid&&get('propostas',pid);if(!ehFocal(p))return;const g=document.querySelector('#main .np-grid')||document.querySelector('#main .np');if(!g)return;
+  /* o título do passo: "Valores e margem" fica dentro da grade; "Pagamento e NF" fica no .intro (sem grade) */
+  const h=g.querySelector('.intro h2')||(g.classList.contains('np-grid')?g.querySelector('h1,h2,h3,h4'):null)||g.querySelector('h2');const passo=h?h.textContent.trim():'';
   if(passo==='Valores e margem'&&!g.querySelector('[data-v301="painel"]')){css();const col=g.firstElementChild;const alvo=col&&col.querySelector('.card');if(alvo){alvo.insertAdjacentHTML('beforebegin',painel(p))}
     /* a faixa "Base das comissões" do quadro por frente diz a Margem 1 — com taxa por conta da loja, a base é a Margem 2 */
     const c=contaP(p);const com=g.querySelector('.mf-com');if(com&&p.focal_v&&c.taxaLoja>0&&!com.dataset.v301){com.dataset.v301=1;com.insertAdjacentHTML('beforeend',`<div style="margin-top:4px"><b>Focal:</b> a taxa do cartão por conta da loja${veReais()?' ('+R$(c.taxaLoja)+')':''} sai antes — a base da comissão desta venda é a <b>Margem 2${veReais()?' = '+R$(c.m2):''}</b>.</div>`)}}
-  if(passo==='Pagamento e NF'&&p.focal_v&&!g.querySelector('[data-v301="notapag"]')){css();const c=contaP(p);const col=g.firstElementChild;const alvo=col&&col.querySelector('.card');
-    if(alvo)alvo.insertAdjacentHTML('beforebegin',`<div class="card p-3 mb-3 v301" data-v301="notapag" style="border-left:4px solid #0d6efd"><b>Focal: o cliente paga ${R$(c.total)}</b> · ${E(rotPag(p.focal_v))}${c.parc>1?' '+c.parc+'×':''}${p.focal_v.via==='link'&&p.focal_v.meio!=='dinheiro'?' · link de pagamento':''}
-      <div class="nota">Desconto, frete, cartão e link ficam em <a href="#" onclick="NP.go(${J(p.id)},'val');return false">Valores e margem</a>. Na venda nasce um título só, com o total a pagar (o cartão cai de uma vez, no dia útil seguinte). O plano de parcelas abaixo vale para as outras unidades.</div></div>`)}}
+  /* UMA FONTE SÓ: o pagamento de uma proposta Focal é escolhido em "Valores e margem". Aqui o quadro "Pagamento" genérico
+     (Forma/Método/Sinal/parcelas) sai e entra o espelho do que foi escolhido lá — mesmos valores, mesmo título do Financeiro. */
+  if(passo==='Pagamento e NF'){css();const c=contaP(p),st=c.st;
+    const velho=[...g.querySelectorAll('.card')].find(x=>!x.closest('[data-v301]')&&T(()=>x.querySelector('h6').textContent.trim(),'')==='Pagamento');
+    const cartao=st.meio==='credito'||st.meio==='debito';const venc=cartao?proxUtil():hojeISO();const link=st.via==='link'&&st.meio!=='dinheiro';
+    const rot=rotPag(st)+(c.parc>1?' '+c.parc+'×':' à vista')+(link?' · link de pagamento':'');
+    const chave=[c.total,rot,venc,c.frete,c.desc,c.acresc,c.fretePend,st.link||''].join('|');
+    const ja=g.querySelector('[data-v301="espelho"]');if(ja&&ja.dataset.k===chave&&!velho)return;if(ja)ja.remove();
+    const h=`<div class="card p-3 v301" data-v301="espelho" data-k="${E(chave)}" style="border-left:4px solid #0d6efd">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h6 class="mb-0">Pagamento · Focal</h6><button type="button" class="btn-soft" style="font-size:12px" onclick="NP.go(${J(p.id)},'val')">Mudar em Valores e margem</button></div>
+      <div class="nota" style="margin:4px 0 12px">O mesmo que está em <b>Valores e margem</b> — é lá que se escolhe desconto, frete, forma de pagamento e link. Aqui é só leitura.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px">
+        <div><div class="lb">Forma</div><b>${E(rotPag(st))}</b></div>
+        <div><div class="lb">Parcelas do cliente</div><b>${c.parc>1?c.parc+'× de '+R$(c.parcela):'à vista'}</b></div>
+        <div><div class="lb">Onde paga</div><b>${st.meio==='dinheiro'?'na loja':link?'por link de pagamento':'na loja'}</b></div>
+        ${link?`<div><div class="lb">Link</div><b>${st.link?'<a href="'+E(st.link)+'" target="_blank" rel="noopener">abrir link</a>':'ainda não colado'}</b></div>`:''}</div>
+      <table class="tbl mt-3"><thead><tr><th>Título</th><th>Vencimento</th><th>Valor</th></tr></thead><tbody>
+        <tr><td>${E(rot)}</td><td class="mono">${E(dBR(venc))}</td><td><b>${R$(c.total)}</b></td></tr>
+        <tr><td><b>Total a pagar</b></td><td></td><td><b>${R$(c.total)}</b></td></tr></tbody></table>
+      <div class="nota" style="margin-top:8px">${R$(c.total)} = ${R$(c.sub)} produtos${c.desc?' − '+R$(c.desc)+' desconto':''}${c.frete?' + '+R$(c.frete)+' frete':''}${c.acresc?' + '+R$(c.acresc)+' acréscimo do cartão':''}.
+        ${c.fretePend?'<b>Falta escolher o frete</b> em Valores e margem — o total muda quando escolher. ':''}Na venda o Financeiro recebe <b>um título só</b>, com o total a pagar${cartao?' (o cartão cai de uma vez, no dia útil seguinte)':''}.</div></div>`;
+    if(velho){velho.insertAdjacentHTML('beforebegin',h);velho.style.display='none';velho.dataset.v301oculto='1'}
+    else{const col=g.firstElementChild;const alvo=col&&col.querySelector('.card');if(alvo)alvo.insertAdjacentHTML('afterend',h)}}}
 
 /* ───────────── mensagem para o cliente (link de pagamento) ───────────── */
 function mensagem(ctx){const c=contaCtx(ctx);const st=c.st;const p=ctx==='cart'?null:get('propostas',ctx);
@@ -333,7 +355,7 @@ function titulo(p){const st=p.focal_v;if(!st)return;const c=contaP(p);const ls=S
   const rot=rotPag(st)+(c.parc>1?' '+c.parc+'×':' à vista')+(st.via==='link'&&st.meio!=='dinheiro'?' · link':'');
   put('lancamentos',Object.assign({},tpl,{id:uid('l'),valor:c.total,vencimento:venc,data_competencia:venc,data_caixa:venc,categoria:rot,descricao:'Proposta '+p.numero+' · '+rot+(c.frete?' · inclui frete '+R$(c.frete):'')+(c.acresc?' · inclui acréscimo do cartão '+R$(c.acresc):''),
     focal_v:{produtos:c.prod,frete:c.frete,acrescimo:c.acresc,taxa:c.taxa,taxa_pct:c.tx,taxa_loja:c.taxaLoja}}),'Focal: título do total a pagar')}
-embrulha('vendido',function(pid){T(()=>{assenta(pid);const p=get('propostas',pid);if(ehFocal(p)&&p.focal_v&&!p.focal_v.cong){const c=contaP(p);
+embrulha('vendido',function(pid){T(()=>{assenta(pid);const p=get('propostas',pid);/* proposta Focal que nunca passou pelo quadro: vale o que a tela mostrava (lido do fechamento) */if(ehFocal(p)&&!p.focal_v){const l=legado(p);delete l._legado;delete l._sub;p.focal_v=l}if(ehFocal(p)&&p.focal_v&&!p.focal_v.cong){const c=contaP(p);
       if(c.ent==='entrega'&&c.fretePend)throw new RuleError(c.freteVelho?'Os itens ou o CEP mudaram: calcule o frete de novo antes de fechar a venda.':'Escolha o frete (PAC ou SEDEX) ou digite o valor antes de fechar a venda.');
       p.focal_v.cong={tx:c.tx,repassa:c.repassa,em:hojeISO()};aplicaP(p,'Focal: taxa do cartão congelada na venda')}})},
   function(r,a){T(()=>{const p=get('propostas',a[0]);if(ehFocal(p)&&p.focal_v)titulo(p)});return r});
