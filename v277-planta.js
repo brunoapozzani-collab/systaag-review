@@ -41,11 +41,14 @@ UI.sels=UI.sels||[];UI.z=UI.z||1;UI.hist=UI.hist||{};UI.tool=UI.tool||null;UI.dr
 
 /* ───── o mesmo catálogo e os mesmos símbolos do gerador (modelo/…) — uma fonte só ───── */
 PL.carregar=async function(){if(UI.cat&&UI.sym)return;if(UI.carregando)return;UI.carregando=true;
- try{const [c,s]=await Promise.all([fetch('modelo/catalogo-planta.json').then(r=>{if(!r.ok)throw new Error('catálogo '+r.status);return r.json()}),
-   fetch('modelo/simbolos.json').then(r=>{if(!r.ok)throw new Error('símbolos '+r.status);return r.json()})]);UI.cat=c;UI.sym=s;UI.erro='';
-  /* v307: a foto de cada produto (as mesmas do PowerPoint da proposta); se não vier, vale o símbolo de antes */
-  UI.foto=await fetch('modelo/fotos-planta.json').then(r=>r.ok?r.json():{}).catch(()=>({}))}
+ /* v308: só o catálogo (7 KB) segura a tela — a planta aparece na hora; os símbolos (≈1 MB) e as fotos (≈730 KB) chegam juntos depois */
+ try{if(!UI.cat){UI.cat=await fetch('modelo/catalogo-planta.json').then(r=>{if(!r.ok)throw new Error('catálogo '+r.status);return r.json()});UI.erro='';rer()}
+  const [s,f]=await Promise.all([fetch('modelo/simbolos.json').then(r=>{if(!r.ok)throw new Error('símbolos '+r.status);return r.json()}),
+   /* v307: a foto de cada produto (as mesmas do PowerPoint da proposta); se não vier, vale o símbolo de antes */
+   fetch('modelo/fotos-planta.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);UI.sym=s;UI.foto=f}
  catch(e){UI.erro='Não carregou o catálogo da planta ('+(e.message||e)+').'}finally{UI.carregando=false;rer()}};
+/* o documento precisa dos símbolos e das fotos: espera por eles se ainda estiverem chegando */
+const prontoDoc=async()=>{let tent=0;for(let i=0;i<300&&!(UI.sym&&UI.foto);i++){if(!UI.carregando){if(tent++>=2)break;UI.erro='';await PL.carregar()}else await new Promise(r=>setTimeout(r,100))}if(!UI.sym)throw new Error('símbolos da planta não carregaram')};
 const CAT=()=>UI.cat;const TP=t=>T(()=>UI.cat.products[t],null);const SYSN=id=>T(()=>UI.cat.systems.find(s=>s.id===id),null);
 const LEG={cx_front:'Caixa acústica frontal',sub:'Subwoofer ativo',cx_int:'Caixa acústica interna',tv_cli:'TV — cliente'};const rot=t=>LEG[t]||T(()=>TP(t).g[0],t);PL.rot=rot;
 const sym=t=>{const p=TP(t);return p&&p.sym&&UI.sym?UI.sym[p.sym]:''};
@@ -149,7 +152,14 @@ const FE7={cinema:{a:['destaque'],l:['liga','seta_g','seta_r'],c:['cav','branca'
  _:{a:['destaque'],l:['seta_g','seta_r'],c:['mold_r','mold_g','branca'],t:['nota_r','nota_g']}};
 const FORA7=['motor','quadro'];/* na planta nova a cortina é linha e o quadro é caixa (desenho): estes dois símbolos antigos saem da paleta, mas os já colocados continuam valendo */
 const BASE7=4.4,ZMIN=.2,ZMAX=5;
-const fotoDe=t=>(UI.foto&&UI.foto[t])||sym(t);PL.fotoDe=fotoDe;
+/* v308: na tela cada foto/símbolo vira um link curto para a imagem já decodificada (blob:), feito uma vez só —
+   antes cada redesenho levava ≈15 KB de texto por produto (48 produtos ≈ 700 KB) e a tela levava >1 s para desenhar.
+   O documento continua usando UI.foto / UI.sym (o conteúdo da imagem), que não mudam. */
+const URLS={};const curta=d=>{if(!d||typeof d!=='string'||!/^data:/.test(d))return d;if(URLS[d])return URLS[d];
+ try{const i=d.indexOf(',');const meta=d.slice(5,i);const b64=/;base64$/.test(meta);const tipo=meta.replace(/;base64$/,'')||'application/octet-stream';
+  const raw=b64?atob(d.slice(i+1)):decodeURIComponent(d.slice(i+1));const u8=new Uint8Array(raw.length);for(let k=0;k<raw.length;k++)u8[k]=raw.charCodeAt(k)&255;
+  return URLS[d]=URL.createObjectURL(new Blob([u8],{type:tipo}))}catch(e){return d}};
+const fotoDe=t=>curta((UI.foto&&UI.foto[t])||sym(t));PL.fotoDe=fotoDe;
 const kd=o=>o.k||'prod';const sisDe=o=>kd(o)==='prod'?T(()=>TP(o.t).s,null):o.s;
 const dentro=(pts,x,y)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 PL.dentro=dentro;
@@ -349,7 +359,7 @@ const css=()=>{let s=document.getElementById('p277-css');if(!s){s=document.creat
 /* a contagem: só produto conta. Uma linha por produto; na iluminação e no som, separada pela mesma parte da proposta (área) */
 function conta(pl){const m=new Map();(pl.itens||[]).forEach(i=>{const tp=TP(i.t);if(!tp)return;const k=chaveDe(pl,i);const e=m.get(k+'#'+i.t)||{k,s:tp.s,t:i.t,q:0};e.q++;m.set(k+'#'+i.t,e)});return [...m.values()]}
 PL.conta=conta;
-function pane(p){css();if(ZM()>1)setTimeout(zrest,0);const zm=`<span class="q">Planta</span><button class="al" onclick="PLANTANP.zoom(-1)" title="Diminuir a planta" aria-label="Diminuir a planta" ${ZM()<=1?'disabled':''} id="p7-zm">−</button><b class="z" id="p7-zv">${Math.round(ZM()*100)}%</b><button class="al" onclick="PLANTANP.zoom(1)" title="Aumentar a planta (ou Ctrl + rolar)" aria-label="Aumentar a planta" ${ZM()>=ZMAXP?'disabled':''} id="p7-zp">＋</button><button class="al" onclick="PLANTANP.zoom(0)" title="Voltar a ver a planta inteira" ${ZM()<=1?'disabled':''} id="p7-z0">Inteira</button>`;if(!UI.cat||!UI.sym){if(!UI.carregando&&!UI.erro)PL.carregar();return `<div class="ccard">${UI.erro?E(UI.erro)+' <button class="btn2" onclick="PLANTANP.carregar()">tentar de novo</button>':'Carregando os produtos da planta…'}</div>`}
+function pane(p){css();if(ZM()>1)setTimeout(zrest,0);const zm=`<span class="q">Planta</span><button class="al" onclick="PLANTANP.zoom(-1)" title="Diminuir a planta" aria-label="Diminuir a planta" ${ZM()<=1?'disabled':''} id="p7-zm">−</button><b class="z" id="p7-zv">${Math.round(ZM()*100)}%</b><button class="al" onclick="PLANTANP.zoom(1)" title="Aumentar a planta (ou Ctrl + rolar)" aria-label="Aumentar a planta" ${ZM()>=ZMAXP?'disabled':''} id="p7-zp">＋</button><button class="al" onclick="PLANTANP.zoom(0)" title="Voltar a ver a planta inteira" ${ZM()<=1?'disabled':''} id="p7-z0">Inteira</button>`;if(!UI.sym&&!UI.carregando&&!UI.erro)PL.carregar();if(!UI.cat){return `<div class="ccard">${UI.erro?E(UI.erro)+' <button class="btn2" onclick="PLANTANP.carregar()">tentar de novo</button>':'Carregando os produtos da planta…'}</div>`}
  const r=raizDe(p),ro=vendida(r);if(r.planta)migra(r.planta);const pl=plantaDe(p);const pid=p.id;const pavs=pl.pavs||[];
  let fid=UI.pav[r.id];if(!pavs.find(v=>v.id===fid))fid=pavs[0]&&pavs[0].id;const pv=pavs.find(v=>v.id===fid);
  const sist=CAT().systems;const cs=sist.find(s=>s.id===UI.sis)||sist[0];if(cs.id!==UI.sis)UI.sis=cs.id;const F=FE7[cs.id]||FE7._;const t=ro?null:UI.tool;const on=(k,v)=>t&&t.k===k&&t.v===v?'on':'';const ls=conta(pl);
@@ -367,7 +377,7 @@ function pane(p){css();if(ZM()>1)setTimeout(zrest,0);const zm=`<span class="q">P
    ${ro?'':`<button class="btn2" onclick="PLANTANP.add()" ${UI.subindo?'disabled':''}>${UI.subindo?'Enviando…':'＋ Adicionar pavimento'}</button><span style="flex:1"></span><button class="lnk" onclick="PLANTANP.desfaz()">↶ desfazer</button><button class="lnk" onclick="PLANTANP.pavRen(${J(pv.id)},${J(pv.nome)})">renomear</button><button class="lnk" style="color:#dc2626" onclick="PLANTANP.pavApaga(${J(pv.id)})">apagar pavimento</button>`}</div>
   ${ro?`<div class="p7-tb">${zm}</div>`:`<div class="p7-tb"><button class="al ${t?'':'on'}" onclick="PLANTANP.selecionar()">↖ Selecionar</button><i class="sep"></i><span class="q">${nsel?`<b>${N0(nsel)}</b> selecionado${nsel>1?'s':''} · tamanho`:'Tamanho dos próximos'}</span><input id="p7-zr" type="range" min="20" max="500" step="5" value="${Math.round(zAt*100)}" ${nsel&&!cz.length?'disabled':''} onpointerdown="PLANTANP.tamIni()" oninput="PLANTANP.tamVer(this.value)" onchange="PLANTANP.tam(this.value)"><b class="z" id="p7-zl">${Math.round(zAt*100)}%</b>
    <i class="sep"></i><button class="al" ${gir.length?'':'disabled'} onclick="PLANTANP.gira(90)" title="Girar 90°">↻ Girar</button><button class="al" ${gir.length?'':'disabled'} onclick="PLANTANP.gira(15)" title="Girar um pouco">↻ 15°</button><i class="sep"></i><button class="al" style="color:#b91c1c" ${nsel?'':'disabled'} onclick="PLANTANP.apagaSel()">Retirar</button><i class="sep"></i>${zm}</div>`}
-  <div class="p7-zw" onscroll="PLANTANP.zrol(this)"><div class="p7-plan ${t?(t.k==='area'||t.k==='linha'?'p7t-draw':'p7t-place'):''}" style="width:${Math.round(ZM()*100)}%" tabindex="0" role="group" aria-label="${E('Planta '+pv.nome+'. Tab passa pelos itens, setas movem, Delete retira. Com uma ferramenta escolhida, Enter coloca no centro.')}" data-pid="${E(pid)}" data-fid="${E(pv.id)}"><img class="base" src="${E(pv.img)}" alt="Planta ${E(pv.nome)}"><div class="p7-ov">${camada(pl,pv,ro)}</div></div></div>
+  <div class="p7-zw" onscroll="PLANTANP.zrol(this)"><div class="p7-plan ${t?(t.k==='area'||t.k==='linha'?'p7t-draw':'p7t-place'):''}" style="width:${Math.round(ZM()*100)}%" tabindex="0" role="group" aria-label="${E('Planta '+pv.nome+'. Tab passa pelos itens, setas movem, Delete retira. Com uma ferramenta escolhida, Enter coloca no centro.')}" data-pid="${E(pid)}" data-fid="${E(pv.id)}"><img class="base" src="${E(curta(pv.img))}" alt="Planta ${E(pv.nome)}"><div class="p7-ov">${camada(pl,pv,ro)}</div></div></div>
   <div class="hint">${dica}${ZM()>1?' Planta ampliada: role para andar por ela.':''}</div>`}
  /* quantidades do sistema, pela mesma divisão que vai para a proposta (um bloco por chave) + a ponte com as linhas da proposta */
  const doS=ls.filter(l=>l.s===cs.id);const chaves=[...new Set(doS.map(l=>l.k))].sort();const totS=doS.reduce((a,l)=>a+l.q,0);const tot=ls.reduce((a,l)=>a+l.q,0);
@@ -463,7 +473,7 @@ async function achata(pl,pv,sis){const im=await baseImg(pv.img);const W=Math.min
  return c.toDataURL('image/jpeg',.9)}
 PL.achata=achata;
 const carregaGerador=()=>new Promise((ok,no)=>{if(window.GERADOR_TAAG)return ok();const s=document.createElement('script');s.src='v277-gerador.js';s.onload=()=>window.GERADOR_TAAG?ok():no(new Error('gerador não iniciou'));s.onerror=()=>no(new Error('gerador não carregou'));document.head.appendChild(s)});
-async function gerarDoc(p){await carregaGerador();if(!window.JSZip){await T(()=>NPARQ.lib('pptx'))}const job=montaJob(p);const pl=plantaDe(p);for(const fl of job.floors){const pv=(pl.pavs||[]).find(v=>v.id===fl.pav);fl.img=await achata(pl,pv,fl.sis)}
+async function gerarDoc(p){await prontoDoc();await carregaGerador();if(!window.JSZip){await T(()=>NPARQ.lib('pptx'))}const job=montaJob(p);const pl=plantaDe(p);for(const fl of job.floors){const pv=(pl.pavs||[]).find(v=>v.id===fl.pav);fl.img=await achata(pl,pv,fl.sis)}
  /* a legenda do documento usa a mesma foto que a planta mostra */const cat=JSON.parse(JSON.stringify(UI.cat));const sy=Object.assign({},UI.sym);Object.keys(UI.foto||{}).forEach(t=>{if(cat.products[t]){sy['f_'+t]=UI.foto[t];if(!cat.products[t].rack)cat.products[t].sym='f_'+t}});
  const f=await window.GERADOR_TAAG.gerar(job,{catalogo:cat,simbolos:sy});return f&&f.blob?f:{nome:job.numero+'_Proposta_2026.pptx',blob:f}}
 PL.gerarDoc=gerarDoc;
