@@ -112,7 +112,11 @@ function sincroniza(r,msg){const pl=r.planta;const falta=new Set();
    Object.keys(cnt[k]).forEach(t=>{const n=cnt[k][t];let ls=b.itens.filter(x=>x.planta_tipo===t);
     /* v306: sistema com KIT escolhido → o tipo novo entra com os modelos do kit (KITSOL.novoTipo); sem kit, o produto padrão do tipo */
     if(!ls.length&&b.kit_id&&T(()=>window.KITSOL.novoTipo(q,b,t,n),false))return;
-    if(!ls.length){const x=padraoDe(t);if(!x){falta.add(t);return}const l={id:uid('ln'),produto_id:x.id,qtd:0,preco_unit:x.preco,custo_unit:x.custo,misc:0,ocultar:false,numero_proposta:q.numero,preco:x.preco,planta_tipo:t};b.itens.push(l);ls=[l]}
+    /* v310 (Bruno, 15/12/2026): "the product quantity will be there, but choosing the product it is the user who decides" — a planta
+       cria a linha com o TIPO e a QUANTIDADE, sem produto; em Sistemas aparece "Escolher produto" (ou o kit preenche). */
+    if(!ls.length){/* só entra com produto se a Base tem um produto padrão ESCOLHIDO para o tipo (não o palpite automático) */
+     const x=T(()=>{const f=padroes().find(z=>z&&z.id===t&&!z._apagado);return f?prod(f.produto_id):null},null);
+     const l={id:uid('ln'),produto_id:x?x.id:'',qtd:0,preco_unit:x?x.preco:0,custo_unit:x?x.custo:0,misc:0,ocultar:false,numero_proposta:q.numero,preco:x?x.preco:0,planta_tipo:t};b.itens.push(l);ls=[l]}
     /* v306: o total do tipo mudou num sistema com kit → reparte de novo pelos modelos do kit (se a pessoa não trocou o modelo) */
     if(b.kit_id&&ls.reduce((a,l)=>a+(+l.qtd||0),0)!==n&&T(()=>window.KITSOL.redivide(q,b,t,n),false))return;
     if(ls.length===1)ls[0].qtd=n;else reparte(b,ls,n)});
@@ -416,7 +420,7 @@ function montaJob(p){const r=raizDe(p);const pl=plantaDe(p);const g=grupo(r).fil
  const pessoa=T(()=>{const n=(r.consultores||[])[0];return (S.db.pessoas||S.db.usuarios||[]).find(x=>x&&(x.nome===n||nz(x.nome).startsWith(nz(n))))},null);
  const sistemas=new Set();g.forEach(q=>T(()=>blocosDe(q),[]).forEach(b=>{const s=sisDoBloco(b);if(s&&(b.itens||[]).some(l=>!l.ocultar))sistemas.add(s)}));(pl.itens||[]).forEach(i=>{const s=T(()=>TP(i.t).s);if(s&&s!=='hifi')sistemas.add(s)});
  /* lista por opção: uma linha por produto (nome genérico), com os ambientes */
- const listas=g.map(q=>{const m=new Map();T(()=>blocosDe(q),[]).forEach(b=>{if(b.ocultar)return;const s=sisDoBloco(b)||'integ';(b.itens||[]).forEach(l=>{if(T(()=>!nomeCliente.mostra(l),!(+l.qtd>0)))return;
+ const listas=g.map(q=>{const m=new Map();T(()=>blocosDe(q),[]).forEach(b=>{if(b.ocultar)return;const s=sisDoBloco(b)||'integ';(b.itens||[]).forEach(l=>{if(!l.produto_id)return;/* v310: linha da planta ainda sem produto não vai para o documento do cliente */if(T(()=>!nomeCliente.mostra(l),!(+l.qtd>0)))return;
    const x=prod(l.substituto||l.produto_id);const nome=T(()=>nomeCliente(x),(x&&x.nome)||'Equipamento');const k=s+'|'+nome;const e=m.get(k)||{sis:s,nome,qtd:0,amb:{}};e.qtd+=+l.qtd||0;
    if(l.planta_tipo){const varios=(b.itens||[]).filter(z=>z.planta_tipo===l.planta_tipo).length>1;/* v306 */(pl.itens||[]).filter(i=>i.t===l.planta_tipo&&chaveDe(pl,i)===b.planta_key).forEach(i=>{const a=T(()=>salaDe(pl,i).n,'A definir');e.amb[a]=varios?1:(e.amb[a]||0)+1})}
    else{const a=b.planta_key?'Rack de equipamentos':String(b.nome||'').trim()||'—';e.amb[a]=(e.amb[a]||0)+(+l.qtd||0)}

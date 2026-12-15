@@ -275,3 +275,26 @@ tinha nome para leitor de tela e a linha "O kit também traz" só abria com o mo
 - Link real (Chrome do Bruno, só leitura, proposta 344046): passo Sistemas abre, 10 sistemas, listas Solução (14) e Marca (138),
   margem acompanha, 0 erro. Base real: 52 kits, nenhum com produto faltando; 3 produtos de kit sem tipo genérico (RTS20,
   PATIO SPS 4.1, OD STONE 8 BASALT) — o kit "2 Zonas - Outdoor" não tem as caixas reconhecidas até isso ser preenchido na Base.
+
+### 15/12/2026 — v310: o passo Sistemas igual ao rascunho que o Bruno aprovou no chat
+O Bruno comparou a tela publicada (v306/v306b) com o rascunho aprovado e apontou o que faltava ("onde está o Escolher produto,
+onde está a dobra da Mão de obra"). O que mudou, tudo no desenho — os campos e as ações são os mesmos:
+- **Linha da planta sem produto.** A planta só cria *tipo + quantidade*; a linha nasce sem produto e mostra **Escolher produto**
+  (só nasce com produto se a Base tiver um produto padrão marcado para o tipo). O clique abre, na própria linha, "Produtos para
+  esta linha:" (até 6 do tipo) e "ver os N · buscar outro produto…" (a busca completa). Linha sem produto: total "—", não soma no
+  motor, não vira item de estoque/compras, não vai para o documento do cliente, e **Enviar para aprovação é recusado** dizendo
+  quais linhas faltam.
+- **Linhas no desenho do rascunho**: quadradinho da quantidade ("da planta" / "qtd"), tipo em cima, produto curto + "trocar",
+  miscelânea, total. Sem a linha "Total equipamentos" (o total está no cabeçalho do sistema e no quadro Margem).
+- **Dobras**: "＋ Acrescentar produto" (Solução + Marca + busca) e "Mão de obra" fechadas por padrão; abertas no Aprender fazendo
+  e quando há filtro ativo. Com sistemas na proposta, os sistemas vêm primeiro e as famílias de kit + "Novo ambiente" ficam na
+  dobra "＋ Acrescentar sistema", embaixo (no Aprender fazendo e na proposta vazia continuam em cima, abertas).
+- Cabeçalho do sistema: ícone da família pelo nome, "📐 8 caixa acústica (cinema) · 2 subwoofer". Faixa "Da planta: N sistemas ·
+  M equipamentos ← voltar à planta" e o subtítulo do rascunho. Kit: "Começar por um kit 7.1 (opcional): Basic · Standart · …".
+- Trocar de kit só pergunta quando uma linha que sai tem miscelânea digitada.
+- Aprender fazendo: a linha do 300-ICW6 é achada pelo nome curto; o passo das diárias fala em "Mão de obra" (nome do quadro).
+- O título `<h3>Nesta proposta · N</h3>` ficou (a camada v269 black box se ancora nele).
+
+Conferido no build (cópia local, 0 escrita na Base real): regras 33/33, tela 27/27, tipos da planta 9/9, igual-ao-rascunho 15/15,
+seletores do Aprender fazendo 7/7, passo Sistemas `auditoria/audita-sistemas-v306.cjs` 11/11 (164 controles), 1.383/1.383 propostas
+abrem sem erro e com as mesmas mudanças em memória que o main (b257643).

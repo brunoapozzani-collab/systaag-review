@@ -165,11 +165,21 @@ K.rodape=function(p,b){const c=K.compara(b);if(!c)return '';
 /* o que o kit acrescenta além da planta fica dobrado ("O kit também traz") — só em sistema que tem linha da planta */
 K.dobra=function(b){if(!b||!b.kit_id)return null;const L=b.itens||[];if(!L.some(l=>l.planta_tipo))return null;const ex=L.filter(l=>l.do_kit&&!l.planta_tipo);if(!ex.length)return null;
  const pri=L.filter(l=>!ex.includes(l));const tot=ex.reduce((a,l)=>a+(+l.qtd||0)*(+l.preco_unit||0)+(+l.misc||0),0);const nomes=ex.map(l=>String((prod(l.produto_id)||{}).nome||'').split(' — ')[0]);
- return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra role="button" tabindex="0" aria-expanded="${ab?'true':'false'}" onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="4"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono">R$ ${N0(tot)}</td><td class="r">${ab?'▾':'›'}</td></tr>`}};
+ return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra role="button" tabindex="0" aria-expanded="${ab?'true':'false'}" onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="3"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono" style="white-space:nowrap">R$ ${N0(tot)} ${ab?'▾':'›'}</td></tr>`}};
+/* v310 — o cabeçalho do sistema diz o que veio da planta: "📐 8 caixas · 2 subwoofers" */
+K.cabec=function(b){if(!b||!b.planta_key)return '';const N=naPlanta(b);const ts=Object.keys(N).filter(t=>N[t]>0);if(!ts.length)return '';
+ return '📐 '+ts.map(t=>N0(N[t])+' '+E(rot(t).toLowerCase())).join(' · ')+(b.kit?' · kit '+E(String(b.kit).split(' · ').pop()):'')};
+/* os produtos de um tipo da planta (o critério do símbolo, v277 › ALVO: Categoria comercial + tipo genérico), mais usados primeiro */
+K.doTipo=function(t){const al=T(()=>PLANTANP.ALVO[t],null);if(!al)return [];return T(()=>NP.catalogoTodo(),[]).filter(x=>al[0].test(nz(x.categoria_comercial))&&al[1].test(nz(x.tipo_generico)))};
+K.semProduto=function(p){const o=[];T(()=>blocosDe(p),[]).forEach(b=>(b.itens||[]).forEach(l=>{if(!l.produto_id&&+l.qtd>0)o.push([b.nome,l.planta_tipo?rot(l.planta_tipo):'linha'])}));return o};
+/* não dá para enviar com linha sem produto: o cliente receberia um sistema sem preço */
+T(()=>{const f=A.enviarAprovacao;if(typeof f!=='function'||f.__v310)return;A.enviarAprovacao=function(pr){const p=get('propostas',pr);const s=p?K.semProduto(p):[];
+  if(s.length)throw new RuleError('Falta escolher o produto de '+N0(s.length)+' linha(s) que vieram da planta ('+s.slice(0,3).map(x=>x[1]+' em '+x[0]).join('; ')+(s.length>3?'…':'')+'). Abra Sistemas e escolha o produto, ou comece por um kit.');
+  return f.apply(this,arguments)};A.enviarAprovacao.__v310=true});
 /* a ponte com o passo anterior: o que veio da planta */
 K.faixa=function(p){const bs=T(()=>blocosDe(p),[]).filter(b=>b.planta_key&&(b.itens||[]).some(l=>l.planta_tipo));if(!bs.length)return '';css();
  const eq=bs.reduce((a,b)=>a+(b.itens||[]).reduce((x,l)=>x+(l.planta_tipo?(+l.qtd||0):0),0),0);
- return `<div class="k306-faixa" data-k306-faixa>📐 <span>Da planta: <b>${N0(bs.length)} sistema${bs.length>1?'s':''}</b> · <b>${N0(eq)} equipamento${eq===1?'':'s'}</b> — a quantidade já veio; aqui você escolhe o produto ou começa por um kit.</span><a href="#" onclick="NP.go(${J(p.id)},'plan');return false">← voltar à planta</a></div>`};
+ return `<div class="k306-faixa" data-k306-faixa>📐 <span>Da planta: <b>${N0(bs.length)} sistema${bs.length>1?'s':''}</b> · <b>${N0(eq)} equipamento${eq===1?'':'s'}</b></span><a href="#" onclick="NP.go(${J(p.id)},'plan');return false">← voltar à planta</a></div>`};
 
 /* ───── o topo de cada sistema: "Kit desta solução" + o aviso ───── */
 const FAM_SIS={cinema:'ht',som:'som',luz:'ilum',rede:'rede',cam:'cam'};
@@ -184,7 +194,7 @@ K.troca=function(pid,bid,kid,sel){const p=T(()=>get('propostas',pid),null);const
  const ant=atual?kitDe(atual):null;const marcado=(b.itens||[]).some(l=>l.do_kit);const idsAnt=new Set(ant&&!marcado?(ant.itens||[]).map(i=>i.produto_id):[]);
  const saem=(b.itens||[]).filter(l=>!l.planta_tipo&&(l.do_kit||idsAnt.has(l.produto_id)));const comMisc=saem.filter(l=>+l.misc>0).length;
  const k=kid?kitDe(kid):null;const faz=()=>{NP.fecha();run(()=>A.npKitNoBloco(pid,bid,kid),k?'Kit '+k.nome+' em '+b.nome:'Sistema sem kit')};
- if(!saem.length)return faz();
+ if(!saem.length||!comMisc)return faz();   /* v310: só pergunta quando há miscelânea digitada que sairia junto */
  /* confirmação na própria tela (a lista é um <select>: a confirmação padrão do sistema só existe para cliques) */
  K._faz=faz;K._nao=()=>{NP.fecha();T(()=>NP.r())};
  NP.modal(`<h2>${kid?'Trocar o kit':'Tirar o kit'} de ${E(b.nome)}?</h2>
@@ -202,20 +212,19 @@ const curto=k=>String(k.nome||'').replace(/^\s*[\d.]+(\s*zonas?)?\s*-\s*/i,'').t
 K.topo=function(p,b,vd){css();if(vd)return '';const g=grupoDaPlanta(b);
  const bts=g?g.kits.slice().sort((a,c)=>NP.kitValor(a).v-NP.kitValor(c).v).map(k=>`<button class="${b.kit_id===k.id?'on':''}" data-k306-kit="${E(k.id)}" onclick="KITSOL.troca(${J(p.id)},${J(b.id)},${J(b.kit_id===k.id?'':k.id)},null)">${E(curto(k))}</button>`).join(''):'';
  const fora=b.kit_id&&(!g||!g.kits.some(k=>k.id===b.kit_id));
- return `<div class="k306-kits" data-k306-kits><span>Começar por um kit${g?' · '+E(g.grupo):''} <em>(opcional)</em>:</span>${bts}
+ return `<div class="k306-kits" data-k306-kits><span title="${g?E(g.grupo):''}">Começar por um kit${g?' '+E(String(g.grupo).replace(/^(home\s*(theater|cinema)|som ambiente|ilumina[cç][aã]o|rede(\s*e\s*wi-?fi)?|c[aâ]meras?)\s*/i,'')||g.grupo):''} <em>(opcional)</em>:</span>${bts}
  <select id="k306-${E(b.id)}" aria-label="Kit deste sistema" class="in k306-sel${fora?' on':''}" onchange="KITSOL.troca(${J(p.id)},${J(b.id)},this.value,this)"><option value="">${g?'outro kit…':(b.kit_id?'— tirar o kit —':'escolher o kit…')}</option>${opcoes(b,fora||!g)}</select></div>`};
 
 let cssOk=false;function css(){if(cssOk||document.getElementById('k306-css'))return;cssOk=true;const s=document.createElement('style');s.id='k306-css';s.textContent=`
 .np .k306-kits{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#64748b;margin-bottom:10px}.np .k306-kits em{font-style:normal;opacity:.75}
 .np .k306-kits button{border:1px solid #e2e8f0;background:#f8fafc;border-radius:99px;padding:5px 13px;font-weight:600;font-size:12.5px;color:#0f172a;cursor:pointer}.np .k306-kits button:hover{border-color:#94a3b8}
 .np .k306-kits button.on{background:#0f172a;border-color:#0f172a;color:#fff}
-.np select.in.k306-sel{height:30px;font-size:12.5px;padding:3px 8px;background:#fff;border-radius:99px;max-width:230px;color:#475569}.np select.in.k306-sel.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.np select.in.k306-sel{height:30px;font-size:12.5px;padding:3px 8px;background:#fff;border-radius:99px;flex:0 0 auto;width:118px;max-width:230px;color:#475569}.np select.in.k306-sel.on{width:auto}.np select.in.k306-sel.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .np .k306-cmp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:#64748b;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9}
 .np .k306-cmp i{font-style:normal;background:#f1f5f9;color:#334155;border-radius:99px;padding:2px 9px;font-weight:600}.np .k306-cmp i.eq{background:#dcfce7;color:#166534}
 .np .k306-faixa{display:flex;gap:10px;align-items:center;background:#ecfeff;border:1px solid #a5f3fc;border-radius:14px;padding:10px 14px;margin-bottom:12px;color:#155e75;font-size:13px}.np .k306-faixa b{color:#083344}
 .np .k306-faixa a{margin-left:auto;color:#0e7490;font-weight:600;text-decoration:none;white-space:nowrap}
 .np tr.k306-dobra{cursor:pointer;background:#f8fafc}.np tr.k306-dobra td{padding:9px 8px;font-size:13px}.np tr.k306-dobra span{color:#64748b}
-.np tr.k306-pl-tr td:nth-child(2) input.in{background:#ecfeff;border-color:#a5f3fc;color:#155e75;font-weight:700}
 .np .chipc.k306-pl{background:#ecfeff;color:#155e75}.np .chipc.k306-kit{background:#f1f5f9;color:#475569}
 /* a margem acompanha a rolagem: na proposta o <main> só corta para os lados (não vira a "janela" do sticky) */
 @media (min-width:1101px){
