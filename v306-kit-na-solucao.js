@@ -31,7 +31,7 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v306)return;window.__v306=true;
+if(window.__v306kit)return;window.__v306kit=true;/* nome próprio: outra camada do mesmo dia também era "v306" */
 if(typeof S==='undefined'||!S.db||!window.NP)return;
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -45,28 +45,42 @@ const K=window.KITSOL={};
 /* ───── símbolo da planta ← produto do kit (pelo tipo genérico da carga de categorias, v233) ─────
    A Categoria comercial não entra: as caixas dos kits de cinema estão em "Som ambiente" na Base, e num kit de cinema são as
    caixas do cinema. Quem decide é o SISTEMA do bloco + o tipo do produto. */
+const CX=/caixa embutida|lcr|caixa de gabinete|caixa hi-fi/;
 const POR_SIS={
- cinema:[['cx_front',/caixa embutida|lcr|caixa de gabinete|caixa hi-fi/],['sub',/^subwoofer/]],
- som:[['cx_ext',/caixa externa/],['cx_int',/caixa embutida/]],
+ cinema:[['cx_front',CX],['cx_emb',CX],['cx_ang',CX],['sub',/^subwoofer/],['sub2',/^subwoofer/],['receiver',/receiver/],['soundbar',/soundbar/]],
+ som:[['cx_int',/caixa embutida/],['cx_ext',/caixa externa/],['cx_jardim',/caixa externa/],['cx_pedra',/caixa externa/],['cx_semfio',/caixa sem fio/],['amp',/amplificador/]],
+ hifi:[['hf_floor',/caixa hi-fi/],['hf_amp',/amplificador/]],
  proj:[['tela',/tela de projecao/],['lift',/^lift/],['suporte',/suporte de tv/]],
+ tv:[['lift_tv',/^lift/]],
  flap:[['flap',/flap/]],
  luz:[['kp44',/teclado \(keypad\)/],['kp42',/teclado \(keypad\)/],['kpb',/teclado \(keypad\)/],['sensor',/^sensor/],['quadro',/quadro de automacao/]],
- rede:[['ap',/ponto de acesso/],['rack',/^rack/]],
+ rede:[['ap',/ponto de acesso/],['rack',/^rack/],['switch',/switch/]],
  cam:[['cam_int',/^camera/],['cam_ext',/^camera/]],
- integ:[['controle',/controle remoto/]]};
+ integ:[['controle',/controle remoto/],['host',/central de automacao/],['rack_i',/^rack/]]};
 /* quando o mesmo tipo genérico serve a mais de um símbolo, o nome do produto decide */
-const PELO_NOME={kp44:/4\s*x\s*4/i,kp42:/4\s*x\s*2/i,kpb:/bot[aã]o|bianni/i,cam_ext:/bullet|extern|outdoor|turret/i,cam_int:/dome|intern|indoor|flex/i,quadro:/veneziana|enclosure|quadro/i};
-const ROT={cx_front:'Caixa acústica (cinema)',sub:'Subwoofer',cx_int:'Caixa acústica interna',cx_ext:'Caixa acústica externa',tela:'Tela de projeção',lift:'Lift para projetor',
- suporte:'Suporte',flap:'Flap de TV',kp44:'Keypad 4×4',kp42:'Keypad 4×2',kpb:'Keypad de botões',sensor:'Sensor',quadro:'Quadro de automação',ap:'Access point',rack:'Rack',
- cam_int:'Câmera interna',cam_ext:'Câmera externa',controle:'Controle de mão'};
+const PELO_NOME={kp44:/4\s*x\s*4/i,kp42:/4\s*x\s*2/i,kpb:/bot[aã]o|bianni/i,cam_ext:/bullet|extern|outdoor|turret/i,cam_int:/dome|intern|indoor|flex/i,
+ cx_emb:/lcr/i,cx_ang:/ic\s?a\s?\d|angul/i,cx_jardim:/jardim|garden|patio/i,cx_pedra:/pedra|rock/i};
+const ROT={cx_front:'Caixa acústica (cinema)',cx_emb:'Caixa frontal embutida',cx_ang:'Caixa embutida angulada',sub:'Subwoofer',sub2:'Duplo subwoofer',receiver:'Receiver',soundbar:'Soundbar',
+ cx_int:'Caixa acústica interna',cx_ext:'Caixa acústica externa',cx_jardim:'Caixa de jardim',cx_pedra:'Caixa tipo pedra',cx_semfio:'Caixa sem fio',amp:'Amplificador',
+ hf_floor:'Caixa floorstanding',hf_amp:'Streamer amplifier',tela:'Tela de projeção',lift:'Lift para projetor',lift_tv:'Lift de TV',
+ suporte:'Suporte',flap:'Flap de TV',kp44:'Keypad 4×4',kp42:'Keypad 4×2',kpb:'Keypad de botões',sensor:'Sensor',quadro:'Quadro de automação',ap:'Access point',rack:'Rack',switch:'Switch de rede',
+ cam_int:'Câmera interna',cam_ext:'Câmera externa',controle:'Controle de mão',host:'Host de controle',rack_i:'Rack de equipamentos'};
 const rot=t=>ROT[t]||T(()=>PLANTANP.rot(t),t);K.rot=rot;
 const sisDe=b=>b&&b.planta_key?String(b.planta_key).split('|')[0]:null;
-function tipoDoProduto(x,sis,presentes){if(!x||!sis||!POR_SIS[sis])return null;const tg=nz(x.tipo_generico);if(!tg)return null;
- const cs=POR_SIS[sis].filter(r=>r[1].test(tg)).map(r=>r[0]);if(!cs.length)return null;if(cs.length===1){const t=cs[0];
-  /* o "kit de instalação do quadro" é acessório do quadro, não é o quadro */
-  if(t==='quadro'&&/kit de instala|kit qd/i.test(x.nome||''))return null;return t}
- const pn=cs.filter(t=>PELO_NOME[t]&&PELO_NOME[t].test(x.nome||''));if(pn.length)return pn[0];
- const pp=cs.filter(t=>presentes&&presentes[t]);return pp.length===1?pp[0]:null}
+/* candidatos de um produto num sistema; e a escolha: 1) o nome diz; 2) dos tipos que estão na planta, o genérico (sem regra de
+   nome); 3) dos que estão na planta, o que nenhum outro produto do kit pega pelo nome; 4) o único que está na planta. */
+function candidatos(x,sis){if(!x||!sis||!POR_SIS[sis])return [];const tg=nz(x.tipo_generico);if(!tg)return [];
+ const cs=POR_SIS[sis].filter(r=>r[1].test(tg)).map(r=>r[0]);
+ /* o "kit de instalação do quadro" é acessório do quadro, não é o quadro */
+ return cs.filter(t=>!(t==='quadro'&&/kit de instala|kit qd/i.test(x.nome||'')))}
+const peloNome=(x,cs)=>cs.filter(t=>PELO_NOME[t]&&PELO_NOME[t].test(x.nome||''));
+function tipoDoProduto(x,sis,presentes,pegos){const cs=candidatos(x,sis);if(!cs.length)return null;if(cs.length===1)return cs[0];
+ const pn=peloNome(x,cs);const pp=cs.filter(t=>presentes&&presentes[t]);const gen=cs.find(t=>!PELO_NOME[t])||null;
+ if(!pp.length)return pn[0]||gen||null;                       /* nada disso na planta: fica com o tipo que o nome diz (ou o genérico) */
+ if(pp.length===1){const t=pp[0];if(!PELO_NOME[t])return t;   /* a planta só tem o símbolo genérico ("caixa"): ele leva todos os modelos */
+  if(pn.includes(t))return t;return pn[0]||gen||t}            /* a planta só tem um símbolo específico: só o modelo dele entra nele */
+ const np=pn.filter(t=>pp.includes(t));if(np.length)return np[0];if(pn.length)return pn[0];
+ const g=pp.filter(t=>!PELO_NOME[t]);if(g.length)return g[0];const livre=pp.filter(t=>!(pegos&&pegos[t]));return livre[0]||pp[0]}
 K.tipoDoProduto=tipoDoProduto;
 
 const kitDe=id=>T(()=>NP.kits().find(k=>k.id===id),null);
@@ -75,8 +89,9 @@ const poe=(l,x)=>{l.produto_id=x.id;l.preco_unit=x.preco;l.preco=x.preco;l.custo
 /* a planta manda no total: segue a ordem do kit até a quantidade de cada modelo; o resto vai para o último */
 function divide(ms,n){let resto=n;const out=[];ms.forEach((m,i)=>{const q=i===ms.length-1?resto:Math.min(m.q,resto);resto-=q;if(q>0)out.push({x:m.x,qtd:q})});return out}
 /* o que o kit traz para um sistema: por tipo da planta (se o bloco é de planta) e o resto */
-function leKit(k,b,presentes){const sis=sisDe(b);const porTipo={},extras=[];(k.itens||[]).forEach(i=>{const x=prod(i.produto_id);if(!x)return;const t=sis?tipoDoProduto(x,sis,presentes):null;
-  if(t)(porTipo[t]=porTipo[t]||[]).push({x,q:+i.qtd||1});else extras.push({x,q:+i.qtd||1})});return {porTipo,extras}}
+function leKit(k,b,presentes){const sis=sisDe(b);const porTipo={},extras=[];const its=(k.itens||[]).map(i=>({x:prod(i.produto_id),q:+i.qtd||1})).filter(i=>i.x);
+ const pegos={};if(sis)its.forEach(i=>peloNome(i.x,candidatos(i.x,sis)).forEach(t=>pegos[t]=1));
+ its.forEach(i=>{const t=sis?tipoDoProduto(i.x,sis,presentes,pegos):null;if(t)(porTipo[t]=porTipo[t]||[]).push({x:i.x,q:i.q});else extras.push({x:i.x,q:i.q})});return {porTipo,extras}}
 const naPlanta=b=>{const o={};(b.itens||[]).forEach(l=>{if(l.planta_tipo)o[l.planta_tipo]=(o[l.planta_tipo]||0)+(+l.qtd||0)});
  if(b.planta_qtd)Object.keys(o).forEach(t=>{if(b.planta_qtd[t]!=null)o[t]=+b.planta_qtd[t]});return o};
 
@@ -150,7 +165,7 @@ K.rodape=function(p,b){const c=K.compara(b);if(!c)return '';
 /* o que o kit acrescenta além da planta fica dobrado ("O kit também traz") — só em sistema que tem linha da planta */
 K.dobra=function(b){if(!b||!b.kit_id)return null;const L=b.itens||[];if(!L.some(l=>l.planta_tipo))return null;const ex=L.filter(l=>l.do_kit&&!l.planta_tipo);if(!ex.length)return null;
  const pri=L.filter(l=>!ex.includes(l));const tot=ex.reduce((a,l)=>a+(+l.qtd||0)*(+l.preco_unit||0)+(+l.misc||0),0);const nomes=ex.map(l=>String((prod(l.produto_id)||{}).nome||'').split(' — ')[0]);
- return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="4"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono">R$ ${N0(tot)}</td><td class="r">${ab?'▾':'›'}</td></tr>`}};
+ return {pri,ex,linha:ab=>`<tr class="k306-dobra" data-k306-dobra role="button" tabindex="0" aria-expanded="${ab?'true':'false'}" onclick="NP.toggle('kx:${E(b.id)}')"><td colspan="4"><b>O kit também traz</b> <span>${E(nomes.slice(0,2).join(', '))}${nomes.length>2?' e mais '+N0(nomes.length-2):''}</span></td><td class="r mono">R$ ${N0(tot)}</td><td class="r">${ab?'▾':'›'}</td></tr>`}};
 /* a ponte com o passo anterior: o que veio da planta */
 K.faixa=function(p){const bs=T(()=>blocosDe(p),[]).filter(b=>b.planta_key&&(b.itens||[]).some(l=>l.planta_tipo));if(!bs.length)return '';css();
  const eq=bs.reduce((a,b)=>a+(b.itens||[]).reduce((x,l)=>x+(l.planta_tipo?(+l.qtd||0):0),0),0);
@@ -178,7 +193,7 @@ K.troca=function(pid,bid,kid,sel){const p=T(()=>get('propostas',pid),null);const
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn2" onclick="KITSOL._nao()">Cancelar</button><button class="btn2 pri" data-k306-ok onclick="KITSOL._faz()">${kid?'Trocar o kit':'Tirar o kit'}</button></div>`);
  T(()=>{const ov=document.getElementById('np-ov');ov.onclick=e=>{if(e.target===ov)K._nao()}})};
 /* o formato do kit sai da planta: o grupo de kits cuja quantidade do tipo principal fica mais perto da contada na planta */
-const PRINCIPAL={cinema:['cx_front'],som:['cx_int','cx_ext'],luz:['kp44','kp42','kpb'],rede:['ap'],cam:['cam_int','cam_ext']};
+const PRINCIPAL={cinema:['cx_front','cx_emb','cx_ang'],som:['cx_int','cx_ext','cx_jardim','cx_pedra','cx_semfio'],luz:['kp44','kp42','kpb'],rede:['ap'],cam:['cam_int','cam_ext']};
 function grupoDaPlanta(b){const sis=sisDe(b),fam=famDoBloco(b);if(!sis||!fam||!PRINCIPAL[sis])return null;const N=naPlanta(b);const n=PRINCIPAL[sis].reduce((a,t)=>a+(N[t]||0),0);if(!n)return null;
  const todos={};PRINCIPAL[sis].forEach(t=>todos[t]=1);const gs=new Map();
  NP.kits().forEach(k=>{if(NP.famDoKit(k)!==fam)return;const pt=leKit(k,b,todos).porTipo;const q=PRINCIPAL[sis].reduce((a,t)=>a+(pt[t]||[]).reduce((x,m)=>x+m.q,0),0);if(!q)return;const g=gs.get(k.grupo)||{grupo:k.grupo,q:[],kits:[]};g.q.push(q);g.kits.push(k);gs.set(k.grupo,g)});
@@ -188,7 +203,7 @@ K.topo=function(p,b,vd){css();if(vd)return '';const g=grupoDaPlanta(b);
  const bts=g?g.kits.slice().sort((a,c)=>NP.kitValor(a).v-NP.kitValor(c).v).map(k=>`<button class="${b.kit_id===k.id?'on':''}" data-k306-kit="${E(k.id)}" onclick="KITSOL.troca(${J(p.id)},${J(b.id)},${J(b.kit_id===k.id?'':k.id)},null)">${E(curto(k))}</button>`).join(''):'';
  const fora=b.kit_id&&(!g||!g.kits.some(k=>k.id===b.kit_id));
  return `<div class="k306-kits" data-k306-kits><span>Começar por um kit${g?' · '+E(g.grupo):''} <em>(opcional)</em>:</span>${bts}
- <select id="k306-${E(b.id)}" class="in k306-sel${fora?' on':''}" onchange="KITSOL.troca(${J(p.id)},${J(b.id)},this.value,this)"><option value="">${g?'outro kit…':(b.kit_id?'— tirar o kit —':'escolher o kit…')}</option>${opcoes(b,fora||!g)}</select></div>`};
+ <select id="k306-${E(b.id)}" aria-label="Kit deste sistema" class="in k306-sel${fora?' on':''}" onchange="KITSOL.troca(${J(p.id)},${J(b.id)},this.value,this)"><option value="">${g?'outro kit…':(b.kit_id?'— tirar o kit —':'escolher o kit…')}</option>${opcoes(b,fora||!g)}</select></div>`};
 
 let cssOk=false;function css(){if(cssOk||document.getElementById('k306-css'))return;cssOk=true;const s=document.createElement('style');s.id='k306-css';s.textContent=`
 .np .k306-kits{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#64748b;margin-bottom:10px}.np .k306-kits em{font-style:normal;opacity:.75}
