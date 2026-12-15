@@ -16,6 +16,7 @@
      · Comercial › Propostas: cada linha ganha o botão "abrir na Base" — cai na Base já filtrada naquela proposta,
        com a linha em destaque e a lixeira ao lado;
      · a lixeira das linhas da árvore fica bem visível.
+     · a proposta excluída não volta: ver "fantasmas" abaixo (e os consertos de raiz na v123 e na v150).
    ===================================================================================================== */
 (function(){
 'use strict';
@@ -84,6 +85,24 @@ function propostasTela(m){
     const q=/#\/editor\/([^'"]+)/.exec(tr.getAttribute('onclick')||'');if(!q)return;tr.dataset.v308='1';
     const td=tr.lastElementChild;if(!td||td.querySelector('[data-v308b]'))return;
     td.insertAdjacentHTML('beforeend',` <button type="button" class="iconbtn" data-v308b="1" title="Abrir na Base, já filtrado nesta proposta — é lá que se exclui (vai para a Lixeira)" aria-label="abrir na Base" onclick="event.stopPropagation();event.preventDefault();V308.base('${E(J(q[1]))}')"><i class="bi bi-database"></i></button>`)})}
+
+/* ── a proposta excluída não volta ──
+   Achado em 15/12/2026, ao excluir a #344034: na abertura seguinte ela reapareceu como "Obra 1485 — 12345 — obra (Painel)", EM OBRA.
+   Causa: o campo "Proposta(s)" da obra continuava com o número da proposta excluída e a carga da Mestra (v150) lia esse número como
+   linha do Painel de Controle. O conserto de raiz está na v123 (o campo volta ao original quando a obra fica sem proposta) e na v150
+   (a Lixeira manda também pelo número). Aqui, a limpeza do que já tinha voltado: uma proposta "(Painel)" sem itens, numa obra que NÃO
+   veio da Planilha Mestra, com o mesmo número de uma proposta dessa obra que está na Lixeira e que o Painel nunca listou. */
+function fantasmas(){if(typeof S==='undefined'||!S.db||!Array.isArray(S.db.propostas)||!Array.isArray(S.db.obras))return;
+  const L=T(()=>S.db.lixeira,[])||[];let n=0;const mexidas=new Set();
+  L.forEach(b=>(b&&b.itens||[]).forEach(it=>{if(!it||it.c!=='propostas'||!it.rec||!it.rec.obra_id)return;
+    const k=String(it.rec.numero||'').replace(/\D/g,'');if(!k)return;const gid='pm_'+k+'_'+it.rec.obra_id;if(it.rec.id===gid)return;
+    const o=S.db.obras.find(x=>x.id===it.rec.obra_id);if(!o||/Planilha Mestra/.test(o.origem||''))return;
+    const base=new Set(String(T(()=>o.v123_orig.propostasPlanilha,'')||'').split(/[^0-9]+/).filter(Boolean));if(base.has(k))return;
+    const a=S.db.propostas;for(let i=a.length-1;i>=0;i--)if(a[i]&&a[i].id===gid&&a[i].mestra&&a[i].sem_itens){a.splice(i,1);n++;mexidas.add(o)}}));
+  mexidas.forEach(o=>{if(!S.db.propostas.some(p=>p.obra_id===o.id))o.propostasPlanilha=T(()=>o.v123_orig.propostasPlanilha,'')||''});
+  if(n){T(()=>{S.changed.add('propostas');S.changed.add('obras')});T(()=>save());console.info('v308: '+n+' proposta(s) "(Painel)" tinham nascido no lugar de uma proposta excluída — tiradas');T(()=>render())}}
+st.fantasmas=fantasmas;
+setTimeout(()=>T(fantasmas),2500);setTimeout(()=>T(fantasmas),9000);
 
 function passo(){const m=document.getElementById('main');if(!m||typeof S==='undefined')return;const h=cur();
   if(h==='#/dbclientes'){css();baseTela(m)}else{if(m.dataset.v308)delete m.dataset.v308;if(h==='#/propostas'){css();propostasTela(m)}}}

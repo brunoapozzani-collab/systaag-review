@@ -126,6 +126,9 @@ function propostas(db){db.propostas=db.propostas||[];let criadas=0,ligadas=0;
       const livres=ex.filter(p=>!p.obra_id);
       if(livres.length===1&&(!livres[0].cliente_id||livres[0].cliente_id===o.cliente_id)){const p=livres[0];p.obra_id=o.id;if(!p.cliente_id&&o.cliente_id){p.cliente_id=o.cliente_id;p.sigla=T_(()=>get('clientes',o.cliente_id).sigla,p.sigla||'')}ligadas++;return}
       if(ex.some(p=>p.cliente_id&&p.cliente_id===o.cliente_id))return; /* mesma proposta, mesmo cliente, outra obra do cliente: não duplica */
+      /* v308 (15/12/2026): a Lixeira manda também pelo NÚMERO — se uma pessoa excluiu a proposta k desta obra, a carga não registra
+         outra "(Painel)" com o mesmo número no lugar dela (a excluída voltava sozinha, como "em obra") */
+      if((db.lixeira||[]).some(b=>(b.itens||[]).some(it=>it&&it.c==='propostas'&&it.rec&&it.rec.obra_id===o.id&&String(it.rec.numero||'').replace(/\D/g,'')===k)))return;
       const id='pm_'+k+'_'+o.id;if(db.propostas.some(p=>p.id===id))return;
       const st=o.statusPlanilha||'';const c=T_(()=>get('clientes',o.cliente_id),null);
       const p={id,numero:k,nome:(o.nome||'')+' — '+(st||'obra')+' (Painel)',cliente_nome:o.nome||'',sigla:c?c.sigla||'':'',cliente_id:o.cliente_id||null,obra_id:o.id,
