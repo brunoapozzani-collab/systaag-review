@@ -18,7 +18,7 @@ const N0=v=>(+v||0).toLocaleString('pt-BR');
 const nz=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const cur=()=>(location.hash||'').split('?')[0];
 const br=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?m[3]+'/'+m[2]+'/'+m[1]:String(d||'—')};
-const st=window.V307=window.V307||{aberto:{}};
+const st=window.V307C=window.V307C||{aberto:{}};
 const PAPEL={indicador:'Indicador',arquitetura:'Arquitetura',gerenciadora:'Gerenciadora'};
 const PS=()=>T(()=>S.db.parceiros,[])||[];
 const INT=()=>T(()=>window.CRM_T.interacoes,[])||[];
@@ -42,9 +42,9 @@ function bloco(n){const lig=parceirosDe(n);
   const corpo=lig.length?lig.map(({p,papeis})=>{const xs=conversas(p);const tudo=!!st.aberto[p.id];const mostra=tudo?xs:xs.slice(0,3);
     const semCrm=p.crm_id==null||p.crm_id==='';
     return `<div class="v307-p"><div class="d-flex justify-content-between align-items-center gap-2 flex-wrap"><div style="min-width:0"><b>${E(p.nome)}</b><span class="v307-tag">${E(papeis.join(' · '))}</span><div class="sub" style="font-size:11.5px">${xs.length?`${N0(xs.length)} ${xs.length===1?'conversa registrada':'conversas registradas'} no CRM · última em ${E(br(xs[0].data))}`:(semCrm?'este parceiro ainda não está no CRM de Relacionamento':'nenhuma conversa registrada no CRM ainda')}</div></div>
-      ${semCrm?'':`<button type="button" class="btn-soft" style="font-size:12px;white-space:nowrap" onclick="V307.registrar('${J(n.id)}','${J(p.id)}')"><i class="bi bi-plus-lg me-1"></i>Registrar conversa</button>`}</div>
+      ${semCrm?'':`<button type="button" class="btn-soft" style="font-size:12px;white-space:nowrap" onclick="V307C.registrar('${J(n.id)}','${J(p.id)}')"><i class="bi bi-plus-lg me-1"></i>Registrar conversa</button>`}</div>
       ${mostra.map(i=>`<div class="v307-it"><div class="m">${E(br(i.data))} · <b>${E(i.responsavel||i.criado_por||'—')}</b>${i.tipo_contato?' · '+E(i.tipo_contato==='Outro'&&i.tipo_outro?i.tipo_outro:i.tipo_contato):''}${i.contato_nome?' · com '+E(i.contato_nome):''}${i.resultado?`<span class="v307-tag">${E(i.resultado)}</span>`:''}</div><div class="t">${E(i.resumo||'(sem resumo)')}</div></div>`).join('')}
-      ${xs.length>3?`<button type="button" class="v307-mais" onclick="V307.aberto['${J(p.id)}']=${tudo?'false':'true'};V307.redesenha()">${tudo?'mostrar só as 3 últimas':`ver as ${N0(xs.length)} conversas`}</button>`:''}</div>`}).join('')
+      ${xs.length>3?`<button type="button" class="v307-mais" onclick="V307C.aberto['${J(p.id)}']=${tudo?'false':'true'};V307C.redesenha()">${tudo?'mostrar só as 3 últimas':`ver as ${N0(xs.length)} conversas`}</button>`:''}</div>`}).join('')
     :'<div class="sub" style="font-size:12.5px">Esta negociação não tem indicador, arquitetura nem gerenciadora ligados ao cadastro de parceiros. Escolha em “Fontes do negócio” (aba Comercial) e as conversas aparecem aqui.</div>';
   return `<div id="v307-bloco" data-neg="${E(n.id)}" class="mt-3"><div class="v162-h sub mb-2">CONVERSAS COM O INDICADOR</div>${corpo}<div class="sub mt-1" style="font-size:11px"><i class="bi bi-people me-1"></i>CRM › Interações · a mesma lista do parceiro, sem cópia</div></div>`}
 
