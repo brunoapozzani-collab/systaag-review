@@ -20,11 +20,13 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v306)return;window.__v306=true;
+/* 14/12 (auditoria): outra camada do mesmo dia (v306-kit-na-solucao.js) já usa window.__v306 — com o mesmo nome esta camada saía
+   na primeira linha e nada dela funcionava no link publicado. Nome próprio: __v306rt / V306RT. */
+if(window.__v306rt)return;window.__v306rt=true;
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const cur=()=>(location.hash||'').split('?')[0];
 const NEG=()=>T(()=>S.db.negociacoes,[])||[];
-const st=window.V306=window.V306||{};
+const st=window.V306RT=window.V306RT||{};
 
 /* ═════════════ §1 RT sem confirmar ═════════════ */
 /* os parceiros que a ficha sugere para esta negociação: lidos da própria ficha (uma regra só — a do cartão "RT — quem recebe") */
