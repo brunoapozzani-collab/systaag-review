@@ -159,7 +159,7 @@ A.p277PavNome=function(pid,fid,nome){const r=ensure(prop(pid));trava(r);const v=
 A.p277PavApaga=function(pid,fid){const r=ensure(prop(pid));trava(r);r.planta.pavs=r.planta.pavs.filter(x=>x.id!==fid);r.planta.itens=r.planta.itens.filter(i=>i.f!==fid);r.planta.des=r.planta.des.filter(i=>i.f!==fid);return sincroniza(r,'planta: pavimento retirado')};
 A.p277Sinc=function(pid,msg){const r=ensure(prop(pid));trava(r);return sincroniza(r,msg||'planta')};
 A.p277Doc=function(pid,campo,val){const r=ensure(prop(pid));if(!r.planta.extras)r.planta.extras={ar:'',energia:false};if(campo==='ar')r.planta.extras.ar=val;else if(campo==='energia')r.planta.extras.energia=!!val;else if(campo==='prioridades')r.planta.prioridades=String(val||'');put('propostas',r,'planta: dados do documento')};
-const avisaFalta=f=>{UI.faltaVisto=UI.faltaVisto||{};f=(f||[]).filter(t=>!UI.faltaVisto[t]);f.forEach(t=>UI.faltaVisto[t]=1);/* avisa uma vez por tipo, não a cada clique */if(f&&f.length)T(()=>toast('Sem produto padrão na Base para: '+f.map(t=>rot(t)).join(', ')+' — a quantidade está na planta; escolha o produto em Sistemas.',true))};
+const avisaFalta=f=>{UI.faltaVisto=UI.faltaVisto||{};f=(f||[]).filter(t=>!UI.faltaVisto[t]);f.forEach(t=>UI.faltaVisto[t]=1);/* avisa uma vez por tipo, não a cada clique */if(f&&f.length)T(()=>toast('Sem produto padrão na Base para: '+f.slice(0,3).map(t=>rot(t)).join(', ')+(f.length>3?' e mais '+(f.length-3):'')+' — a quantidade está na planta; escolha o produto em Sistemas.',true))};
 const aviso1=m=>T(()=>toast(m,true));
 
 /* quem está na tela: a proposta aberta no passo Plantas */
@@ -320,7 +320,7 @@ const CSS=`.p7{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;a
 .p7-box{position:absolute;border:1px dashed #f59e0b;background:rgba(245,158,11,.1);pointer-events:none}
 .p7-gd{position:absolute;pointer-events:none;z-index:6}.p7-gd.v{top:0;bottom:0;width:0;border-left:1px dashed #ef4444}.p7-gd.h{left:0;right:0;height:0;border-top:1px dashed #ef4444}
 .p7 .hint{font-size:12.5px;color:#64748b;margin-top:6px;min-height:38px}.p7 .hint b{color:#0f172a}
-.p7 .dir{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:14px}
+.p7 .dir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:14px}
 .p7 table{width:100%;border-collapse:collapse;font-size:12.5px}.p7 td{padding:6px 4px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:middle}.p7 td.q{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.p7 td img{width:28px;height:28px;object-fit:contain;vertical-align:middle}.p7 .swq{display:inline-block;width:24px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px}
 .p7 .ok{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f0fdf4;color:#166534;font-size:12.5px}.p7 .ok.bad{background:#fff7ed;color:#9a3412}
 .p7-dlg{position:fixed;inset:0;background:rgba(15,23,42,.4);display:grid;place-items:center;z-index:999;padding:16px}.p7-dlg>div{background:#fff;border-radius:16px;padding:18px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
