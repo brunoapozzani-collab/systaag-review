@@ -21,7 +21,7 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v305)return;window.__v305=true;
+if(window.__v305pipe)return;window.__v305pipe=true;
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const J=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 const N0=v=>(+v||0).toLocaleString('pt-BR');
