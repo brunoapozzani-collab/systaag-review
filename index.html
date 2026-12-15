@@ -1612,7 +1612,7 @@ if(!get('propostas','pr12546')){
 function blocosDe(p){if(p.blocos)return p.blocos;const its=S.db.itens.filter(i=>i.proposta_id===p.id);const ambs=[...new Set(its.map(i=>i.ambiente))];p.blocos=ambs.map(a=>({id:uid('b'),nome:a,itens:its.filter(i=>i.ambiente===a).map(i=>({id:i.id,produto_id:i.produto_id,qtd:i.qtd,preco_unit:i.preco_unit,custo_unit:get('produtos',i.produto_id)?.custo||0,misc:0,ocultar:i.ocultar,numero_proposta:p.numero,fase:i.fase})),servicos:a==='Infra'?{estrutural:1}:{projeto:.5,instalacao:1,programacao:.5}}));p.porte=p.porte||'M';p.distancia=p.distancia||'capital';p.categoria=p.categoria||'Original';p.negociacao=p.negociacao??10;p.misc_pct=p.misc_pct??45.5;p.opcao='A';p.opcoes=['A'];p.versoes=p.versoes||[];p.retrocs=p.retrocs||[];p.fechamento=p.fechamento||{forma:'Parcelado',metodo:'PIX',parcelas:3,sinal_pct:5,primeiro:dplus(10),arquiteto_comissao:10};if(!p.inicio)p.inicio=dplus(20);return p.blocos}
 S.db.propostas.forEach(blocosDe);
 /* keep S.db.itens in sync so Estoque screens keep working (equipment lines only) */
-function syncItens(p){S.db.itens=S.db.itens.filter(i=>i.proposta_id!==p.id);blocosDe(p).forEach(b=>b.itens.forEach(l=>{const prod=get('produtos',l.produto_id);S.db.itens.push({id:l.id,proposta_id:p.id,ambiente:b.nome,produto_id:l.produto_id,qtd:l.qtd,preco_unit:l.preco_unit,ocultar:l.ocultar||!!b.ocultar,fase:l.fase||(['cabeamento','estrutural'].includes(prod?.fase)?1:2)})}))}
+function syncItens(p){S.db.itens=S.db.itens.filter(i=>i.proposta_id!==p.id);blocosDe(p).forEach(b=>b.itens.forEach(l=>{if(!l.produto_id)return;/* v310: linha da planta ainda sem produto escolhido não é item */const prod=get('produtos',l.produto_id);S.db.itens.push({id:l.id,proposta_id:p.id,ambiente:b.nome,produto_id:l.produto_id,qtd:l.qtd,preco_unit:l.preco_unit,ocultar:l.ocultar||!!b.ocultar,fase:l.fase||(['cabeamento','estrutural'].includes(prod?.fase)?1:2)})}))}
 S.db.propostas.forEach(syncItens);
 
 /* --- the margin engine, two stacks --- */
@@ -31003,6 +31003,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v306-rt-sem-confirmar.js"></script>
 <script src="v307-conversas-indicador.js"></script>
 <script src="v308-gestao-enxuta.js"></script>
+<script src="v308-achar-na-base.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <script src="v300-datas-interacoes-0712.js"></script>

@@ -171,7 +171,14 @@ function faseExecManual(o){const fx=(o.fases||{}).execucao;if(!fx||!Array.isArra
 function vinculos(o){const ps=(S.db.propostas||[]).filter(p=>p.obra_id===o.id);if(!ps.length)return null;
  const nums=ps.slice().sort((a,b)=>String(a.numero).localeCompare(String(b.numero))).map(p=>String(p.numero));
  const cons=[...new Set(ps.filter(p=>p.estado!=='perdida').flatMap(p=>p.consultores||[]).filter(Boolean))];return {nums:nums.join(' / '),cons:cons.join(', ')}}
-function syncVinculos(o){const v=vinculos(o);if(!v)return 0;let n=0;if(!o.v123_orig)o.v123_orig={propostasPlanilha:o.propostasPlanilha||'',comercial:o.comercial||''};
+/* v308 (15/12/2026): "Proposta(s)" da obra é LEITURA das propostas ligadas. Quando a última proposta sai (Lixeira), o campo não pode
+   continuar dizendo o número dela: a carga da Mestra (v150) lia esse número como se fosse do Painel de Controle e registrava de novo
+   uma proposta "(Painel)" em obra — a proposta excluída voltava sozinha, e como vendida. Sem proposta ligada, o campo volta ao que
+   era antes de virar leitura (v123_orig). Obra que veio da Planilha Mestra fica como está: lá quem manda no campo é a planilha. */
+function syncVinculos(o){const v=vinculos(o);if(!v){const g=o.v123_orig;if(!g||/Planilha Mestra/.test(o.origem||''))return 0;
+   const base=new Set(String(g.propostasPlanilha||'').split(/[^0-9]+/).filter(Boolean));
+   if(String(o.propostasPlanilha||'').split(/[^0-9]+/).filter(Boolean).some(x=>!base.has(x))){o.propostasPlanilha=g.propostasPlanilha||'';return 1}return 0}
+ let n=0;if(!o.v123_orig)o.v123_orig={propostasPlanilha:o.propostasPlanilha||'',comercial:o.comercial||''};
  if(o.propostasPlanilha!==v.nums){o.propostasPlanilha=v.nums;n++}if(v.cons&&o.comercial!==v.cons){o.comercial=v.cons;n++}return n}
 F.vinculos=vinculos;
 
