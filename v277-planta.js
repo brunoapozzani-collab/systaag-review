@@ -32,7 +32,9 @@ const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const prop=id=>T(()=>get('propostas',id),null);
 const prod=id=>T(()=>get('produtos',id),null);
 const vendida=p=>!!p&&(['vendida','em_obra','concluida'].includes(p.estado)||!!p.vendida_em);
-const rer=()=>{try{render()}catch(e){try{renderMain()}catch(_){}}};
+const rer=()=>{try{render()}catch(e){try{renderMain()}catch(_){}}refoca()};
+/* teclado: o item (ou a planta) que estava com o foco continua com ele depois de cada redesenho */
+function refoca(){try{const k=UI.fk;if(!k)return;const el=document.querySelector('.p7-plan');if(!el)return;const a=document.activeElement;if(a&&a!==document.body&&!el.contains(a)&&a!==el)return;const q=k==='plan'?el:[...el.querySelectorAll('[data-id][tabindex]')].find(e=>e.dataset.id===k);const alvo=q||el;if(alvo!==a)alvo.focus({preventScroll:true})}catch(e){}}
 const PL=window.PLANTANP={};
 const UI=S.p277=S.p277||{pav:{},sis:'som',tipo:null,modo:null,sel:null,cat:null,sym:null,carregando:false,erro:''};
 UI.sels=UI.sels||[];UI.z=UI.z||1;UI.hist=UI.hist||{};UI.tool=UI.tool||null;UI.draft=null;UI.dlg=null;UI.guia=null;UI.lasso=null;if(typeof UI.sis!=='string')UI.sis='som';/* v307: o editor novo (pintar, produtos, marcar) */
@@ -169,7 +171,7 @@ const HMAX=40;
 function ed(){const c=cx();if(!c||c.ro)return null;const r=ensure(prop(c.pid));const pl=r.planta;const h=(UI.hist[r.id]=UI.hist[r.id]||[]);h.push(JSON.stringify({pavs:pl.pavs,itens:pl.itens,des:pl.des}));if(h.length>HMAX)h.shift();return pl}
 /* grava pelo run() de sempre, mas sem o aviso "Feito · mudou: propostas" a cada clique: na planta ele caía em cima do desenho e segurava o clique seguinte (os avisos de erro continuam) */
 const grava=msg=>{const c=cx();if(!c)return;let f=null;const tz=document.getElementById('toasts');const n0=tz?tz.children.length:0;run(()=>{f=A.p277Sinc(c.pid,'planta: '+msg)},msg);
- if(tz)for(let i=tz.children.length-1;i>=n0;i--){const d=tz.children[i];if(d&&!/\berr\b/.test(d.className||''))d.remove()}avisaFalta(f)};
+ if(tz)for(let i=tz.children.length-1;i>=n0;i--){const d=tz.children[i];if(d&&!/\berr\b/.test(d.className||''))d.remove()}avisaFalta(f);refoca()};
 PL.desfaz=()=>{const c=cx();if(!c||c.ro)return;const h=UI.hist[c.r.id]||[];const s=h.pop();if(!s){aviso1('Nada para desfazer.');return}const d=JSON.parse(s);const pl=ensure(prop(c.pid)).planta;pl.pavs=d.pavs;pl.itens=d.itens;pl.des=d.des;UI.sels=[];UI.draft=null;grava('Desfeito')};
 
 /* ───── o pavimento entra colado (Ctrl+V), arrastado ou por arquivo (imagem ou PDF) → JPEG reduzido → /api/arquivo ───── */
@@ -268,9 +270,20 @@ const solta=()=>{if(!drag)return;const d=drag;drag=null;UI.guia=null;const r=d.e
   UI.sels=todos(c.pl).filter(o=>{if(o.f!==fid||sisDe(o)!==UI.sis)return false;const m=centro(o);return m.x>=q[0]&&m.x<=q[0]+q[2]&&m.y>=q[1]&&m.y<=q[1]+q[3]}).map(o=>o.id);rer()}};
 document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);
 document.addEventListener('dblclick',e=>{const h=e.target.closest&&e.target.closest('.p7-plan [data-id]');if(!h||UI.tool)return;const c=cx();if(!c||c.ro)return;const o=obj(c.pl,h.dataset.id);if(o&&(o.k==='texto'||o.k==='caixa')){UI.dlg={k:'txt',pid:c.pid,id:o.id,atual:o.txt||''};rer();foca()}});
+document.addEventListener('focusin',e=>{const t=e.target;const el=t&&t.closest&&t.closest('.p7-plan');if(!el)return;const id=t.dataset&&t.dataset.id&&t.hasAttribute('tabindex')?t.dataset.id:null;UI.fk=id||'plan';if(id&&!((UI.sels||[]).length===1&&UI.sels[0]===id)&&!drag){UI.sels=[id];RP()}});
+document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('.p7-plan')))UI.fk=null},true);
+/* Enter com uma ferramenta escolhida: coloca no centro da planta e já deixa selecionado, para levar com as setas */
+function novoTecla(el){const t=UI.tool;const c=cx();if(!t||!c||c.ro)return;const fid=el.dataset.fid;if(t.k==='texto'&&t.v!=='zona'){novo(el,{x:50,y:50});return}const pl=ed();if(!pl)return;let o,msg='Colocado na planta';
+ if(t.k==='area'){o={id:uid('pd'),k:'area',cor:t.v,f:fid,s:UI.sis,pts:[[35,35],[65,35],[65,65],[35,65]]};pl.des.push(o);msg='Área pintada'}
+ else if(t.k==='linha'){o={id:uid('pd'),k:'linha',tp:t.v,f:fid,s:UI.sis,x1:35,y1:50,x2:65,y2:50};pl.des.push(o);msg=LN7[t.v][0]}
+ else if(t.k==='prod'){o={id:uid('pi'),t:t.v,f:fid,x:50,y:50};if(UI.z!==1)o.z=UI.z;pl.itens.push(o)}
+ else if(t.k==='caixa'){o={id:uid('pd'),k:'caixa',tp:t.v,f:fid,s:UI.sis,x:50,y:50,z:UI.z,r:0,txt:CX7[t.v][5]};pl.des.push(o)}
+ else if(t.k==='texto'){const q=pl.des.filter(x=>x.k==='texto'&&x.tp==='zona').length+1;o={id:uid('pd'),k:'texto',tp:'zona',f:fid,s:UI.sis,x:50,y:50,z:UI.z,txt:'ZONA '+String(q).padStart(2,'0')};pl.des.push(o);msg='Zona marcada'}
+ if(!o)return;UI.tool=null;UI.draft=null;UI.sels=[o.id];UI.fk=o.id;grava(msg)}
 document.addEventListener('keydown',e=>{const el=planEl();if(!el)return;const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable||(a.tagName==='INPUT'&&a.type!=='range')))return;const c=cx();if(!c)return;
  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&String(e.key).toLowerCase()==='z'){if(c.ro)return;e.preventDefault();PL.desfaz();return}
  if(e.key==='Enter'&&UI.draft&&UI.draft.pts){e.preventDefault();PL.fechaArea();return}
+ if(e.key==='Enter'&&UI.tool&&!UI.dlg&&a&&(a===el||el.contains(a))){e.preventDefault();novoTecla(el);return}
  if(e.key==='Escape'){if(UI.draft){UI.draft=null;RP();return}if(UI.tool||(UI.sels||[]).length||UI.dlg){UI.tool=null;UI.sels=[];UI.dlg=null;rer()}return}
  const s=new Set(UI.sels||[]);if(!s.size||c.ro)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();PL.apagaSel();return}
  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dir)return;e.preventDefault();const r=el.getBoundingClientRect();const st=e.shiftKey?10:1;const pl=ed();if(!pl)return;
@@ -279,21 +292,21 @@ document.addEventListener('keydown',e=>{const el=planEl();if(!el)return;const a=
 /* ───── a camada de desenho (só os objetos: a imagem da planta não é refeita a cada movimento) ───── */
 function camada(pl,pv,ro){const H=1000*pv.h/pv.w;const X=x=>x*10,Y=y=>y*H/100;const set=new Set(UI.sels||[]);const os=todos(pl).filter(o=>o.f===pv.id&&sisDe(o)===UI.sis);const um=(UI.sels||[]).length===1?os.find(o=>o.id===UI.sels[0]):null;
  let sv='',ht='';
- os.filter(o=>o.k==='area').forEach(o=>{const A7=AR7[o.cor]||AR7.destaque;const pt=o.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ');sv+=`<polygon class="hit" data-id="${E(o.id)}" points="${pt}" fill="${A7[1]}" fill-opacity=".55"/>${set.has(o.id)?`<polygon class="selv" points="${pt}" stroke-width="2.5"/>`:''}`});
+ os.filter(o=>o.k==='area').forEach(o=>{const A7=AR7[o.cor]||AR7.destaque;const pt=o.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ');sv+=`<polygon class="hit" tabindex="0" role="button" aria-label="${E('Área pintada: '+A7[0])}" data-id="${E(o.id)}" points="${pt}" fill="${A7[1]}" fill-opacity=".55"/>${set.has(o.id)?`<polygon class="selv" points="${pt}" stroke-width="2.5"/>`:''}`});
  os.filter(o=>o.k==='linha').forEach(o=>{const L=LN7[o.tp]||LN7.liga;let hd='';if(L[3]){const a=Math.atan2(Y(o.y2)-Y(o.y1),X(o.x2)-X(o.x1)),s=11;const px=X(o.x2),py=Y(o.y2);hd=`<polygon points="${px},${py} ${px-s*Math.cos(a-.4)},${py-s*Math.sin(a-.4)} ${px-s*Math.cos(a+.4)},${py-s*Math.sin(a+.4)}" fill="${L[1]}"/>`}
-  const xy=`x1="${X(o.x1)}" y1="${Y(o.y1)}" x2="${X(o.x2)}" y2="${Y(o.y2)}"`;sv+=`<line class="hit" data-id="${E(o.id)}" ${xy} stroke="transparent" stroke-width="16"/><line ${xy} stroke="${L[1]}" stroke-width="${L[2]}"/>${hd}${set.has(o.id)?`<line class="selv" ${xy} stroke-width="${L[2]+7}" stroke-opacity=".6"/>`:''}`});
+  const xy=`x1="${X(o.x1)}" y1="${Y(o.y1)}" x2="${X(o.x2)}" y2="${Y(o.y2)}"`;sv+=`<line class="hit" tabindex="0" role="button" aria-label="${E(L[0])}" data-id="${E(o.id)}" ${xy} stroke="transparent" stroke-width="16"/><line ${xy} stroke="${L[1]}" stroke-width="${L[2]}"/>${hd}${set.has(o.id)?`<line class="selv" ${xy} stroke-width="${L[2]+7}" stroke-opacity=".6"/>`:''}`});
  const d=UI.draft;if(d&&UI.tool){const cor=(AR7[UI.tool.v]||AR7.destaque)[1];if(d.ret){const q=d.ret;sv+=`<rect x="${X(Math.min(q[0],q[2]))}" y="${Y(Math.min(q[1],q[3]))}" width="${X(Math.abs(q[2]-q[0]))}" height="${Y(Math.abs(q[3]-q[1]))}" fill="${cor}" fill-opacity=".45"/>`}
   if(d.pts){const all=d.pts.concat(d.cur?[[d.cur.x,d.cur.y]]:[]);sv+=`<polygon points="${all.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${cor}" fill-opacity=".4" stroke="${cor}" stroke-width="2"/>`;d.pts.forEach((p,i)=>{ht+=`<i class="p7-vt" style="left:${p[0]}%;top:${p[1]}%;pointer-events:none${i===0?';background:#f59e0b':''}"></i>`})}
   if(d.l){const L=LN7[UI.tool.v]||LN7.liga;sv+=`<line x1="${X(d.l[0])}" y1="${Y(d.l[1])}" x2="${X(d.l[2])}" y2="${Y(d.l[3])}" stroke="${L[1]}" stroke-width="${L[2]}"/>`}}
  os.forEach(o=>{const k=kd(o),z=o.z||1,sl=set.has(o.id)?'sel':'',h=set.has(o.id)&&!ro?`<i class="p7-hdl" data-id="${E(o.id)}" title="Arraste para aumentar ou diminuir"></i>`:'';
-  if(k==='prod'){if(!TP(o.t))return;ht+=`<div class="p7-ob ${sl}" data-id="${E(o.id)}" title="${E(rot(o.t))}" style="left:${o.x}%;top:${o.y}%;width:${BASE7*z}%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(${o.r||0}deg)"><img src="${fotoDe(o.t)}" alt="">${h}</div>`}
-  else if(k==='caixa'){const C=CX7[o.tp]||CX7.mold_r;ht+=`<div class="p7-ob cxa ${sl}" data-id="${E(o.id)}" title="${E(C[0])}" style="left:${o.x}%;top:${o.y}%;width:${C[3]*z}%;aspect-ratio:${1/C[4]};transform:translate(-50%,-50%) rotate(${o.r||0}deg);background:${C[1]==='none'?'transparent':C[1]};border:${C[2]==='none'?'0':'.22cqw solid '+C[2]};font-size:${1.05*z}cqw">${E(o.txt||'')}${h}</div>`}
-  else if(k==='texto'){ht+=`<div class="p7-ob txo ${sl}" data-id="${E(o.id)}" style="left:${o.x}%;top:${o.y}%;transform:translate(-50%,-50%);color:${(TX7[o.tp]||TX7.nota_r)[1]};font-size:${1.5*z}cqw">${E(o.txt)}${h}</div>`}});
+  if(k==='prod'){if(!TP(o.t))return;ht+=`<div class="p7-ob ${sl}" tabindex="0" role="button" aria-label="${E(rot(o.t))}" data-id="${E(o.id)}" title="${E(rot(o.t))}" style="left:${o.x}%;top:${o.y}%;width:${BASE7*z}%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(${o.r||0}deg)"><img src="${fotoDe(o.t)}" alt="">${h}</div>`}
+  else if(k==='caixa'){const C=CX7[o.tp]||CX7.mold_r;ht+=`<div class="p7-ob cxa ${sl}" tabindex="0" role="button" aria-label="${E(C[0])}" data-id="${E(o.id)}" title="${E(C[0])}" style="left:${o.x}%;top:${o.y}%;width:${C[3]*z}%;aspect-ratio:${1/C[4]};transform:translate(-50%,-50%) rotate(${o.r||0}deg);background:${C[1]==='none'?'transparent':C[1]};border:${C[2]==='none'?'0':'.22cqw solid '+C[2]};font-size:${1.05*z}cqw">${E(o.txt||'')}${h}</div>`}
+  else if(k==='texto'){ht+=`<div class="p7-ob txo ${sl}" tabindex="0" role="button" aria-label="${E('Texto: '+o.txt)}" data-id="${E(o.id)}" style="left:${o.x}%;top:${o.y}%;transform:translate(-50%,-50%);color:${(TX7[o.tp]||TX7.nota_r)[1]};font-size:${1.5*z}cqw">${E(o.txt)}${h}</div>`}});
  if(um&&!UI.tool&&!ro){if(um.k==='area')um.pts.forEach((p,i)=>{ht+=`<i class="p7-vt" data-id="${E(um.id)}" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%"></i>`});if(um.k==='linha')ht+=`<i class="p7-vt" data-id="${E(um.id)}" data-e="1" style="left:${um.x1}%;top:${um.y1}%"></i><i class="p7-vt" data-id="${E(um.id)}" data-e="2" style="left:${um.x2}%;top:${um.y2}%"></i>`}
  if(UI.lasso){const q=UI.lasso;ht+=`<div class="p7-box" style="left:${q[0]}%;top:${q[1]}%;width:${q[2]}%;height:${q[3]}%"></div>`}
  if(UI.guia){if(UI.guia.x!=null)ht+=`<div class="p7-gd v" style="left:${UI.guia.x}%"></div>`;if(UI.guia.y!=null)ht+=`<div class="p7-gd h" style="top:${UI.guia.y}%"></div>`}
  return `<svg viewBox="0 0 1000 ${H.toFixed(2)}" preserveAspectRatio="none">${sv}</svg>${ht}`}
-function RP(){const ov=document.querySelector('.p7-plan .p7-ov');const c=cx();if(!ov||!c)return;const pv=(c.pl.pavs||[]).find(v=>v.id===ov.parentNode.dataset.fid);if(pv)ov.innerHTML=camada(c.pl,pv,c.ro)}
+function RP(){const ov=document.querySelector('.p7-plan .p7-ov');const c=cx();if(!ov||!c)return;const pv=(c.pl.pavs||[]).find(v=>v.id===ov.parentNode.dataset.fid);if(pv){ov.innerHTML=camada(c.pl,pv,c.ro);refoca()}}
 PL.camada=camada;
 
 /* ───── a tela (entra no topo do passo Plantas — v234 plantas()) ───── */
@@ -313,8 +326,8 @@ const CSS=`.p7{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;a
 .p7-plan{position:relative;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff;touch-action:none;user-select:none;container-type:inline-size}.p7-plan img.base{display:block;width:100%;height:auto;pointer-events:none}.p7-plan.draw{cursor:crosshair}.p7-plan.place{cursor:copy}
 .p7-ov{position:absolute;inset:0}.p7-ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.p7-ov svg .hit{pointer-events:auto;cursor:grab}.p7-plan.draw .p7-ov *,.p7-plan.place .p7-ov *{pointer-events:none!important}
 .p7-ob{position:absolute;transform-origin:center;cursor:grab;touch-action:none;box-sizing:border-box}.p7-ob img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .1cqw .2cqw rgba(0,0,0,.25))}
-.p7-ob.cxa{display:grid;place-items:center;font-weight:700;color:#111;line-height:1;white-space:nowrap}.p7-ob.txo{font-weight:600;white-space:nowrap;line-height:1.15;text-align:center}
-.p7-ob.sel{outline:.22cqw solid #f59e0b;outline-offset:.2cqw;z-index:5}.p7-ov svg .selv{stroke:#f59e0b;stroke-dasharray:6 4;fill:none}
+.p7-ob.cxa{display:grid;place-items:center;font-weight:700;color:#111;line-height:1;white-space:nowrap}.p7-ob.txo{font-weight:600;white-space:nowrap;line-height:1.15;text-align:center;min-height:24px;display:flex;align-items:center}
+.p7-ob.sel{outline:.22cqw solid #f59e0b;outline-offset:.2cqw;z-index:5}.p7-plan:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.p7-ob:focus-visible{outline:.3cqw solid #2563eb;outline-offset:.2cqw;z-index:6}.p7-plan svg .hit:focus{outline:none}.p7-ov svg .selv{stroke:#f59e0b;stroke-dasharray:6 4;fill:none}
 .p7-hdl{position:absolute;right:-1cqw;bottom:-1cqw;width:1.3cqw;height:1.3cqw;min-width:11px;min-height:11px;border-radius:3px;background:#f59e0b;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:nwse-resize}
 .p7-vt{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:2.5px solid #f59e0b;cursor:move;z-index:7}
 .p7-box{position:absolute;border:1px dashed #f59e0b;background:rgba(245,158,11,.1);pointer-events:none}
@@ -350,7 +363,7 @@ function pane(p){css();if(!UI.cat||!UI.sym){if(!UI.carregando&&!UI.erro)PL.carre
    ${ro?'':`<button class="btn2" onclick="PLANTANP.add()" ${UI.subindo?'disabled':''}>${UI.subindo?'Enviando…':'＋ Adicionar pavimento'}</button><span style="flex:1"></span><button class="lnk" onclick="PLANTANP.desfaz()">↶ desfazer</button><button class="lnk" onclick="PLANTANP.pavRen(${J(pv.id)},${J(pv.nome)})">renomear</button><button class="lnk" style="color:#dc2626" onclick="PLANTANP.pavApaga(${J(pv.id)})">apagar pavimento</button>`}</div>
   ${ro?'':`<div class="p7-tb"><button class="al ${t?'':'on'}" onclick="PLANTANP.selecionar()">↖ Selecionar</button><i class="sep"></i><span class="q">${nsel?`<b>${N0(nsel)}</b> selecionado${nsel>1?'s':''} · tamanho`:'Tamanho dos próximos'}</span><input id="p7-zr" type="range" min="20" max="500" step="5" value="${Math.round(zAt*100)}" ${nsel&&!cz.length?'disabled':''} onpointerdown="PLANTANP.tamIni()" oninput="PLANTANP.tamVer(this.value)" onchange="PLANTANP.tam(this.value)"><b class="z" id="p7-zl">${Math.round(zAt*100)}%</b>
    <i class="sep"></i><button class="al" ${gir.length?'':'disabled'} onclick="PLANTANP.gira(90)" title="Girar 90°">↻ Girar</button><button class="al" ${gir.length?'':'disabled'} onclick="PLANTANP.gira(15)" title="Girar um pouco">↻ 15°</button><i class="sep"></i><button class="al" style="color:#b91c1c" ${nsel?'':'disabled'} onclick="PLANTANP.apagaSel()">Retirar</button></div>`}
-  <div class="p7-plan ${t?(t.k==='area'||t.k==='linha'?'draw':'place'):''}" data-pid="${E(pid)}" data-fid="${E(pv.id)}"><img class="base" src="${E(pv.img)}" alt="Planta ${E(pv.nome)}"><div class="p7-ov">${camada(pl,pv,ro)}</div></div>
+  <div class="p7-plan ${t?(t.k==='area'||t.k==='linha'?'draw':'place'):''}" tabindex="0" role="group" aria-label="${E('Planta '+pv.nome+'. Tab passa pelos itens, setas movem, Delete retira. Com uma ferramenta escolhida, Enter coloca no centro.')}" data-pid="${E(pid)}" data-fid="${E(pv.id)}"><img class="base" src="${E(pv.img)}" alt="Planta ${E(pv.nome)}"><div class="p7-ov">${camada(pl,pv,ro)}</div></div>
   <div class="hint">${dica}</div>`}
  /* quantidades do sistema, pela mesma divisão que vai para a proposta (um bloco por chave) + a ponte com as linhas da proposta */
  const doS=ls.filter(l=>l.s===cs.id);const chaves=[...new Set(doS.map(l=>l.k))].sort();const totS=doS.reduce((a,l)=>a+l.q,0);const tot=ls.reduce((a,l)=>a+l.q,0);
