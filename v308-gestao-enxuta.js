@@ -11,7 +11,7 @@
         negociações em aberto  → Comercial › Pipeline, só as negociações que formam o número (V305.irSet)
         propostas / obras / etc → o painel curto é pulado: abre direto a tela de destino já filtrada (o mesmo motor da v155/v156)
         R$ vendido de uma unidade → as propostas vendidas daquela unidade (ia para Pós-venda › Visão geral)
-      Conjuntos com negociações já decididas (fechadas, perdidas, no futuro) seguem como estavam: o painel curto.
+      negociações já decididas (fechadas, perdidas, no futuro) → CRM › Oportunidades, só as do número (14:08, Bruno)
    Guarda própria (__v308gest): duas camadas com a mesma guarda = a segunda morre calada (v306, 15/12). */
 (function(){
 if(window.__v308gest)return;window.__v308gest=true;
@@ -46,6 +46,15 @@ function paraPipeline(xs,lb,el){if(!xs||!xs.length||!xs.every(noPipe))return fal
   if(!(window.V305&&typeof V305.irSet==='function'))return false;
   T(()=>{const o=document.getElementById('v155-ov');if(o)o.remove();document.querySelectorAll('.vd-ov').forEach(x=>x.remove())});
   V305.irSet(xs.map(n=>n.id),lb);return true}
+/* 15/12/2026 (Bruno, 14:08): número com negociações já decididas (fechadas, perdidas, no futuro) abre CRM › Oportunidades —
+   é lá que todas as negociações estão registradas; o Pipeline só mostra as de agora. O mesmo motor de filtro da v156. */
+const N0=v=>(+v||0).toLocaleString('pt-BR');
+function paraCRM(xs,lb,el){if(!xs||!xs.length)return false;
+  const ns=nums(el);if(el&&ns.length&&!ns.includes(xs.length))return false;
+  const W=window.V156;if(!W||typeof W.ir!=='function'||typeof W.crm!=='function')return false;
+  T(()=>{const o=document.getElementById('v155-ov');if(o)o.remove();document.querySelectorAll('.vd-ov').forEach(x=>x.remove())});
+  W.ir({path:'#/crmoport',lb:N0(xs.length)+' · '+lb,unid:'negociações',recs:xs.map(n=>({ids:[String(n.id)],name:n.cliente_nome||n.codinome||String(n.id)})),nav(){W.crm('oport')}});return true}
+const paraDona=(xs,lb,el)=>paraPipeline(xs,lb,el)||paraCRM(xs,lb,el);
 function portas(m){
   /* b) R$ vendido de cada unidade: a mesma porta do "N propostas" do mesmo cartão */
   const pv=m.querySelector('#v146-propostas');if(pv)pv.querySelectorAll('[onclick*="V138_go(\'#/posvisao\'"]').forEach(e=>{
@@ -63,13 +72,13 @@ function capNeg(code){const f0=S.negF,ng=window.negGo,W=window.V156,nf=W&&W.negF
 /* c) números registrados na v158 (V158.go): negociações em aberto → Pipeline */
 function embrulha(){const V=window.V158;if(V&&typeof V.go==='function'&&!V.go.__v308){const go0=V.go;
     V.go=function(k,el){if(naGestao()){const g=T(()=>V._g[k],null);
-        if(g&&g.kind==='negs'){const xs=T(()=>g.f(),null);if(xs&&paraPipeline(xs,g.lb,el))return}}
+        if(g&&g.kind==='negs'){const xs=T(()=>g.f(),null);if(xs&&paraDona(xs,g.lb,el))return}}
       return go0.apply(this,arguments)};V.go.__v308=true}
   const D=window.V161D;if(D&&typeof D.abrir==='function'&&!D.abrir.__v308){const ab0=D.abrir;
     D.abrir=function(spec){try{if(naGestao()&&spec&&spec.unid==='negociações'&&NEGRE.test(String(spec.code||''))){
           const F=capNeg(spec.code);const xs=F?T(()=>NEG().filter(n=>negMatch(n,F)),null):null;
           const big=/^\d[\d.]*$/.test(String(spec.big||''))?+String(spec.big).replace(/\./g,''):null;
-          if(xs&&big===xs.length&&paraPipeline(xs,String(spec.lb||'').replace(/^Em jogo · /,'')||'em aberto',null))return}}catch(e){console.error('v308 abrir',e)}
+          if(xs&&big===xs.length&&paraDona(xs,String(spec.lb||'').replace(/^Em jogo · /,'')||'negociações',null))return}}catch(e){console.error('v308 abrir',e)}
       return ab0.apply(this,arguments)};D.abrir.__v308=true}}
 
 /* d) o painel curto é pulado quando o destino é OUTRA tela: um clique, já filtrado.
