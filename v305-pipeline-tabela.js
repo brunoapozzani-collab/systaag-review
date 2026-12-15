@@ -100,6 +100,7 @@ select.v305-cell{cursor:pointer;font-weight:600}
 .v305-li:hover{background:rgba(42,120,214,.08)}
 .v305-pct{font-weight:800;font-size:15px;color:#146c43;font-variant-numeric:tabular-nums}
 .v305-eq{font-size:11.5px;opacity:.7;margin-top:8px}
+.v305-set{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#e8f0fb;color:#12458a;border:1px solid #b9d0ee;border-radius:999px;padding:3px 4px 3px 10px;max-width:420px}.v305-set b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v305-set button{border:0;background:#12458a;color:#fff;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:13px;padding:0;cursor:pointer;flex:none}
 .v305-door{color:#1d5fb3;cursor:pointer;text-decoration:underline;font-size:12.5px}`;document.head.appendChild(s)}
 
 /* ═════════════ ações (as mesmas da ficha) ═════════════ */
@@ -112,11 +113,14 @@ st.prox=(id,campo,v)=>{const n=NEG().find(x=>String(x.id)===String(id));if(!n)re
 st.abre=id=>{S.deal=id;S.dealTab='comercial';try{render()}catch(e){T(()=>renderMain())}};
 st.filtro=(k,v)=>{st[k]=v;try{renderMain()}catch(e){T(()=>render())}};
 st.ordem=k=>{if(st.ord===k)st.dir=-st.dir;else{st.ord=k;st.dir=(k==='chance'||k==='valor'||k==='parado')?-1:1}try{renderMain()}catch(e){T(()=>render())}};
-st.futuro=v=>{st.fut=!!v;st.ch='';st.et='';st._sy=0;try{renderMain()}catch(e){T(()=>render())}};
-st.limpar=()=>{st.ch='';st.et='';try{renderMain()}catch(e){T(()=>render())}};
+st.futuro=v=>{st.fut=!!v;st.ch='';st.et='';st.set=null;st._sy=0;try{renderMain()}catch(e){T(()=>render())}};
+st.limpar=()=>{st.ch='';st.et='';st.set=null;try{renderMain()}catch(e){T(()=>render())}};
 /* da Gestão (ou de qualquer tela): abre o Pipeline já filtrado naquela % */
-st.ir=ch=>{st.fut=false;st.ch=String(ch==null?'':ch);st.et='';if(cur()==='#/pipeline'){try{renderMain()}catch(e){}}else location.hash='#/pipeline'};
+st.ir=ch=>{st.fut=false;st.set=null;st.ch=String(ch==null?'':ch);st.et='';if(cur()==='#/pipeline'){try{renderMain()}catch(e){}}else location.hash='#/pipeline'};
 
+/* 15/12/2026 (Bruno): um número da Gestão abre o Pipeline SÓ nas negociações que formam aquele número (o conjunto exato) */
+st.irSet=(ids,lb)=>{st.fut=false;st.ch='';st.et='';st._sy=0;st.set={ids:(ids||[]).map(String),lb:String(lb||'')};if(cur()==='#/pipeline'){try{renderMain()}catch(e){}}else location.hash='#/pipeline'};
+window.addEventListener('hashchange',()=>{if(cur()!=='#/pipeline')st.set=null});
 /* ═════════════ PIPELINE: a tabela ═════════════ */
 const ORD={cliente:n=>nz(cliente(n)),frente:n=>frLb(n.frente),cons:n=>nz(consNome(n)),etapa:n=>{const i=ETAPAS().findIndex(e=>e[0]===n.etapa);return i<0?99:i},
   chance:n=>chKey(n)==='sem'?null:+n.chance,valor:n=>valor(n)||null,acao:n=>nz((n.proxima||{}).acao)||null,data:n=>(n.proxima||{}).data||null,parado:n=>diasDe(n.movido||n.criado),ind:n=>nz(inds(n))||null};
@@ -149,14 +153,14 @@ function futuros(){const f=S.comF||{};const q=String(f.q||'').trim();
     &&(!f.ind||T(()=>{const xs=window.V160.indsDe(n);return f.ind==='_sem'?!xs.length:xs.some(x=>nz(x)===f.ind)},true))
     &&(!f.cliente||T(()=>String(n.cliente_id||'')===String(f.cliente)||nz(n.cliente_nome)===nz(f.cliente),true)))}
 function tabela(agora,icones,fut){const m=document.getElementById('main');const base=st.fut?fut:agora;
-  let xs=base.filter(n=>(!st.ch||chKey(n)===st.ch)&&(!st.et||(st.et==='_vazio'?(n.etapa===SEM||n.resultado==='sem_status'):n.etapa===st.et)));
+  let xs=base.filter(n=>(!st.set||st.set.ids.includes(String(n.id)))&&(!st.ch||chKey(n)===st.ch)&&(!st.et||(st.et==='_vazio'?(n.etapa===SEM||n.resultado==='sem_status'):n.etapa===st.et)));
   xs=ordena(xs);
   const th=(k,lb,cls,w)=>`<th class="${cls||''}"${w?` style="width:${w}"`:''} onclick="V305.ordem('${k}')" role="columnheader" tabindex="0">${lb}${st.ord===k?(st.dir<0?' ▼':' ▲'):''}</th>`;
   const jogo=base.filter(n=>!n.resultado).length,vaz=base.length-jogo;
   const etSel=`<select class="v305-sel" aria-label="Etapa" onchange="V305.filtro('et',this.value)"><option value="">Todas as etapas</option>${ETAPAS().map(e=>{const c=base.filter(n=>n.etapa===e[0]&&n.resultado!=='sem_status').length;return `<option value="${E(e[0])}"${st.et===e[0]?' selected':''}>${E(e[1])} (${N0(c)})</option>`}).join('')}${vaz?`<option value="_vazio"${st.et==='_vazio'?' selected':''}>Status vazio (${N0(vaz)})</option>`:''}</select>`;
-  const tot=xs.reduce((a,n)=>a+valor(n),0);const filtrado=st.ch||st.et;
+  const tot=xs.reduce((a,n)=>a+valor(n),0);const filtrado=st.ch||st.et||st.set;
   const seg=`<span class="v305-seg" role="group" aria-label="Quais negociações"><button type="button" class="${st.fut?'':'on'}" onclick="V305.futuro(false)" title="As negociações que estão sendo trabalhadas agora">Agora <span>${N0(agora.length)}</span></button><button type="button" class="${st.fut?'on':''}" onclick="V305.futuro(true)" title="Negociações guardadas para o futuro — ficam fora da conta de agora">No futuro <span>${N0(fut.length)}</span></button></span>`;
-  return `<div id="v305-pipe" data-visao="${st.fut?'futuro':'agora'}"><div class="card p-2 mb-2"><div class="v305-f">${seg}<span style="width:6px"></span><span class="v305-lab">Chance de fechar</span>${chips(base)}<span style="width:8px"></span>${etSel}${filtrado?`<button class="btn-soft" style="font-size:12px" onclick="V305.limpar()">Limpar</button>`:''}<span class="v305-info">Mostrando <b>${N0(xs.length)}</b> de <b>${N0(base.length)}</b> · clique no título da coluna para ordenar</span></div></div>
+  return `<div id="v305-pipe" data-visao="${st.fut?'futuro':'agora'}"><div class="card p-2 mb-2"><div class="v305-f">${seg}<span style="width:6px"></span><span class="v305-lab">Chance de fechar</span>${chips(base)}<span style="width:8px"></span>${etSel}${st.set?`<span class="v305-set" title="O Pipeline está mostrando só as negociações do número em que você clicou na Gestão">da Gestão · <b>${E(st.set.lb)}</b><button type="button" aria-label="Tirar este filtro e ver todas" onclick="V305.limpar()">×</button></span>`:''}${filtrado?`<button class="btn-soft" style="font-size:12px" onclick="V305.limpar()">Limpar</button>`:''}<span class="v305-info">Mostrando <b>${N0(xs.length)}</b> de <b>${N0(base.length)}</b> · clique no título da coluna para ordenar</span></div></div>
 <div class="card p-0"><div class="v305-wrap"><table class="v305-t no-filter" id="v305-tbl" data-n="${xs.length}" data-total="${base.length}"><thead><tr>${th('cliente','Cliente','','210px')}${th('cons','Consultor','','135px')}${th('etapa','Etapa','','220px')}${th('chance','Chance','','80px')}${th('valor','Valor (R$)','num','125px')}${th('acao','Próxima ação','','210px')}${th('data','Data','','132px')}${th('parado','Parado','num','70px')}${th('ind','Indicador','','165px')}</tr></thead>
 <tbody>${xs.map(n=>linha(n,icones[n.id])).join('')||`<tr><td colspan="9" class="text-center sub" style="padding:28px;position:static">Nenhuma negociação com estes filtros. <a href="#" onclick="event.preventDefault();V305.limpar()">Limpar filtros</a></td></tr>`}</tbody>
 <tfoot><tr><td colspan="4" style="position:sticky;left:0;bottom:0;overflow:visible">${filtrado?`${plural(xs.length,'negociação','negociações')} neste filtro · de ${N0(base.length)}`:(st.fut?`${plural(base.length,'negociação','negociações')} no futuro · fora da conta de agora`:`${plural(base.length,'negociação','negociações')} = ${N0(jogo)} em jogo${vaz?` + ${N0(vaz)} status vazio`:''} ✓`)}</td><td class="num">${tot?R0(tot):'—'}</td><td colspan="4" class="sub" style="font-weight:400">Etapa, Chance, Próxima ação e Data mudam aqui mesmo · o nome abre a ficha</td></tr></tfoot></table></div></div></div>`}
@@ -196,7 +200,7 @@ ${ab.length?`<div class="v305-foco mt-3"><div>
  <div><div class="d-flex justify-content-between align-items-baseline mb-1"><b style="font-size:13.5px">${tit}</b>${sel?`<span><a class="v305-door" onclick="V305.ir('${sel}')">abrir no Pipeline ›</a> · <a class="v305-door" onclick="V305.g='';V305.refoco()">voltar aos de maior chance</a></span>`:(comCh>lista.length?`<a class="v305-door" onclick="V305.ir('')">ver as ${N0(ab.length)} no Pipeline ›</a>`:'')}</div>
   ${lista.map(li).join('')||'<div class="sub py-3">Nada aqui.</div>'}</div></div>`:`<div class="sub mt-3">Nenhuma negociação aberta${(S.comF&&(S.comF.frente||S.comF.cons||S.comF.q||S.comF.ind))?' com estes filtros':''}.</div>`}</div>`}
 function gestao(m){if(m.querySelector('#v305-foco'))return;
-  const aba=T(()=>nz(m.querySelector('.tabs button.on').textContent),'visao geral');if(!/visao geral|comercial/.test(aba))return;
+  const aba=T(()=>nz(m.querySelector('.tabs button.on').textContent),'visao geral');/* 15/12/2026 (Bruno): a Visão Geral abre em Metas e depois no bloco do Pipeline; o Foco mora só na aba Comercial */if(!/comercial/.test(aba))return;
   const kpi=[...m.children].find(d=>d.classList&&d.classList.contains('row')&&d.querySelector('.g170-kpi'));
   const alvo=m.querySelector('#v146-propostas')||m.querySelector('#v191-hist');
   let html;try{css();html=foco()}catch(e){console.error('v305 gestão',e);return}
