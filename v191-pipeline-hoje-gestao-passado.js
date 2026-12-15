@@ -68,6 +68,9 @@ function pipeTopo(m){
   /* cartões Fechadas · No futuro · Perdidas: saem */
   const row=[...m.children].find(c=>c.classList.contains('row')&&/Fechadas/.test(txt(c))&&/Perdidas/.test(txt(c)));
   if(row)row.remove(); /* "No futuro" já está na conta do topo (e abre a lista) */
+  /* 15/12/2026 (Bruno): "209 de hoje e do futuro = 47 em jogo + … · fechadas e perdidas são o passado" não é preciso no Pipeline — a linha sai;
+     a conta das linhas fica no rodapé da tabela (v305). */
+  eqCard.style.setProperty('display','none','important');eqCard.setAttribute('aria-hidden','true');eqCard.id='v191-conta-oculta';
   const ponte=m.querySelector('#v161d-fech');if(ponte)ponte.remove();
   /* "Mostrando 911 de 911 negociações" contava o passado: só fica quando há busca digitada */
   [...m.querySelectorAll('[data-comsearch] span.sub')].forEach(s=>{const mm=txt(s).match(/^Mostrando ([\d.]+) de ([\d.]+) negocia/);if(mm&&mm[1]===mm[2])s.style.display='none'})}

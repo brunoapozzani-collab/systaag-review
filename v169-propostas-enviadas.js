@@ -126,7 +126,8 @@ function tela(arg){const db=S.db;const f=T(()=>decodeURIComponent(arg||''),'');
   <div class="d-flex gap-3 flex-wrap mb-2">${tiles}</div><div class="v161-ponte mb-3" style="font-size:13px">${ponte}${f?` · <a href="#/enviadas">mostrar todas</a>`:''}</div>
   <div class="card p-0"><table class="tbl"><thead><tr><th>Negociação</th><th>Nº</th><th>Opção</th><th class="text-end">Linhas</th><th class="text-end">Total agora</th><th>Arquivo</th></tr></thead><tbody>${linhas}${semL}</tbody></table></div>`}
 function ligaTela(){if(typeof SCREENS!=='object')return false;if(!SCREENS.enviadas){SCREENS.enviadas=tela;T(()=>{if(typeof LABEL==='object')LABEL.enviadas='Propostas enviadas'})}
-  ['pipeline','negociacoes','gestao'].forEach(k=>{const f=SCREENS[k];if(typeof f!=='function'||f.__v169)return;const w=function(){const h=f.apply(this,arguments);if(typeof h!=='string')return h;const ps=(S.db.propostas||[]).filter(p=>p.env);if(!ps.length)return h;
+  ['pipeline','negociacoes','gestao'].forEach(k=>{const f=SCREENS[k];if(typeof f!=='function'||f.__v169)return;const w=function(){const h=f.apply(this,arguments);if(typeof h!=='string')return h;return h; /* 15/12/2026 (Bruno): a faixa "✉ N propostas enviadas já estão no sistema" sai de todas as telas — a lista continua em #/enviadas */
+    const ps=(S.db.propostas||[]).filter(p=>p.env);if(!ps.length)return h;
     const ban=`<a class="card p-2 px-3 mb-3 d-block" href="#/enviadas" style="text-decoration:none;border-left:4px solid #0dcaf0;font-size:13px">✉ <b>${N0(ps.length)} propostas enviadas</b> já estão no sistema, lidas do Excel do Drive — abrir a lista →</a>`;
     const i=h.indexOf('</h1>');if(i<0)return ban+h;const j=h.indexOf('</div>',i);return j>0&&j-i<400?h.slice(0,j+6)+ban+h.slice(j+6):h.slice(0,i+5)+ban+h.slice(i+5)};w.__v169=1;Object.keys(f).forEach(x=>{try{w[x]=f[x]}catch(e){}});SCREENS[k]=w});return true}
 

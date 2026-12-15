@@ -7,8 +7,8 @@
       Antes: a ficha da negociação mostrava "Sugerido pela origem do negócio: <parceiro> [Confirmar]" e, sem o clique,
       ninguém recebia RT (0%) — a proposta nascia sem a RT do parceiro.
       Agora: a mesma ação do botão Confirmar (A.rtRecAdd — o % vem do "Tipo de parceria" do parceiro, regra v187) roda
-      sozinha, para os mesmos parceiros que a ficha sugeria e que TÊM "Tipo de parceria" no cadastro (sem tipo não há RT
-      escolhida para levar — esses continuam como sugestão na ficha), em três momentos:
+      sozinha, para TODOS os parceiros que a ficha sugeria (15/12: "o nome já está lá" — sem tipo de parceria entra com 0% e a %
+      aparece quando o tipo for definido; a própria TAAG não recebe RT), em três momentos:
         · quando a oportunidade nasce (CRM › Criar oportunidade, Pipeline › Nova oportunidade — tudo passa por A.novaNegociacao);
         · quando alguém abre a ficha de uma negociação aberta que ainda não tem recebedor (as que já existiam);
         · antes de montar a proposta a partir da negociação.
@@ -34,14 +34,17 @@ function sugeridos(id){if(typeof dealDrawer!=='function')return [];const d0=S.de
   try{S.deal=id;S.dealTab='comercial';h=String(dealDrawer()||'')}catch(e){h=''}finally{S.deal=d0;S.dealTab=t0}
   const out=[];const re=/A\.rtRecAdd\('([^']+)','([^']+)'\),'Recebedor da RT confirmado'\)/g;let m;
   while((m=re.exec(h)))if(m[1]===String(id)&&!out.includes(m[2]))out.push(m[2]);return out}
-/* só segue sozinho o que FOI escolhido no CRM: parceiro com "Tipo de parceria". Sem tipo não há RT para levar — a ficha continua sugerindo, como antes */
-const temTipo=pid=>{const p=(T(()=>S.db.parceiros,[])||[]).find(x=>String(x.id)===String(pid));return !!(p&&String(p.rt_tipo||'').trim())};
+/* 15/12/2026 (Bruno): "não quero ter de confirmar — o nome já está lá, então sabemos que ele recebe uma porcentagem".
+   Todo parceiro sugerido entra sozinho. A % é a do "Tipo de parceria" dele (v187); sem tipo entra com 0% e a % aparece
+   sozinha quando o tipo for definido (v187 sincroniza). Só a própria TAAG, quando aparece como indicador/arquiteto, não recebe RT. */
+const nz6=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const naoEhACasa=pid=>{const p=(T(()=>S.db.parceiros,[])||[]).find(x=>String(x.id)===String(pid));return !!p&&!/^taag( brasil| acoustic| acustica)?$/.test(nz6(p.nome))};
 let ocupado=false;
 function auto(id){if(ocupado||!id||typeof A!=='object'||typeof A.rtRecAdd!=='function')return 0;
   const n=NEG().find(x=>String(x.id)===String(id));if(!n||n.resultado)return 0;                 /* só negociação aberta */
   if((n.rt_rec||[]).length)return 0;
   ocupado=true;let feitos=0;
-  try{const ps=sugeridos(n.id).filter(temTipo);if(!ps.length)return 0;const sig=ps.join(',');if(n.v306_rt===sig)return 0;   /* já foi aplicado e alguém tirou: não volta */
+  try{const ps=sugeridos(n.id).filter(naoEhACasa);if(!ps.length)return 0;const sig=ps.join(',');if(n.v306_rt===sig)return 0;   /* já foi aplicado e alguém tirou: não volta */
     n.v306_rt=sig;ps.forEach(pid=>{try{A.rtRecAdd(n.id,pid);feitos++}catch(e){}});
     if(feitos)T(()=>save())}finally{ocupado=false}
   return feitos}
@@ -54,8 +57,13 @@ function ligaAcoes(){if(typeof A!=='object')return false;let ok=true;
 if(!ligaAcoes()){let k=0;const iv=setInterval(()=>{if(ligaAcoes()||++k>60)clearInterval(iv)},300)}
 /* a ficha aberta de uma negociação que já existia: aplica e redesenha */
 let ultimo='';
+/* o que sobra do "Sugerido … [Confirmar]": a TAAG sai da lista; quem foi tirado à mão pode voltar por "Incluir" (não é confirmação) */
+function limpa(){document.querySelectorAll('button[onclick*="Recebedor da RT confirmado"]').forEach(b=>{if(b.dataset.v306)return;b.dataset.v306='1';
+  const m=/A\.rtRecAdd\('[^']+','([^']+)'\)/.exec(b.getAttribute('onclick')||'');
+  if(m&&!naoEhACasa(m[1])){const linha=b.closest('div');if(linha)linha.remove();return}
+  b.textContent='Incluir'})}
 function ficha(){if(cur()!=='#/pipeline'||typeof S==='undefined'||!S.deal){ultimo='';return}
-  if(ultimo===String(S.deal))return;ultimo=String(S.deal);
+  T(()=>limpa());if(ultimo===String(S.deal))return;ultimo=String(S.deal);
   if(auto(S.deal))T(()=>render())}
 
 /* ═════════════ §2 CRM: Criar oportunidade na barra de cima ═════════════ */
