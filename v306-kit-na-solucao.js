@@ -31,7 +31,7 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v306)return;window.__v306=true;
+if(window.__v306kit)return;window.__v306kit=true;/* nome próprio: outra camada do mesmo dia também era "v306" */
 if(typeof S==='undefined'||!S.db||!window.NP)return;
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
