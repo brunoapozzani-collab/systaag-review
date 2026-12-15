@@ -58,6 +58,11 @@ function css(){if(document.getElementById('v305-css'))return;const s=document.cr
 .v305-c.on{border-color:#2a78d6;box-shadow:0 0 0 2px rgba(42,120,214,.25);color:#1d5fb3}
 .v305-sel{font-size:12.5px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd,rgba(0,0,0,.15));background:var(--card,#fff);color:inherit}
 .v305-info{font-size:12.5px;opacity:.7;margin-left:auto}
+.v305-seg{display:inline-flex;border:1px solid var(--bd,rgba(0,0,0,.15));border-radius:12px;overflow:hidden}
+.v305-seg button{border:0;background:transparent;color:inherit;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline}
+.v305-seg button span{font-weight:400;opacity:.65;font-variant-numeric:tabular-nums}
+.v305-seg button.on{background:#1d5fb3;color:#fff}.v305-seg button.on span{opacity:.9}
+.v305-seg button:focus-visible{outline:2px solid #1d5fb3;outline-offset:-2px}
 .v305-wrap{overflow:auto;max-height:72vh;border-radius:14px}
 .v305-t{width:100%;min-width:1285px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .v305-t th:first-child,.v305-t td:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);box-shadow:1px 0 0 var(--bd-subtle,rgba(127,127,127,.18))}
@@ -107,9 +112,10 @@ st.prox=(id,campo,v)=>{const n=NEG().find(x=>String(x.id)===String(id));if(!n)re
 st.abre=id=>{S.deal=id;S.dealTab='comercial';try{render()}catch(e){T(()=>renderMain())}};
 st.filtro=(k,v)=>{st[k]=v;try{renderMain()}catch(e){T(()=>render())}};
 st.ordem=k=>{if(st.ord===k)st.dir=-st.dir;else{st.ord=k;st.dir=(k==='chance'||k==='valor'||k==='parado')?-1:1}try{renderMain()}catch(e){T(()=>render())}};
+st.futuro=v=>{st.fut=!!v;st.ch='';st.et='';st._sy=0;try{renderMain()}catch(e){T(()=>render())}};
 st.limpar=()=>{st.ch='';st.et='';try{renderMain()}catch(e){T(()=>render())}};
 /* da Gestão (ou de qualquer tela): abre o Pipeline já filtrado naquela % */
-st.ir=ch=>{st.ch=String(ch==null?'':ch);st.et='';if(cur()==='#/pipeline'){try{renderMain()}catch(e){}}else location.hash='#/pipeline'};
+st.ir=ch=>{st.fut=false;st.ch=String(ch==null?'':ch);st.et='';if(cur()==='#/pipeline'){try{renderMain()}catch(e){}}else location.hash='#/pipeline'};
 
 /* ═════════════ PIPELINE: a tabela ═════════════ */
 const ORD={cliente:n=>nz(cliente(n)),frente:n=>frLb(n.frente),cons:n=>nz(consNome(n)),etapa:n=>{const i=ETAPAS().findIndex(e=>e[0]===n.etapa);return i<0?99:i},
@@ -129,24 +135,31 @@ function linha(n,ic){const id=J(n.id);const k=chKey(n);const c=k==='sem'?null:+n
   return `<tr data-neg="${E(n.id)}">
 <td><span class="v305-nome" onclick="V305.abre('${id}')" title="Abrir a ficha de ${E(cliente(n))}">${E(cliente(n))}</span><span class="sub" style="font-size:11px">${E(frLb(n.frente))}${n.codinome&&n.codinome!==n.cliente_nome?' · '+E(n.codinome):''}</span></td>
 <td title="${E(consNome(n))}">${E(consNome(n))}</td>
-<td><select class="v305-cell" aria-label="Etapa" onchange="V305.etapa('${id}',this.value)">${vazio?`<option value="${E(SEM)}" selected>Status vazio…</option>`:''}${etps.map(e=>`<option value="${E(e[0])}"${!vazio&&e[0]===n.etapa?' selected':''}>${E(e[1])}</option>`).join('')}</select></td>
+<td>${n.resultado==='futuro'?`<span style="padding-left:5px" title="A etapa em que estava quando foi para o futuro. Para trazer de volta, abra a ficha.">${E(etapaLb(n.etapa))}</span></td><td hidden>`:''}<select class="v305-cell" aria-label="Etapa" onchange="V305.etapa('${id}',this.value)">${vazio?`<option value="${E(SEM)}" selected>Status vazio…</option>`:''}${etps.map(e=>`<option value="${E(e[0])}"${!vazio&&e[0]===n.etapa?' selected':''}>${E(e[1])}</option>`).join('')}</select></td>
 <td><select class="v305-cell v305-ch ${c==null?'s':c>=75?'q':c>=50?'m':''}" aria-label="Chance" onchange="V305.chance('${id}',this.value)"><option value=""${c==null?' selected':''}>—</option>${vals.map(x=>`<option value="${x}"${c===x?' selected':''}>${x}%</option>`).join('')}</select></td>
 <td class="num">${v?R0(v):'<span class="sub" title="Sem proposta com valor ligada a esta negociação">—</span>'}${pr?` <span class="sub" style="font-size:10.5px" title="${plural(pr,'proposta ligada','propostas ligadas')}">📄${pr}</span>`:''}</td>
 <td><input class="v305-cell" aria-label="Próxima ação" title="${E(p.acao||'')}" value="${E(p.acao||'')}" placeholder="próxima ação…" onchange="V305.prox('${id}','acao',this.value)"></td>
 <td><input type="date" class="v305-cell${venc?' v305-venc':''}" aria-label="Data da próxima ação" value="${E(p.data||'')}" ${venc?'title="Ação atrasada"':''} onchange="V305.prox('${id}','data',this.value)"></td>
 <td class="num">${d==null?'—':(d>14?`<span style="color:#b1580e" title="Mais de 14 dias sem movimento">${N0(d)} d</span>`:N0(d)+' d')}</td>
 <td title="${E(i)}">${ic||''}${i?E(i):'<span class="sub">—</span>'}</td></tr>`}
-function tabela(base,icones){const m=document.getElementById('main');
+/* 15/12/2026 (Bruno): as negociações "no futuro" ficam guardadas atrás de um clique — o Pipeline abre só no que está sendo
+   trabalhado AGORA; o botão "No futuro" troca a tabela para elas (mesmos filtros, mesma busca). */
+function futuros(){const f=S.comF||{};const q=String(f.q||'').trim();
+  return NEG().filter(n=>n.resultado==='futuro'&&(!f.frente||n.frente===f.frente)&&(!f.cons||T(()=>negCons(n).includes(f.cons),true))&&(!q||T(()=>negMatch(n,{q}),true))
+    &&(!f.ind||T(()=>{const xs=window.V160.indsDe(n);return f.ind==='_sem'?!xs.length:xs.some(x=>nz(x)===f.ind)},true))
+    &&(!f.cliente||T(()=>String(n.cliente_id||'')===String(f.cliente)||nz(n.cliente_nome)===nz(f.cliente),true)))}
+function tabela(agora,icones,fut){const m=document.getElementById('main');const base=st.fut?fut:agora;
   let xs=base.filter(n=>(!st.ch||chKey(n)===st.ch)&&(!st.et||(st.et==='_vazio'?(n.etapa===SEM||n.resultado==='sem_status'):n.etapa===st.et)));
   xs=ordena(xs);
   const th=(k,lb,cls,w)=>`<th class="${cls||''}"${w?` style="width:${w}"`:''} onclick="V305.ordem('${k}')" role="columnheader" tabindex="0">${lb}${st.ord===k?(st.dir<0?' ▼':' ▲'):''}</th>`;
   const jogo=base.filter(n=>!n.resultado).length,vaz=base.length-jogo;
   const etSel=`<select class="v305-sel" aria-label="Etapa" onchange="V305.filtro('et',this.value)"><option value="">Todas as etapas</option>${ETAPAS().map(e=>{const c=base.filter(n=>n.etapa===e[0]&&n.resultado!=='sem_status').length;return `<option value="${E(e[0])}"${st.et===e[0]?' selected':''}>${E(e[1])} (${N0(c)})</option>`}).join('')}${vaz?`<option value="_vazio"${st.et==='_vazio'?' selected':''}>Status vazio (${N0(vaz)})</option>`:''}</select>`;
   const tot=xs.reduce((a,n)=>a+valor(n),0);const filtrado=st.ch||st.et;
-  return `<div id="v305-pipe"><div class="card p-2 mb-2"><div class="v305-f"><span class="v305-lab">Chance de fechar</span>${chips(base)}<span style="width:8px"></span>${etSel}${filtrado?`<button class="btn-soft" style="font-size:12px" onclick="V305.limpar()">Limpar</button>`:''}<span class="v305-info">Mostrando <b>${N0(xs.length)}</b> de <b>${N0(base.length)}</b> · clique no título da coluna para ordenar</span></div></div>
+  const seg=`<span class="v305-seg" role="group" aria-label="Quais negociações"><button type="button" class="${st.fut?'':'on'}" onclick="V305.futuro(false)" title="As negociações que estão sendo trabalhadas agora">Agora <span>${N0(agora.length)}</span></button><button type="button" class="${st.fut?'on':''}" onclick="V305.futuro(true)" title="Negociações guardadas para o futuro — ficam fora da conta de agora">No futuro <span>${N0(fut.length)}</span></button></span>`;
+  return `<div id="v305-pipe" data-visao="${st.fut?'futuro':'agora'}"><div class="card p-2 mb-2"><div class="v305-f">${seg}<span style="width:6px"></span><span class="v305-lab">Chance de fechar</span>${chips(base)}<span style="width:8px"></span>${etSel}${filtrado?`<button class="btn-soft" style="font-size:12px" onclick="V305.limpar()">Limpar</button>`:''}<span class="v305-info">Mostrando <b>${N0(xs.length)}</b> de <b>${N0(base.length)}</b> · clique no título da coluna para ordenar</span></div></div>
 <div class="card p-0"><div class="v305-wrap"><table class="v305-t no-filter" id="v305-tbl" data-n="${xs.length}" data-total="${base.length}"><thead><tr>${th('cliente','Cliente','','210px')}${th('cons','Consultor','','135px')}${th('etapa','Etapa','','220px')}${th('chance','Chance','','80px')}${th('valor','Valor (R$)','num','125px')}${th('acao','Próxima ação','','210px')}${th('data','Data','','132px')}${th('parado','Parado','num','70px')}${th('ind','Indicador','','165px')}</tr></thead>
 <tbody>${xs.map(n=>linha(n,icones[n.id])).join('')||`<tr><td colspan="9" class="text-center sub" style="padding:28px;position:static">Nenhuma negociação com estes filtros. <a href="#" onclick="event.preventDefault();V305.limpar()">Limpar filtros</a></td></tr>`}</tbody>
-<tfoot><tr><td colspan="4" style="position:sticky;left:0;bottom:0;overflow:visible">${filtrado?`${plural(xs.length,'negociação','negociações')} neste filtro · de ${N0(base.length)}`:`${plural(base.length,'negociação','negociações')} = ${N0(jogo)} em jogo${vaz?` + ${N0(vaz)} status vazio`:''} ✓`}</td><td class="num">${tot?R0(tot):'—'}</td><td colspan="4" class="sub" style="font-weight:400">Etapa, Chance, Próxima ação e Data mudam aqui mesmo · o nome abre a ficha</td></tr></tfoot></table></div></div></div>`}
+<tfoot><tr><td colspan="4" style="position:sticky;left:0;bottom:0;overflow:visible">${filtrado?`${plural(xs.length,'negociação','negociações')} neste filtro · de ${N0(base.length)}`:(st.fut?`${plural(base.length,'negociação','negociações')} no futuro · fora da conta de agora`:`${plural(base.length,'negociação','negociações')} = ${N0(jogo)} em jogo${vaz?` + ${N0(vaz)} status vazio`:''} ✓`)}</td><td class="num">${tot?R0(tot):'—'}</td><td colspan="4" class="sub" style="font-weight:400">Etapa, Chance, Próxima ação e Data mudam aqui mesmo · o nome abre a ficha</td></tr></tfoot></table></div></div></div>`}
 function pipeline(m){
   const quadro=[...m.children].find(d=>d.tagName==='DIV'&&!d.dataset.v305&&d.classList.contains('d-flex')&&/overflow-x:\s*auto/.test(d.getAttribute('style')||'')&&d.querySelector('.rowlink'))
     ||[...m.children].find(d=>d.tagName==='DIV'&&!d.dataset.v305&&d.classList.contains('d-flex')&&/overflow-x:\s*auto/.test(d.getAttribute('style')||'')&&/DESENVOLVER PROPOSTA/i.test(d.textContent||''));
@@ -156,7 +169,7 @@ function pipeline(m){
     const ic=c.querySelector('.v162-ic');if(ic)icones[n.id]=ic.outerHTML});
   const velho=m.querySelector('#v305-pipe');const sx=velho?T(()=>velho.querySelector('.v305-wrap').scrollTop,0):(st._sy||0);if(velho)velho.remove();
   quadro.dataset.v305='1';quadro.style.setProperty('display','none','important');/* .d-flex do Bootstrap é !important */quadro.setAttribute('aria-hidden','true');
-  quadro.insertAdjacentHTML('afterend',tabela(base,icones));
+  quadro.insertAdjacentHTML('afterend',tabela(base,icones,futuros()));
   const w=m.querySelector('#v305-pipe .v305-wrap');if(w){if(sx)w.scrollTop=sx;w.addEventListener('scroll',()=>{st._sy=w.scrollTop},{passive:true})}}
 
 /* ═════════════ GESTÃO: foco nos clientes de maior chance ═════════════ */

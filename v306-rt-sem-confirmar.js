@@ -38,7 +38,7 @@ function sugeridos(id){if(typeof dealDrawer!=='function')return [];const d0=S.de
    Todo parceiro sugerido entra sozinho. A % é a do "Tipo de parceria" dele (v187); sem tipo entra com 0% e a % aparece
    sozinha quando o tipo for definido (v187 sincroniza). Só a própria TAAG, quando aparece como indicador/arquiteto, não recebe RT. */
 const nz6=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const naoEhACasa=pid=>{const p=(T(()=>S.db.parceiros,[])||[]).find(x=>String(x.id)===String(pid));return !!p&&!/^taag( brasil| acoustic| acustica)?$/.test(nz6(p.nome))};
+const naoEhACasa=pid=>{const p=(T(()=>S.db.parceiros,[])||[]).find(x=>String(x.id)===String(pid));return !!p&&!/^(taag( brasil| acoustic| acustica)?|fpbn|focal( fpbn)?)$/.test(nz6(p.nome))}; /* 15/12: a FPBN (Focal, empresa do grupo) também não recebe RT */
 let ocupado=false;
 function auto(id){if(ocupado||!id||typeof A!=='object'||typeof A.rtRecAdd!=='function')return 0;
   const n=NEG().find(x=>String(x.id)===String(id));if(!n||n.resultado)return 0;                 /* só negociação aberta */
