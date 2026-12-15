@@ -258,3 +258,20 @@ camada 1 (abre sem erro), 2 (sem undefined/NaN, sem botão que só avisa), 12 (1
 15 (1400 px e 390 px), 25d (nome com marcação em kit, grupo, produto, marca e sistema: aparece como texto, não executa),
 27a (axe-core WCAG 2.2 AA, 0 violação nos controles novos) e 27b (teclado). Dois achados, corrigidos: a lista "outro kit…" não
 tinha nome para leitor de tela e a linha "O kit também traz" só abria com o mouse.
+
+### 15/12/2026 — v306b com o kit de auditoria do Bruno (prototype-audit)
+- A planta foi refeita por outra conversa (v307) e passou a contar tipos novos (receiver, caixa frontal embutida, angulada, duplo
+  subwoofer, amplificador, switch…). O kit agora reconhece esses tipos (`POR_SIS`, `tipoDoProduto`): o receiver do kit vira a linha
+  "receiver" da planta, sem duplicar. Guarda da camada com nome próprio (`__v306kit`) — a outra camada "v306" (RT) tinha ficado morta
+  no link por usar o mesmo nome.
+- Kit de auditoria (copiado do Mac, 29 arquivos conferidos pelo SHA256), nas rotas da proposta (propostas, nova, editor, kits, uma
+  proposta aberta e uma vendida), build final × build de antes do v306 (94977ab): camada 12 = 0 achados · 14–15 = 0 · 18 = 0 (antes: 2)
+  · 19 = 0 · 20 = 0 · 25 = 0 achados em 321 arquivos · 27 = 1 achado nos dois (contraste do botão "Enviar para aprovação", fora do
+  v306) · 26 = FALHA nos dois (abre em 19,9 s × 20,2 s antes; nenhuma tela da proposta ficou mais lenta).
+- O kit inteiro (265 rotas, todas as camadas) NÃO coube: só a camada 12 leva cerca de 90 min aqui. As especificações das camadas 1–11
+  são de outubro (dados de demonstração que não existem mais) e quebram no meio — precisam ser refeitas para a base real.
+- Passo Sistemas (o kit abre o editor no passo Cadastro): `auditoria/audita-sistemas-v306.cjs`, 11 de 11 no build; regras 33/33,
+  tela 27/27, tipos novos 8/8, 1.383/1.383 propostas.
+- Link real (Chrome do Bruno, só leitura, proposta 344046): passo Sistemas abre, 10 sistemas, listas Solução (14) e Marca (138),
+  margem acompanha, 0 erro. Base real: 52 kits, nenhum com produto faltando; 3 produtos de kit sem tipo genérico (RTS20,
+  PATIO SPS 4.1, OD STONE 8 BASALT) — o kit "2 Zonas - Outdoor" não tem as caixas reconhecidas até isso ser preenchido na Base.
