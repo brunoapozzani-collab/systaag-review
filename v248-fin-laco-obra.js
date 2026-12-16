@@ -71,16 +71,32 @@ if(typeof FS==='object'&&typeof FS.dre==='function'&&!FS.dre.__v916){ const _d=F
 /* ───────── C · a obra no Financeiro: contratado do Comercial, custo real = lançamentos + saídas do Estoque ───────── */
 let MEMO=null, MEMO_T=0;
 let MEMO_K='';
-const memo=()=>{ const now=Date.now(); const key=[T_(()=>S.db.fin.lancamentos.length,0),T_(()=>(S.db.saidas||[]).length,0),T_(()=>S.db.propostas.length,0),window.__finVer||0].join(':'); if(MEMO&&key===MEMO_K&&now-MEMO_T<300)return MEMO; MEMO_K=key;
+/* v318 (16/12/2026): o custo real da obra lê também o que foi PAGO pelos títulos (A pagar → Pagar): RT do parceiro (203.1),
+   comissões (203.x), frete, terceiros… Antes só contava o que estava na lista crua de Lançamentos, e a RT e a comissão já pagas
+   ficavam fora — a obra parecia mais lucrativa do que é. Fica de fora só a conta do pedido de compra de equipamento
+   (201.1/201.9 nascida do pedido): esse equipamento entra na obra pela SAÍDA do Estoque, a custo de compra — contar os dois dobraria. */
+V.lancObra=oid=>{ const out=[];
+  T_(()=>S.db.fin.lancamentos.forEach(l=>{ if(l&&l.tipo==='saida'&&l.obra_id&&(!oid||l.obra_id===oid))out.push(l); }));
+  T_(()=>{ const tit={}; (S.db.lancamentos||[]).forEach(t=>{ if(t)tit[t.id]=t; });
+    (FST.lancamentos||[]).forEach(l=>{ if(!l||l.fonte!=='erp'||l.tipo!=='saida'||!l.obra_id||(oid&&l.obra_id!==oid))return;
+      const t=tit[l.erp]||tit[String(l.id||'').replace(/^erp:/,'')]; if(t&&t.origem==='pedido'&&/^201\.(1|9)$/.test(String(l.cdc||t.cdc||'')))return;
+      out.push(l); }); });
+  return out; };
+const memo=()=>{ const now=Date.now(); const key=[T_(()=>S.db.fin.lancamentos.length,0),T_(()=>(S.db.lancamentos||[]).reduce((a,t)=>a+(t&&t.pago_em?1:0),0),0),T_(()=>(S.db.saidas||[]).length,0),T_(()=>S.db.propostas.length,0),window.__finVer||0].join(':'); if(MEMO&&key===MEMO_K&&now-MEMO_T<300)return MEMO; MEMO_K=key;
   const vend={}; (S.db.propostas||[]).forEach(p=>{ if(!p.obra_id||!p.vendida_em||/cancel/.test(String(p.estado||'')))return; (vend[p.obra_id]=vend[p.obra_id]||[]).push(p); });
   const est={}; T_(()=>V913.saidas(),[]).forEach(x=>{ if(!x.obra_id)return; const e=est[x.obra_id]=est[x.obra_id]||{v:0,n:0,cat:0}; e.v+=x.custo; e.n++; if(x.fonte!=='compra')e.cat++; });
-  const lan={}; T_(()=>S.db.fin.lancamentos.forEach(l=>{ if(l&&l.obra_id&&l.tipo==='saida')lan[l.obra_id]=(lan[l.obra_id]||0)+(+l.valor||0); }));
+  const lan={}; V.lancObra().forEach(l=>{ lan[l.obra_id]=(lan[l.obra_id]||0)+(+l.valor||0); });
   MEMO={vend,est,lan}; MEMO_T=now; return MEMO; };
 /* valor da proposta: o valor de venda registrado (METAS/arquivo); sem ele, o total que o próprio editor calcula (M.resumo) */
 V.valorProposta=p=>{ if(+p.valor_venda>0)return r2(+p.valor_venda); const t=T_(()=>M.resumo(p).tot,0); return +t>0?r2(+t):0; };
 /* custo previsto: o do arquivo da proposta (equipamento + mão de obra); sem ele, o plano do editor (FN.propPlano: equipamento a custo de catálogo + mão de obra + impostos + comissão + RT + frete) */
 V.custoProposta=p=>{ const xl=p.xl||{}; if(typeof xl.custo_eq==='number'||typeof xl.custo_mo==='number')return r2((+xl.custo_eq||0)+(+xl.custo_mo||0));
   const tem=(p.blocos||[]).some(b=>(b.itens||[]).length); if(!tem)return null; const c=T_(()=>FN.propPlano(p).custo,null); return c==null?null:r2(c); };
+/* v318 (16/12/2026): as diárias apontadas na obra (Operação › apontamento) × o custo da diária (Base › Serviços & diárias)
+   entram no custo real da obra — regra do Bruno de 29/10 ("o custo do técnico na obra é a diária × dias trabalhados; salário não é rateado").
+   Antes ficavam só na ficha da obra e o Resultado por obra mostrava R$ 0,00 de mão de obra. */
+V.diarias=o=>{ const d=T_(()=>o.fin_real.dias,null)||{}; const rt=T_(()=>S.db.rates,null)||{}; let v=0,n=0;
+  Object.keys(d).forEach(k=>{ const q=+d[k]||0; if(!(q>0))return; n+=q; v+=q*(+((rt[k]||{}).custo)||0); }); return {v:r2(v),n:r2(n)}; };
 V.obra=o=>{ const K=memo(); const ps=K.vend[o.id]||[]; const vs=ps.map(V.valorProposta);
   const prev=ps.map(V.custoProposta); const e=K.est[o.id]||{v:0,n:0,cat:0};
   return { propostas:ps, contratado:r2(vs.reduce((a,v)=>a+v,0)), semValor:vs.filter(v=>!v).length,
@@ -92,7 +108,7 @@ if(typeof FS==='object'&&typeof FS.obraRow==='function'&&!FS.obraRow.__v916){ co
       x.custoPrev=k.custoPrev==null?0:k.custoPrev;
       /* custo real = só o que está nos Lançamentos ligado à obra + o que o Estoque mandou (custo de compra) — a mesma base da DRE */
       const lanc=memo().lan[o.id]||0;
-      x.planilha=r2(lanc); x.custoReal=r2(lanc+k.equipEstoque);
+      const dz=V.diarias(o); x.diarias=dz.v; x.diariasN=dz.n; x.planilha=r2(lanc); x.custoReal=r2(lanc+k.equipEstoque+dz.v);
       x.lucroPrev=r2(x.contratado-x.custoPrev); x.receitaR=x.contratado; x.lucroReal=r2(x.contratado-x.custoReal);
       x.margem=x.contratado?(x.contratado-x.custoReal)/x.contratado:0; }); return x; };
   w.__v916=true; FS.obraRow=w; }

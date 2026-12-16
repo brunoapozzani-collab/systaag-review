@@ -23,7 +23,10 @@ V.dados=()=>{
   const custoSem=L.filter(l=>l.tipo==='saida'&&['201','203'].includes(fam(l))&&!/^201\.(1|9)$/.test(String(l.cdc||''))&&!l.obra_id);
   const contas=(S.db.contas||[]).filter(c=>c&&c.nome&&!c.tecnica&&!c.merged_into);
   const semSaldo=contas.filter(c=>!(+c.saldoInicial));
-  return {L,rev,vendas,compras,desp,recSem,custoSem,contas,semSaldo};
+  /* v318 (16/12/2026): venda confirmada (fora as históricas da planilha) em que nenhum consultor tem regra de comissão em
+     Pessoas › RH › Remuneração e comissão — a comissão não nasce e ninguém era avisado. Usa a mesma conta do motor (V290.pctsDa). */
+  const semCom=T_(()=>(S.db.propostas||[]).filter(p=>p&&p.fin&&p.fin.confirmada&&!p.fin.historico&&p.estado!=='perdida').filter(p=>{const r=V290.pctsDa(p);return !r.sellers.some(f=>r.out[f.id])}),[])||[];
+  return {L,rev,vendas,compras,desp,recSem,custoSem,contas,semSaldo,semCom};
 };
 /* abre Lançamentos com a lista exata (os mesmos ids que o número somou) */
 V.lista=(k)=>{ const D=V.dados(); const rows=k==='rec'?D.recSem:D.custoSem; const titulo=k==='rec'?'Recebimentos sem proposta':'Custos de obra sem obra';
@@ -41,6 +44,7 @@ SCREENS.ffalta=function(){
     card(D.desp.length>0,'Despesas dos técnicos para conferir',N(D.desp.length),D.desp.length?`${R(soma(D.desp))} em despesas lançadas pelos departamentos, esperando o gestor aprovar ou o Financeiro conferir.`:'Nenhuma despesa esperando conferência.',btn('#/pagrec/pagar','Abrir A pagar')),
     card(D.recSem.length>0,'Recebimentos sem proposta',N(D.recSem.length),D.recSem.length?`${R(soma(D.recSem))} recebidos sem dizer de qual proposta são — por isso não aparecem em nenhuma obra.`:'Todo recebimento de receita está ligado a uma proposta.',D.recSem.length?btn('','Ver os lançamentos',"V248F.lista('rec')"):''),
     card(D.custoSem.length>0,'Custos de obra sem obra',N(D.custoSem.length),D.custoSem.length?`${R(soma(D.custoSem))} em custos de produção e comissões (fora a compra de equipamento) sem o nome da obra — o resultado dessas obras fica incompleto.`:'Todo custo de produção e comissão diz de qual obra é.',D.custoSem.length?btn('','Ver os lançamentos',"V248F.lista('custo')"):''),
+    card(D.semCom.length>0,'Vendas sem comissão do consultor',N(D.semCom.length),D.semCom.length?`Venda confirmada em que o consultor não tem regra em Pessoas › RH › Remuneração e comissão: a comissão dele não nasce. Propostas: ${D.semCom.slice(0,6).map(p=>__H(p.numero)).join(' · ')}${D.semCom.length>6?' …':''}.`:'Toda venda confirmada tem consultor com regra de comissão.',btn('#/rh/comissoes','Abrir Remuneração e comissão')),
     card(D.contas.length>0&&D.semSaldo.length===D.contas.length,'Saldo inicial das contas',`${N(D.contas.length-D.semSaldo.length)} de ${N(D.contas.length)}`,D.contas.length&&D.semSaldo.length===D.contas.length?'Nenhuma conta tem saldo inicial informado — o caixa começa em R$ 0,00 e só anda com os lançamentos.':`contas com saldo inicial informado${D.semSaldo.length?' · '+N(D.semSaldo.length)+' começam em R$ 0,00':''}.`,btn('#/fcontas/contas','Abrir Contas bancárias')),
   ];
   const nF=cards.filter(c=>/data-falta="1"/.test(c)).length;
