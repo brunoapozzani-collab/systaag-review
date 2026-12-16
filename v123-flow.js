@@ -191,7 +191,7 @@ function prosp(o){if(!o||o.situacao==='Concluída'||o.situacao==='Cancelada'||(o
  if((o.etapas||[]).some(e=>EXEC_EV(e.status)))return false; /* já tem trabalho de campo: não é prospecção */
  return true}
 F.prosp=prosp;
-let showProsp=false;F.setShow=v=>{showProsp=!!v;render()};
+let showProsp=false;F.setShow=v=>{showProsp=!!v;render()};F.showing=()=>showProsp;
 let swapped=null;
 function comObras(fn,self,args){if(showProsp||swapped)return fn.apply(self,args);const real=S.db.obras;const vis=real.filter(o=>!prosp(o));if(vis.length===real.length)return fn.apply(self,args);
  swapped={real,vis};S.db.obras=vis;try{return fn.apply(self,args)}finally{const extra=S.db.obras.filter(o=>!real.includes(o)&&!real.some(r=>r.id===o.id));S.db.obras=real;extra.forEach(o=>real.push(o));swapped=null}}
