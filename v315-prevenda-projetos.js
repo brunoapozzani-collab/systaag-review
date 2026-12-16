@@ -146,6 +146,8 @@ function painel(M){
   var m=M.querySelector('#v161e-mestra');if(m&&m.tagName!=='DETAILS'&&!m.querySelector('details')){var d=document.createElement('details');var s=document.createElement('summary');s.textContent='Ver a conta completa com o Painel de Controle';s.style.cssText='cursor:pointer;font-weight:600;font-size:13px';d.appendChild(s);while(m.firstChild)d.appendChild(m.firstChild);m.appendChild(d)}
   /* os cartões de número não se cortam */
   [].slice.call(M.querySelectorAll('.row.g-3.mb-3')).forEach(function(row){if(row.querySelectorAll(':scope > .col-6.col-lg').length>=5)row.classList.add('v315-tiles')});
+  /* "8 (A) nas obras em andamento" lia-se como 8 obras em andamento: a frase diz o que o número é */
+  textos(M,function(t){return /^\s*\(A\) nas obras em andamento\s*$/.test(t)?'entregáveis sendo feitos agora (A)':t});
   /* atrasados: app + cadeia */
   var R=V.atrasos();[].slice.call(M.querySelectorAll('.card.stat')).forEach(function(c){if(!/ENTREGÁVEIS ATRASADOS/i.test(c.innerText||''))return;
     var alvo=c.closest('[onclick]')||c;alvo.setAttribute('data-v315atr','1');
