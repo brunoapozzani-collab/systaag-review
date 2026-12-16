@@ -57,18 +57,19 @@ V.dados=function(oid){
   const S_=f=>r2(com.reduce((a,y)=>a+(+f(y.R)||0),0));
   const um=f=>{const s=[...new Set(com.map(y=>f(y.p)))];return s.length===1?s[0]:null};
   /* os lançamentos de saída ligados à obra — a mesma base do “Custo real” (v916) */
-  const L=(T(()=>S.db.fin.lancamentos,[])||[]).filter(l=>l&&l.obra_id===o.id&&l.tipo==='saida');
+  const L=T(()=>V916.lancObra(o.id),null)||(T(()=>S.db.fin.lancamentos,[])||[]).filter(l=>l&&l.obra_id===o.id&&l.tipo==='saida');   /* v318: inclui o que foi pago pelos títulos (RT, comissões…) */
   const porLinha={equip:[],mo:[],imp:[],rt:[],bon:[],'':[]};L.forEach(l=>porLinha[LINHA(l.cdc)].push(l));
   const cods=a=>[...new Set(a.map(l=>String(l.cdc||'')))].filter(Boolean);
   const equipEstoque=r2(k.equipEstoque||0);
-  const real={equip:r2(soma(porLinha.equip,l=>l.valor)+equipEstoque),mo:soma(porLinha.mo,l=>l.valor),imp:soma(porLinha.imp,l=>l.valor),rt:soma(porLinha.rt,l=>l.valor),bon:soma(porLinha.bon,l=>l.valor)};
+  const dz=T(()=>V916.diarias(o),null)||{v:0,n:0};   /* v318: diárias apontadas × custo da diária */
+  const real={equip:r2(soma(porLinha.equip,l=>l.valor)+equipEstoque),mo:r2(soma(porLinha.mo,l=>l.valor)+dz.v),imp:soma(porLinha.imp,l=>l.valor),rt:soma(porLinha.rt,l=>l.valor),bon:soma(porLinha.bon,l=>l.valor)};
   const rt=um(p=>+p.rt||0),bon=um(p=>+p.bonificacao||0);const rg=T(()=>S.db.regras,{})||{};
   const tudoComLista=prs.length>0&&!sem.length;
   const P=f=>com.length?S_(f):null;
   const linhas=prs.length?[
     {k:'tot',lb:'Total da proposta',prop:P(R=>R.tot),real:null},
     {k:'equip',lb:'− custo equipamentos',prop:P(R=>R.e.custo),real:real.equip,cods:cods(porLinha.equip),n:porLinha.equip.length,nota:equipEstoque?brl(equipEstoque)+' do que o Estoque mandou para a obra ('+n1(k.equipN)+' un., a custo de compra)'+(porLinha.equip.length?' + '+brl(soma(porLinha.equip,l=>l.valor))+' de compra lançada direto na obra':''):'equipamento que saiu do Estoque para a obra + compra lançada direto na obra'},
-    {k:'mo',lb:'− custo mão de obra',prop:P(R=>R.s.custo),real:real.mo,cods:cods(porLinha.mo),n:porLinha.mo.length,nota:'lançamentos de pessoal de produção (202) ligados à obra'},
+    {k:'mo',lb:'− custo mão de obra',prop:P(R=>R.s.custo),real:real.mo,cods:cods(porLinha.mo),n:porLinha.mo.length,nota:dz.v?brl(dz.v)+' de '+n1(dz.n)+' diárias apontadas na obra (dias × custo da diária em Base › Serviços & diárias)'+(porLinha.mo.length?' + '+brl(soma(porLinha.mo,l=>l.valor))+' de pessoal de produção (202) lançado na obra':''):'diárias apontadas na obra (dias × custo da diária) + lançamentos de pessoal de produção (202) ligados à obra'},
     {k:'imp',lb:'− impostos ('+n1(rg.imp_equip)+'% equip. · '+n1(rg.imp_serv)+'% serv.)',prop:P(R=>(+R.impE||0)+(+R.impS||0)),real:real.imp,cods:cods(porLinha.imp),n:porLinha.imp.length,nota:'conta quando a guia do imposto (102) é lançada na obra'},
     {k:'rt',lb:'− comissão RT'+(rt!=null?' '+n1(rt)+'%':''),prop:P(R=>R.rt),real:real.rt,cods:cods(porLinha.rt),n:porLinha.rt.length,nota:'RT paga a arquitetos (203.1) ligada à obra'},
     /* v297 (Bruno, 09/12/2026): a bonificação são as DESPESAS ADMINISTRATIVAS da TAAG dentro da margem — fica só na margem,
@@ -84,7 +85,7 @@ V.dados=function(oid){
   const margem=com.length?S_(R=>R.margem):null;
   const outros=com.length?r2(com.reduce((a,y)=>{const R=y.R;return a+(+R.tot||0)-(+R.e.custo||0)-(+R.s.custo||0)-(+R.impE||0)-(+R.impS||0)-(+R.rt||0)-(+R.inc||0)-(+R.margem||0)},0)):0;   /* o que a margem da proposta desconta além das 5 linhas (deve ser zero) */
   const realLinhas=soma(custos,l=>l.real);
-  const gasto=r2(x.custoReal!=null?x.custoReal:soma(L,l=>l.valor)+equipEstoque);
+  const gasto=r2(x.custoReal!=null?x.custoReal:soma(L,l=>l.valor)+equipEstoque+dz.v);
   const sobra=r2(vendido-gasto);
   const despTotal=r2(gasto-realLinhas);
   const acima=soma(custos,l=>Math.max(0,-(l.falta||0)));
