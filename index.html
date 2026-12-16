@@ -8615,7 +8615,7 @@ SCREENS.ajuda=(arg)=>{const tab=arg==='manual'?'manual':'guia';const man=(S.db.m
 const C=COP;const P=C.prj=C.prj||{};
 const MOD='projetos';
 /* ---------- own tables ---------- */
-C.onMigrate.push(db=>{db.prj_horas=db.prj_horas||[];db.prj_horavalor=db.prj_horavalor||{valor:0};
+C.onMigrate.push(db=>{db.prj_horas=db.prj_horas||[];db.prj_retirados=db.prj_retirados||['Daniele','Ricardo','Guilherme'];db.prj_horavalor=db.prj_horavalor||{valor:0};
  db.obras.forEach(o=>{if(!o.entregaveis)o.entregaveis=C.ENTREGAVEIS.map(n=>({nome:n,status:'N/A',rev:'',enviado:''}));if(!o.arquivosRecebidos)o.arquivosRecebidos=C.ARQ_RECEBIDOS.map(n=>({nome:n,recebido:'Não recebido',rev:''}));if(!o.fases)o.fases={};if(!o.notas)o.notas=[]})});
 
 /* ---------- derived helpers (read-only) ---------- */
@@ -8636,9 +8636,14 @@ const semBrief=o=>String(o.briefing||'').toLowerCase()!=='sim';
 const pctAprov=o=>{const l=ents(o).filter(e=>e.status!=='N/A');return l.length?Math.round(100*l.filter(e=>DONE(e.status)).length/l.length):0};
 const mes=()=>C.today().slice(0,7);
 const cfg=()=>((S.db.cop_config||{}).projetos)||{};
-const projetistas=()=>[...new Set(S.db.obras.map(o=>o.respProjetos).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+/* v316 (Bruno, 16/12/2026): Daniele, Ricardo e Guilherme são nomes aposentados. O que a planilha escreveu fica guardado na obra;
+   nas telas o projetista é só quem ainda é projetista — "Mitsuo/Ricardo" lê-se "Mitsuo", "Daniele" lê-se "sem projetista". */
+const RETIR=()=>S.db.prj_retirados||[];
+const projNomes=o=>String((o&&o.respProjetos)||'').split('/').map(s=>s.trim()).filter(n=>n&&n!=='-'&&!RETIR().includes(n));
+const projLb=o=>projNomes(o).join(' / ');window.V316_projNomes=projNomes;
+const projetistas=()=>[...new Set(S.db.obras.flatMap(projNomes))].sort((a,b)=>a.localeCompare(b));
 const pessoasProj=()=>C.pessoasAtivas().filter(p=>p.respProjetos||p.departamento==='projetos'||p.dep==='Projetos');
-const optsProjetista=()=>[...new Set([...pessoasProj().map(p=>p.nome),...projetistas()])].sort((a,b)=>a.localeCompare(b));
+const optsProjetista=()=>{/* v316: lista de pessoas — os nomes em uso + quem tem o perfil Projetos na Base (pelo primeiro nome, como a equipe escreve) */const em=projetistas();const tem=n=>em.some(x=>x.toLowerCase().split(' ')[0]===n.toLowerCase().split(' ')[0]);const ps=[...pessoasProj().map(p=>p.nome),...(S.db.usuarios||[]).filter(u=>u.perfil==='projetos'&&u.ativo!==false).map(u=>u.nome)].map(n=>String(n||'').trim().split(' ')[0]).filter(n=>n&&!RETIR().includes(n)&&!tem(n));return [...new Set([...em,...ps])].sort((a,b)=>a.localeCompare(b))};
 const obraOpts=()=>emAnd().slice().sort((a,b)=>C.obraNome(a).localeCompare(C.obraNome(b))).map(o=>[o.id,C.obraNome(o)]);
 const cliNome=o=>{const c=C.clienteDaObra(o);return c?c.nome:'—'};
 const plink=o=>`<a href="#/prjobras/${o.id}" class="rowlink"><b>${E(C.obraNome(o))}</b></a>`;
@@ -8765,7 +8770,7 @@ SCREENS.prjpainel=()=>{const ea=emAnd();const m=mes();
  ${kpiBtn('Entregáveis atrasados',kAtr.length,'prazo vencido',kAtr.length?'rd':'gr',`COP.prj.go('prjcrono',{atraso:'1'})`)}
  </div>`;
  /* obras por projetista */
- const grp={};ea.forEach(o=>{const k=o.respProjetos||'(sem projetista)';(grp[k]=grp[k]||[]).push(o)});
+ const grp={};ea.forEach(o=>{const k=projLb(o)||'(sem projetista)';(grp[k]=grp[k]||[]).push(o)});
  const porProj=Object.entries(grp).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{const pend=l.reduce((s,o)=>s+nPend(o),0);const atr=l.reduce((s,o)=>s+ents(o).filter(atrasado).length,0);
   return `<tr class="rowlink" onclick="COP.prj.go('prjobras',{projetista:'${E(k==='(sem projetista)'?'__sem':k)}'})"><td><b>${E(k)}</b></td><td class="mono">${l.length}</td><td class="mono">${pend}</td><td>${atr?C.chip('Atrasado','')+` <span class="mono">${atr}</span>`:'<span class="sub">—</span>'}</td><td class="sub" style="font-size:12px">${l.slice(0,4).map(o=>E(C.obraNome(o))).join(' · ')}${l.length>4?' …':''}</td></tr>`});
  /* próximos prazos */
@@ -8788,16 +8793,16 @@ SCREENS.prjobras=(arg)=>{if(arg)return obraPage(arg);
  const f=C.filters('prjobras',[{k:'q',l:'Buscar',t:'text',ph:'obra, cliente, arquitetura, projetista'},{k:'situacao',l:'Situação',t:'select',opts:sitOpts,empty:'Em andamento'},{k:'projetista',l:'Projetista',t:'select',opts:[['__sem','(sem projetista)'],...projetistas().map(p=>[p,p])]},
   {k:'fase',l:'Fase Projetos',t:'select',opts:C.FASE_ST},{k:'arq',l:'Arquivos',t:'select',opts:[['faltando','Faltando arquivos'],['completos','Todos recebidos']]},{k:'briefing',l:'Briefing',t:'select',opts:[['pendente','Sem briefing'],['sim','sim'],['não','não'],['parcial','parcial']]}]);
  const sit=st.situacao||'Em andamento';
- let l=S.db.obras.filter(o=>(sit==='*'||C.situacao(o)===sit)&&C.match(st.q,C.obraNome(o),cliNome(o),o.arquitetura,o.respProjetos,o.id)
-  &&(!st.projetista||(st.projetista==='__sem'?!o.respProjetos:o.respProjetos===st.projetista))&&(!st.fase||faseSt(o)===st.fase)
+ let l=S.db.obras.filter(o=>(sit==='*'||C.situacao(o)===sit)&&C.match(st.q,C.obraNome(o),cliNome(o),o.arquitetura,projLb(o),o.id)
+  &&(!st.projetista||(st.projetista==='__sem'?!projNomes(o).length:projNomes(o).includes(st.projetista)))&&(!st.fase||faseSt(o)===st.fase)
   &&(!st.arq||(st.arq==='faltando'?faltaArq(o):!faltaArq(o)))&&(!st.briefing||(st.briefing==='pendente'?semBrief(o):String(o.briefing||'').toLowerCase()===st.briefing)));
  l.sort((a,b)=>C.obraNome(a).localeCompare(C.obraNome(b)));
- const rows=l.map(o=>`<tr class="rowlink" onclick="location.hash='#/prjobras/${o.id}'"><td>${plink(o)}<div class="sub mono" style="font-size:11px">${o.id}</div></td><td>${E(cliNome(o))}</td><td>${E(o.arquitetura||'—')}</td><td>${E(o.respProjetos||'—')}</td><td>${C.chip(faseSt(o))}</td><td><span class="mono">${nAprov(o)}/${ents(o).length}</span> ${nPend(o)?`<span class="sub">· ${nPend(o)} pend.</span>`:''}</td><td><span class="mono">${nRec(o)}/${arqs(o).length}</span>${faltaArq(o)?' '+C.chip('Não recebido',''):''}</td><td>${o.briefing?C.chip(o.briefing==='sim'?'Recebido':o.briefing==='parcial'?'Aguardando':'Não recebido','')+' <span class="sub">'+E(o.briefing)+'</span>':'<span class="sub">—</span>'}</td></tr>`);
+ const rows=l.map(o=>`<tr class="rowlink" onclick="location.hash='#/prjobras/${o.id}'"><td>${plink(o)}<div class="sub mono" style="font-size:11px">${o.id}</div></td><td>${E(cliNome(o))}</td><td>${E(o.arquitetura||'—')}</td><td>${E(projLb(o)||'—')}</td><td>${C.chip(faseSt(o))}</td><td><span class="mono">${nAprov(o)}/${ents(o).length}</span> ${nPend(o)?`<span class="sub">· ${nPend(o)} pend.</span>`:''}</td><td><span class="mono">${nRec(o)}/${arqs(o).length}</span>${faltaArq(o)?' '+C.chip('Não recebido',''):''}</td><td>${o.briefing?C.chip(o.briefing==='sim'?'Recebido':o.briefing==='parcial'?'Aguardando':'Não recebido','')+' <span class="sub">'+E(o.briefing)+'</span>':'<span class="sub">—</span>'}</td></tr>`);
  return head('Projetos por obra',`${l.length} obra(s) · entregáveis = aprovados/12 · arquivos = recebidos/5`,`<button class="btn-apple" onclick="COP.prj.formHoras()"><i class="bi bi-clock me-1"></i>Lançar horas</button>`)+f+table(['Obra','Cliente','Arquitetura','Projetista','Fase Projetos','Entregáveis','Arquivos recebidos','Briefing'],rows,{empty:'nenhuma obra neste filtro'})};
 
 const obraPage=id=>{const o=C.obra(id);if(!o)return head('Obra não encontrada','',`<a href="#/prjobras" class="btn-soft">Voltar</a>`)+C.empty('Esta obra não existe no cadastro.');
  const st=C.ui.prjobras=C.ui.prjobras||{};const t=st.tab||'ent';
- const kv=C.kv([['Cliente',E(cliNome(o))],['Situação',C.chip(C.situacao(o))],['Fase Projetos',C.chip(faseSt(o))],['Projetista',E(o.respProjetos||'—')],['Arquitetura',E(o.arquitetura)],['Luminotécnico',E(o.luminotecnico)],['Engenharia',E(o.engenharia)],['Briefing',E(o.briefing)],['Consolidado arq.',E(o.consolidadoArq)],['Plataforma',E(o.plataformaNome||(o.prog||{}).plataforma)],['Entregáveis aprovados',`<span class="mono">${nAprov(o)}/${ents(o).length}</span>`],['Arquivos recebidos',`<span class="mono">${nRec(o)}/${arqs(o).length}</span>`]]);
+ const kv=C.kv([['Cliente',E(cliNome(o))],['Situação',C.chip(C.situacao(o))],['Fase Projetos',C.chip(faseSt(o))],['Projetista',E(projLb(o)||'—')],['Arquitetura',E(o.arquitetura)],['Luminotécnico',E(o.luminotecnico)],['Engenharia',E(o.engenharia)],['Briefing',E(o.briefing)],['Consolidado arq.',E(o.consolidadoArq)],['Plataforma',E(o.plataformaNome||(o.prog||{}).plataforma)],['Entregáveis aprovados',`<span class="mono">${nAprov(o)}/${ents(o).length}</span>`],['Arquivos recebidos',`<span class="mono">${nRec(o)}/${arqs(o).length}</span>`]]);
  let body='';
  if(t==='ent'){const rows=ents(o).map((e,i)=>`<tr><td class="mono">${i+1}</td><td><b>${E(e.nome)}</b>${e.link?` <a href="${E(e.link)}" target="_blank" rel="noopener"><i class="bi bi-link-45deg"></i></a>`:''}${e.obs?`<div class="sub" style="font-size:11px">${E(e.obs)}</div>`:''}</td>
   <td><select class="form-select form-select-sm" style="min-width:170px" onchange="COP.prj.setEnt('${o.id}',${i},'status',this.value)">${stOpts(e.status).map(s=>`<option${s===e.status?' selected':''}>${E(s)}</option>`).join('')}</select></td>
@@ -8829,11 +8834,11 @@ const obraPage=id=>{const o=C.obra(id);if(!o)return head('Obra não encontrada',
 /* ================= 3. ARQUIVOS RECEBIDOS ================= */
 SCREENS.prjarquivos=()=>{const st=C.ui.prjarquivos=C.ui.prjarquivos||{};
  const f=C.filters('prjarquivos',[{k:'q',l:'Buscar',t:'text',ph:'obra, cliente, projetista'},{k:'projetista',l:'Projetista',t:'select',opts:projetistas()},{k:'pend',l:'Pendência',t:'select',opts:[['1','Só com arquivo faltando'],['0','Só completas']]},{k:'tipo',l:'Arquivo faltando',t:'select',opts:C.ARQ_RECEBIDOS}]);
- let l=emAnd().filter(o=>C.match(st.q,C.obraNome(o),cliNome(o),o.respProjetos)&&(!st.projetista||o.respProjetos===st.projetista)&&(!st.pend||(st.pend==='1'?faltaArq(o):!faltaArq(o)))&&(!st.tipo||arqs(o).some(a=>a.nome===st.tipo&&(!a.recebido||a.recebido==='Não recebido'))));
+ let l=emAnd().filter(o=>C.match(st.q,C.obraNome(o),cliNome(o),projLb(o))&&(!st.projetista||(st.projetista==='__sem'?!projNomes(o).length:projNomes(o).includes(st.projetista)))&&(!st.pend||(st.pend==='1'?faltaArq(o):!faltaArq(o)))&&(!st.tipo||arqs(o).some(a=>a.nome===st.tipo&&(!a.recebido||a.recebido==='Não recebido'))));
  l.sort((a,b)=>nRec(a)-nRec(b)||C.obraNome(a).localeCompare(C.obraNome(b)));
  const tot={};C.ARQ_RECEBIDOS.forEach(n=>tot[n]=emAnd().filter(o=>arqs(o).some(a=>a.nome===n&&(!a.recebido||a.recebido==='Não recebido'))).length);
  const kp=`<div class="row g-3 mb-3">${C.ARQ_RECEBIDOS.map(n=>kpiBtn(n+' faltando',tot[n],'obras em andamento',tot[n]?'rd':'gr',`COP.prj.go('prjarquivos',{tipo:'${n}'})`)).join('')}</div>`;
- const rows=l.map(o=>`<tr><td>${plink(o)}<div class="sub" style="font-size:11px">${E(cliNome(o))} · ${E(o.respProjetos||'sem projetista')}</div></td>${C.ARQ_RECEBIDOS.map(n=>{const i=arqs(o).findIndex(a=>a.nome===n);const a=arqs(o)[i];return `<td>${a?`<span style="cursor:pointer" title="${E(a.rev||'')} ${E(a.obs||'')}" onclick="COP.prj.formRec('${o.id}',${i})">${C.chip(a.recebido||'Não recebido')}${a.rev?` <span class="mono sub">${E(a.rev)}</span>`:''}</span>`:'<span class="sub">—</span>'}</td>`}).join('')}<td class="mono">${nRec(o)}/${arqs(o).length}</td></tr>`);
+ const rows=l.map(o=>`<tr><td>${plink(o)}<div class="sub" style="font-size:11px">${E(cliNome(o))} · ${E(projLb(o)||'sem projetista')}</div></td>${C.ARQ_RECEBIDOS.map(n=>{const i=arqs(o).findIndex(a=>a.nome===n);const a=arqs(o)[i];return `<td>${a?`<span style="cursor:pointer" title="${E(a.rev||'')} ${E(a.obs||'')}" onclick="COP.prj.formRec('${o.id}',${i})">${C.chip(a.recebido||'Não recebido')}${a.rev?` <span class="mono sub">${E(a.rev)}</span>`:''}</span>`:'<span class="sub">—</span>'}</td>`}).join('')}<td class="mono">${nRec(o)}/${arqs(o).length}</td></tr>`);
  /* drive events */
  const ds=C.ui.prjdrive=C.ui.prjdrive||{};const ev=S.db.drive_eventos||[];
  const obrasEv=[...new Set(ev.map(d=>d.obra_id).filter(Boolean))].map(id=>{const o=C.obra(id);return [id,o?C.obraNome(o):id]}).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -8847,13 +8852,13 @@ SCREENS.prjarquivos=()=>{const st=C.ui.prjarquivos=C.ui.prjarquivos||{};
 /* ================= 4. CRONOGRAMA DE PROJETOS ================= */
 SCREENS.prjcrono=()=>{const st=C.ui.prjcrono=C.ui.prjcrono||{};
  const f=C.filters('prjcrono',[{k:'q',l:'Buscar',t:'text',ph:'Buscar obra, entregável, projetista'},{k:'projetista',l:'Projetista',t:'select',opts:projetistas()},{k:'st',l:'Status do entregável',t:'select',opts:[['aprovados','Aprovado / Concluído'],...C.ENTREGAVEL_ST.map(s=>[s,s==='Em elaboração'?'Em elaboração / Em andamento':s]),['Sem informação','Sem informação']]},{k:'atraso',l:'Atraso',t:'select',opts:[['1','Só atrasados'],['0','Só no prazo']]},{k:'mes',l:'Mês de envio',t:'text',ph:'AAAA-MM',w:120},{k:'sit',l:'Obras',t:'select',opts:[['*','Todas as situações']],empty:'Em andamento'},{k:'ord',l:'Ordem',t:'select',opts:[['asc','% aprovado ↑'],['desc','% aprovado ↓'],['nome','Obra A–Z']],empty:'% aprovado ↑'}]);
- const base=(st.sit==='*'?S.db.obras:emAnd()).filter(o=>(!st.projetista||o.respProjetos===st.projetista)&&C.match(st.q,C.obraNome(o),cliNome(o),o.respProjetos));
+ const base=(st.sit==='*'?S.db.obras:emAnd()).filter(o=>(!st.projetista||(st.projetista==='__sem'?!projNomes(o).length:projNomes(o).includes(st.projetista)))&&C.match(st.q,C.obraNome(o),cliNome(o),projLb(o)));
  const matchE=e=>(!st.st||(st.st==='aprovados'?DONE(e.status):st.st==='Em elaboração'?ELAB(e.status):e.status===st.st))&&(!st.atraso||(st.atraso==='1'?atrasado(e):!atrasado(e)))&&(!st.mes||String(e.enviado||'').slice(0,7)===st.mes);
  const obras=base.filter(o=>(!st.st&&!st.atraso&&!st.mes)||ents(o).some(matchE)).sort((a,b)=>st.ord==='desc'?pctAprov(b)-pctAprov(a):st.ord==='nome'?C.obraNome(a).localeCompare(C.obraNome(b)):pctAprov(a)-pctAprov(b));
- const rows=obras.map(o=>`<tr><td>${plink(o)}<div class="sub" style="font-size:11px">${E(o.respProjetos||'sem projetista')} · ${C.chip(faseSt(o))}</div></td><td>${heat(o)}</td><td style="min-width:120px">${C.pct(pctAprov(o))}</td><td class="mono">${ents(o).filter(atrasado).length||'—'}</td><td><button class="btn-soft" onclick="COP.prj.formCrono('${o.id}')"><i class="bi bi-calendar3 me-1"></i>Gerar</button></td></tr>`);
+ const rows=obras.map(o=>`<tr><td>${plink(o)}<div class="sub" style="font-size:11px">${E(projLb(o)||'sem projetista')} · ${C.chip(faseSt(o))}</div></td><td>${heat(o)}</td><td style="min-width:120px">${C.pct(pctAprov(o))}</td><td class="mono">${ents(o).filter(atrasado).length||'—'}</td><td><button class="btn-soft" onclick="COP.prj.formCrono('${o.id}')"><i class="bi bi-calendar3 me-1"></i>Gerar</button></td></tr>`);
  const legenda=`<div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><span class="sub">Legenda:</span>${C.ENTREGAVEL_ST.map(s=>C.chip(s)).join('')}<span class="sub">· contorno vermelho = atrasado · passe o mouse para ver o nome · clique para editar</span></div>`;
- const list=entRows(base).filter(r=>matchE(r.e)&&C.match(st.q,r.e.nome,C.obraNome(r.o),r.o.respProjetos)).sort((a,b)=>String(a.e.prazo||'9999').localeCompare(String(b.e.prazo||'9999')));
- const lrows=list.slice(0,300).map(({o,e,i})=>`<tr class="rowlink" onclick="COP.prj.formEnt('${o.id}',${i})"><td>${plink(o)}</td><td>${E(e.nome)}</td><td>${C.chip(e.status)}</td><td class="mono">${E(e.rev||'—')}</td><td>${C.fmtD(e.enviado)}</td><td>${e.prazo?C.fmtD(e.prazo)+(atrasado(e)?' '+C.chip('Atrasado',''):''):'—'}</td><td>${E(o.respProjetos||'—')}</td></tr>`);
+ const list=entRows(base).filter(r=>matchE(r.e)&&C.match(st.q,r.e.nome,C.obraNome(r.o),projLb(r.o))).sort((a,b)=>String(a.e.prazo||'9999').localeCompare(String(b.e.prazo||'9999')));
+ const lrows=list.slice(0,300).map(({o,e,i})=>`<tr class="rowlink" onclick="COP.prj.formEnt('${o.id}',${i})"><td>${plink(o)}</td><td>${E(e.nome)}</td><td>${C.chip(e.status)}</td><td class="mono">${E(e.rev||'—')}</td><td>${C.fmtD(e.enviado)}</td><td>${e.prazo?C.fmtD(e.prazo)+(atrasado(e)?' '+C.chip('Atrasado',''):''):'—'}</td><td>${E(projLb(o)||'—')}</td></tr>`);
  const nAtr=entRows(emAnd()).filter(r=>atrasado(r.e)).length;
  return head('Cronograma de projetos',`${obras.length} obra(s) · 12 entregáveis por obra · ${nAtr} entregável(is) atrasado(s)`,`<button class="btn-soft" onclick="COP.prj.go('prjcrono',{atraso:'1'})"><i class="bi bi-exclamation-triangle me-1"></i>Atrasados</button>`)+f+legenda+
   table(['Obra','Entregáveis 1–12','% aprovado','Atrasados','Cronograma'],rows,{empty:'nenhuma obra neste filtro'})+

@@ -134,7 +134,7 @@ function passada(){var r=rota();var M=document.getElementById('main');if(!M)retu
   T(function(){var b=M.querySelector('#v123_prosp b');if(b&&!b.getAttribute('data-v315prosp')){b.setAttribute('data-v315prosp','1');b.setAttribute('onclick','void 0');b.style.cursor='pointer';b.setAttribute('role','button');b.setAttribute('tabindex','0')}});
 }
 function nomesProj(){var set={};T(function(){var F=window.__V123F;var fora=F&&F.prosp&&!(F.showing&&F.showing())?F.prosp:null;
-  S.db.obras.forEach(function(o){if(COP.situacao(o)!=='Em andamento'||(fora&&fora(o)))return;String(o.respProjetos||'').split('/').forEach(function(n){n=n.trim();if(n&&n!=='-')set[n]=1})})});return Object.keys(set)}
+  S.db.obras.forEach(function(o){if(COP.situacao(o)!=='Em andamento'||(fora&&fora(o)))return;(window.V316_projNomes?V316_projNomes(o):String(o.respProjetos||'').split('/').map(function(n){return n.trim()}).filter(function(n){return n&&n!=='-'})).forEach(function(n){set[n]=1})})});return Object.keys(set)}
 function painel(M){
   /* cabeçalho: projetistas = nomes de verdade nas obras em andamento */
   var sub=M.querySelector('h1.h1 + .sub');if(sub){var n=nomesProj().length;sub.textContent=sub.textContent.replace(/\d+ projetistas?/,N0(n)+(n===1?' projetista':' projetistas'))}
