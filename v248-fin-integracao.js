@@ -51,7 +51,7 @@ T_(()=>{ if(typeof FS!=='object'||typeof FS.dre!=='function'||FS.__dreReal)retur
   FS.dreModelo=function(m,uni){ const was=window.__DRE_REAL; window.__DRE_REAL=false; try{ return f.apply(FS,arguments); }finally{ window.__DRE_REAL=was; } }; });
 /* ── DRE: + CMV das saídas do estoque ── */
 T_(()=>{ const f=FS.dre; if(!f||f.__v913)return; const w=function(m,uni){ const d=f.apply(this,arguments); if(!d||d.__v913)return d; const k=V.cmvEstoque(m,uni);
-    d.cmv_estoque=k.v; d.cmv_estoque_n=k.n; if(k.v){ d.cmv=r2((+d.cmv||0)+k.v); if('mc'in d)d.mc=r2(d.mc-k.v); if('ebitda'in d)d.ebitda=r2(d.ebitda-k.v); if('res'in d)d.res=r2(d.res-k.v); if(d.receita)d.mcPct=d.mc/d.receita; }
+    d.cmv_estoque=k.v; d.cmv_estoque_n=k.n; /* v319 (16/12/2026): a saída do Estoque só soma na DRE dos LANÇAMENTOS. No modelo por competência o equipamento da venda já está no CMV (custo da proposta × avanço) — somar a saída de novo dobrava o custo (venda com R$ 45.000,00 de equipamento aparecia com CMV de R$ 90.000,00 para quem lia FS.dre fora da tela DRE). */ if(k.v&&d.fonte==='lançamentos'){ d.cmv=r2((+d.cmv||0)+k.v); if('mc'in d)d.mc=r2(d.mc-k.v); if('ebitda'in d)d.ebitda=r2(d.ebitda-k.v); if('res'in d)d.res=r2(d.res-k.v); if(d.receita)d.mcPct=d.mc/d.receita; }
     d.__v913=true; return d; }; w.__v913=true; FS.dre=w; });
 /* ── cartões "pelos códigos" ── */
 const famDe=l=>String(l.cdc||'').split('.')[0];
