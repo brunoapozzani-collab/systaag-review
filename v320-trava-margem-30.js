@@ -26,9 +26,17 @@ function vendaNova(p){if(!p||(p.fin&&p.fin.historico))return false;
 /* true = retém · false = não retém · null = não dá para medir (não mexe) */
 function deveReter(p){if(!T(function(){return S.db.regras.trava_margem},false))return false;
   if(!vendaNova(p))return false;
+  var mg=margemDe(p);if(mg==null)return null;
+  return mg<alvo()-1e-9}
+/* v321 (Bruno, 16/12: "make sure it's done to the new one — the rules are there for a reason"): a régua vale para TODAS as unidades.
+   A margem é a MESMA que a tela da proposta pinta de verde/vermelho:
+     · Focal (loja): Margem 1 depois do desconto ÷ venda dos produtos — a conta da v301 (V301.contaP(p).mg1);
+     · TAAG, Acústica e as demais: margem depois do desconto do editor (M.resumo(p).mgAposDesc). */
+function margemDe(p){
+  if(p&&p.linha==='focal'){var f=T(function(){return window.V301.contaP(p).mg1},null);if(typeof f==='number'&&isFinite(f))return f}
   var R=T(function(){return M.resumo(p)},null);if(!R||typeof R.mgAposDesc!=='number'||!isFinite(R.mgAposDesc)||!(+R.tot>0))return null;
-  return R.mgAposDesc<alvo()-1e-9}
-var V=window.V320T={deveReter:deveReter,vendaNova:vendaNova,alvo:alvo,desde:DESDE};
+  return R.mgAposDesc}
+var V=window.V320T={margemDe:margemDe,deveReter:deveReter,vendaNova:vendaNova,alvo:alvo,desde:DESDE};
 function aplica(desde){var n=0;T(function(){var L=S.db.lancamentos||[];for(var i=desde;i<L.length;i++){var l=L[i];
     if(!l||l.categoria!==CAT||l.origem!=='proposta'||l.pago_em||l.v320)continue;
     var p=T(function(){return get('propostas',l.origem_id)},null);var r=deveReter(p);if(r===null)continue;
