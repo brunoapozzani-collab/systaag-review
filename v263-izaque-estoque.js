@@ -68,6 +68,8 @@
     var prodDe=function(mod,marca){var x=acha(cat,mod);if(x)return x.id;var k=z(mod);if(!k)return null;
       if(novosProd[k])return novosProd[k].id;var id='piz_'+k.slice(0,24).toLowerCase();
       var np={id:id,nome:String(mod).trim(),marca:marca||'',categoria:'',custo:0,preco:0,criado_planilha:'Izaque 30/11/2026',origem:V.FONTE};
+      /* v314 (16/12/2026): o produto nasce com a forma completa do cadastro (rastreio, fase, tipo, listas…) — sem isso Estoque › Entradas quebrava */
+      try{if(window.V314PC&&V314PC.forma)V314PC.forma(np);else{np.rastreio='serial';np.tipo='pç';np.fase='instalacao';np.fotos=[];np.portas=[];np.ncm_hist=[]}}catch(e){}
       novosProd[k]=np;R.produtosNovos.push(np.nome);return id};
     Object.keys(izBy).forEach(function(n){
       var rows=izBy[n],ps=byNum[n]||[];if(!ps.length){R.semProposta.push(n);return}
