@@ -293,7 +293,7 @@ setInterval(()=>{if(/^#\/crm/.test(cur()))try{ligaCRM()}catch(e){}},700);
 /* ───────── D · contagens nos títulos e abas em pt-BR ───────── */
 const ANOS=x=>x>=1990&&x<=2099;
 function fmtBadges(root){if(!root)return;const sel='h1,h2,h3,h4,h5,h6,.h1,.tabs button,.tabs a,h1 .chip,.section-title,.card-title,.badge';
-  root.querySelectorAll(sel).forEach(el=>{if(el.closest('#v155-ov,[data-v161chip],input,textarea,select'))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);let t;
+  root.querySelectorAll(sel).forEach(el=>{if(el.closest('#v155-ov,[data-v161chip],input,textarea,select,.bn-root'))return;/* v322: na Base nova os títulos trazem números de proposta e de obra, que não levam ponto */const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);let t;
     while((t=w.nextNode())){const s=t.data;if(!/\d{4}/.test(s))continue;
       const n=s.replace(/(^|[\s(])(\d{4,})(?=$|[\s)·,;:])/g,(m0,a,d)=>{const x=+d;if(ANOS(x)||d.length>9)return m0;return a+x.toLocaleString('pt-BR')});
       if(n!==s)t.data=n}})}
