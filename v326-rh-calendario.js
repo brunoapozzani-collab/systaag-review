@@ -130,7 +130,7 @@ A.fichaRH=function(pid,regime,adm){exige();const q=L('pessoas').find(x=>x&&x.id=
   S.db.folha.push(p);S.db.rhdocs[p.nome]=S.db.rhdocs[p.nome]||[];if(!q.dataAdmissao)q.dataAdmissao=adm;
   if(classe==='cmv'&&S.db.escala&&S.db.escala.alloc){const al=S.db.escala.alloc[p.nome]={};(S.db.escala.semana||[]).forEach(d=>al[d]='escritorio')}
   S.changed.add('folha');log('folha',p.nome,'ficha de RH criada',null,p.regime);return p.nome};
-function cardSemFicha(){const q=semFicha();if(!q.length||!pode())return '';
+function cardSemFicha(){if(window.ADM7)return '';const q=semFicha();if(!q.length||!pode())return '';
   return `<div class="card p-3 mb-3" data-v326="semficha" style="border-left:4px solid #0d6efd"><b>${pl(q.length,'pessoa da Equipe ainda não tem','pessoas da Equipe ainda não têm')} ficha de RH</b><div class="sub mb-2">É na ficha que entram RG, CTPS, CBO, documentos, VT, VR e férias.</div>
   <div class="row g-2 align-items-end"><div class="col-md-5"><label class="sub" for="fr_p">Pessoa</label><select id="fr_p" class="form-select form-select-sm" onchange="document.getElementById('fr_a').value=(this.selectedOptions[0]||{}).dataset.adm||''"><option value="">Escolher…</option>${q.map(p=>`<option value="${H(p.id)}" data-adm="${H(p.dataAdmissao||'')}">${H(p.nomeCompleto||p.nome)}</option>`).join('')}</select></div>
   <div class="col-6 col-md-2"><label class="sub" for="fr_r">Vínculo</label><select id="fr_r" class="form-select form-select-sm"><option>CLT</option><option>PJ</option></select></div><div class="col-6 col-md-2"><label class="sub" for="fr_a">Admissão</label><input id="fr_a" type="date" class="form-control form-control-sm"></div>

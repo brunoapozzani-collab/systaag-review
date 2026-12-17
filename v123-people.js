@@ -313,7 +313,7 @@ if(window.COP&&typeof COP.filters==='function'){const _fl=COP.filters;COP.filter
 
 /* ---------------- render post-passes: doors point to the one editor; commission list shows who has no payroll ---------------- */
 function post(){const m=document.getElementById('main');if(!m)return;let k='';try{k=route().k}catch(e){}const h=location.hash;
-  if(k==='pcpessoas'&&!/^#\/pcpessoas\/./.test(h)&&!m.querySelector('#v123-pc')){const t=m.querySelector('h1,.h1');const bar=document.createElement('div');bar.id='v123-pc';bar.className='card p-2 mb-2';bar.style.display='block';
+  if(!window.ADM7&&k==='pcpessoas'&&!/^#\/pcpessoas\/./.test(h)&&!m.querySelector('#v123-pc')){const t=m.querySelector('h1,.h1');const bar=document.createElement('div');bar.id='v123-pc';bar.className='card p-2 mb-2';bar.style.display='block';
     bar.innerHTML='<b>Cadastro único.</b> Esta lista é para consulta. Para cadastrar ou mudar uma pessoa (cargo, departamento, papel no Comercial, perfil de acesso, ativo), use <a class="btn-apple ms-1" style="padding:2px 10px;font-size:12px" href="#/dbpessoas">Base › Pessoas</a>';
     const anchor=t?t.closest('.d-flex')||t:null;if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(bar,anchor.nextSibling);else m.prepend(bar)}
   if(k==='equipes'&&!m.querySelector('#v123-eq')){const t=m.querySelector('h1,.h1');const bar=document.createElement('div');bar.id='v123-eq';bar.className='sub mb-2';
