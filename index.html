@@ -8811,7 +8811,7 @@ const obraPage=id=>{const o=C.obra(id);if(!o)return head('Obra não encontrada',
    `<button class="btn-soft" onclick="COP.prj.todosNA('${o.id}')">Marcar todos N/A</button><button class="btn-soft" onclick="COP.prj.formCrono('${o.id}')"><i class="bi bi-calendar3 me-1"></i>Gerar cronograma</button>`)}
  else if(t==='arq'){const rows=arqs(o).map((a,i)=>`<tr class="rowlink" onclick="COP.prj.formRec('${o.id}',${i})"><td><b>${E(a.nome)}</b>${a.obs?`<div class="sub" style="font-size:11px">${E(a.obs)}</div>`:''}</td><td>${C.chip(a.recebido||'Não recebido')}</td><td class="mono">${E(a.rev||'—')}</td><td>${C.fmtD(a.recebidoEm)}</td><td>${E(a.solicitadoA||'—')}</td><td>${a.link?`<a href="${E(a.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Drive</a>`:'—'}</td><td><i class="bi bi-pencil sub"></i></td></tr>`);
   const drv=(S.db.drive_eventos||[]).filter(d=>d.obra_id===o.id).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
-  body=C.section('Arquivos recebidos do arquiteto / projetistas externos',table(['Arquivo','Status','Rev','Recebido em','Solicitado a','Link',''],rows,{empty:'sem arquivos'}))+
+  body=(window.V323?V323.secao(o):'')/* v323: os arquivos que a equipe de Projetos produz */+C.section('Arquivos recebidos do arquiteto / projetistas externos',table(['Arquivo','Status','Rev','Recebido em','Solicitado a','Link',''],rows,{empty:'sem arquivos'}))+
    C.section(`Novidades do Drive desta obra · ${drv.length}`,drv.length?table(['Data','Arquivo','Pasta','Tipo'],drv.slice(0,30).map(d=>`<tr><td class="mono" style="white-space:nowrap">${C.fmtDT(d.ts)}</td><td>${d.url?`<a href="${E(d.url)}" target="_blank" rel="noopener">${E(d.arquivo)}</a>`:E(d.arquivo)}</td><td>${E(d.pasta||'—')}</td><td>${C.chip(d.tipo==='novo'?'Novo':d.tipo||'—','')}</td></tr>`)):C.empty('Nenhum evento do Drive para esta obra.','bi-google'))}
  else if(t==='brief'){const c=cfg();const vig=((c.briefing||{}).revisoes||[]).find(r=>r.vigente)||{};
   body=C.section('Briefing',C.kv([['Briefing',o.briefing?C.chip(o.briefing==='sim'?'Recebido':'Não recebido','')+' '+E(o.briefing):'—'],['Consolidado da arquitetura',E(o.consolidadoArq)],['Escopo',E(o.escopo)]])+
@@ -26888,7 +26888,7 @@ Object.assign(A,{
 function cadeiaAtrasos(o){try{const tipo=compTipoObra(o);const g=gates(o);const lib=liberada(o);const out=[];CHAIN.forEach(s=>{if(s.gate||s.date||!s.comp.some(k=>tipo[k]))return;if(s.after&&!g[s.after])return;const e=entOf(o,s.ent);const st=e.status||'N/A';const base=s.after?g[s.after]:lib;const due=base&&s.dias?addDays(base,s.dias):'';if(due&&due<C.today()&&!DONE97(st))out.push({ent:s.ent,ate:due})});return out}catch(e){return []}}
 window.V315_cadeiaAtrasos=cadeiaAtrasos;
 function cardCadeia(o){
-  const tipo=compTipoObra(o);const g=gates(o);const role=roleProj();const lib=liberada(o);const files=o.prj_files||[];
+  const tipo=compTipoObra(o);const g=gates(o);const role=roleProj();const lib=liberada(o);const files=(o.prj_files||[]).filter(f=>f&&!f._apagado);/* v323: removido da lista não aparece */
   const aplica=s=>s.comp.some(k=>tipo[k]);
   const tipoLb=[tipo.projeto?'Projeto':null,tipo.cabeamento?'Cabeamento':null,tipo.sistema?'Sistema':null].filter(Boolean).join(' + ');
   /* diagrama do pré-vendas */
@@ -31022,6 +31022,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v322-base-nova-dados.js"></script>
 <script src="v322-base-nova-telas.js"></script>
 <script src="v322-base-nova-telas2.js"></script>
+<script src="v323-arquivos-projeto.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <script src="v300-datas-interacoes-0712.js"></script>
