@@ -33,6 +33,9 @@ function aplica(){try{
   T(()=>log('usuarios','v331','Acesso a Pessoas e RH: Ana Paula Ramos (perfil Pessoas & Cultura) e Thais Andreazzi (Financeiro + Pessoas)'+(m.pulados.length?' · '+m.pulados.join(' · '):'')));
   save();T(()=>renderNav());T(()=>renderMain());
 }catch(e){console.error('v331',e)}}
+/* v332: título de grupo do menu de Pessoas sem nenhum item à vista some (quem não é Gestor via “Acesso” vazio) */
+function titulos(){document.querySelectorAll('#subnav .pc-grp').forEach(g=>{let e=g.nextElementSibling,tem=false;while(e&&!e.classList.contains('pc-grp')){if(e.matches('a')&&e.style.display!=='none')tem=true;e=e.nextElementSibling}g.style.display=tem?'':'none'})}
+(function(){const f=window.renderNav;if(typeof f!=='function')return;const g=function(){const r=f.apply(this,arguments);T(titulos);setTimeout(()=>T(titulos),60);return r};Object.keys(f).forEach(k=>{g[k]=f[k]});window.renderNav=g})();
 window.ACESSO_PESSOAS={aplica,TELAS,desfazer(){const m=S.db.__acessoPessoas;if(!m||m.desfeito)return false;if(m.criado)S.db.usuarios=S.db.usuarios.filter(u=>u.id!==m.criado);
   if(m.excecoes){const u=S.db.usuarios.find(x=>x.id===m.excecoes.id);if(u)u.excecoes=m.excecoes.antes}m.desfeito=new Date().toISOString();save();T(()=>renderMain());return true}};
 if(!window.NUVEM_CONFIG||!window.NUVEM_CONFIG.url||treino())setTimeout(aplica,2700);
