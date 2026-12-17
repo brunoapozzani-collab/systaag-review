@@ -76,7 +76,7 @@ function conferencia(id){const p=prop(id);if(!p)return [];const t=tipo(p);const 
   if(tv.length){soma=tv.reduce((a,l)=>a+(+l.valor||0),0);fonte='títulos do Financeiro'}else if(fe){const pl=plano(p);soma=pl.reduce((a,x)=>a+(+x.valor||0),0);fonte='plano de pagamento'}
   if(soma==null)add(false,'Parcelas somam o total: falta o plano de pagamento (total '+R2(tot)+')','pag','.np .legacy .card h6, .np .legacy');
   else{const dif=Math.round((soma-tot)*100)/100;add(Math.abs(dif)<0.01,Math.abs(dif)<0.01?'Parcelas somam o total: '+R2(soma)+' = '+R2(tot)+' ('+fonte+')':'Parcelas '+R2(soma)+' ≠ total '+R2(tot)+' · diferença '+R2(dif)+' ('+fonte+')','pag','.np .legacy table.tbl, .np .legacy')}
-  if(ps.includes('plan')){const n=(T(()=>H().planta(p),[])||[]).length+((diag(p)||{}).arquivos||[]).length;add(n>0,n?'Plantas marcadas: '+n+' arquivo'+(n>1?'s':'')+' na obra':'Plantas: nenhuma planta marcada','plan','.np button[onclick*="upload97"]')}
+  if(ps.includes('plan')){const n=(T(()=>H().planta(p),[])||[]).length+((diag(p)||{}).arquivos||[]).length;add(n>0,n?'Projeto: '+n+' arquivo'+(n>1?'s':'')+' na obra':'Projeto: nenhum arquivo ainda','plan','.np button[onclick*="upload97"]')}
   return L}
 
 /* ═════════════ 2. DOCUMENTOS ═════════════ */
