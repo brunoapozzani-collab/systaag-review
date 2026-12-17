@@ -13,11 +13,15 @@ const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const treino=()=>T(()=>!!window.__TREINO||localStorage.getItem('systaag_treino_on')==='1',false);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const ANA='FUN_yc2020',THAIS='FUN_thais1',PERFIL='pessoas';
-const TELAS=['pchome','pcpessoas','pcpessoa','pcadmissao','pcentrada','pctreinos','pcmetas','pccultura','fcmanut'];
+/* v334: Comunicados é aberto por Pessoas › Cultura, embora more em Operação — sem ele o botão dava em “Sem acesso” */
+const TELAS=['comunicados','pchome','pcpessoas','pcpessoa','pcadmissao','pcentrada','pctreinos','pcmetas','pccultura','fcmanut'];
 function perfil(){const P=S.db.perfisAcesso;if(!Array.isArray(P)||!P.length||P.some(p=>p&&p.id===PERFIL))return false;
-  P.push({id:PERFIL,nome:'Pessoas & Cultura',desc:'Pessoas e RH para editar: admissão, fichas, documentos, férias. Salário só com a senha do RH.',regra:{dep:{'*':0,pes:2,dir:0},tela:{equipe:0},escopo:'todos'}});return true}
+  P.push({id:PERFIL,nome:'Pessoas & Cultura',desc:'Pessoas e RH para editar: admissão, fichas, documentos, férias. Salário só com a senha do RH.',regra:{dep:{'*':0,pes:2,dir:0},tela:{equipe:0,comunicados:2},escopo:'todos'}});return true}
+function comunicados(){const m=S.db.__acessoPessoas;if(!m||m.desfeito||m.com)return false;const p=(S.db.perfisAcesso||[]).find(x=>x&&x.id===PERFIL),u=(S.db.usuarios||[]).find(x=>x&&m.excecoes&&x.id===m.excecoes.id);
+  if(p&&p.regra.tela.comunicados==null)p.regra.tela.comunicados=2;if(u&&!(+(u.excecoes||{}).comunicados>=1))u.excecoes=Object.assign({},u.excecoes,{comunicados:2});m.com=1;T(()=>S.changed.add('usuarios'));return true}
 function aplica(){try{
   if(typeof S==='undefined'||!S||!S.db)return;
+  if(!treino()&&comunicados()){save();T(()=>renderNav())}
   const novo=perfil();if(treino()||S.db.__acessoPessoas){if(novo)T(()=>save());return}
   const U=S.db.usuarios=Array.isArray(S.db.usuarios)?S.db.usuarios:[],P=S.db.pessoas||[],on=p=>p&&p.ativo!==false&&!p.desligado;
   const a=P.find(p=>p&&p.id===ANA),t=P.find(p=>p&&p.id===THAIS);if(!a&&!t){if(novo)T(()=>save());return} /* base de demonstração */
@@ -35,7 +39,10 @@ function aplica(){try{
 }catch(e){console.error('v331',e)}}
 /* v332: título de grupo do menu de Pessoas sem nenhum item à vista some (quem não é Gestor via “Acesso” vazio) */
 function titulos(){document.querySelectorAll('#subnav .pc-grp').forEach(g=>{let e=g.nextElementSibling,tem=false;while(e&&!e.classList.contains('pc-grp')){if(e.matches('a')&&e.style.display!=='none')tem=true;e=e.nextElementSibling}g.style.display=tem?'':'none'})}
-(function(){const f=window.renderNav;if(typeof f!=='function')return;const g=function(){const r=f.apply(this,arguments);T(titulos);setTimeout(()=>T(titulos),60);return r};Object.keys(f).forEach(k=>{g[k]=f[k]});window.renderNav=g})();
+/* v334: ícone de departamento nunca abre em “Sem acesso”: vai para a primeira tela que a pessoa pode ver; se a única é Comunicados (aberta por Cultura), o ícone não aparece */
+function icones(){document.querySelectorAll('#rail button,nav button').forEach(b=>{const m=/location\.hash='#\/([a-z0-9]+)'/.exec(b.getAttribute('onclick')||'');if(!m||m[1]==='home')return;const sec=NAV.find(x=>x.id===SEC_OF[m[1]]);if(!sec)return;
+  const pode=sec.items.map(i=>i[0]).filter(k=>UQ.nivel(k)>=1);if(pode.length===1&&pode[0]==='comunicados'){b.style.display='none';return}if(pode.length&&UQ.nivel(m[1])<1)b.setAttribute('onclick',"location.hash='#/"+pode[0]+"'")})}
+(function(){const f=window.renderNav;if(typeof f!=='function')return;const g=function(){const r=f.apply(this,arguments);T(titulos);T(icones);setTimeout(()=>{T(titulos);T(icones)},60);return r};Object.keys(f).forEach(k=>{g[k]=f[k]});window.renderNav=g})();
 window.ACESSO_PESSOAS={aplica,TELAS,desfazer(){const m=S.db.__acessoPessoas;if(!m||m.desfeito)return false;if(m.criado)S.db.usuarios=S.db.usuarios.filter(u=>u.id!==m.criado);
   if(m.excecoes){const u=S.db.usuarios.find(x=>x.id===m.excecoes.id);if(u)u.excecoes=m.excecoes.antes}m.desfeito=new Date().toISOString();save();T(()=>renderMain());return true}};
 if(!window.NUVEM_CONFIG||!window.NUVEM_CONFIG.url||treino())setTimeout(aplica,2700);
