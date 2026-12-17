@@ -225,7 +225,7 @@ function pilula(){
   var lk=document.querySelector('#uq-menu a[href="#/equipe"]');if(lk){lk.style.display=isGestor()?'':'none';lk.innerHTML='<i class="bi bi-people-fill"></i> Usuários e permissões'}
 }
 function pintarPilula(){var pill=document.querySelector('.userpill');var u=meU();if(!pill||!u)return;var sp=pill.querySelector('span');var av=pill.querySelector('.av');
-  if(av)av.textContent=ini(nomeCurto(u));if(sp)sp.innerHTML=E(nomeCurto(u))+' <span class="chip" style="font-size:9px">'+E(((perfilDe(u)||{}).nome||u.perfil).replace(/^Gestor · .*/,'Gestor'))+'</span>';pill.title='Você entrou como '+nomeCurto(u)+' · clique para trocar de pessoa'}
+  if(av)av.textContent=ini(nomeCurto(u));if(sp)sp.innerHTML=E(nomeCurto(u))+' <span class="chip" style="font-size:9px;color:#f1f5f9;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25)">'+E(((perfilDe(u)||{}).nome||u.perfil).replace(/^Gestor · .*/,'Gestor'))+'</span>';pill.title='Você entrou como '+nomeCurto(u)+' · clique para trocar de pessoa'}
 var _rd=window.render;window.render=function(){var r=_rd.apply(this,arguments);try{pintarPilula()}catch(e){}return r};
 var _rn=window.renderNav;window.renderNav=function(){var r=_rn.apply(this,arguments);try{pilula()}catch(e){}return r};
 

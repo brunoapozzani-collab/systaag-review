@@ -45,7 +45,7 @@ BN.tela('bclientes','Clientes',arg=>{const c=D.c;const lins=Object.keys(D.LIN).f
 ACT.novoCliente=()=>T(()=>FIX1.novoCliente());
 
 BN.tela('bcliente','Cliente',id=>{const c=D.c,x=c.cliPor.get(id);
-  if(!x){const b=BN.naLixeira('clientes',id);return b?BN.goneCard(b,U('bclientes')):card('',empty('Cliente não encontrado','Ele pode ter sido fundido em outro ou excluído.')+`<div style="text-align:center"><a class="btn" href="${U('bclientes')}">Ver os clientes</a></div>`)}
+  if(!x){const b=BN.naLixeira('clientes',id);if(b)return BN.goneCard(b,U('bclientes'));const fu=fundidoCard('clientes',id,'bcliente',{titulo:'Cliente',fund:'Este cliente foi fundido',inat:'Este cliente está inativo: não aparece nas listas.',abrir:'o cliente',na:'no cliente'});if(fu)return fu;return card('',empty('Cliente não encontrado','Ele pode ter sido fundido em outro ou excluído.')+`<div style="text-align:center"><a class="btn" href="${U('bclientes')}">Ver os clientes</a></div>`)}
   const s=D.cliStats(x),ps=s.ps,obs=s.obs,pv=ps.filter(p=>p.linha==='posvenda'),vend=ps.filter(p=>D.propVal(p)>0),tv=vend.reduce((a,p)=>a+D.propVal(p),0),pc=c.parcCli(x);
   const [tab,tb]=tabbar('cli',['Resumo','Obras','Propostas','Pós-venda','Negociações e histórico','Parceiros','Dados']);let body='';
   const dups=(c.dup.get(id)||[]).map(d=>c.cliPor.get(d)).filter(Boolean);
@@ -84,8 +84,14 @@ ACT.fundir=arg=>{const [a,b]=String(arg).split('|');const c=D.c,X=c.cliPor.get(a
   if(typeof confirmModal==='function')confirmModal(msg,faz);else faz()};
 
 /* ───────── Obra ───────── */
+/* registro fundido ou inativo: existe, mas não aparece nas listas — a ficha diz para onde foi */
+const fundidoCard=(t,id,rota,o)=>{const r=(S.db[t]||[]).find(x=>x&&x.id===id);if(!r||!(r.merged_into||r.inativo))return null;
+  const alvo=r.merged_into?(S.db[t]||[]).find(x=>x&&x.id===r.merged_into):null;const nm=x=>E((x.numero?x.numero+' — ':'')+(x.nome||x.id));
+  const quando=r.fundido_em||r.merged_at||'';
+  return card('',empty(o.titulo+' '+E(nm(r)),r.merged_into?(o.fund+(quando?' em '+dt(quando):'')+' '+(alvo?o.na+' '+nm(alvo):'em um registro que não existe mais')+'.'):o.inat)+
+    `<div style="text-align:center">${alvo?`<a class="btn" href="${U(rota,alvo.id)}">Abrir ${o.abrir} ${nm(alvo)}</a>`:`<a class="btn" href="${U('bclientes')}">Ver os clientes</a>`}</div>`)};
 BN.tela('bobra','Obra',id=>{const c=D.c,o=c.obraPor.get(id);
-  if(!o){const b=BN.naLixeira('obras',id);return b?BN.goneCard(b,U('bclientes')):card('',empty('Obra não encontrada','')+`<div style="text-align:center"><a class="btn" href="${U('bclientes')}">Ver os clientes</a></div>`)}
+  if(!o){const b=BN.naLixeira('obras',id);if(b)return BN.goneCard(b,U('bclientes'));const fu=fundidoCard('obras',id,'bobra',{titulo:'Obra',fund:'Esta obra foi fundida',inat:'Esta obra está inativa: não aparece nas listas.',abrir:'a obra',na:'na obra'});if(fu)return fu;return card('',empty('Obra não encontrada','')+`<div style="text-align:center"><a class="btn" href="${U('bclientes')}">Ver os clientes</a></div>`)}
   const x=c.cliPor.get(o.cliente_id),ps=c.propsObra.get(id)||[],un=ps.reduce((a,p)=>a+D.propUn(p).length,0),tv=ps.reduce((a,p)=>a+D.propVal(p),0);
   const papeis=[['Arquitetura','arquitetura'],['Gerenciadora','gerenciadora'],['Engenharia','engenharia'],['Luminotécnico','luminotecnico']];
   const pcs=papeis.map(([lb,k])=>{const p=o[k+'_id']?c.parcPor.get(o[k+'_id']):null;return [lb,p,o[k]||'',k]}).filter(r=>r[1]||r[2]);
