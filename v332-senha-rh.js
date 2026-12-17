@@ -1,5 +1,5 @@
 /* =====================================================================================================
-   v331 · SENHA SIMPLES NAS TELAS DE RH (Bruno, 17/12/2026: “just make a simple password to see the specific screen”)
+   v332 · SENHA SIMPLES NAS TELAS DE RH (Bruno, 17/12/2026: “just make a simple password to see the specific screen”)
    Pede a senha para abrir: RH (todas as abas), ficha da pessoa e Admissão. Em Base › Equipe, RG/CPF/CTPS/CBO ficam “protegido”.
    Vale até fechar a aba do navegador ou trocar de pessoa em “Quem é você?”.
    ATENÇÃO: isto tranca a TELA, não a base. A senha está neste arquivo e a base compartilhada continua sem login —
@@ -7,7 +7,7 @@
    ===================================================================================================== */
 (function(){'use strict';
 if(window.SENHARH)return;
-if(typeof S==='undefined'||!S||!S.db||typeof SCREENS!=='object'){console.error('v331: base ausente');return}
+if(typeof S==='undefined'||!S||!S.db||typeof SCREENS!=='object'){console.error('v332: base ausente');return}
 const SENHA='12345',KEY='systaag_rh_aberto';
 const eu=()=>{try{return String(me().login||'-')}catch(e){return '-'}};
 let mem='',rasc='',erro=false;
