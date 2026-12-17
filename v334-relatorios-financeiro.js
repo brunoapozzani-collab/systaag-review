@@ -89,7 +89,11 @@ const DADOS={
    if(fora.length)falta.push({d:'',quem:N(fora.length)+' de '+N(at.length)+' pessoas ativas fora da folha',oque:fora.slice(0,6).map(p=>p.nome).join(', ')+(fora.length>6?' e mais '+N(fora.length-6):''),falta:'fora da folha',acao:'<a class="btn-soft" href="#/rh/pessoas">Abrir RH › Pessoas</a>'});
    return {rows,falta}},
  comissao(X){return partes(X,false)}, rt(X){return partes(X,true)},
- parcelas(){const h=hoje();return {rows:(S.db.lancamentos||[]).filter(l=>l&&l.tipo==='receber').map(l=>{const v=r2(l.valor),pg=!!l.pago_em,vc=!pg&&String(l.vencimento||'')<h;return {d:l.vencimento||l.pago_em||'',quem:l.quem||cliN(l.origem_id)||'—',oque:(l.descricao||l.categoria||'')+(pg?' · recebido '+dBR(l.pago_em):''),uni:l.unidade||'',ob:obraN(l.obra_id),p:pg?v:0,a:vc?v:0,f:!pg&&!vc?v:0,href:l.origem==='proposta'&&prop(l.origem_id)?'#/editor/'+l.origem_id:'#/pagrec/receber',lid:l.id}})}},
+ parcelas(){const h=hoje();
+   /* a ponte com as vendas: o que o cliente paga a mais no cartão não é venda */
+   let venda=0,dif=0;const quais=[];T(()=>FN.vendidas(),[]).forEach(p=>{const ts=(S.db.lancamentos||[]).filter(l=>l&&l.tipo==='receber'&&l.origem_id===p.id);if(!ts.length)return;const t=r2(T(()=>V123C.totVenda(p),0)),d=r2(ts.reduce((a,l)=>a+(+l.valor||0),0)-t);venda+=t;if(Math.abs(d)>0.05){dif+=d;quais.push(p.numero+(ts.some(l=>/cart[ãa]o/i.test(l.categoria||''))?' (acréscimo do cartão)':''))}});
+   const nota=quais.length?'Vendas '+R(venda)+(dif>=0?' + ':' − ')+R(Math.abs(dif))+' nas parcelas da proposta '+E(quais.join(', '))+' = '+R(r2(venda+dif))+'.':'';
+   return {nota,rows:(S.db.lancamentos||[]).filter(l=>l&&l.tipo==='receber').map(l=>{const v=r2(l.valor),pg=!!l.pago_em,vc=!pg&&String(l.vencimento||'')<h;return {d:l.vencimento||l.pago_em||'',quem:l.quem||cliN(l.origem_id)||'—',oque:(l.descricao||l.categoria||'')+(pg?' · recebido '+dBR(l.pago_em):''),uni:l.unidade||'',ob:obraN(l.obra_id),p:pg?v:0,a:vc?v:0,f:!pg&&!vc?v:0,href:l.origem==='proposta'&&prop(l.origem_id)?'#/editor/'+l.origem_id:'#/pagrec/receber',lid:l.id}})}},
  impostos(X){const rows=X.filter(x=>x.rep==='impostos').map(linhaDe);
    T(()=>FTX.store().provisoes,[]).filter(p=>!p.guia_id).forEach(p=>rows.push({d:p.comp_data||(p.comp?p.comp+'-01':''),quem:p.tributo,oque:[p.nf,prop(p.proposta_id)?'proposta '+prop(p.proposta_id).numero:''].filter(Boolean).join(' · '),uni:uniP(prop(p.proposta_id)),ob:obraN((prop(p.proposta_id)||{}).obra_id),p:0,a:0,f:r2(p.valor),href:'#/impostos'}));
    return {rows}},
@@ -107,7 +111,9 @@ const DADOS={
        if(sem>0.001)rows.push({d:'',quem:'Técnico não informado',oque:N(sem)+' diária(s) · '+lb(k),uni:T(()=>FX1.unidadeDaObra(o),'')||'',ob:o.nome,p:r2(sem*(+c[k]||0)),a:0,f:0,href:'#/obras/'+o.id,dias:sem});
        const pl=ps.reduce((a,p)=>a+(+T(()=>M.dias(p)[k],0)||0),0),res=r2(pl-Math.max(r,ap));
        if(res>0.001)rows.push({d:'',quem:'Ainda por fazer',oque:N(res)+' de '+N(pl)+' diária(s) da proposta · '+lb(k),uni:T(()=>FX1.unidadeDaObra(o),'')||'',ob:o.nome,p:0,a:0,f:r2(res*(+c[k]||0)),href:'#/obras/'+o.id})})});
-   return {rows,nota:'Cada diária × o custo da diária em Base › Serviços e diárias. É o custo do dia na obra, não um pagamento: quem trabalhou recebe pela Folha.'}},
+   /* sistema vendido sem nenhum dia de trabalho na proposta: a obra vai ter diárias que a venda não previu */
+   const falta=T(()=>FN.vendidas(),[]).filter(p=>!p.fin.historico&&['TAAG','Acústica'].includes(uniP(p))&&!(['projeto','estrutural','instalacao','programacao'].some(k=>+T(()=>M.dias(p)[k],0)>0))).map(p=>({d:p.fin.confirmada_em||'',quem:'Proposta '+p.numero,oque:cliN(p.id)+' · vendida sem nenhuma diária na proposta',uni:uniP(p),falta:'sem diárias',acao:`<a class="btn-soft" href="#/editor/${E(p.id)}">Abrir a proposta</a>`}));
+   return {rows,falta,nota:'Cada diária × o custo da diária em Base › Serviços e diárias. É o custo do dia na obra, não um pagamento: quem trabalhou recebe pela Folha.'}},
  despesas(X){const rows=X.filter(x=>x.rep==='despesas').map(linhaDe);
    T(()=>S.db.fin.despAprov,[]).filter(x=>x&&(x.status==='gestor'||x.status==='financeiro')).forEach(x=>rows.push({d:T(()=>x.lanc.data,'')||x.em,quem:T(()=>x.lanc.favorecido,'')||x.por||'—',oque:x.descricao+' · '+(x.status==='gestor'?'1º o gestor aprova':'falta o Financeiro conferir'),uni:T(()=>x.lanc.unidade,'')||'',ob:obraN(x.obra_id),p:0,a:0,f:r2(x.valor),href:'#/pagrec/pagar'}));
    return {rows}}};
