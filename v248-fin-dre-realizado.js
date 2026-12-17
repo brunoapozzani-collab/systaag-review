@@ -53,6 +53,6 @@ V903.card=card;
 const _dre=SCREENS.dre; SCREENS.dre=function(){ const h=_dre.apply(this,arguments); let c=''; try{c=card()}catch(e){console.error('v903',e);c='<div class="card p-3 mt-3 neg">Realizado × Gerencial: erro '+String(e&&e.message||e)+'</div>'} return typeof h==='string'?h+c:h; };
 /* Obras: o recebido lançado direto em Lançamentos (entrada já ligada à obra) soma no Recebido — antes só os títulos contavam */
 if(typeof FS.obraRow==='function'){ const _or=FS.obraRow; FS.obraRow=function(o){ const x=_or.apply(this,arguments);
-  T_(()=>{ const v=r2((S.db.fin.lancamentos||[]).filter(l=>l.tipo==='entrada'&&o&&l.obra_id===o.id).reduce((a,l)=>a+(+l.valor||0),0));
+  T_(()=>{ const v=r2((S.db.fin.lancamentos||[]).filter(l=>l.tipo==='entrada'&&!l.estorno_de&&!l.estornado_por&&o&&l.obra_id===o.id).reduce((a,l)=>a+(+l.valor||0),0));
     if(v&&x){ x.recebido_lanc=v; x.recebido=r2((+x.recebido||0)+v); if(typeof x.custoReal==='number')x.lucroReal=r2(x.recebido-x.custoReal); } }); return x; }; }
 })();

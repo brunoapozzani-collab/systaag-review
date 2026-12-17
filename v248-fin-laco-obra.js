@@ -75,8 +75,10 @@ let MEMO_K='';
    comissões (203.x), frete, terceiros… Antes só contava o que estava na lista crua de Lançamentos, e a RT e a comissão já pagas
    ficavam fora — a obra parecia mais lucrativa do que é. Fica de fora só a conta do pedido de compra de equipamento
    (201.1/201.9 nascida do pedido): esse equipamento entra na obra pela SAÍDA do Estoque, a custo de compra — contar os dois dobraria. */
+/* v337 (17/12/2026): lançamento estornado e o seu estorno somam zero — nenhum dos dois conta na obra (o almoço de R$ 250 estornado
+   continuava no custo real, e o estorno aparecia como dinheiro recebido do cliente). A mesma regra da v124. */
 V.lancObra=oid=>{ const out=[];
-  T_(()=>S.db.fin.lancamentos.forEach(l=>{ if(l&&l.tipo==='saida'&&l.obra_id&&(!oid||l.obra_id===oid))out.push(l); }));
+  T_(()=>S.db.fin.lancamentos.forEach(l=>{ if(l&&l.tipo==='saida'&&!l.estorno_de&&!l.estornado_por&&l.obra_id&&(!oid||l.obra_id===oid))out.push(l); }));
   T_(()=>{ const tit={}; (S.db.lancamentos||[]).forEach(t=>{ if(t)tit[t.id]=t; });
     (FST.lancamentos||[]).forEach(l=>{ if(!l||l.fonte!=='erp'||l.tipo!=='saida'||!l.obra_id||(oid&&l.obra_id!==oid))return;
       const t=tit[l.erp]||tit[String(l.id||'').replace(/^erp:/,'')]; if(t&&t.origem==='pedido'&&/^201\.(1|9)$/.test(String(l.cdc||t.cdc||'')))return;
