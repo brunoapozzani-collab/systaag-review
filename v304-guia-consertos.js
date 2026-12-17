@@ -28,6 +28,24 @@ function aplica(){var caps=window.GUIA_CAPS;if(!Array.isArray(caps))return false
     p.tela='#/cotacoes';p.menu='Estoque › Cotações';
     p.faca='No menu do Estoque, abra “Cotações”. No cartão “A comprar — crie a cotação do que falta”, '+(p.id==='c7p11'?'na linha da Obra 1001, ':'')+'clique em “Criar cotação do que falta”.';
     p.alvo={css:'#fi_falta button[onclick^="FI.cotar("]',texto:'Criar cotação do que falta',frame:null}})});
+  /* 8. (achados dirigindo o link ao vivo, 14/12 à noite)
+        CRM, passo 4: o passo dava por feito ao ver QUALQUER botão com data-i="1" — sem a data da próxima ação o formulário não salva,
+        mas o guia já pedia “Não aplicar”, que não estava na tela. Agora só conta a interação salva ou a pergunta de verdade.
+        Pós-venda, “Ajustar horários”: se a janela da ordem de serviço fechar, o guia mostra o que abrir (antes: “não achei”). */
+  caps.forEach(function(k){(k.passos||[]).forEach(function(p){
+    if(p.id==='c1p15')p.pronto="((window.CRM_T||{}).interacoes||[]).length>0||[].slice.call((((document.getElementById('crmFrame')||{}).contentDocument)||document).querySelectorAll('button.btn[data-i]')).some(function(b){return /N[aã]o aplicar/i.test(b.textContent||'')})";
+    var OS={alvo:{css:'#main [onclick^="COP.pos.osModal("]',texto:'',frame:null},diz:'Antes, abra a ordem de serviço: clique no cartão dela.'};
+    if(p.id==='c6p21'&&!p.alt)p.alt=[OS];
+    if(p.id==='c6p22'&&!p.alt)p.alt=[{alvo:{css:'button[onclick*="COP.pos.horarios("]',texto:'Ajustar horários',frame:null},diz:'Antes, clique em “Ajustar horários”.'},OS]})});
+  /* 9. Comercial, passos 1 a 3: desde 14/12 (v305) o Pipeline é uma TABELA — não há mais colunas nem cartões. O clique continua o mesmo
+        lugar (o nome do cliente abre a ficha), mas o texto ainda falava em “coluna” e “cartão”. */
+  caps.forEach(function(k){(k.passos||[]).forEach(function(p){if(!/^c1p(19|20|21)$/.test(p.id))return;
+    ['faca','menu','porque'].forEach(function(f){if(typeof p[f]!=='string')return;
+      p[f]=p[f].replace('No Pipeline, coluna “Desenvolver proposta”: clique no cartão “','No Pipeline, na tabela, clique no nome “')
+        .replace('No painel do cartão “','Na ficha de “').replace('No mesmo painel do cartão “','Na mesma ficha de “')
+        .replace('› cartão “','› “')
+        .replace('O cartão passa sozinho para a coluna “Proposta desenvolvida”.','Na tabela, a Etapa passa sozinha para “Proposta desenvolvida”.')});
+    if(p.id==='c1p19')p.alvo={css:'#v305-tbl .v305-nome, main .card.rowlink[onclick^="S.deal="]',texto:'Cliente Exemplo — Residência São Paulo',frame:null}})});
   return true}
 if(!aplica()){var n=0,t=setInterval(function(){if(aplica()||++n>80)clearInterval(t)},300)}
 })();
