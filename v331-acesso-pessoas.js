@@ -5,7 +5,7 @@
      2. UMA vez por base, nunca no Modo treino, só depois de a base compartilhada chegar:
         · Ana Paula Camillo Ramos ganha usuário com esse perfil;
         · Thais Andreazzi continua no perfil Financeiro e ganha, só ela, as telas de Pessoas (exceções por tela).
-   Salário continua atrás da senha do cofre (v330). Desfazer: ACESSO_PESSOAS.desfazer().
+   Salário continua atrás da senha do RH (v333). Desfazer: ACESSO_PESSOAS.desfazer().
    ===================================================================================================== */
 (function(){'use strict';
 if(window.ACESSO_PESSOAS)return;
@@ -15,7 +15,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const ANA='FUN_yc2020',THAIS='FUN_thais1',PERFIL='pessoas';
 const TELAS=['pchome','pcpessoas','pcpessoa','pcadmissao','pcentrada','pctreinos','pcmetas','pccultura','fcmanut'];
 function perfil(){const P=S.db.perfisAcesso;if(!Array.isArray(P)||!P.length||P.some(p=>p&&p.id===PERFIL))return false;
-  P.push({id:PERFIL,nome:'Pessoas & Cultura',desc:'Pessoas e RH para editar: admissão, fichas, documentos, férias. Salário só com a senha do cofre.',regra:{dep:{'*':0,pes:2,dir:0},tela:{equipe:0},escopo:'todos'}});return true}
+  P.push({id:PERFIL,nome:'Pessoas & Cultura',desc:'Pessoas e RH para editar: admissão, fichas, documentos, férias. Salário só com a senha do RH.',regra:{dep:{'*':0,pes:2,dir:0},tela:{equipe:0},escopo:'todos'}});return true}
 function aplica(){try{
   if(typeof S==='undefined'||!S||!S.db)return;
   const novo=perfil();if(treino()||S.db.__acessoPessoas){if(novo)T(()=>save());return}
