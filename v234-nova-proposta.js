@@ -295,7 +295,9 @@ function hero(p){const t=TIPOS[tipoDe(p)];const g=grupoDe(p);const o=p.obra_id?T
 function rtNum(p){return +T(()=>typeof window.rtVerdade==='function'?window.rtVerdade(p):p.rt,p.rt)||0}
 function rtQuem(p){let l=T(()=>window.RTF2?window.RTF2.lista(p):null,null)||[];if(!l.length)l=T(()=>(p.fin.indicadores||[]).map(x=>({pid:x.id||x.pid})),[]);if(!l.length)l=p.rt_rec||[];return l.map(r=>T(()=>(S.db.parceiros||[]).find(x=>x.id===r.pid).nome,'')).filter(Boolean)}
 function rtTexto(p){const rec=rtQuem(p);return (rec.length?rec.join(', '):'sem parceiro')+' · RT '+N2(rtNum(p))+'%'}
-function steps(p){const ps=passos(p),cur=passoAtual(p);return `<div class="np-steps" style="grid-template-columns:repeat(${ps.length<=8?ps.length:'auto-fill'},${ps.length<=8?'minmax(0,1fr)':'minmax(118px,1fr)'})">${ps.map((s,i)=>{const ok=s!==cur&&passoOk(p,s);return `<button class="step ${s===cur?'on':''} ${ok?'ok':''}" onclick="NP.go(${J(p.id)},'${s}')"><span class="n">${ok?'✓':i+1}</span><span><b>${PASSOS[s].t}</b><span>${PASSOS[s].s}</span></span></button>`}).join('')}</div>`}
+/* 17/12/2026 (Bruno): com 8 passos o cartão encolhia até cortar o nome ("Cada", "Proje"); agora cada passo tem largura mínima legível
+   e, quando a fileira não cabe, ela quebra em duas linhas em vez de espremer. */
+function steps(p){const ps=passos(p),cur=passoAtual(p);return `<div class="np-steps" style="grid-template-columns:repeat(auto-fit,minmax(136px,1fr))">${ps.map((s,i)=>{const ok=s!==cur&&passoOk(p,s);return `<button class="step ${s===cur?'on':''} ${ok?'ok':''}" onclick="NP.go(${J(p.id)},'${s}')"><span class="n">${ok?'✓':i+1}</span><span><b>${PASSOS[s].t}</b><span>${PASSOS[s].s}</span></span></button>`}).join('')}</div>`}
 function navbar(p){const ps=passos(p),i=ps.indexOf(passoAtual(p));return `<div class="navbar2">${i>0?`<button class="btn2" onclick="NP.go(${J(p.id)},'${ps[i-1]}')">← ${PASSOS[ps[i-1]].t}</button>`:'<span></span>'}${i<ps.length-1?`<button class="btn2 pri" onclick="NP.go(${J(p.id)},'${ps[i+1]}')">Próximo: ${PASSOS[ps[i+1]].t} →</button>`:''}</div>`}
 const intro=(t,s)=>`<div class="intro"><h2>${t}</h2><p>${s}</p></div>`;
 
