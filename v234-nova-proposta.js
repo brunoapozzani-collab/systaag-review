@@ -517,7 +517,7 @@ function posvenda(p){const R=numeros(p).R;return intro('Atendimento','Proposta d
 /* ───── 3. PLANTAS ───── */
 function planta(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;return ((o&&o.prj_files)||[]).filter(f=>f&&!f._apagado)}
 function plantas(p){const o=p.obra_id?T(()=>get('obras',p.obra_id),null):null;const fs=planta(p);const d=(S.db.prevendas_diag||[]).find(x=>x.proposta_id===p.id)||{status:'A fazer',rev:'',arquivos:[],_novo:true};
- return intro('Projeto','Onde cada coisa fica. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+(window.PLANTANP&&passos(p).includes('sis')?T(()=>PLANTANP.pane(p),''):'')/* v277: planta → proposta */+
+ return intro('Projeto','Onde cada coisa fica. Os arquivos sobem para a obra (os mesmos que o Projetos vê em Projetos › Arquivos).')+(window.PLANTANP&&(passos(p).includes('sis')||tipoDe(p)==='projeto')?T(()=>PLANTANP.pane(p),''):'')/* v324: a proposta de projeto também desenha *//* v277: planta → proposta */+
  `<div class="ccard">${o?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn2 pri" onclick="upload97('obra',${J(o.id)},{ent:'Planta de forro'})">⬆ Subir projeto</button><button class="btn2" onclick="upload97('obra',${J(o.id)},{ent:'Estudo de pontos'})">⬆ Subir estudo de pontos</button><span style="font-size:12px;color:#64748b">Obra ${E(o.numero||'')} · ${E(o.nome)}</span></div>
  <table class="t" style="margin-top:10px"><thead><tr><th>Arquivo</th><th>Entregável</th><th>Rev.</th><th>Data</th><th>Quem</th></tr></thead><tbody>${fs.map(f=>`<tr><td>${E(f.nome)}</td><td>${E(f.entregavel||'')}</td><td>${E(f.rev||'')}</td><td>${E(f.data||'')}</td><td>${E(f.por||'')}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#64748b">nenhum arquivo ainda</td></tr>'}</tbody></table>`:'<div>Sem obra: escolha a obra no Cadastro para subir o projeto.</div>'}</div>`+
  (d?`<div class="ccard"><b>Diagrama de equipamentos (pré-vendas)</b> · status <span class="chipc">${E((window.V315PP&&V315PP.diagObra(p))||d.status||'A fazer')}</span> ${d.rev?'· '+E(d.rev):''} <button class="btn2" style="margin-left:8px" onclick="diagDe(get('propostas',${J(p.id)}));upload97('diag',${J(p.id)})">⬆ subir diagrama</button>
@@ -638,7 +638,7 @@ function telaNova(arg){css();if(!document.getElementById('np-css2')){const st=do
  const corpo={cad:()=>cadastro(p),sis:()=>sistemas(p,'sis'),cab:()=>sistemas(p,'cab'),foc:()=>sistemas(p,'foc'),acu:()=>sistemas(p,'acu'),esc:()=>escopo(p),pv:()=>posvenda(p),plan:()=>plantas(p),val:()=>valores(p),pag:()=>pagamento(p),arq:()=>arquivos(p),mais:()=>mais(p)}[s];
  let c='';try{c=corpo()}catch(e){console.error('v234',e);c=`<div class="ccard">Este passo não abriu: ${E(e.message)}.</div>`}
  let pr='';try{pr=processo(p)}catch(e){console.error('v234 processo',e)}
- const lado=['cad','pag','arq','mais'].includes(s)||(s==='plan'&&window.PLANTANP&&passos(p).includes('sis'))?'':meter(p);/* v277: a planta usa a largura toda */
+ const lado=['cad','pag','arq','mais'].includes(s)||(s==='plan'&&window.PLANTANP&&(passos(p).includes('sis')||tipoDe(p)==='projeto'))?'':meter(p);/* v277: a planta usa a largura toda */
  return `<div class="np">${hero(p)}${pr}${steps(p)}<div class="${lado?'np-grid':''}"><div>${c}${navbar(p)}</div>${lado}</div></div>`}
 NP.tela=telaNova;
 

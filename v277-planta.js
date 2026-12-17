@@ -108,6 +108,9 @@ function reparte(b,ls,n){let s=ls.reduce((a,l)=>a+(+l.qtd||0),0);if(s===n)return
 PL.reparte=reparte;
 /* ───── sincronia planta → linhas (todas as opções não vendidas do grupo) ───── */
 function sincroniza(r,msg){const pl=r.planta;const falta=new Set();
+ /* v324 (Bruno, 17/12/2026): na PROPOSTA DE PROJETO o Comercial desenha o projeto na planta, mas nada vira equipamento nem preço —
+    só o projeto é vendido (o honorário fica em Escopo do projeto). A planta é gravada; linhas de produto não são criadas. */
+ if(T(()=>NP.tipoDe(r)==='projeto',false)){put('propostas',r,msg);return []}
  const cnt={};(pl.itens||[]).forEach(it=>{const tp=TP(it.t);if(!tp||!ALVO[it.t])return;const k=chaveDe(pl,it);if(!k)return;(cnt[k]=cnt[k]||{})[it.t]=(cnt[k][it.t]||0)+1});
  grupo(r).forEach(q=>{if(vendida(q))return;const bl=blocosDe(q);
   Object.keys(cnt).forEach(k=>{let b=bl.find(x=>x.planta_key===k);
@@ -360,7 +363,7 @@ const css=()=>{let s=document.getElementById('p277-css');if(!s){s=document.creat
 function conta(pl){const m=new Map();(pl.itens||[]).forEach(i=>{const tp=TP(i.t);if(!tp)return;const k=chaveDe(pl,i);const e=m.get(k+'#'+i.t)||{k,s:tp.s,t:i.t,q:0};e.q++;m.set(k+'#'+i.t,e)});return [...m.values()]}
 PL.conta=conta;
 function pane(p){css();if(ZM()>1)setTimeout(zrest,0);const zm=`<span class="q">Planta</span><button class="al" onclick="PLANTANP.zoom(-1)" title="Diminuir a planta" aria-label="Diminuir a planta" ${ZM()<=1?'disabled':''} id="p7-zm">−</button><b class="z" id="p7-zv">${Math.round(ZM()*100)}%</b><button class="al" onclick="PLANTANP.zoom(1)" title="Aumentar a planta (ou Ctrl + rolar)" aria-label="Aumentar a planta" ${ZM()>=ZMAXP?'disabled':''} id="p7-zp">＋</button><button class="al" onclick="PLANTANP.zoom(0)" title="Voltar a ver a planta inteira" ${ZM()<=1?'disabled':''} id="p7-z0">Inteira</button>`;if(!UI.sym&&!UI.carregando&&!UI.erro)PL.carregar();if(!UI.cat){return `<div class="ccard">${UI.erro?E(UI.erro)+' <button class="btn2" onclick="PLANTANP.carregar()">tentar de novo</button>':'Carregando os produtos da planta…'}</div>`}
- const r=raizDe(p),ro=vendida(r);if(r.planta)migra(r.planta);const pl=plantaDe(p);const pid=p.id;const pavs=pl.pavs||[];
+ const r=raizDe(p),ro=vendida(r);if(r.planta)migra(r.planta);const soPrj=T(()=>NP.tipoDe(r)==='projeto',false);/* v324 */const pl=plantaDe(p);const pid=p.id;const pavs=pl.pavs||[];
  let fid=UI.pav[r.id];if(!pavs.find(v=>v.id===fid))fid=pavs[0]&&pavs[0].id;const pv=pavs.find(v=>v.id===fid);
  const sist=CAT().systems;const cs=sist.find(s=>s.id===UI.sis)||sist[0];if(cs.id!==UI.sis)UI.sis=cs.id;const F=FE7[cs.id]||FE7._;const t=ro?null:UI.tool;const on=(k,v)=>t&&t.k===k&&t.v===v?'on':'';const ls=conta(pl);
  const esq=`<div class="pc"><h4>Sistema deste desenho</h4>${sist.map(s=>`<button class="sisb ${s.id===cs.id?'on':''}" onclick="PLANTANP.sis('${s.id}')"><i style="background:${s.c}"></i>${E(s.n)}<span>${N0(ls.filter(l=>l.s===s.id).reduce((a,l)=>a+l.q,0))}</span></button>`).join('')}</div>
@@ -381,15 +384,15 @@ function pane(p){css();if(ZM()>1)setTimeout(zrest,0);const zm=`<span class="q">P
   <div class="hint">${dica}${ZM()>1?' Planta ampliada: role para andar por ela.':''}</div>`}
  /* quantidades do sistema, pela mesma divisão que vai para a proposta (um bloco por chave) + a ponte com as linhas da proposta */
  const doS=ls.filter(l=>l.s===cs.id);const chaves=[...new Set(doS.map(l=>l.k))].sort();const totS=doS.reduce((a,l)=>a+l.q,0);const tot=ls.reduce((a,l)=>a+l.q,0);
- const linha=l=>`<tr><td style="width:34px"><img src="${fotoDe(l.t)}" alt=""></td><td>${E(rot(l.t))}${ALVO[l.t]?'':' <small style="color:#94a3b8">· sem produto padrão: escolha em Sistemas</small>'}</td><td class="q"><b>${N0(l.q)}</b></td></tr>`;
+ const linha=l=>`<tr><td style="width:34px"><img src="${fotoDe(l.t)}" alt=""></td><td>${E(rot(l.t))}${ALVO[l.t]||soPrj?'':' <small style="color:#94a3b8">· sem produto padrão: escolha em Sistemas</small>'}</td><td class="q"><b>${N0(l.q)}</b></td></tr>`;
  const corDe=k=>{const a=k.split('|')[1];const c=Object.keys(AR7).find(x=>AR7[x][2]&&AR7[x][0]===a);return c?AR7[c][1]:'#e2e8f0'};
  const quant=!doS.length?'<tr><td colspan="3" style="color:#64748b">Nada colocado neste sistema ainda.</td></tr>':chaves.length>1||(chaves[0]||'').includes('|')&&cs.id==='luz'?chaves.map(k=>{const arr=doS.filter(l=>l.k===k);return `<tr><td colspan="2" style="padding-top:10px"><span class="swq" style="background:${corDe(k)}"></span><b>${E(nomeBloco(k))}</b></td><td class="q"><b>${N0(arr.reduce((a,l)=>a+l.q,0))}</b></td></tr>${arr.map(linha).join('')}`}).join('')+`<tr><td colspan="2"><b>Total do sistema</b></td><td class="q"><b>${N0(totS)}</b></td></tr>`:doS.map(linha).join('');
  const com=(pl.itens||[]).filter(i=>T(()=>TP(i.t).s)===cs.id&&ALVO[i.t]).length,semP=totS-com;let naProp=0;T(()=>blocosDe(p),[]).forEach(b=>(b.itens||[]).forEach(l=>{if(l.planta_tipo&&T(()=>TP(l.planta_tipo).s)===cs.id)naProp+=+l.qtd||0}));
- const ponte=!totS?'':`<div class="ok ${!ro&&naProp!==com?'bad':''}">Planta ${N0(totS)} = ${N0(com)} com produto na proposta${semP?` + ${N0(semP)} sem produto padrão (a quantidade fica aqui; o produto se escolhe em Sistemas)`:''}<br>→ Linhas da proposta (opção aberta): ${N0(naProp)} ${!ro&&naProp===com?'✓':ro?'(vendida: a composição é a vendida)':'— diferença: confira em Sistemas'}</div>`;
+ const ponte=!totS||soPrj?'':`<div class="ok ${!ro&&naProp!==com?'bad':''}">Planta ${N0(totS)} = ${N0(com)} com produto na proposta${semP?` + ${N0(semP)} sem produto padrão (a quantidade fica aqui; o produto se escolhe em Sistemas)`:''}<br>→ Linhas da proposta (opção aberta): ${N0(naProp)} ${!ro&&naProp===com?'✓':ro?'(vendida: a composição é a vendida)':'— diferença: confira em Sistemas'}</div>`;
  const partes=sist.filter(s=>ls.some(l=>l.s===s.id)).map(s=>[s,ls.filter(l=>l.s===s.id).reduce((a,l)=>a+l.q,0)]);
  const dir=`<div class="dir"><div class="pc"><h4>Quantidades · ${E(cs.n)}</h4><table><tbody>${quant}</tbody></table>${cs.id==='luz'&&doS.length?'<div style="font-size:12px;color:#64748b;margin-top:8px">Cada área pintada é uma parte separada da proposta: se o cliente não quiser aquela área, ela sai inteira.</div>':''}${ponte}</div>
-  <div class="pc"><h4>O que vai para a proposta · todos os sistemas</h4><table><tbody>${partes.map(([s,q])=>`<tr style="cursor:pointer" onclick="PLANTANP.sis('${s.id}')"><td colspan="2"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${s.c};margin-right:6px"></i>${E(s.n)}</td><td class="q">${N0(q)}</td></tr>`).join('')||'<tr><td colspan="3" style="color:#64748b">Nada colocado ainda.</td></tr>'}</tbody></table>
-   <div class="ok"><b>${N0(tot)}</b> ${partes.length>1?'= '+partes.map(x=>N0(x[1])).join(' + ')+' ':''}produto(s) · só a quantidade vai para a proposta; o modelo de cada produto se escolhe em Sistemas. Cortinas, caixas, linhas e textos são só desenho.</div></div>
+  <div class="pc"><h4>${soPrj?'O que está no projeto':'O que vai para a proposta'} · todos os sistemas</h4><table><tbody>${partes.map(([s,q])=>`<tr style="cursor:pointer" onclick="PLANTANP.sis('${s.id}')"><td colspan="2"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${s.c};margin-right:6px"></i>${E(s.n)}</td><td class="q">${N0(q)}</td></tr>`).join('')||'<tr><td colspan="3" style="color:#64748b">Nada colocado ainda.</td></tr>'}</tbody></table>
+   <div class="ok"><b>${N0(tot)}</b> ${partes.length>1?'= '+partes.map(x=>N0(x[1])).join(' + ')+' ':''}${soPrj?'ponto(s) no projeto · proposta de projeto: o desenho é o que se vende — nenhum símbolo vira equipamento nem preço. O valor é o honorário, em Escopo do projeto.':'produto(s) · só a quantidade vai para a proposta; o modelo de cada produto se escolhe em Sistemas. Cortinas, caixas, linhas e textos são só desenho.'}</div></div>
   <div class="pc"><h4>Para o documento</h4>
   <label style="display:block;font-size:12.5px">Ar-condicionado <select ${ro?'disabled':''} onchange="PLANTANP.doc(${J(pid)},'ar',this.value)" style="font-size:12px;padding:3px;border:1px solid #e2e8f0;border-radius:6px">${[['','não'],['coolmaster','integração VRV/VRF'],['dk32','módulo dedicado (até 32)']].map(([v,l])=>`<option value="${__H(v)}" ${(pl.extras||{}).ar===v?'selected':''}>${__H(l)}</option>`).join('')}</select></label>
   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ${ro?'disabled':''} ${(pl.extras||{}).energia?'checked':''} onchange="PLANTANP.doc(${J(pid)},'energia',this.checked)"> Gerenciamento remoto de energia</label>
@@ -416,6 +419,8 @@ if(!window.__p7rz){window.__p7rz=true;window.addEventListener('resize',()=>T(()=
 
 /* ───── ordem dos passos: Cadastro → Plantas → Sistemas (Bruno, 03/12/2026) ───── */
 T(()=>['sistema','upgrade','adicional'].forEach(k=>{const ps=NP.TIPOS[k].passos;const i=ps.indexOf('plan'),j=ps.indexOf('sis');if(i>j&&j>=0){ps.splice(i,1);ps.splice(j,0,'plan')}}));
+/* v324: proposta de projeto — Cadastro → Projeto (o Comercial desenha) → Escopo do projeto (o Projetos dá o preço) */
+T(()=>{const ps=NP.TIPOS.projeto.passos;const i=ps.indexOf('plan'),j=ps.indexOf('esc');if(i>j&&j>=0){ps.splice(i,1);ps.splice(j,0,'plan')}NP.TIPOS.projeto.s='Só o projeto: o Comercial desenha na planta, o Projetos dá o preço'});
 T(()=>{NP.TIPOS.sistema.s='Planta + projeto incluso (2 por 1) + cabeamento + equipamentos + serviços'});
 
 /* ───── o documento: Arquivos gerados › Proposta comercial (modelo TAAG 2026) ───── */
