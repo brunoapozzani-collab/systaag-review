@@ -65,7 +65,8 @@ const memo=(k,fn)=>{const m=D.c.memo;if(!m.has(k))m.set(k,fn());return m.get(k)}
 D.cliStats=x=>memo('cs:'+x.id,()=>{const c=D.c,ps=c.propsCli.get(x.id)||[],obs=c.obrasDe.get(x.id)||[],ng=c.negsCli.get(x.id)||[],h=c.histCli.get(x.id)||[];
   return {obs,ps,ng,h,un:ps.reduce((a,p)=>a+(c.unProp.get(p.id)||[]).length,0)}});
 D.cliUn=x=>memo('cu:'+x.id,()=>{const s=D.cliStats(x),u=[];Object.keys(LIN).forEach(l=>{if(s.ps.some(p=>p.linha===l)||s.ng.some(n=>n.frente===l))u.push(l)});if(!u.length&&/Painel|Pipeline/i.test(x.origem||''))u.push('taag');if(!u.length&&/AT/.test(x.origem||''))u.push('posvenda');return u});
-D.propVal=p=>+p.valor_venda||0;
+/* valor da proposta: o valor de venda gravado; nas vendas feitas no sistema, o total do plano; senão, o total que o Comercial calcula */
+D.propVal=p=>memo('pv:'+p.id,()=>{const v=+p.valor_venda||+T(()=>p.fin.plano.tot,0)||0;if(v)return v;if(!(p.blocos||[]).length)return 0;const t=+T(()=>M.total(p),0);return isFinite(t)&&t>0?t:0});
 D.propUn=p=>(D.c.unProp.get(p.id)||[]);
 /* itens da proposta: os da própria proposta (blocos) valem primeiro; sem eles, as linhas da tabela de itens (planilha de compras) */
 D.propIt=p=>memo('pi:'+p.id,()=>{const b=[];(p.blocos||[]).forEach(bl=>(bl.itens||[]).forEach(i=>{if(i&&!i.ocultar)b.push(i)}));return b.length?b:(D.c.itProp.get(p.id)||[])});
