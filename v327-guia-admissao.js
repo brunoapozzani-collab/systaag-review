@@ -21,7 +21,7 @@ function aplica(){var caps=window.GUIA_CAPS;if(!Array.isArray(caps)||!window.ADM
   if(!c.__v304&&!(aplica.n>40))return false;                       /* espera os consertos de 14/12 passarem primeiro */
   c.__v327=true;
   var novos=[
-   {id:'cA7a',secao:'Admissão',tela:'#/pcpessoas',menu:'Pessoas › Pessoas',faca:'Clique em “Admitir pessoa”.',digite:[],alvo:{css:'[data-a7="nova"]',texto:'Admitir pessoa',frame:null},
+   {id:'cA7a',secao:'Admissão',tela:'#/pcpessoas',menu:'Pessoas › Pessoas',faca:'Clique em “Admitir pessoa”. Se aparecer “Tela do RH”, digite a senha que está escrita ali.',digite:[],alvo:{css:'[data-a7="nova"]',texto:'Admitir pessoa',frame:null},
     porque:'É a única porta para alguém entrar na empresa. Base, RH e Entrada abrem esta mesma tela.',pronto:"location.hash.indexOf('#/pcadmissao')===0||!!"+M},
    wz('cA7b',0,'Preencha nome, CPF e celular (tudo de mentira: estamos no treino).',[{campo:'Nome completo',valor:'Mariana Costa'},{campo:'CPF',valor:'111.222.333-44'},{campo:'Celular',valor:'(11) 90000-0000'}],'Estes dados são digitados uma vez só. A pessoa só nasce com nome, e o sistema avisa se ela já existe.'),
    wz('cA7c',1,'Escolha o setor e o gestor, escreva o cargo e o primeiro dia (use a data de hoje).',[{campo:'Setor',valor:'Comercial'},{campo:'Cargo',valor:'Consultora comercial'},{campo:'Quem é o gestor',valor:'Bruno Pozzani'}],'Comercial + cargo de consultora = a Mariana entra sozinha na lista do Comercial: é ela que aparece na Nova oportunidade e na proposta.'),
