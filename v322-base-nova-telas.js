@@ -77,9 +77,9 @@ ACT.fundir=arg=>{const [a,b]=String(arg).split('|');const c=D.c,X=c.cliPor.get(a
     Y.parceiros=Array.isArray(Y.parceiros)?Y.parceiros:[];(X.parceiros||[]).forEach(p=>{if(p&&p.id&&!Y.parceiros.some(q=>q.id===p.id))Y.parceiros.push(p)});
     Y.fundidos=Array.isArray(Y.fundidos)?Y.fundidos:[];Y.fundidos.push({id:a,nome:X.nome,sigla:X.sigla||'',em:hoje(),por:BN.eu(),moveu:mv});
     BN.auditar('merged','clientes',b,Y.nome,'fundir',X.nome+' ('+a+')','obras '+mv.obras.length+' · propostas '+mv.propostas.length+' · negociações '+mv.negociacoes.length+' · notas '+mv.historico.length);
-    D.limpa();let foi=false;try{const pl2=V155.plano('clientes',a);if(pl2&&!pl2.bloqs.length){V155.mover(pl2);foi=true}}catch(e){console.error('v322 fundir → lixeira',e)}
+    D.limpa(true);let foi=false;try{const pl2=V155.plano('clientes',a);if(pl2&&!pl2.bloqs.length){V155.mover(pl2);foi=true}}catch(e){console.error('v322 fundir → lixeira',e)}
     if(!foi){X.inativo=true;X.merged_into=b;X.fundido_em=hoje()}
-    save();D.limpa();location.hash=U('bcliente',b);T(()=>renderMain());BN.toast(X.nome+' fundido nesta ficha. O nome virou apelido.')};
+    save();D.limpa(true);location.hash=U('bcliente',b);T(()=>renderMain());BN.toast(X.nome+' fundido nesta ficha. O nome virou apelido.')};
   const msg=`Fundir «${E(X.nome)}» em «${E(Y.nome)}»? Passam para esta ficha: ${pl(s.obs.length,'obra','obras')}, ${pl(s.ps.length,'proposta','propostas')}, ${pl(s.ng.length,'negociação','negociações')} e ${pl(s.h.length,'nota','notas')}. O nome antigo vira apelido.`;
   if(typeof confirmModal==='function')confirmModal(msg,faz);else faz()};
 
@@ -140,7 +140,7 @@ BN.tela('bparceiros','Parceiros',arg=>{const c=D.c,all=c.parceiros;const semT=al
 ACT.novoParceiro=()=>{if(typeof formModal!=='function')return;const tipos=[...new Set(D.c.parcTodos.map(p=>p.tipo).filter(Boolean))];
   formModal('Novo parceiro',[{k:'nome',label:'Nome',required:true,value:''},{k:'tipo',label:'Tipo',type:'select',options:tipos,value:tipos[0]||'arquiteto',col:'col-md-6'},{k:'rt_tipo',label:'Tipo de parceria',type:'select',options:[''].concat(Object.keys(D.rtTipos())),value:'',col:'col-md-6'},{k:'cidade',label:'Cidade',value:'',col:'col-md-6'}],
    v=>{const rt=D.rtTipos()[v.rt_tipo];const r={id:uid('p'),tipo:v.tipo,nome:String(v.nome).trim(),status:'A contatar',tipo_crm:v.tipo,crm_id:'',tipo_crm_orig:String(v.tipo).toUpperCase(),criado:hoje(),status_data:hoje(),classificacao:'Sem classificação',fonte:'Base (cadastro)',origem:'Base (cadastro)',exclusivo:v.rt_tipo==='exclusivo',rt_pendente:!v.rt_tipo,cidade:v.cidade||'',criado_por:BN.eu()};
-     if(v.rt_tipo){r.rt_tipo=v.rt_tipo;if(rt!=null)r.rt_pct=rt}put('parceiros',r,'parceiro');BN.auditar('created','parceiros',r.id,r.nome,'registro','','criado na Base');D.limpa();setTimeout(()=>{location.hash=U('bparceiro',r.id)},50)},{icon:'bi-people',ok:'Parceiro criado'})};
+     if(v.rt_tipo){r.rt_tipo=v.rt_tipo;if(rt!=null)r.rt_pct=rt}put('parceiros',r,'parceiro');BN.auditar('created','parceiros',r.id,r.nome,'registro','','criado na Base');D.limpa(true);setTimeout(()=>{location.hash=U('bparceiro',r.id)},50)},{icon:'bi-people',ok:'Parceiro criado'})};
 
 BN.tela('bparceiro','Parceiro',id=>{const c=D.c;let p=c.parcPor.get(id);
   if(!p){const b=BN.naLixeira('parceiros',id);return b?BN.goneCard(b,U('bparceiros')):card('',empty('Parceiro não encontrado','')+`<div style="text-align:center"><a class="btn" href="${U('bparceiros')}">Ver os parceiros</a></div>`)}
@@ -187,7 +187,7 @@ ACT.novoForn=()=>T(()=>fornForm());ACT.editForn=id=>T(()=>fornForm(id));
 ACT.criaForn=nome=>{if(!BN.podeEditar())return;const k=norm(nome).replace(/\s+/g,'');if(A('fornecedores').some(x=>norm(x.nome).replace(/\s+/g,'')===k))return;
   const r={id:uid('f'),nome:String(nome).toUpperCase(),descricao:'',cadastro:hoje(),por:BN.eu(),prazo:7};S.db.fornecedores=A('fornecedores');S.db.fornecedores.push(r);let n=0;
   D.c.produtos.forEach(p=>{if(norm(p.fornecedor||'').replace(/\s+/g,'')===k&&p.fornecedor_id!==r.id){p.fornecedor_id=r.id;n++}});
-  BN.auditar('created','fornecedores',r.id,r.nome,'registro','','criado a partir do texto de '+n+' produtos');T(()=>log('fornecedores',r.id,'criado a partir do texto dos produtos ('+n+')'));save();D.limpa();renderMain();BN.toast('Fornecedor criado; '+pl(n,'produto passa','produtos passam')+' a apontar para ele.')};
+  BN.auditar('created','fornecedores',r.id,r.nome,'registro','','criado a partir do texto de '+n+' produtos');T(()=>log('fornecedores',r.id,'criado a partir do texto dos produtos ('+n+')'));save();D.limpa(true);renderMain();BN.toast('Fornecedor criado; '+pl(n,'produto passa','produtos passam')+' a apontar para ele.')};
 
 /* ───────── Produtos ───────── */
 BN.tela('bprodutos','Produtos',arg=>{const c=D.c,all=c.produtos;const cats=[...all.reduce((m,p)=>{const k=D.prodCat(p);if(k)m.set(k,(m.get(k)||0)+1);return m},new Map())].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);

@@ -33,7 +33,7 @@ function monta(){
   c.parceiros=A('parceiros').filter(vivo);c.parcTodos=A('parceiros').filter(Boolean);c.pessoas=A('pessoas').filter(Boolean);
   c.produtos=A('produtos').filter(Boolean);c.unidades=A('unidades').filter(Boolean);c.negs=A('negociacoes').filter(Boolean);
   c.cliPor=new Map(c.clientes.map(x=>[x.id,x]));c.obraPor=new Map(c.obras.map(x=>[x.id,x]));c.propPor=new Map(c.props.map(x=>[x.id,x]));
-  c.parcPor=new Map(c.parcTodos.map(x=>[x.id,x]));c.prodPor=new Map(c.produtos.map(x=>[x.id,x]));c.pesPor=new Map(c.pessoas.map(x=>[x.id,x]));
+  c.parcPor=new Map(c.parcTodos.map(x=>[x.id,x]));c.parcNome=new Map();c.parcTodos.forEach(x=>{const k=norm(x.nome).trim();if(k&&!c.parcNome.has(k))c.parcNome.set(k,x)});c.memo=new Map();c.prodPor=new Map(c.produtos.map(x=>[x.id,x]));c.pesPor=new Map(c.pessoas.map(x=>[x.id,x]));
   c.obrasDe=new Map();c.obras.forEach(o=>push(c.obrasDe,o.cliente_id,o));
   c.propsObra=new Map();c.propsCli=new Map();c.propCli=p=>p.cliente_id&&c.cliPor.has(p.cliente_id)?p.cliente_id:T(()=>c.obraPor.get(p.obra_id).cliente_id,null);
   c.props.forEach(p=>{if(p.obra_id&&c.obraPor.has(p.obra_id))push(c.propsObra,p.obra_id,p);push(c.propsCli,c.propCli(p),p)});
@@ -53,12 +53,17 @@ function monta(){
   c.locCaminho=id=>{const p=[];let l=c.locPor.get(id),n=0;while(l&&n++<8){p.unshift(l.nome);l=c.locPor.get(l.pai)}return p.join(' › ')};
   c.locTotal=id=>{let n=(c.unLoc.get(id)||[]).length;(c.locFilhos.get(id)||[]).forEach(k=>{n+=c.locTotal(k.id)});return n};
   return c}
-const D=BN.D={limpa(){C=null},get c(){return C||(C=monta())},EST,LIN,EC,VEND,tipoPV,estU};
+/* os índices valem enquanto a Base não muda: qualquer save() ou troca de tamanho das listas refaz tudo */
+let SIG='',SV=0;
+const sig=()=>{const d=S.db;return SV+'|'+['clientes','obras','propostas','unidades','parceiros','pessoas','produtos','negociacoes','itens','lixeira','auditoria','fornecedores','lancamentos','historico_cliente','locais','kits'].map(k=>Array.isArray(d[k])?d[k].length:0).join(',')};
+let DBREF=null;
+const D=BN.D={limpa(force){if(force===true){C=null;return}const g=sig();if(g!==SIG||DBREF!==S.db){C=null;SIG=g;DBREF=S.db}},muda(){SV++;C=null},get c(){return C||(C=monta())},EST,LIN,EC,VEND,tipoPV,estU};
+try{if(typeof window.save==='function'&&!window.save.__bn){const _s=window.save;const g=function(){SV++;C=null;return _s.apply(this,arguments)};g.__bn=1;window.save=g}}catch(e){}
 
 /* ───────── leituras por registro ───────── */
-D.cliStats=x=>{const c=D.c,ps=c.propsCli.get(x.id)||[],obs=c.obrasDe.get(x.id)||[],ng=c.negsCli.get(x.id)||[],h=c.histCli.get(x.id)||[];
-  return {obs,ps,ng,h,un:ps.reduce((a,p)=>a+(c.unProp.get(p.id)||[]).length,0)}};
-D.cliUn=x=>{const s=D.cliStats(x),u=[];Object.keys(LIN).forEach(l=>{if(s.ps.some(p=>p.linha===l)||s.ng.some(n=>n.frente===l))u.push(l)});if(!u.length&&/Painel|Pipeline/i.test(x.origem||''))u.push('taag');if(!u.length&&/AT/.test(x.origem||''))u.push('posvenda');return u};
+D.cliStats=x=>memo('cs:'+x.id,()=>{const c=D.c,ps=c.propsCli.get(x.id)||[],obs=c.obrasDe.get(x.id)||[],ng=c.negsCli.get(x.id)||[],h=c.histCli.get(x.id)||[];
+  return {obs,ps,ng,h,un:ps.reduce((a,p)=>a+(c.unProp.get(p.id)||[]).length,0)}});
+D.cliUn=x=>memo('cu:'+x.id,()=>{const s=D.cliStats(x),u=[];Object.keys(LIN).forEach(l=>{if(s.ps.some(p=>p.linha===l)||s.ng.some(n=>n.frente===l))u.push(l)});if(!u.length&&/Painel|Pipeline/i.test(x.origem||''))u.push('taag');if(!u.length&&/AT/.test(x.origem||''))u.push('posvenda');return u});
 D.propVal=p=>+p.valor_venda||0;
 D.propUn=p=>(D.c.unProp.get(p.id)||[]);
 D.propIt=p=>(D.c.itProp.get(p.id)||[]);
@@ -67,9 +72,9 @@ D.propLin=p=>LIN[p.linha]||[p.linha||'—','#64748b'];
 D.vendida=p=>VEND.has(p.estado);
 D.plano=p=>T(()=>p.fin.plano_pag,[])||[];
 D.parcProp=p=>{const c=D.c;const id=T(()=>p.fin.indicador_id)||p.indicador_id||p.parceiro_id||T(()=>p.fontes.indicador_id);if(id&&c.parcPor.has(id))return c.parcPor.get(id);
-  const nome=T(()=>p.fin.indicador)||T(()=>p.fontes.indicador)||'';if(nome){const k=norm(nome).trim();const a=c.parcTodos.find(x=>norm(x.nome).trim()===k);if(a)return a}return null};
+  const nome=T(()=>p.fin.indicador)||T(()=>p.fontes.indicador)||'';if(nome){const a=c.parcNome.get(norm(nome).trim());if(a)return a}return null};
 D.prodUn=p=>(D.c.unProd.get(p.id)||[]);
-D.prodLiv=p=>D.prodUn(p).filter(u=>estU(u)==='livre').length;
+D.prodLiv=p=>memo('pl:'+p.id,()=>D.prodUn(p).filter(u=>estU(u)==='livre').length);
 D.prodCod=p=>String(p.nome||p.id).split(' — ')[0];
 D.prodCat=p=>p.categoria_comercial||p.categoria||'';
 D.unLocal=u=>u.loc_id&&D.c.locPor.has(u.loc_id)?D.c.locCaminho(u.loc_id):(u.local||'sem local');
@@ -85,11 +90,11 @@ D.perfil=id=>A('perfisAcesso').find(x=>x.id===id)||null;
 D.fornTexto=()=>{const m=new Map();D.c.produtos.forEach(p=>{const t=String(p.fornecedor||'').trim();if(!t)return;const k=norm(t).replace(/\s+/g,'');let g=m.get(k);if(!g)m.set(k,g={nome:t.toUpperCase().replace(/\s+/g,' '),graf:new Set(),n:0});g.graf.add(t);g.n++});return [...m.values()].sort((a,b)=>b.n-a.n)};
 
 /* ───────── números da casa (usados em mais de uma tela: sempre a mesma função) ───────── */
-D.n=()=>{const c=D.c,u=c.unidades;const by=k=>u.filter(x=>estU(x)===k).length;
+D.n=()=>memo('n',()=>{const c=D.c,u=c.unidades;const by={};u.forEach(x=>{const k=estU(x);by[k]=(by[k]||0)+1});const B=k=>by[k]||0;
   return {clientes:c.clientes.length,parceiros:c.parceiros.length,pessoas:c.pessoas.length,pesAtivas:c.pessoas.filter(D.pesAtiva).length,fornecedores:A('fornecedores').length,
     produtos:c.produtos.length,kits:A('kits').length,servicos:A('catserv').length,unidades:u.length,locais:c.locais.length,
-    livre:by('livre'),entregue:by('entregue'),consignado:by('consignado'),patrimonio:by('patrimônio'),
-    obras:c.obras.length,props:c.props.length,negs:c.negs.length,itens:A('itens').length,empresas:T(()=>S.db.regras.empresas.length,0),contas:A('contas').length,plano:T(()=>S.db.fin.plano.length,0)}};
+    livre:B('livre'),entregue:B('entregue'),consignado:B('consignado'),patrimonio:B('patrimônio'),
+    obras:c.obras.length,props:c.props.length,negs:c.negs.length,itens:A('itens').length,empresas:T(()=>S.db.regras.empresas.length,0),contas:A('contas').length,plano:T(()=>S.db.fin.plano.length,0)}});
 
 /* ───────── O que falta: cada buraco = uma lista ───────── */
 const liCli=x=>[U('bcliente',x.id),x.nome,(x.sigla||'')+(x.cidade?' · '+x.cidade:'')];
@@ -127,6 +132,8 @@ D.LISTAS={
  'cli-inativos':['clientes não marcados como ativos','Clientes','ativo: não',()=>D.c.clientes.filter(x=>x.ativo!==true),()=>D.c.clientes.length,liCli],
  'pes-desligadas':['pessoas desligadas','Equipe','desligada: sim',()=>D.c.pessoas.filter(p=>!D.pesAtiva(p)),()=>D.c.pessoas.length,liPes]};
 D.falta=id=>{for(const g of D.FALTA)for(const x of g[1])if(x[0]===id)return {id,nome:x[1],onde:x[2],filtro:x[3],nota:x[4],rows:x[5],de:x[6],linha:x[7]};const l=D.LISTAS[id];return l?{id,nome:l[0],onde:l[1],filtro:l[2],nota:'',rows:l[3],de:l[4],linha:l[5]}:null};
-D.faltaN=id=>T(()=>D.falta(id).rows().length,0);
-D.pontos=()=>D.FALTA.reduce((a,g)=>a+g[1].filter(x=>T(()=>x[5]().length,0)>0).length,0);
+const memo=(k,fn)=>{const m=D.c.memo;if(!m.has(k))m.set(k,fn());return m.get(k)};
+D.faltaRows=id=>memo('fr:'+id,()=>T(()=>D.falta(id).rows(),[]));
+D.faltaN=id=>D.faltaRows(id).length;
+D.pontos=()=>memo('pontos',()=>D.FALTA.reduce((a,g)=>a+g[1].filter(x=>D.faltaN(x[0])>0).length,0));
 })();
