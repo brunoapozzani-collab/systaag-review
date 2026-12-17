@@ -16,7 +16,11 @@
      parcelas, link. O desconto é o p.ajuste de sempre (negativo) — o motor da margem (M.resumo / M.margemFrente) já o lê.
    • M.total(p) continua sendo a VENDA DOS PRODUTOS (depois do desconto): metas, Gestão e rentabilidade não mudam.
      Frete e acréscimo do cartão são REPASSES: entram no "Total a pagar" (documento e título do Financeiro), não na venda.
-     Ponte na tela: Total a pagar = produtos − desconto + frete + acréscimo do cartão.
+     Ponte na tela: Total a pagar = produtos − desconto + frete + seguro + acréscimo do cartão.
+   • Seguro do transporte (17/12/2026, planilha "TAAG_Tabela_Fretes_Rev03 - FOCAL com seguro"): 0,5% do preço de cada produto,
+     por cima do frete. A planilha usa o preço sugerido como "aproximação da NF"; aqui é o preço já com o desconto (o da NF) —
+     sem desconto dá o mesmo número da planilha. "Se incluso no frete, usar 0%" = a caixa "seguro já incluso" da cotação digitada.
+     É repasse, como o frete: não entra na venda nem na margem. Proposta enviada ou vendida antes disto não muda de total.
    • Margem 1 = Margem TAAG do motor (M.margemFrente). Margem 2 = Margem 1 − taxa do cartão que a loja absorve.
      As comissões (MF.base, lido pelo v290) passam a usar a Margem 2 nas propostas da Focal.
    • Taxas, até quantas parcelas a loja absorve, CEP de origem e embalagem: Base › Parâmetros financeiros (S.db.regras.focal_venda).
@@ -51,7 +55,7 @@ const ehFocal=p=>!!p&&p.linha==='focal';
 /* Da apresentação "Maquininha: decisão" (29/10/2026), plano B · Receba em 1 dia útil: débito 0,85% · crédito à vista 2,89% ·
    3× ≈ 4,3% (a confirmar) · 6× ≈ 6,50% · 12× até 12,40%. As outras parcelas não constam na apresentação: ficam entre os pontos
    conhecidos (linha reta) até alguém confirmar na tabela oficial — por isso aparecem marcadas "estimada". */
-const PADRAO={cep_origem:'01442-000',absorve_ate:3,emb_peso_pct:15,emb_folga_cm:8,debito:0.85,
+const PADRAO={cep_origem:'01442-000',absorve_ate:3,emb_peso_pct:15,emb_folga_cm:8,seguro_pct:0.5,lim_pac:4668.29,lim_sedex:39680.48,debito:0.85,
   credito:{1:2.89,2:3.6,3:4.3,4:5.03,5:5.77,6:6.5,7:7.48,8:8.47,9:9.45,10:10.43,11:11.42,12:12.4}};
 const DA_APRESENTACAO={debito:1,1:1,3:1,6:1,12:1};
 function cfg(){const g=(S.db.regras&&S.db.regras.focal_venda)||{};return Object.assign({},PADRAO,g,{credito:Object.assign({},PADRAO.credito,g.credito||{}),conf:g.conf||{}})}
@@ -60,23 +64,23 @@ const alvoPct=()=>+T(()=>S.db.regras.margem_alvo,30)||30; /* verde = margem depo
 const corMg=mg=>mg==null?'':mg*100>=alvoPct()-1e-9?'ok':mg*100>=alvoPct()-5?'warn':'bad';
 
 /* ───────────── a conta (uma função só: carrinho, proposta, documento, Financeiro) ───────────── */
-/* o={sub,m1,desc_tipo,desc_val,frete,meio,parc,tx?,repassa?}  →  tudo o que as telas mostram */
+/* o={sub,m1,desc_tipo,desc_val,frete,seguro,meio,parc,tx?,repassa?}  →  tudo o que as telas mostram */
 function conta(o){const c=cfg();const sub=r2(o.sub);
   let desc=o.desc_tipo==='rs'?(+o.desc_val||0):sub*(+o.desc_val||0)/100;desc=r2(Math.min(Math.max(desc,0),sub));
-  const prod=r2(sub-desc),frete=r2(Math.max(+o.frete||0,0)),base=r2(prod+frete);
+  const prod=r2(sub-desc),frete=r2(Math.max(+o.frete||0,0)),seguro=r2(Math.max(+o.seguro||0,0)),base=r2(prod+frete+seguro);
   const parc=o.meio==='credito'?Math.min(12,Math.max(1,Math.round(+o.parc||1))):1;
   const tx=o.tx!=null?+o.tx:taxaDe(o.meio,parc,c);
   const repassa=o.repassa!=null?!!o.repassa:(o.meio==='credito'&&parc>(+c.absorve_ate||0)&&tx>0);
   const total=repassa?r2(base/(1-tx/100)):base;const acresc=r2(total-base);
   const taxa=repassa?acresc:r2(total*tx/100);const taxaLoja=repassa?0:taxa;
   const m1=o.m1==null?null:r2(o.m1),m2=m1==null?null:r2(m1-taxaLoja);
-  return {sub,desc,descPct:sub?desc/sub*100:0,prod,frete,base,meio:o.meio,parc,tx,repassa,total,acresc,taxa,taxaLoja,
+  return {sub,desc,descPct:sub?desc/sub*100:0,prod,frete,seguro,base,meio:o.meio,parc,tx,repassa,total,acresc,taxa,taxaLoja,
     parcela:r2(total/parc),m1,m2,mg1:m1==null||!prod?null:m1/prod,mg2:m2==null||!prod?null:m2/prod}}
 
 /* ───────────── estado: no carrinho (S.fv) ou na proposta (p.focal_v) ───────────── */
-const novo=()=>({dt:'pct',dv:0,cep:'',fr:null,meio:'credito',parc:1,via:'loja',link:''});
+const novo=()=>({dt:'pct',dv:0,cep:'',fr:null,meio:'credito',parc:1,via:'loja',link:'',seg:1});
 function legado(p){const fe=p.fechamento||{};const m=String(fe.metodo||'');const sub=subDe(p);
-  return Object.assign(novo(),{dt:'rs',dv:r2(Math.max(0,-(+p.ajuste||0))),meio:/pix/i.test(m)?'pix':/dinheiro/i.test(m)?'dinheiro':/d[ée]bito|maquininha/i.test(m)&&!/cr[ée]dito \d/i.test(m)&&!(+fe.parcelas>1)?'debito':'credito',parc:+fe.parcelas||1,_legado:true,_sub:sub})}
+  return Object.assign(novo(),{dt:'rs',dv:r2(Math.max(0,-(+p.ajuste||0))),meio:/pix/i.test(m)?'pix':/dinheiro/i.test(m)?'dinheiro':/d[ée]bito|maquininha/i.test(m)&&!/cr[ée]dito \d/i.test(m)&&!(+fe.parcelas>1)?'debito':'credito',parc:+fe.parcelas||1,_legado:true,_sub:sub,seg:p.estado==='rascunho'?1:0})}
 function est(ctx){if(ctx==='cart'){if(!S.fv)S.fv=novo();return S.fv}const p=get('propostas',ctx);if(!p)return novo();return p.focal_v||legado(p)}
 const entregaDe=ctx=>ctx==='cart'?(S.fent||'retirada'):(T(()=>get('propostas',ctx).entrega,'')||'retirada');
 function itensDe(ctx){if(ctx==='cart')return Object.entries(S.cart||{}).map(([id,q])=>{const pr=get('produtos',id);return pr?{pr,qtd:+q||0,preco:+pr.preco||0,custo:+pr.custo||0}:null}).filter(Boolean);
@@ -87,15 +91,22 @@ function freteVal(st,ent,chave){if(ent!=='entrega')return {v:0,pend:false,rot:''
   if(f.esc==='manual')return {v:r2(f.manual),pend:!(+f.manual>=0)||f.manual===''||f.manual==null,rot:'cotação digitada'};
   if(chave&&f.chave&&f.chave!==chave)return {v:0,pend:true,velho:true,rot:''};
   const q=f[f.esc];return q&&q.ok?{v:r2(q.valor),pend:false,rot:f.esc==='pac'?'PAC':'SEDEX',prazo:q.prazo}:{v:0,pend:true,rot:''}}
+/* seguro do transporte, produto a produto: % (Base) do preço já com o desconto. fator = produtos com desconto ÷ tabela */
+function segLigado(ctx,st){if(ctx==='cart')return true;const p=get('propostas',ctx);if(!p)return false;if(fechada(p))return !!st.cong&&+st.cong.seg>0;/* só a venda feita fica congelada — uma venda recusada (falta aprovação) não */return !!st.seg||p.estado==='rascunho'}
+function seguroDe(ctx,st,ent,fator){const z={v:0,pct:0,linhas:[],base:0,incl:false,fora:false};if(ent!=='entrega')return z;
+  if(st.fr&&st.fr.esc==='manual'&&st.fr.segInc)return Object.assign(z,{incl:true});if(!segLigado(ctx,st))return Object.assign(z,{fora:true});
+  const pct=ctx!=='cart'&&fechada(get('propostas',ctx))?+st.cong.seg:+cfg().seguro_pct||0;
+  const linhas=itensDe(ctx).filter(i=>i.qtd>0&&i.preco>0&&!T(()=>i.pr.servico||/^servi/i.test(i.pr.categoria||''),false)).map(i=>{const un=r2(i.preco*fator);return {nome:String(i.pr.nome||'').split(' — ')[0],qtd:i.qtd,un,seg:r2(r2(un*pct/100)*i.qtd)}});
+  return Object.assign(z,{pct,linhas,base:r2(linhas.reduce((a,l)=>a+l.un*l.qtd,0)),v:r2(linhas.reduce((a,l)=>a+l.seg,0))})}
 /* a conta de um contexto: carrinho (margem pela mesma fórmula do Resumo do Excel) ou proposta (margem do motor) */
 function contaCtx(ctx){const st=est(ctx),ent=entregaDe(ctx);const ch=chaveVol(ctx,st);const fv=freteVal(st,ent,ch);
   let sub,m1;
   if(ctx==='cart'){const its=itensDe('cart');sub=its.reduce((a,i)=>a+i.preco*i.qtd,0);const custo=its.reduce((a,i)=>a+i.custo*i.qtd,0);
     const c0=conta({sub,desc_tipo:st.dt,desc_val:st.dv});const imp=+T(()=>S.db.regras.imp_equip,11.61)||0;m1=c0.prod-custo-c0.prod*imp/100-c0.prod*bonFocal()/100}
   else{const p=get('propostas',ctx);sub=subDe(p);m1=T(()=>{const X=M.margemFrente(p);return X&&X.t&&X.fonte!=='sem'?X.t.margem:null},null);if(m1==null)m1=T(()=>M.resumo(p).margem,null)}
-  const cg=st.cong||{};
-  const c=conta({sub,m1,desc_tipo:st.dt,desc_val:st.dv,frete:fv.v,meio:st.meio,parc:st.parc,tx:cg.tx,repassa:cg.repassa});
-  c.fretePend=fv.pend;c.freteVelho=!!fv.velho;c.freteRot=fv.rot;c.fretePrazo=fv.prazo;c.ent=ent;c.st=st;return c}
+  const cg=st.cong||{};const c1=conta({sub,desc_tipo:st.dt,desc_val:st.dv});const sg=seguroDe(ctx,st,ent,sub?c1.prod/sub:1);
+  const c=conta({sub,m1,desc_tipo:st.dt,desc_val:st.dv,frete:fv.v,seguro:sg.v,meio:st.meio,parc:st.parc,tx:cg.tx,repassa:cg.repassa});
+  c.fretePend=fv.pend;c.freteVelho=!!fv.velho;c.freteRot=fv.rot;c.fretePrazo=fv.prazo;c.ent=ent;c.st=st;c.seg=sg;return c}
 const contaP=p=>contaCtx(p.id);
 
 /* ───────────── peso e medidas (produto.frete › ficha do fabricante) ───────────── */
@@ -117,12 +128,14 @@ function aplicaP(p,motivo){const st=p.focal_v;if(!st)return;const sub=subDe(p);c
   put('propostas',p,motivo||'Focal: desconto, frete e pagamento')}
 function set(ctx,k,v){const cart=ctx==='cart';let p=null,st;
   if(cart)st=est('cart');else{p=get('propostas',ctx);if(!p)return;if(fechada(p)&&k!=='link'){aviso('Proposta já fechada: só o link de pagamento pode mudar.',true);return}st=p.focal_v?p.focal_v:(()=>{const l=legado(p);delete l._legado;delete l._sub;return l})();p.focal_v=st}
+  if(['cep','esc','manual','ent','seg','segInc'].includes(k))st.seg=1;/* mexeu no envio: o seguro passa a valer */
   const sub=cart?itensDe('cart').reduce((a,i)=>a+i.preco*i.qtd,0):subDe(p);
   if(k==='dt'){if(v!==st.dt){const c0=conta({sub,desc_tipo:st.dt,desc_val:st.dv});st.dv=v==='rs'?c0.desc:r2(c0.descPct);st.dt=v}}
   else if(k==='dv'){let n=Math.max(0,pn(v));if(st.dt==='pct')n=Math.min(n,100);else n=Math.min(n,sub);st.dv=r2(n)}
   else if(k==='cep'){st.cep=cepFmt(v)}
   else if(k==='esc'){st.fr=st.fr||{};st.fr.esc=v}
   else if(k==='manual'){st.fr=st.fr||{};st.fr.manual=String(v).trim()===''?'':r2(Math.max(0,pn(v)));st.fr.esc='manual'}
+  else if(k==='segInc'){st.fr=st.fr||{};st.fr.segInc=!!v}
   else if(k==='meio'){st.meio=v;if(v!=='credito')st.parc=1;if(v==='dinheiro')st.via='loja'}
   else if(k==='parc'){st.parc=Math.min(12,Math.max(1,Math.round(+v||1)))}
   else if(k==='via'){st.via=v}
@@ -136,7 +149,7 @@ function sincroniza(){const st=est('cart');S.fpag=st.meio==='pix'?'pix':st.meio=
 let BUSCANDO=null;
 async function calcularFrete(ctx){const st=est(ctx);const cep=cepDig(st.cep);if(cep.length!==8){aviso('Digite o CEP de entrega com 8 números.',true);return}
   const V=volumes(ctx);if(!V.vols.length){aviso('Nenhum produto com peso e medidas — digite o valor do frete.',true);return}
-  const fora=foraLimite(V);const p=ctx==='cart'?null:get('propostas',ctx);if(p&&!p.focal_v){set(ctx,'cep',st.cep)}const s2=est(ctx);
+  const fora=foraLimite(V);const p=ctx==='cart'?null:get('propostas',ctx);if(p&&!p.focal_v){set(ctx,'cep',st.cep)}const s2=est(ctx);s2.seg=1;
   s2.fr=Object.assign({},s2.fr||{},{chave:chaveVol(ctx,s2),peso:V.peso,nvol:V.nvol,sem:V.sem.length,quando:new Date().toISOString(),pac:null,sedex:null,erro:'',fora:''});
   if(fora){s2.fr.fora=fora;if(s2.fr.esc!=='manual')s2.fr.esc='';if(p)aplicaP(p);T(()=>render());return}
   BUSCANDO=ctx;T(()=>render());
@@ -154,7 +167,7 @@ const CSS=`.v301 .lb{font-size:11px;letter-spacing:.1em;font-weight:700;color:#6
 .v301 .seg button.on{background:#0b1220;color:#fff}.v301 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .v301 .tl{border:1px solid var(--bd,#e2e8f0);border-radius:12px;padding:10px 12px;background:var(--card,#fff);text-align:left;cursor:pointer;color:inherit;min-height:44px;width:100%}
 .v301 .tl.on{border-color:#0d6efd;background:rgba(13,110,253,.07);box-shadow:0 0 0 1px #0d6efd inset}.v301 .tl b{display:block;font-size:13.5px}.v301 .tl span{display:block;font-size:11.5px;color:#64748b}
-.v301 .tl .pr{font-size:18px;font-weight:800;color:inherit}.v301 .ln{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:13.5px}.v301 .ln.tt{font-size:19px;font-weight:800;border-top:1px solid var(--bd,#e2e8f0);margin-top:6px;padding-top:8px}
+.v301 .tl span.warn{color:#b45309}.v301 .tl .pr{font-size:18px;font-weight:800;color:inherit}.v301 .ln{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:13.5px}.v301 .ln.tt{font-size:19px;font-weight:800;border-top:1px solid var(--bd,#e2e8f0);margin-top:6px;padding-top:8px}
 .v301 .ln .neg{color:#198754}.v301 .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.v301 .mgt{border-radius:12px;padding:10px 12px;border:1px solid var(--bd,#e2e8f0)}
 .v301 .mgt .l{font-size:10.5px;letter-spacing:.08em;font-weight:700;color:#64748b;text-transform:uppercase}.v301 .mgt .v{font-size:24px;font-weight:800;line-height:1.15}.v301 .mgt .s{font-size:11.5px;color:#64748b}
 .v301 .ok{color:#16a34a}.v301 .warn{color:#d97706}.v301 .bad{color:#dc2626}.v301 .nota{font-size:12px;color:#64748b;margin-top:6px}.v301 .al{font-size:12.5px;border-radius:10px;padding:8px 10px;background:#fef3c7;color:#7c4a03;margin-top:8px}
@@ -175,8 +188,8 @@ function secDesconto(ctx,c,ed){const st=c.st;const val=st.dt==='pct'?N1(st.dv):r
 
 function secFrete(ctx,c,ed){const st=c.st,f=st.fr||{};const V=volumes(ctx);const ch=chaveVol(ctx,st);const velho=!!(f.chave&&f.chave!==ch&&(f.pac||f.sedex));
   if(c.ent!=='entrega')return '';
-  const busc=BUSCANDO===ctx;const op=(k,nome,dica)=>{const q=f[k];if(!q)return '';if(!q.ok)return `<div class="tl" style="cursor:default;opacity:.75"><b>${nome}</b><span>não disponível: ${E(q.erro||'sem cotação')}</span></div>`;
-    return `<button type="button" class="tl ${f.esc===k&&!velho?'on':''}" ${tr(ed&&!velho)} aria-pressed="${f.esc===k&&!velho}" onclick="V301.set(${J(ctx)},'esc','${k}')"><b>${nome}</b><span class="pr">${R$(q.valor)}</span><span>${q.prazo?q.prazo+(q.prazo===1?' dia útil':' dias úteis')+' · ':''}${dica}</span></button>`};
+  const busc=BUSCANDO===ctx;const maior=Math.max(0,...c.seg.linhas.map(l=>l.un)),lim={pac:+cfg().lim_pac||0,sedex:+cfg().lim_sedex||0};const op=(k,nome,dica)=>{const q=f[k];if(!q)return '';if(!q.ok)return `<div class="tl" style="cursor:default;opacity:.75"><b>${nome}</b><span>não disponível: ${E(q.erro||'sem cotação')}</span></div>`;
+    return `<button type="button" class="tl ${f.esc===k&&!velho?'on':''}" ${tr(ed&&!velho)} aria-pressed="${f.esc===k&&!velho}" onclick="V301.set(${J(ctx)},'esc','${k}')"><b>${nome}</b><span class="pr">${R$(q.valor)}</span><span>${q.prazo?q.prazo+(q.prazo===1?' dia útil':' dias úteis')+' · ':''}${dica}</span>${lim[k]&&maior>lim[k]?`<span class="warn">Correios cobrem até ${R$(lim[k])} por volume</span>`:''}</button>`};
   const semTxt=V.sem.length?`<div class="al">Sem peso e medidas na Base: <b>${V.sem.slice(0,4).map(p=>E(String(p.nome).split(' — ')[0])).join(', ')}${V.sem.length>4?' e mais '+(V.sem.length-4):''}</b> — ${V.vols.length?'a cotação abaixo não inclui '+(V.sem.length===1?'este item':'estes itens'):'digite o valor do frete'}. ${gestor()?`<a href="#/parametros" onclick="setTimeout(()=>V301.pesos(),400)">Preencher na Base</a>`:'Peça a um gestor para preencher na Base.'}</div>`:'';
   const cot=(f.pac||f.sedex)&&!f.fora?`<div class="tiles mt-2">${op('pac','PAC','mais lento, mais barato')}${op('sedex','SEDEX','mais rápido')}</div>
      ${velho?'<div class="al">Os itens ou o CEP mudaram depois da cotação — calcule de novo.</div>':''}
@@ -188,11 +201,17 @@ function secFrete(ctx,c,ed){const st=c.st,f=st.fr||{};const V=volumes(ctx);const
    <div class="d-flex align-items-center gap-2 flex-wrap"><label class="sub" for="v301cep${ctx==='cart'?'c':'p'}">CEP de entrega</label><input id="v301cep${ctx==='cart'?'c':'p'}" class="form-control form-control-sm" style="width:130px" inputmode="numeric" maxlength="9" placeholder="00000-000" value="${E(st.cep||'')}" ${tr(ed)} onchange="V301.set(${J(ctx)},'cep',this.value)">
     <button type="button" class="btn-apple" style="background:#1d2230" ${tr(ed&&!busc)} onclick="V301.calcularFrete(${J(ctx)})">${busc?'consultando os Correios…':(f.pac||f.sedex?'Calcular de novo':'Calcular frete (PAC e SEDEX)')}</button></div>
    ${semTxt}${fora}${erro}${cot}
-   <div class="d-flex align-items-center gap-2 flex-wrap mt-2"><label class="sub" for="v301man${ctx==='cart'?'c':'p'}">ou digite o valor (transportadora / outro)</label><input id="v301man${ctx==='cart'?'c':'p'}" class="form-control form-control-sm text-end" style="width:120px" inputmode="decimal" placeholder="R$" value="${E(man)}" ${tr(ed)} onchange="V301.set(${J(ctx)},'manual',this.value)">${f.esc==='manual'&&man!==''?'<span class="chip ok" style="font-size:11px">usando este valor</span>':''}</div>`}
+   <div class="d-flex align-items-center gap-2 flex-wrap mt-2"><label class="sub" for="v301man${ctx==='cart'?'c':'p'}">ou digite o valor (transportadora / outro)</label><input id="v301man${ctx==='cart'?'c':'p'}" class="form-control form-control-sm text-end" style="width:120px" inputmode="decimal" placeholder="R$" value="${E(man)}" ${tr(ed)} onchange="V301.set(${J(ctx)},'manual',this.value)">${f.esc==='manual'&&man!==''?'<span class="chip ok" style="font-size:11px">usando este valor</span>':''}</div>${secSeguro(ctx,c,ed)}`}
+function secSeguro(ctx,c,ed){const g=c.seg,f=c.st.fr||{};const tit='<div class="lb mt-3">Seguro · quem paga é o cliente</div>';
+  if(g.fora)return `<div data-v301="seguro">${tit}<div class="nota" style="margin-top:0">${ed?`Esta proposta foi enviada antes de o seguro existir: o total continua o mesmo. <button type="button" class="btn-soft" onclick="V301.set(${J(ctx)},'seg',1)">Incluir o seguro</button>`:'Venda fechada sem seguro.'}</div></div>`;
+  const cx=f.esc==='manual'?`<label class="nota d-block"><input type="checkbox" ${f.segInc?'checked':''} ${tr(ed)} onchange="V301.set(${J(ctx)},'segInc',this.checked)"> a cotação da transportadora já inclui o seguro</label>`:'';
+  if(g.incl)return `<div data-v301="seguro">${tit}<div style="font-size:13.5px">Já incluso no frete</div>${cx}</div>`;
+  return `<div data-v301="seguro">${tit}<div style="font-size:13.5px"><b style="font-size:18px">${R$(g.v)}</b> <span class="sub">= ${N1(g.pct)}% de ${R$(g.base)} em produtos${c.desc?' (já com o desconto)':''}</span></div>${cx}
+   ${g.linhas.length>1||g.linhas.some(l=>l.qtd>1)?`<details class="nota"><summary style="cursor:pointer">Seguro de cada produto</summary><div style="overflow-x:auto"><table class="no-filter" style="width:100%;font-size:12.5px"><thead><tr><th>Produto</th><th class="text-end">Qtd.</th><th class="text-end">Preço un.</th><th class="text-end">Seguro</th></tr></thead><tbody>${g.linhas.map(l=>`<tr><td>${E(l.nome)}</td><td class="text-end">${l.qtd.toLocaleString('pt-BR')}</td><td class="text-end">${R$(l.un)}</td><td class="text-end">${R$(l.seg)}</td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`}
 
 function secPag(ctx,c,ed){const st=c.st,g=cfg();const sub=c.base;
   const meio=(k,ic,nome,dica)=>`<button type="button" class="tl ${st.meio===k?'on':''}" ${tr(ed)} aria-pressed="${st.meio===k}" onclick="V301.set(${J(ctx)},'meio','${k}')"><b>${ic} ${nome}</b><span>${dica}</span></button>`;
-  const opts=Array.from({length:12},(_,i)=>i+1).map(n=>{const x=conta({sub:c.sub,desc_tipo:st.dt,desc_val:st.dv,frete:c.frete,meio:'credito',parc:n});return `<option value="${n}" ${+st.parc===n?'selected':''}>${n}× de ${R$(x.parcela)} — ${x.repassa?'total '+R$(x.total)+' (acréscimo de '+R$(x.acresc)+')':'sem acréscimo'}</option>`}).join('');
+  const opts=Array.from({length:12},(_,i)=>i+1).map(n=>{const x=conta({sub:c.sub,desc_tipo:st.dt,desc_val:st.dv,frete:c.frete,seguro:c.seguro,meio:'credito',parc:n});return `<option value="${n}" ${+st.parc===n?'selected':''}>${n}× de ${R$(x.parcela)} — ${x.repassa?'total '+R$(x.total)+' (acréscimo de '+R$(x.acresc)+')':'sem acréscimo'}</option>`}).join('');
   const taxaTxt=c.meio==='pix'||c.meio==='dinheiro'?'Sem taxa.':c.repassa?`Taxa de ${PC(c.tx,2)} repassada ao cliente (acima de ${g.absorve_ate}×): entra no total, não mexe na margem.`:`Taxa de ${PC(c.tx,2)} por conta da loja (até ${g.absorve_ate}×): sai da margem — é a diferença entre a Margem 1 e a Margem 2.`;
   const temLink=st.via==='link'&&st.meio!=='dinheiro';const p=ctx==='cart'?null:get('propostas',ctx);const podeLink=ed||!!p;
   return `<div class="lb">Pagamento</div><div class="tiles">${meio('pix','⚡','PIX','à vista · sem taxa')}${meio('debito','💳','Débito','à vista · taxa '+PC(g.debito,2))}${meio('credito','💳','Crédito','1× a 12×')}${meio('dinheiro','💵','Dinheiro','na loja · sem taxa')}</div>
@@ -206,9 +225,9 @@ function secPag(ctx,c,ed){const st=c.st,g=cfg();const sub=c.base;
 
 function secResumo(c){const ln=(a,b,cl)=>`<div class="ln ${cl||''}"><span>${a}</span><span>${b}</span></div>`;
   const fr=c.ent!=='entrega'?ln('Entrega',c.ent==='instalacao'?'entrega + instalação':'retirada na loja'):c.fretePend?ln('Frete','<span class="warn">'+(c.freteVelho?'calcular de novo':'a escolher')+'</span>'):ln('Frete'+(c.freteRot?' · '+c.freteRot:''),R$(c.frete));
-  return `${ln('Produtos (tabela)',R$(c.sub))}${c.desc?ln('Desconto · '+PC(c.descPct),'<span class="neg">−'+R$(c.desc)+'</span>'):''}${fr}${c.acresc?ln('Acréscimo do cartão · '+c.parc+'×',R$(c.acresc)):''}
+  return `${ln('Produtos (tabela)',R$(c.sub))}${c.desc?ln('Desconto · '+PC(c.descPct),'<span class="neg">−'+R$(c.desc)+'</span>'):''}${fr}${c.seguro?ln('Seguro · '+N1(c.seg.pct)+'%',R$(c.seguro)):c.seg.incl?ln('Seguro','incluso no frete'):''}${c.acresc?ln('Acréscimo do cartão · '+c.parc+'×',R$(c.acresc)):''}
    ${ln('Total a pagar',R$(c.total),'tt')}${c.parc>1?`<div class="nota" style="text-align:right">${c.parc}× de ${R$(c.parcela)}</div>`:''}
-   <div class="nota">${R$(c.total)} = ${R$(c.sub)} produtos${c.desc?' − '+R$(c.desc)+' desconto':''}${c.frete?' + '+R$(c.frete)+' frete':''}${c.acresc?' + '+R$(c.acresc)+' acréscimo do cartão':''}</div>`}
+   <div class="nota">${R$(c.total)} = ${R$(c.sub)} produtos${c.desc?' − '+R$(c.desc)+' desconto':''}${c.frete?' + '+R$(c.frete)+' frete':''}${c.seguro?' + '+R$(c.seguro)+' seguro':''}${c.acresc?' + '+R$(c.acresc)+' acréscimo do cartão':''}</div>`}
 
 function secMargens(c){if(c.m1==null)return '<div class="nota">Sem custo nos itens — a margem aparece quando os produtos tiverem custo.</div>';
   const v=veReais();const t=(l,mg,rs,s)=>`<div class="mgt"><div class="l">${l}</div><div class="v ${corMg(mg)}">${mg==null?'—':PC(mg*100)}</div><div class="s">${v?R$(rs)+' · ':''}${s}</div></div>`;
@@ -242,7 +261,7 @@ function painel(p){const c=contaP(p);const ed=!fechada(p);const semDados=!p.foca
   const entSel=`<div class="lb">Entrega</div><div class="seg" role="group" aria-label="Entrega">${[['retirada','Retirar na loja'],['entrega','Entrega (frete)'],['instalacao','Entrega + instalação']].map(([k,l])=>`<button type="button" class="${c.ent===k?'on':''}" ${tr(ed)} onclick="V301.set(${J(p.id)},'ent','${k}')">${l}</button>`).join('')}</div>`;
   return `<div class="card p-3 mb-3 v301" data-v301="painel"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h5 class="mb-0">Focal · o que o cliente paga</h5>
      <button type="button" class="btn-apple" style="background:#1d2230" onclick="V301.doc(${J(p.id)},this)">Documento para o cliente assinar</button></div>
-    <div class="sub mb-3" style="font-size:12.5px">${ed?'Desconto, frete e pagamento desta proposta. Tudo que mudar aqui muda o documento e a margem.':'Proposta fechada: só leitura (o link de pagamento ainda pode ser colado).'}</div>
+    <div class="sub mb-3" style="font-size:12.5px">${ed?'Desconto, frete, seguro e pagamento desta proposta. Tudo que mudar aqui muda o documento e a margem.':'Proposta fechada: só leitura (o link de pagamento ainda pode ser colado).'}</div>
     <div class="row g-3"><div class="col-lg-7">
       <div class="v301sec">${secDesconto(p.id,c,ed)}</div>
       <div class="v301sec">${entSel}${c.ent==='entrega'?'<div class="mt-3">'+secFrete(p.id,c,ed)+'</div>':''}</div>
@@ -260,11 +279,11 @@ function editorDOM(){if(tela()!=='editor')return;const pid=T(()=>route().arg,nul
     const velho=[...g.querySelectorAll('.card')].find(x=>!x.closest('[data-v301]')&&T(()=>x.querySelector('h6').textContent.trim(),'')==='Pagamento');
     const cartao=st.meio==='credito'||st.meio==='debito';const venc=cartao?proxUtil():hojeISO();const link=st.via==='link'&&st.meio!=='dinheiro';
     const rot=rotPag(st)+(c.parc>1?' '+c.parc+'×':' à vista')+(link?' · link de pagamento':'');
-    const chave=[c.total,rot,venc,c.frete,c.desc,c.acresc,c.fretePend,st.link||''].join('|');
+    const chave=[c.total,rot,venc,c.frete,c.seguro,c.desc,c.acresc,c.fretePend,st.link||''].join('|');
     const ja=g.querySelector('[data-v301="espelho"]');if(ja&&ja.dataset.k===chave&&!velho)return;if(ja)ja.remove();
     const h=`<div class="card p-3 v301" data-v301="espelho" data-k="${E(chave)}" style="border-left:4px solid #0d6efd">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h6 class="mb-0">Pagamento · Focal</h6><button type="button" class="btn-soft" style="font-size:12px" onclick="NP.go(${J(p.id)},'val')">Mudar em Valores e margem</button></div>
-      <div class="nota" style="margin:4px 0 12px">O mesmo que está em <b>Valores e margem</b> — é lá que se escolhe desconto, frete, forma de pagamento e link. Aqui é só leitura.</div>
+      <div class="nota" style="margin:4px 0 12px">O mesmo que está em <b>Valores e margem</b> — é lá que se escolhe desconto, frete e seguro, forma de pagamento e link. Aqui é só leitura.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px">
         <div><div class="lb">Forma</div><b>${E(rotPag(st))}</b></div>
         <div><div class="lb">Parcelas do cliente</div><b>${c.parc>1?c.parc+'× de '+R$(c.parcela):'à vista'}</b></div>
@@ -273,7 +292,7 @@ function editorDOM(){if(tela()!=='editor')return;const pid=T(()=>route().arg,nul
       <table class="tbl mt-3"><thead><tr><th>Título</th><th>Vencimento</th><th>Valor</th></tr></thead><tbody>
         <tr><td>${E(rot)}</td><td class="mono">${E(dBR(venc))}</td><td><b>${R$(c.total)}</b></td></tr>
         <tr><td><b>Total a pagar</b></td><td></td><td><b>${R$(c.total)}</b></td></tr></tbody></table>
-      <div class="nota" style="margin-top:8px">${R$(c.total)} = ${R$(c.sub)} produtos${c.desc?' − '+R$(c.desc)+' desconto':''}${c.frete?' + '+R$(c.frete)+' frete':''}${c.acresc?' + '+R$(c.acresc)+' acréscimo do cartão':''}.
+      <div class="nota" style="margin-top:8px">${R$(c.total)} = ${R$(c.sub)} produtos${c.desc?' − '+R$(c.desc)+' desconto':''}${c.frete?' + '+R$(c.frete)+' frete':''}${c.seguro?' + '+R$(c.seguro)+' seguro':''}${c.acresc?' + '+R$(c.acresc)+' acréscimo do cartão':''}.
         ${c.fretePend?'<b>Falta escolher o frete</b> em Valores e margem — o total muda quando escolher. ':''}Na venda o Financeiro recebe <b>um título só</b>, com o total a pagar${cartao?' (o cartão cai de uma vez, no dia útil seguinte)':''}.</div></div>`;
     if(velho){velho.insertAdjacentHTML('beforebegin',h);velho.style.display='none';velho.dataset.v301oculto='1'}
     else{const col=g.firstElementChild;const alvo=col&&col.querySelector('.card');if(alvo)alvo.insertAdjacentHTML('afterend',h)}}}
@@ -289,7 +308,7 @@ const pdfTxt=s=>String(s==null?'':s).replace(/[→]/g,'->').replace(/[−]/g,'-'
 function dadosDoc(p){const c=contaP(p),st=c.st,fe=p.fechamento||{};const cli=get('clientes',p.cliente_id)||{};const ct=p.focal_contato&&T(()=>V295.contato(p.focal_contato),null)||{};
   const itens=itensDe(p.id).map(i=>({modelo:String(i.pr.apelido||String(i.pr.nome||'').split(' — ')[0]),desc:String(i.pr.descricao||String(i.pr.nome||'').split(' — ')[1]||''),qtd:i.qtd,tipo:i.pr.tipo||'pç',unit:i.preco,total:r2(i.preco*i.qtd)}));
   const f=st.fr||{};const aEscolher=c.ent==='entrega'&&c.fretePend&&!c.freteVelho&&((f.pac&&f.pac.ok)||(f.sedex&&f.sedex.ok));
-  const op=k=>{const q=f[k];if(!q||!q.ok)return null;const x=conta({sub:c.sub,desc_tipo:st.dt,desc_val:st.dv,frete:q.valor,meio:st.meio,parc:st.parc,tx:(st.cong||{}).tx,repassa:(st.cong||{}).repassa});return {k,nome:k==='pac'?'PAC':'SEDEX',valor:q.valor,prazo:q.prazo,dica:k==='pac'?'mais lento, mais barato':'mais rápido',total:x.total,parcela:x.parcela}};
+  const op=k=>{const q=f[k];if(!q||!q.ok)return null;const x=conta({sub:c.sub,desc_tipo:st.dt,desc_val:st.dv,frete:q.valor,seguro:c.seguro,meio:st.meio,parc:st.parc,tx:(st.cong||{}).tx,repassa:(st.cong||{}).repassa});return {k,nome:k==='pac'?'PAC':'SEDEX',valor:q.valor,prazo:q.prazo,dica:k==='pac'?'mais lento, mais barato':'mais rápido',total:x.total,parcela:x.parcela}};
   return {p,c,st,itens,aEscolher,opcoes:aEscolher?[op('pac'),op('sedex')].filter(Boolean):[],
     cliente:{nome:fe.nf_nome||cli.nome||ct.nome||'',fone:cli.whatsapp||cli.contato||ct.tel||'',email:fe.email||cli.email||'',cpf:fe.nf_cpf||'',end:fe.nf_end||'',cidade:cli.cidade||'',cep:c.ent==='entrega'?st.cep||'':''},
     consultor:String((p.consultores||[])[0]||''),data:BR(String(p.vendida_em||p.criada_em||hojeISO()).slice(0,10))||BR(hojeISO())}}
@@ -317,9 +336,10 @@ async function geraDoc(p){await NPARQ.lib('pdf');const D=dadosDoc(p),c=D.c,st=D.
   const lt=(a,b,o)=>{o=o||{};tx(a,R-62,y,{sz:o.g?11:9.5,b:!!o.g});tx(b,R,y,{sz:o.g?12:9.5,b:!!o.g,al:'right'});y+=o.g?7:5.2};
   lt('Total da Proposta',R$(c.sub));if(c.desc)lt('Desconto ('+PC(c.descPct)+')','- '+R$(c.desc));
   if(c.ent==='entrega'&&!D.aEscolher)lt('Frete'+(c.freteRot?' ('+c.freteRot+')':''),c.fretePend?'a combinar':R$(c.frete));
+  if(c.seguro)lt('Seguro do transporte ('+N1(c.seg.pct)+'%'+')',R$(c.seguro));else if(c.seg.incl)lt('Seguro do transporte','incluso no frete');
   if(c.acresc&&!D.aEscolher)lt('Acréscimo do cartão ('+c.parc+'x)',R$(c.acresc));
   if(!D.aEscolher){doc.setDrawColor(20);doc.line(R-62,y-3.2,R,y-3.2);y+=1.5;lt('Total a pagar',R$(c.total),{g:true});if(c.parc>1){tx(c.parc+'x de '+R$(c.parcela),R,y-1.5,{sz:8.5,cor:90,al:'right'});y+=4}}
-  else{y+=2;tx('Frete (Correios) - o cliente escolhe:',Mg,y,{b:true,sz:9.5});y+=5.5;
+  else{y+=2;tx('Frete (Correios) - o cliente escolhe'+(c.seguro?' (total já com o seguro)':'')+':',Mg,y,{b:true,sz:9.5});y+=5.5;
     D.opcoes.forEach(o=>{doc.setDrawColor(20);doc.rect(Mg,y-3.4,3.6,3.6);tx(o.nome+'  '+R$(o.valor)+(o.prazo?'  -  '+o.prazo+(o.prazo===1?' dia útil':' dias úteis'):'')+'  -  '+o.dica,Mg+6,y,{sz:9.5});tx('Total a pagar: '+R$(o.total)+(c.parc>1?'  ('+c.parc+'x de '+R$(o.parcela)+')':''),R,y,{b:true,sz:9.5,al:'right'});y+=6.5});
     tx('SEDEX chega mais rápido; PAC demora mais e custa menos. Estimativa dos Correios, confirmada na postagem.',Mg,y,{sz:7.5,cor:110});y+=5}
   if(c.ent==='entrega'&&!D.aEscolher&&c.freteRot&&c.fretePrazo){tx('Frete '+c.freteRot+': '+c.fretePrazo+(c.fretePrazo===1?' dia útil':' dias úteis')+' depois da postagem (estimativa dos Correios).',Mg,y-2,{sz:7.5,cor:110})}
@@ -339,25 +359,26 @@ async function docBtn(pid,btn){const t0=btn&&btn.textContent;try{if(btn){btn.dis
     aviso('Documento gerado: '+f.nome)}catch(e){aviso(String(e&&e.message||e),true)}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
 /* entra em Arquivos gerados, no grupo Cliente, só para a Focal */
 T(()=>{if(!W.NPARQ||!NPARQ.DOCS||NPARQ.DOCS.some(d=>d.id==='focal_assinar'))return;
-  NPARQ.DOCS.unshift({id:'focal_assinar',nome:'Proposta Comercial Focal — para o cliente assinar',ext:'pdf',g:'Cliente',d:'A folha da Boutique Focal: dados do cliente, produtos, desconto, frete (PAC ou SEDEX), forma de pagamento, link de pagamento e as assinaturas.',cli:true,tipos:['focal']});
+  NPARQ.DOCS.unshift({id:'focal_assinar',nome:'Proposta Comercial Focal — para o cliente assinar',ext:'pdf',g:'Cliente',d:'A folha da Boutique Focal: dados do cliente, produtos, desconto, frete (PAC ou SEDEX), seguro, forma de pagamento, link de pagamento e as assinaturas.',cli:true,tipos:['focal']});
   NPARQ.G.focal_assinar=p=>geraDoc(p)});
 
 /* ───────────── fluxo: carrinho → proposta → venda ───────────── */
 let PEND=null; /* {pid, st, ent} — o que foi escolhido no carrinho, esperando a proposta nascer */
 function embrulha(nome,pre,pos){const f=A[nome];if(typeof f!=='function'||f.__v301)return;const g=function(){let a=arguments;if(pre)pre.apply(this,a);const r=f.apply(this,a);return pos?pos.call(this,r,a):r};g.__v301=true;A[nome]=g}
 embrulha('novaProposta',null,function(id,a){T(()=>{const o=a[0]||{};if(o.linha==='focal'&&tela()==='focal'&&(S.fview||'')==='checkout'&&S.fv)PEND={pid:id,st:JSON.parse(JSON.stringify(S.fv)),ent:S.fent||'retirada'}});return id});
-function assenta(pid){if(!PEND||PEND.pid!==pid)return;const p=get('propostas',pid);const pd=PEND;PEND=null;if(!p)return;p.focal_v=pd.st;p.entrega=pd.ent;aplicaP(p,'Focal: desconto, frete e pagamento do carrinho');S.fv=null}
-embrulha('novaVersao',function(pid){T(()=>assenta(pid))});
+function assenta(pid){if(!PEND||PEND.pid!==pid)return;const p=get('propostas',pid);const pd=PEND;PEND=null;if(!p)return;p.focal_v=pd.st;p.focal_v.seg=1;p.entrega=pd.ent;aplicaP(p,'Focal: desconto, frete e pagamento do carrinho');S.fv=null}
+embrulha('novaVersao',function(pid){T(()=>assenta(pid));/* rascunho que vai ser enviado: guarda que o total enviado já tem seguro */T(()=>{const p=get('propostas',pid);if(ehFocal(p)&&p.estado==='rascunho'&&p.focal_v&&!p.focal_v.seg){p.focal_v.seg=1;put('propostas',p,'Focal: seguro do transporte')}})});
 function proxUtil(){const d=new Date();do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
 /* na venda: a taxa fica congelada (mudar a tabela depois não mexe em venda feita) e o Financeiro recebe UM título com o total a pagar */
 function titulo(p){const st=p.focal_v;if(!st)return;const c=contaP(p);const ls=S.db.lancamentos.filter(l=>l.origem==='proposta'&&l.origem_id===p.id&&l.tipo==='receber');if(!ls.length||ls.some(l=>l.pago_em))return;
   const tpl=ls[0];S.db.lancamentos=S.db.lancamentos.filter(l=>!ls.includes(l));const cartao=st.meio==='credito'||st.meio==='debito';const venc=cartao?proxUtil():hojeISO();
   const rot=rotPag(st)+(c.parc>1?' '+c.parc+'×':' à vista')+(st.via==='link'&&st.meio!=='dinheiro'?' · link':'');
-  put('lancamentos',Object.assign({},tpl,{id:uid('l'),valor:c.total,vencimento:venc,data_competencia:venc,data_caixa:venc,categoria:rot,descricao:'Proposta '+p.numero+' · '+rot+(c.frete?' · inclui frete '+R$(c.frete):'')+(c.acresc?' · inclui acréscimo do cartão '+R$(c.acresc):''),
-    focal_v:{produtos:c.prod,frete:c.frete,acrescimo:c.acresc,taxa:c.taxa,taxa_pct:c.tx,taxa_loja:c.taxaLoja}}),'Focal: título do total a pagar')}
+  put('lancamentos',Object.assign({},tpl,{id:uid('l'),valor:c.total,vencimento:venc,data_competencia:venc,data_caixa:venc,categoria:rot,descricao:'Proposta '+p.numero+' · '+rot+(c.frete?' · inclui frete '+R$(c.frete):'')+(c.seguro?' · inclui seguro '+R$(c.seguro):'')+(c.acresc?' · inclui acréscimo do cartão '+R$(c.acresc):''),
+    focal_v:{produtos:c.prod,frete:c.frete,seguro:c.seguro,acrescimo:c.acresc,taxa:c.taxa,taxa_pct:c.tx,taxa_loja:c.taxaLoja}}),'Focal: título do total a pagar')}
 embrulha('vendido',function(pid){T(()=>{assenta(pid);const p=get('propostas',pid);/* proposta Focal que nunca passou pelo quadro: vale o que a tela mostrava (lido do fechamento) */if(ehFocal(p)&&!p.focal_v){const l=legado(p);delete l._legado;delete l._sub;p.focal_v=l}if(ehFocal(p)&&p.focal_v&&!p.focal_v.cong){const c=contaP(p);
       if(c.ent==='entrega'&&c.fretePend)throw new RuleError(c.freteVelho?'Os itens ou o CEP mudaram: calcule o frete de novo antes de fechar a venda.':'Escolha o frete (PAC ou SEDEX) ou digite o valor antes de fechar a venda.');
-      p.focal_v.cong={tx:c.tx,repassa:c.repassa,em:hojeISO()};aplicaP(p,'Focal: taxa do cartão congelada na venda')}})},
+      p.focal_v.cong={tx:c.tx,repassa:c.repassa,seg:c.seg.pct,em:hojeISO()};aplicaP(p,'Focal: taxa do cartão e seguro congelados na venda')}
+      else if(ehFocal(p)&&p.focal_v&&p.focal_v.cong&&!fechada(p)){const s=contaP(p).seg.pct;if(p.focal_v.cong.seg!==s){p.focal_v.cong.seg=s;aplicaP(p,'Focal: seguro congelado na venda')}}})},
   function(r,a){T(()=>{const p=get('propostas',a[0]);if(ehFocal(p)&&p.focal_v)titulo(p)});return r});
 /* RuleError dentro do pré-passo precisa parar a venda: T() engole — então a checagem roda também aqui, fora do T */
 (function(){const v=A.vendido;if(typeof v!=='function'||v.__v301b)return;const g=function(pid){const p=get('propostas',pid);if(ehFocal(p)&&(p.focal_v||(PEND&&PEND.pid===pid))&&!(p.focal_v&&p.focal_v.cong)){if(PEND&&PEND.pid===pid)assenta(pid);const c=contaP(get('propostas',pid));
@@ -372,18 +393,19 @@ function taxaLojaDe(p){if(!ehFocal(p)||!p.focal_v)return 0;return T(()=>contaP(p
     if(b==='margem_total')return r2(v-t);const X=T(()=>M.margemFrente(p),null);const vs=X&&X.s?+X.s.venda||0:0,ve=X&&X.e?+X.e.venda||0:0;const tot=vs+ve;
     if(!tot)return b==='margem_equip'?r2(v-t):v;return r2(v-t*(b==='margem_servico'?vs:ve)/tot)};g.__v301=true;mf.base=g})();
 /* quem lê a margem por frente também enxerga a Margem 2 (sem mudar a Margem 1) */
-(function(){const m0=M.margemFrente;if(typeof m0!=='function'||m0.__v301)return;const g=function(p){const X=m0.apply(this,arguments);T(()=>{if(X&&X.t&&ehFocal(p)&&p.focal_v&&!g.__dentro){g.__dentro=true;try{const c=contaP(p);X.focal={taxaLoja:c.taxaLoja,taxa:c.taxa,taxaPct:c.tx,repassa:c.repassa,margem2:c.m2,mg2:c.mg2,totalPagar:c.total,frete:c.frete,acrescimo:c.acresc}}finally{g.__dentro=false}}});return X};g.__v301=true;M.margemFrente=g;W.MARGEM_FRENTE=g})();
+(function(){const m0=M.margemFrente;if(typeof m0!=='function'||m0.__v301)return;const g=function(p){const X=m0.apply(this,arguments);T(()=>{if(X&&X.t&&ehFocal(p)&&p.focal_v&&!g.__dentro){g.__dentro=true;try{const c=contaP(p);X.focal={taxaLoja:c.taxaLoja,taxa:c.taxa,taxaPct:c.tx,repassa:c.repassa,margem2:c.m2,mg2:c.mg2,totalPagar:c.total,frete:c.frete,seguro:c.seguro,acrescimo:c.acresc}}finally{g.__dentro=false}}});return X};g.__v301=true;M.margemFrente=g;W.MARGEM_FRENTE=g})();
 
 /* ───────────── Base › Parâmetros financeiros: taxas do cartão, frete e pesos ───────────── */
 A.v301cfg=function(k,v){if(!gestor())throw new RuleError('Só gestores alteram os parâmetros da Focal.');S.db.regras=S.db.regras||{};const g=S.db.regras.focal_venda=S.db.regras.focal_venda||{};
   if(k==='cep_origem'){const d=cepDig(v);if(d.length!==8)throw new RuleError('CEP precisa ter 8 números.');g.cep_origem=cepFmt(d)}
   else if(k==='absorve_ate'){const n=Math.round(+v);if(!(n>=0&&n<=12))throw new RuleError('Escolha de 0 a 12 parcelas.');g.absorve_ate=n}
-  else if(k==='emb_peso_pct'||k==='emb_folga_cm'||k==='debito'){const n=pn(v);if(!(n>=0&&n<=100))throw new RuleError('Digite um número entre 0 e 100.');g[k]=n;if(k==='debito'){g.conf=g.conf||{};g.conf.debito=1}}
+  else if(k==='emb_peso_pct'||k==='emb_folga_cm'||k==='seguro_pct'||k==='debito'){const n=pn(v);if(!(n>=0&&n<=100))throw new RuleError('Digite um número entre 0 e 100.');g[k]=n;if(k==='debito'){g.conf=g.conf||{};g.conf.debito=1}}
+  else if(k==='lim_pac'||k==='lim_sedex'){const n=pn(v);if(!(n>=0))throw new RuleError('Digite um valor em R$.');g[k]=r2(n)}
   else if(/^c\d+$/.test(k)){const n=pn(v);if(!(n>=0&&n<50))throw new RuleError('Digite a taxa em % (ex.: 4,3).');g.credito=g.credito||{};g.credito[+k.slice(1)]=n;g.conf=g.conf||{};g.conf[+k.slice(1)]=1}
   T(()=>log('regras','Focal · venda',k+': '+v+' por '+T(()=>me().nome,'')))};
 function cardBase(){const c=cfg();const ok=gestor();const inp=(k,v,w,rot)=>ok?`<input class="form-control form-control-sm text-end" style="width:${w||80}px" inputmode="decimal" aria-label="${E(rot)}" value="${E(N1(v))}" onchange="run(()=>A.v301cfg('${k}',this.value),'Salvo — as propostas em aberto releem')">`:`<b>${N1(v)}</b>`;
   const est=k=>!(DA_APRESENTACAO[k]||c.conf[k]);const P=W.V301_PESOS||{};const fn=prodsFocal();const semPeso=fn.filter(p=>{const w=pesoDe(p);return !w||!(w.a>0&&w.l>0&&w.p>0)}).length;
-  return `<div class="card p-3 mb-3 v301" id="v301base" style="border-left:4px solid #0d6efd"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h6 class="mb-0">Focal · cartão e frete</h6><span class="sub">${ok?'você é gestor: pode alterar':'só gestores alteram'}</span></div>
+  return `<div class="card p-3 mb-3 v301" id="v301base" style="border-left:4px solid #0d6efd"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h6 class="mb-0">Focal · cartão, frete e seguro</h6><span class="sub">${ok?'você é gestor: pode alterar':'só gestores alteram'}</span></div>
    <div class="sub mt-1" style="font-size:12.5px">Vale para a maquininha e para o link de pagamento da loja Focal. Até <b>${c.absorve_ate}×</b> a taxa sai da margem (é a diferença entre a Margem 1 e a Margem 2); acima disso é repassada ao cliente no total. Venda já fechada guarda a taxa do dia.</div>
    <div class="d-flex flex-wrap gap-3 mt-2 align-items-end"><div><label class="sub d-block" style="font-size:11px">Débito (%)</label>${inp('debito',c.debito,80,'Taxa do débito (%)')}</div>
     ${Array.from({length:12},(_,i)=>i+1).map(n=>`<div><label class="sub d-block" style="font-size:11px">${n}× (%)${est(n)?' <span class="warn" title="Não consta na apresentação da maquininha: confirme na tabela oficial">· estimada</span>':''}</label>${inp('c'+n,c.credito[n],72,'Taxa do crédito em '+n+' vezes (%)')}</div>`).join('')}</div>
@@ -392,8 +414,11 @@ function cardBase(){const c=cfg();const ok=gestor();const inp=(k,v,w,rot)=>ok?`<
     <div><label class="sub d-block" style="font-size:11px">CEP de origem do frete</label>${ok?`<input class="form-control form-control-sm" style="width:110px" aria-label="CEP de origem" value="${E(c.cep_origem)}" onchange="run(()=>A.v301cfg('cep_origem',this.value),'Salvo')">`:`<b>${E(c.cep_origem)}</b>`}</div>
     <div><label class="sub d-block" style="font-size:11px">Embalagem: peso a mais (%)</label>${inp('emb_peso_pct',c.emb_peso_pct,80,'Peso da embalagem (%)')}</div>
     <div><label class="sub d-block" style="font-size:11px">Embalagem: folga por lado (cm)</label>${inp('emb_folga_cm',c.emb_folga_cm,80,'Folga da caixa (cm)')}</div>
+    <div><label class="sub d-block" style="font-size:11px">Seguro do transporte (%)</label>${inp('seguro_pct',c.seguro_pct,80,'Seguro do transporte (%)')}</div>
+    <div><label class="sub d-block" style="font-size:11px">Cobertura máx. PAC (R$)</label>${inp('lim_pac',c.lim_pac,110,'Cobertura máxima dos Correios no PAC (R$)')}</div>
+    <div><label class="sub d-block" style="font-size:11px">Cobertura máx. SEDEX (R$)</label>${inp('lim_sedex',c.lim_sedex,110,'Cobertura máxima dos Correios no SEDEX (R$)')}</div>
     <div><button type="button" class="btn-soft" onclick="V301.pesos()">Peso e medidas dos produtos · ${fn.length.toLocaleString('pt-BR')} Focal/Naim${semPeso?' · <b class="warn">'+semPeso.toLocaleString('pt-BR')+' sem dados</b>':''}</button></div></div>
-   <div class="sub mt-1" style="font-size:11.5px">O frete é a estimativa da calculadora pública dos Correios (PAC e SEDEX), um volume por produto, com o peso e as medidas da ficha do fabricante mais a embalagem acima.</div></div>`}
+   <div class="sub mt-1" style="font-size:11.5px">O frete é a estimativa da calculadora pública dos Correios (PAC e SEDEX), um volume por produto, com o peso e as medidas da ficha do fabricante mais a embalagem acima. O seguro é um % do preço de cada produto já com o desconto, somado ao frete (planilha “Tabela de Fretes Rev.03”, 01/12/2026 — aguarda validação do Rodolfo). Cobertura máxima = teto do Valor Declarado dos Correios por volume (abril de 2026).</div></div>`}
 if(typeof SCREENS.parametros==='function'&&!SCREENS.parametros.__v301){const _p=SCREENS.parametros;const g=function(){let h=_p.apply(this,arguments);if(typeof h!=='string')return h;css();const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+cardBase()+h.slice(i):h+cardBase()};g.__v301=true;SCREENS.parametros=g}
 
 /* peso e medidas: uma linha por produto Focal/Naim, só o gestor edita; em branco = usa a ficha do fabricante */
@@ -423,5 +448,5 @@ function depois(){T(()=>cartDOM());T(()=>reciboDOM());T(()=>editorDOM())}
 W.addEventListener('hashchange',()=>setTimeout(depois,60));
 setInterval(()=>{const k=tela();if(k==='editor'||k==='focal')depois()},800);
 
-W.V301={set,calcularFrete,copiar,doc:docBtn,pesos,fechaPesos,filtraPesos,soSem:v=>{PF.so=!!v;pesos()},conta,contaCtx,contaP,cfg,pesoDe,volumes,geraDoc,dadosDoc,mensagem,painel,taxaLojaDe,PADRAO};
+W.V301={set,calcularFrete,copiar,doc:docBtn,pesos,fechaPesos,filtraPesos,soSem:v=>{PF.so=!!v;pesos()},conta,contaCtx,contaP,seguroDe,cfg,pesoDe,volumes,geraDoc,dadosDoc,mensagem,painel,taxaLojaDe,PADRAO};
 })();
