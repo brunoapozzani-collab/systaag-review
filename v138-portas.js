@@ -68,7 +68,7 @@ const FIG=/^(?:.{0,32}?:\s*)?(R\$\s?)?-?[\d.,]*\d%?(\s*(un\.?|m))?$/; /* also "3
 const ZERO=/^(R\$\s?)?-?0([.,]0+)?%?(\s*(un\.?|m))?$/;
 const tc=e=>(e&&e.textContent||'').replace(/\s+/g,' ').trim(); /* textContent: no layout */
 const codigo=t=>{let m=t.match(/\b(F-\d{3,}|\d{4})\b(?=.*\b(proposta|parcela|plano)\b)/i)||t.match(/proposta\s+(F-\d{3,}|\d{3,})/i);return m?m[1]:''};
-const SKIP_UP='thead,th,summary,.chip.sub,h1,h2,h3,h4,a[href],[onclick],button,.rowlink,form,#__dlg,.modal,label,.inicio-hero,[data-v130],.pc-cal,.flow .st';
+const SKIP_UP='thead,th,summary,.chip.sub,h1,h2,h3,h4,a[href],[onclick],button,.rowlink,form,#__dlg,.modal,label,.inicio-hero,[data-v130],.pc-cal,.flow .st,.bn-root'; /* v322: a Base nova já escreve as próprias portas */
 
 /* §1 rows — read phase, then write phase */
 function linhas(m,ls){
