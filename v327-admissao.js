@@ -27,7 +27,9 @@ const curto=n=>{const a=String(n||'').trim().split(/\s+/);return a.length>1?a[0]
 const ini=n=>{const a=String(n||'').replace(/[^A-Za-zÀ-ú ]/g,'').split(' ').filter(Boolean);return ((a[0]||'·')[0]+(a.length>1?a[a.length-1][0]:'')).toUpperCase()};
 const mCPF=v=>dg(v).slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
 const mCel=v=>{v=dg(v).slice(0,11);return v.length<3?v:'('+v.slice(0,2)+') '+(v.length>6?v.slice(2,-4)+'-'+v.slice(-4):v.slice(2))};
-const mRS=v=>{v=dg(v);return v?(+v/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):''};
+/* v328: salário se digita como se fala — 3500 é R$ 3.500,00 (antes virava R$ 35,00); centavos só depois da vírgula */
+const mRS=v=>{v=String(v||'').replace(/[^\d,]/g,'');const i=v.indexOf(','),a=(i<0?v:v.slice(0,i)).replace(/^0+(?=\d)/,'').slice(0,9),c=i<0?'':','+dg(v.slice(i)).slice(0,2);return a?(+a).toLocaleString('pt-BR')+c:''};
+const nRS=v=>{const t=mRS(v).split(',');return (+dg(t[0])||0)+(+((t[1]||'')+'00').slice(0,2))/100};
 const PES=()=>S.db.pessoas||[],pes=id=>PES().find(p=>p&&p.id===id)||null;
 const ativa=p=>!!p&&p.ativo!==false&&!p.desligado;
 const emAdm=p=>!!(p&&p.adm7&&p.adm7.criado&&!p.adm7.ativada&&p.ativo===false&&!p.desligado);
@@ -160,6 +162,7 @@ const API=window.ADM7={
  emAdm,linha,ok,feitos,falta,travado,foraDeObra,espelha,
  set(k,v,el){if(!W.pid){if(k==='cpf')v=mCPF(v);if(k==='tel')v=mCel(v);W.novo[k]=v;W.erro='';const ja=(k==='nome'&&v.trim()||k==='cpf'&&dg(v).length===11||k==='email'&&v)&&existente({nome:W.novo.nome,nomeCompleto:W.novo.nome,cpf:W.novo.cpf,email:W.novo.email});const d=document.getElementById('a7-dup');W.erro=ja?ja.p.id:'';if(d)d.innerHTML=dup();laterais();return}
   const p=atual();if(!p)return;tenta(()=>{CAMPO[k](p,v);if(p.adm7&&p.adm7.pede)Object.keys(p.adm7.pede).forEach(i=>{if(ok(p,+i))delete p.adm7.pede[i]});T(()=>S.changed.add('pessoas'))},REDES.has(k)?true:undefined)},
+ cents(el){const n=nRS(el.value);el.value=n?n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):''},
  mask(el,t){el.value=t==='cpf'?mCPF(el.value):t==='tel'?mCel(el.value):mRS(el.value)},
  ir(i){try{if(!W.pid&&i>0){exige();const p=cria();if(!p){aviso('Escreva pelo menos o nome para continuar.',true);return}gravar();W.passo=i;location.hash='#/pcadmissao/'+encodeURIComponent(p.id);return}}catch(e){aviso(e.message,true);const d=document.getElementById('a7-dup');if(d)d.innerHTML=dup();return}
   const p=atual();if(p&&W.passo===3&&W.comSim&&i!==3)W.comSim=false;W.passo=Math.max(0,Math.min(7,i));W.fim=false;pinta();window.scrollTo(0,0)},
@@ -172,7 +175,7 @@ const API=window.ADM7={
  tirar(t){tenta(()=>{const p=atual(),a=docs(p),i=a.findIndex(r=>r.tipo===t||(t==='contrato'&&r.tipo==='ctps'));if(i>=0)a.splice(i,1)},true)},
  validade(t,v){tenta(()=>{const r=docs(atual()).find(r=>r.tipo===t);if(r)r.validade=v||null})},
  async cofre(acao){const g=id=>(document.getElementById(id)||{}).value||'';try{exige();if(acao==='criar'){if(g('a7-s1')!==g('a7-s2'))throw new RuleError('As duas senhas não são iguais.');await COFRE.criar(g('a7-s1'));aviso('Cofre criado. Guarde a senha: ninguém consegue recuperá-la.')}else{await COFRE.abrir(g('a7-s1'));aviso('Cofre aberto até recarregar a página.')}pinta()}catch(e){aviso(e.message||e,true)}},
- async salario(v){const p=atual(),n=+dg(v)/100;try{exige();if(!n)return;if(!COFRE.pode())throw new RuleError('Só Pessoas & Cultura e a gestão mexem no salário.');await COFRE.guarda(p.id,n);gravar();laterais();aviso('Salário guardado no cofre.')}catch(e){aviso(e.message||e,true)}},
+ async salario(v){const p=atual(),n=nRS(v);try{exige();if(!n)return;if(!COFRE.pode())throw new RuleError('Só Pessoas & Cultura e a gestão mexem no salário.');await COFRE.guarda(p.id,n);gravar();laterais();aviso('Salário guardado no cofre.')}catch(e){aviso(e.message||e,true)}},
  ativar(){const p=atual();if(!p)return;if(faltam(p).length){aviso('Complete os passos que faltam para ativar.',true);return}if(ativa(p)){tenta(()=>promove(p),false);location.hash='#/pcpessoas/'+encodeURIComponent(p.id);return}
   tenta(()=>{p.ativo=true;p.status='Ativo';p.adm7.ativada=today();p.adm7.ativada_por=eu();promove(p);const u=usu(p);if(u&&!p.sem_acesso){u.ativo=true;u.setor=p.dep;u.cargo=p.cargo;u.email=u.email||p.email||''}lg(p.id,'admissão concluída');W.fim=true},true)},
  filtro(f){F=f;Q='';pinta()},busca(v){Q=v;const a=document.getElementById('a7-lista');if(a)a.innerHTML=linhas()},
@@ -229,7 +232,7 @@ const perf=id=>T(()=>(S.db.perfisAcesso||[]).find(x=>x.id===id),null);
 const dup=()=>{const q=W.erro&&pes(W.erro);return q?`<p class="a7-lk am"><i class="bi bi-exclamation-triangle"></i><span>${E(full(q))} já está na Base${ativa(q)?'':emAdm(q)?', em admissão':', desligada'}.</span><button type="button" class="a7-b t" onclick="ADM7.abrir('${E(q.id)}')">Abrir a ficha</button></p>`:''};
 function cofreUI(p){if(semSal(p))return '';const t=COFRE.tem(p.id);
   if(!COFRE.pode())return `<p class="a7-lk"><i class="bi bi-lock-fill"></i>${t?'O salário está guardado no cofre.':'Só Pessoas & Cultura e a gestão veem e escrevem o salário.'}</p>`;
-  if(COFRE.aberto()){const v=COFRE.val(p.id);return `<div class="a7-g a7-sec"><label>Salário fixo por mês (R$)<input id="a7-sal" inputmode="numeric" autocomplete="off" placeholder="0,00" value="${v>0?v.toLocaleString('pt-BR',{minimumFractionDigits:2}):''}" oninput="ADM7.mask(this,'rs')" onchange="ADM7.salario(this.value)"></label></div><p class="a7-lk"><i class="bi bi-lock-fill"></i>${COFRE.treino?'No treino o valor é de mentira.':'Vai cifrado para a Base. Só abre com a senha do cofre.'} Dados bancários não ficam aqui.</p>`}
+  if(COFRE.aberto()){const v=COFRE.val(p.id);return `<div class="a7-g a7-sec"><label>Salário fixo por mês (R$)<input id="a7-sal" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${v>0?v.toLocaleString('pt-BR',{minimumFractionDigits:2}):''}" oninput="ADM7.mask(this,'rs')" onblur="ADM7.cents(this)" onchange="ADM7.salario(this.value)"></label></div><p class="a7-lk"><i class="bi bi-lock-fill"></i>${COFRE.treino?'No treino o valor é de mentira.':'Vai cifrado para a Base. Só abre com a senha do cofre.'} Dados bancários não ficam aqui.</p>`}
   const cx=(tit,tx,campos,bt,ac)=>`<div class="a7-cf"><h3><i class="bi bi-lock-fill"></i> ${tit}</h3><p class="a7-mu a7-sm" style="margin:6px 0 12px">${tx}</p><div class="a7-g">${campos}</div><button type="button" class="a7-b p" style="margin-top:14px" onclick="ADM7.cofre('${ac}')">${bt}</button></div>`;
   const pw=(id,l,ac)=>`<label>${l}<input id="${id}" type="password" autocomplete="${ac}"></label>`;
   if(COFRE.existe())return cx(t?'O salário está no cofre':'Abra o cofre para escrever o salário','A senha é a mesma para RH e gestão.',pw('a7-s1','Senha do cofre','current-password'),'Abrir cofre','abrir');
