@@ -122,6 +122,7 @@ function figuras(m,ls){
 /* §4 every list can be filtered — also lists made of cards (.rowlink) and the Painel Geral, which the layer-20 box skipped */
 function busca(m){try{const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
   if(m.querySelector('[data-v138-busca]'))return;
+  if(/^#\/focal/.test(location.hash||'')&&S.fview==='checkout')return;/* 17/12/2026: o carrinho da Focal é formulário, não lista — a busca aparecia no meio das opções de entrega */
   const has=[...m.querySelectorAll('input,select')].filter(e=>vis(e)&&!e.closest('tbody')).some(e=>e.tagName==='INPUT'?/buscar|filtr|pesquis/i.test(e.placeholder||''):/^(todos|todas|marca|categoria|fornecedor|estado|status|invent|lugar|disponib|cobertura|fase|cliente|obra|motivo|tipo|per[ií]odo)/i.test((e.options[0]||{}).text||''));if(has)return;
   const tabs=[...m.querySelectorAll('table')].filter(t=>vis(t)&&!t.classList.contains('no-filter')&&t.querySelectorAll('tbody tr').length>=3).sort((a,b)=>b.rows.length-a.rows.length);
   const links=[...m.querySelectorAll('.rowlink')].filter(vis);
