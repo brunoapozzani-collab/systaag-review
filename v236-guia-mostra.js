@@ -36,7 +36,7 @@ const P={
  c1p23:{alvo:{css:'main a.mono[href^="#/editor/"]',texto:'',frame:null}},
  c1n11:{faca:'Clique no passo “Arquivos gerados” e, em Documentos › Cliente, no cartão “Apresentação”, clique em “Gerar .pptx”.',
    alvo:{css:'.np button[data-doc="pptx"], .np .step[onclick*="\'arq\'"]',texto:'Gerar .pptx',frame:null},
-   porque:'O passo 6 é a Conferência (o que falta, em âmbar) + os Documentos de cada departamento; a apresentação do cliente sai só com o nome genérico.'},
+   porque:'O passo Arquivos gerados (logo depois do Briefing) é a Conferência (o que falta, em âmbar) + os Documentos de cada departamento; a apresentação do cliente sai só com o nome genérico.'},
  c1n03:{ver:true},c1p30:{ver:true},c1n06:{ver:true},
  c1p33:{prepara:NA('pag')},c1p34:{prepara:NA('pag')},c1p36:{prepara:NA('pag')},c1p38:{prepara:NA('pag')},c1p39:{prepara:NA('pag')},
  c1p24:{prepara:NA('cad'),alvo:{css:'textarea.np-end, input[onchange*="\'endereco\'"]',texto:'',frame:null}},

@@ -76,6 +76,8 @@ function conferencia(id){const p=prop(id);if(!p)return [];const t=tipo(p);const 
   if(tv.length){soma=tv.reduce((a,l)=>a+(+l.valor||0),0);fonte='títulos do Financeiro'}else if(fe){const pl=plano(p);soma=pl.reduce((a,x)=>a+(+x.valor||0),0);fonte='plano de pagamento'}
   if(soma==null)add(false,'Parcelas somam o total: falta o plano de pagamento (total '+R2(tot)+')','pag','.np .legacy .card h6, .np .legacy');
   else{const dif=Math.round((soma-tot)*100)/100;add(Math.abs(dif)<0.01,Math.abs(dif)<0.01?'Parcelas somam o total: '+R2(soma)+' = '+R2(tot)+' ('+fonte+')':'Parcelas '+R2(soma)+' ≠ total '+R2(tot)+' · diferença '+R2(dif)+' ('+fonte+')','pag','.np .legacy table.tbl, .np .legacy')}
+  /* v325: o Briefing entra na conferência quando já começou (não trava quem ainda não o usa) */
+  if(ps.includes('brf')&&T(()=>NPBRF.comecou(p),false)){const c=T(()=>NPBRF.conta(p),null);if(c)add(c.branco===0,c.branco===0?'Briefing: '+c.resp+' de '+c.valem+' respondidas':'Briefing: faltam '+c.branco+' de '+c.valem,'brf','#brf-root .ponte button')}
   if(ps.includes('plan')){const n=(T(()=>H().planta(p),[])||[]).length+((diag(p)||{}).arquivos||[]).length;add(n>0,n?'Projeto: '+n+' arquivo'+(n>1?'s':'')+' na obra':'Projeto: nenhum arquivo ainda','plan','.np button[onclick*="upload97"]')}
   return L}
 
@@ -197,14 +199,14 @@ G.briefing=async p=>{await lib('pdf');const F=folha('Briefing Projetos','#'+(p.n
   if(p.briefing||(o&&o.briefing)){F.titulo('O que o arquiteto trouxe do cliente');F.texto(p.briefing||o.briefing)}
   F.titulo('Plantas marcadas');const fs=T(()=>H().planta(p),[])||[];F.tabela([{t:'Arquivo',w:80},{t:'Entregável',w:46},{t:'Rev.',w:14},{t:'Data',w:24},{t:'Quem',w:18}],fs.length?fs.map(f=>[f.nome,f.entregavel||'',f.rev||'',dt(f.data),f.por||'']):[['nenhuma planta ainda','','','','']]);
   F.titulo('Lista por ambiente');listaInt(F,p,false);F.titulo('Diárias por fase');diasTab(F,p);
-  return F.fim(arq(p,'Briefing-Projetos','pdf'))};
+  T(()=>window.NPBRF&&NPBRF.pdf(F,p));/* v325 */return F.fim(arq(p,'Briefing-Projetos','pdf'))};
 G.escopo=async p=>{await lib('pdf');const F=folha('Escopo do projeto','#'+(p.numero||''));const c=T(()=>compDe(p),null)||p.comp||{};const R=resumo(p);
   carimbo(F,p);F.titulo('Projeto');F.pares([['Honorário',R2(+p.honorarios||(R.s&&R.s.venda)||R.tot)],['Revisões do executivo',String(p.revisoes_vendidas!=null?p.revisoes_vendidas:3)],['Entregáveis',(p.entregaveis||[]).join(' · ')||'—'],
     ['Partes',Object.entries(c).filter(([,v])=>v&&v.on).map(([k])=>({projeto:'Projeto',cabeamento:'Cabeamento',sistema:'Sistema'}[k]||k)).join(' · ')||'Projeto']]);
   if(p.escopo){F.titulo('Escopo');F.texto(p.escopo)}
   const bs=blocos(p).filter(b=>!b.ocultar);if(bs.length){F.titulo('Ambientes e sistemas');F.tabela([{t:'Ambiente',w:100},{t:'Itens',w:40,a:'r'}],bs.map(b=>[b.nome,String((b.itens||[]).length)]))}
   const cal=T(()=>M.calendario(p),[])||[];const pj=cal.find(x=>x.k==='projeto');F.titulo('Prazos');F.pares([['Anteprojeto',pj?dt(pj.ini)+' a '+dt(pj.fim):'a definir'],['Executivo',pj?'até '+dt(pj.fim):'a definir']]);
-  return F.fim(arq(p,'Escopo-projeto','pdf'))};
+  T(()=>window.NPBRF&&NPBRF.pdf(F,p));/* v325 */return F.fim(arq(p,'Escopo-projeto','pdf'))};
 G.memorial=async p=>{await lib('pdf');const F=folha('Memorial acústico','#'+(p.numero||''));const r=acuRec(p);
   carimbo(F,p,[['Acoustaag Pro',r?('orçamento '+(r.id||'')+(r.atualizada_em?' · '+dt(r.atualizada_em):'')):(p.xl&&p.xl.arquivo)||'sem orçamento vinculado']]);
   if(r){F.titulo('Ambiente');F.pares(Object.entries(r.ambiente||{}).filter(([,v])=>v!=null&&typeof v!=='object').map(([k,v])=>[k,typeof v==='number'?nq(v):String(v)]));
@@ -223,7 +225,7 @@ G.cronograma=async p=>{await lib('pdf');const F=folha('Cronograma de diárias','
   return F.fim(arq(p,'Cronograma','pdf'))};
 G.infra=async p=>{await lib('pdf');const F=folha('Briefing de infraestrutura','#'+(p.numero||''));carimbo(F,p);
   F.titulo('Pontos e cabos por trecho');listaInt(F,p,false);F.titulo('Plantas');const fs=T(()=>H().planta(p),[])||[];F.tabela([{t:'Arquivo',w:110},{t:'Entregável',w:46},{t:'Data',w:26}],fs.length?fs.map(f=>[f.nome,f.entregavel||'',dt(f.data)]):[['nenhuma planta ainda','','']]);
-  F.titulo('Diárias de cabeamento');diasTab(F,p);return F.fim(arq(p,'Briefing-infraestrutura','pdf'))};
+  F.titulo('Diárias de cabeamento');diasTab(F,p);T(()=>window.NPBRF&&NPBRF.pdf(F,p));/* v325 */return F.fim(arq(p,'Briefing-infraestrutura','pdf'))};
 G.os=async p=>{await lib('pdf');const F=folha('Ordem de serviço','#'+(p.numero||''));const a=typeof p.at==='object'&&p.at?p.at:{};const gar=T(()=>S.db.params.garantia,{})||{};
   carimbo(F,p,[['Atendimento',a.name||a.numero||a.id||(typeof p.at==='string'?p.at:'')],['Tipo',a.proposal_type||''],['Executor',(a.fonteAT&&a.fonteAT.executor)||''],['Situação',a.open_status||p.estado||'']]);
   F.titulo('Visitas e serviço');F.pares([['Valor do atendimento',R2(total(p))],['Pago em',dt(a.pago_em)],['Pendência',a.pendencia||'']]);

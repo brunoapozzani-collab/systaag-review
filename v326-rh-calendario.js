@@ -1,5 +1,5 @@
 /* =====================================================================================================
-   v325 · RH — FERIADOS, PRESENÇA, DIAS DE VT E VR, FICHA PARA TODOS (Bruno, 17/12/2026)
+   v326 · RH — FERIADOS, PRESENÇA, DIAS DE VT E VR, FICHA PARA TODOS (Bruno, 17/12/2026)
    Bruno: faltavam RG, CTPS/CBO e as NR-01 e NR-18; todo documento com início e fim; “gozar até” um mês antes do fim do
    prazo; saber se a pessoa trabalhou ou não, para descontar; feriados no sistema; poder mudar os dias úteis de VT e VR.
    O que mora aqui (a ficha, o dossiê e a regra de férias foram mudados no próprio index.html):
@@ -15,7 +15,7 @@
 (function(){
 'use strict';
 if(window.RHCAL)return;
-if(typeof S==='undefined'||!S||!S.db||typeof BEN==='undefined'||typeof FER==='undefined'){console.error('v325: base ausente');return}
+if(typeof S==='undefined'||!S||!S.db||typeof BEN==='undefined'||typeof FER==='undefined'){console.error('v326: base ausente');return}
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ENC=s=>encodeURIComponent(String(s)).replace(/'/g,'%27');
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
@@ -116,8 +116,8 @@ V.certs=()=>L('folha').flatMap(p=>p.pessoa_id?(S.db.rhdocs&&S.db.rhdocs[p.nome]|
 V.certNoDossie=function(pid,tid,ini,fim){const tipo=String(tid||'').replace(/^tr_/,''),p=L('folha').find(x=>x.pessoa_id===pid);if(!ehNR(tipo)||!p)return false;const a=S.db.rhdocs[p.nome]=S.db.rhdocs[p.nome]||[];let r=a.find(x=>x.tipo===tipo);if(!r){r={tipo,arquivo:'sem arquivo ainda',emitido:today(),sem:true};a.push(r)}r.inicio=ini;r.validade=fim||null;return true};
 /* NR-01 e NR-18 entram nas listas da Base (tipos de documento e catálogo de treinamentos) uma vez; quem tirar depois, tirou */
 const NRS=[['nr01','NR-01 · gerenciamento de riscos','NR-01 — Gerenciamento de riscos'],['nr18','NR-18 · construção civil','NR-18 — Segurança na construção civil']];
-function listas(){const c=T(()=>S.db.cad.doc_cat.find(d=>d.id==='nr'),null);if(c&&!c.v325){NRS.slice().reverse().forEach(n=>{if(!c.tipos.some(t=>t.id===n[0]))c.tipos.unshift({id:n[0],nome:n[1]})});c.v325=true;T(()=>syncCad())}
-  const t=T(()=>S.db.pc.treinos,null);if(Array.isArray(t)&&!S.db.pc.v325){NRS.forEach(n=>{if(!t.some(x=>x.id==='tr_'+n[0]))t.push({id:'tr_'+n[0],nome:n[2],area:'Segurança',validade_meses:24,exige:'Obra'})});S.db.pc.v325=true}}
+function listas(){const c=T(()=>S.db.cad.doc_cat.find(d=>d.id==='nr'),null);if(c&&!c.v326){NRS.slice().reverse().forEach(n=>{if(!c.tipos.some(t=>t.id===n[0]))c.tipos.unshift({id:n[0],nome:n[1]})});c.v326=true;T(()=>syncCad())}
+  const t=T(()=>S.db.pc.treinos,null);if(Array.isArray(t)&&!S.db.pc.v326){NRS.forEach(n=>{if(!t.some(x=>x.id==='tr_'+n[0]))t.push({id:'tr_'+n[0],nome:n[2],area:'Segurança',validade_meses:24,exige:'Obra'})});S.db.pc.v326=true}}
 
 /* ═════════════ ficha de RH para quem já está na Equipe ═════════════ */
 const semFicha=()=>{const F=L('folha');return L('pessoas').filter(p=>p&&p.ativo!==false&&!p.desligado&&!F.some(f=>f.pessoa_id===p.id||f.nome===p.nome)).sort((a,b)=>String(a.nomeCompleto||a.nome).localeCompare(String(b.nomeCompleto||b.nome),'pt-BR'))};
@@ -131,7 +131,7 @@ A.fichaRH=function(pid,regime,adm){exige();const q=L('pessoas').find(x=>x&&x.id=
   if(classe==='cmv'&&S.db.escala&&S.db.escala.alloc){const al=S.db.escala.alloc[p.nome]={};(S.db.escala.semana||[]).forEach(d=>al[d]='escritorio')}
   S.changed.add('folha');log('folha',p.nome,'ficha de RH criada',null,p.regime);return p.nome};
 function cardSemFicha(){const q=semFicha();if(!q.length||!pode())return '';
-  return `<div class="card p-3 mb-3" data-v325="semficha" style="border-left:4px solid #0d6efd"><b>${pl(q.length,'pessoa da Equipe ainda não tem','pessoas da Equipe ainda não têm')} ficha de RH</b><div class="sub mb-2">É na ficha que entram RG, CTPS, CBO, documentos, VT, VR e férias.</div>
+  return `<div class="card p-3 mb-3" data-v326="semficha" style="border-left:4px solid #0d6efd"><b>${pl(q.length,'pessoa da Equipe ainda não tem','pessoas da Equipe ainda não têm')} ficha de RH</b><div class="sub mb-2">É na ficha que entram RG, CTPS, CBO, documentos, VT, VR e férias.</div>
   <div class="row g-2 align-items-end"><div class="col-md-5"><label class="sub" for="fr_p">Pessoa</label><select id="fr_p" class="form-select form-select-sm" onchange="document.getElementById('fr_a').value=(this.selectedOptions[0]||{}).dataset.adm||''"><option value="">Escolher…</option>${q.map(p=>`<option value="${H(p.id)}" data-adm="${H(p.dataAdmissao||'')}">${H(p.nomeCompleto||p.nome)}</option>`).join('')}</select></div>
   <div class="col-6 col-md-2"><label class="sub" for="fr_r">Vínculo</label><select id="fr_r" class="form-select form-select-sm"><option>CLT</option><option>PJ</option></select></div><div class="col-6 col-md-2"><label class="sub" for="fr_a">Admissão</label><input id="fr_a" type="date" class="form-control form-control-sm"></div>
   <div class="col-md-3"><button class="btn-apple w-100" onclick="run(()=>{const n=A.fichaRH(fr_p.value,fr_r.value,fr_a.value);location.hash='#/colaboradores/'+encodeURIComponent(n)},'Ficha criada')">Criar ficha</button></div></div></div>`}
@@ -149,7 +149,7 @@ const CSS=`.rhc-g{border-collapse:separate;border-spacing:0;font-size:12px;width
 .rhc-x{border:0;background:none;color:#0071e3;font-size:12px;padding:2px 4px}
 .bn-rhc-sw{border:1px solid rgba(127,127,127,.35);border-radius:999px;padding:4px 12px;font:600 12.5px inherit;font-family:inherit;background:none;color:inherit;cursor:pointer}.bn-rhc-sw.bn-rhc-on{background:#15803d;border-color:#15803d;color:#fff}
 .bn-rhc-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.bn-rhc-f label{font-size:12px;font-weight:600;display:grid;gap:4px}.bn-rhc-f input,.bn-rhc-f select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid rgba(127,127,127,.4);border-radius:10px;background:transparent;color:inherit;min-height:40px}`;
-const st=document.createElement('style');st.id='v325-css';st.textContent=CSS;document.head.appendChild(st);
+const st=document.createElement('style');st.id='v326-css';st.textContent=CSS;document.head.appendChild(st);
 const nav=(mk,extra)=>`<div class="d-flex align-items-center gap-2"><button class="btn-soft" aria-label="Mês anterior" onclick="RHCAL.vaiMes(-1)">‹</button><b style="font-size:18px">${mesNome(mk)}</b><button class="btn-soft" aria-label="Próximo mês" onclick="RHCAL.vaiMes(1)">›</button>${extra||''}</div>`;
 V.vaiMes=d=>{benMes=outroMes(benMes,d);render()};
 const ufsUsadas=()=>Object.keys(V.UFS).filter(u=>u==='SP'||S.db.folha.some(p=>V.uf(p)===u));
@@ -175,7 +175,7 @@ const num=(id,k,v,man,auto,lb)=>pode()?`<input type="number" min="0" max="31" cl
 beneficiosTab=function(){const mk=benMes,TA=PF().tarifas,r=S.db.regras.rh,ls=BEN.mes(mk).filter(l=>!l.na),tot=BEN.totais(mk),ped=S.db.pedidosBen[mk],ufs=ufsUsadas(),vin=[...new Set(['CLT','PJ',...S.db.folha.map(p=>p.regime)])];
   const uso=l=>T(()=>l.p.ben.vt.operador,'');
   return `<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">${nav(mk)}${ped?`<span class="chip ok">pedido feito em ${dBR(ped.data)} · VT ${BRLc(ped.vt)} · VR ${BRLc(ped.vr-(ped.descVr||0))}</span>`:`<button class="btn-apple" onclick="run(()=>A.gerarPedidoBen('${mk}'),'Pedido gerado: uma conta a pagar por operadora + Swile')"><i class="bi bi-cart-check me-1"></i>Gerar pedido do mês → contas a pagar</button>`}</div>
-  <div class="card p-3 mb-3" data-v325="mes"><b>Dias úteis do mês</b><div class="sub mb-2">Saem do calendário (${LKF}). Mude aqui se o mês da TAAG for diferente: vale para todos.</div>
+  <div class="card p-3 mb-3" data-v326="mes"><b>Dias úteis do mês</b><div class="sub mb-2">Saem do calendário (${LKF}). Mude aqui se o mês da TAAG for diferente: vale para todos.</div>
    ${ufs.map(u=>{const m=V.mes(mk,u);return `<div class="d-flex align-items-center flex-wrap gap-3 py-2" style="border-top:1px solid var(--bd)"><span style="flex:1 1 260px"><b>${V.UFS[u]}</b><div class="sub">${ponte(mk,u)}</div></span><span class="text-center"><span class="sub">VT</span> ${num(mk+':'+u,'vt',m.vt,m.vt!==m.cal,m.cal,'Dias úteis de VT '+V.UFS[u])}</span><span class="text-center"><span class="sub">VR</span> ${num(mk+':'+u,'vr',m.vr,m.vr!==m.cal,m.cal,'Dias úteis de VR '+V.UFS[u])}</span></div>`}).join('')}</div>
   <div class="row g-3 mb-3"><div class="col-6 col-lg-3">${stat('VT DO MÊS',BRLc(tot.vt),OPERADORES.filter(o=>tot.porOp[o]>0).map(o=>o+' '+BRLc(tot.porOp[o])).join(' + ')||'ninguém com operadora marcada','bl')}</div><div class="col-6 col-lg-3">${stat('VR DO MÊS (SWILE)',BRLc(tot.vr),`${pl(ls.filter(l=>l.vr>0).reduce((a,l)=>a+l.diasVR,0),'dia','dias')} × ${BRLc(TA.vr)}`,'gr')}</div>
    <div class="col-lg-6"><div class="card p-3 h-100"><div class="d-flex justify-content-between align-items-center"><b>Tarifas</b><span class="sub">reajuste em <input type="date" class="form-control form-control-sm d-inline-block" style="width:150px" value="${TA.reajuste||''}" onchange="run(()=>A.setTarifa('reajuste',this.value),'')"></span></div><div class="row g-1 mt-1" style="font-size:12.5px">${Object.entries(TRECHO_LB).concat([['vr','VR por dia (Swile)']]).map(([k,l])=>`<div class="col-6 d-flex justify-content-between align-items-center gap-1"><span>${H(l)}</span><input type="number" step="0.01" aria-label="${H(l)}" class="form-control form-control-sm text-end" style="width:84px" value="${TA[k]}" onchange="run(()=>A.setTarifa('${k}',this.value),'Tarifa atualizada')"></div>`).join('')}</div></div></div></div>

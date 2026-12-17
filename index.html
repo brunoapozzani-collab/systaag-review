@@ -7085,7 +7085,7 @@ const addDias=(iso,n)=>{const [y,mo,d]=iso.split('-').map(Number);return isoOf(n
 const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 /* ---------- rules, written once and editable (Thais: "parametrizar") ---------- */
 if(!S.db.regras.rh)S.db.regras.rh={vt_vr_vinculos:['CLT'],ferias_vinculos:['CLT'],carencia_meses:12,dias:30,max_periodos:3,min_um:14,min_cada:5,aviso_dias:30};
-const R=()=>S.db.regras.rh;/* v325: “gozar até” fecha N meses antes do fim do período concessivo (padrão 1) */const MA=()=>R().meses_antes==null?1:+R().meses_antes;const benOk=p=>R().vt_vr_vinculos.includes(p.regime);const ferOk=p=>R().ferias_vinculos.includes(p.regime);window.benOk=benOk;window.ferOk=ferOk;
+const R=()=>S.db.regras.rh;/* v326: “gozar até” fecha N meses antes do fim do período concessivo (padrão 1) */const MA=()=>R().meses_antes==null?1:+R().meses_antes;const benOk=p=>R().vt_vr_vinculos.includes(p.regime);const ferOk=p=>R().ferias_vinculos.includes(p.regime);window.benOk=benOk;window.ferOk=ferOk;
 const VINC=()=>[...new Set(['CLT','PJ',...S.db.folha.map(p=>p.regime)])];
 /* ---------- migration: admissions that show the 1-year rule, férias as periods, benefits only where the rule allows, uniform sizes ---------- */
 if(!S.db.rh_v50){const rec={'Camilla Andrade':-200,'Danilo':-95,'Alan Tito':-330};Object.entries(rec).forEach(([n,d])=>{const p=fol(n);if(p)p.cad.admissao=dplus(d)});
@@ -31030,7 +31030,8 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v322-base-nova-telas.js"></script>
 <script src="v322-base-nova-telas2.js"></script>
 <script src="v323-arquivos-projeto.js"></script>
-<script src="v325-rh-calendario.js"></script>
+<script src="v325-briefing.js"></script>
+<script src="v326-rh-calendario.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <script src="v300-datas-interacoes-0712.js"></script>
