@@ -97,6 +97,7 @@ const RG={
   eye('Acréscimo por distância')+tb2(['Distância','Acréscimo'],Object.keys(dd).map(k=>[E(k),typeof dd[k]==='object'?E(Object.entries(dd[k]).map(([a,b])=>a+' '+pct(b)).join(' · ')):pct(dd[k])]),'#/parametros')+
   (cols.length?eye('Prazo por porte da obra, em dias · porte')+tb2(['Porte',...cols.map(E)],Object.keys(po).map(k=>[E(k),...cols.map(q=>f(+po[k][q]||0)+' d')]),'#/parametros'):'')+
   rr([['Custo da hora do Pós-venda',G('params.fin.posvenda.custo_hora')!=null?R(G('params.fin.posvenda.custo_hora')):'','params.fin.posvenda.custo_hora'],['Valor da hora de projeto',R(G('prj_horavalor.valor',0)),'prj_horavalor.valor',+G('prj_horavalor.valor',0)?'':'está zerado']],'#/parametros')},
+'Feriados':()=>window.RHCAL?RHCAL.telaFeriados():'',
 'Estoque e obra':()=>{const sub=A('subetapas'),et=[...new Set(sub.map(s=>s.etapa))],rtx=G('regras.rt',{})||{};
   return rr([['Operações de saída',E((G('cad.op_saida',[])||[]).join(' · ')),'cad.op_saida'],['Saídas que voltam',E((G('cad.op_retorno',[])||[]).join(' · ')),'cad.op_retorno'],['Motivos de baixa',E((G('listas.baixa_motivos',[])||[]).map(nm).join(' · ')),'listas.baixa_motivos'],['Papéis no estoque',E((G('cad.papeis',[])||[]).map(nm).join(' · ')),'cad.papeis'],['Plataformas de automação',E(A('plataformas').map(nm).join(' · ')),'plataformas']],'#/dblistas')+
   eye(pl(sub.length,'sub-etapa de obra','sub-etapas de obra')+' · subetapas')+card('',et.map(e=>`<p class="sm"><b>${E(e)} (${sub.filter(s=>s.etapa===e).length})</b></p>${chips(sub.filter(s=>s.etapa===e).map(s=>E(s.nome)))}`).join(''))+
