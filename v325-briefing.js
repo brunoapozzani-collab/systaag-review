@@ -158,7 +158,7 @@ function css(){if(document.getElementById('v325-css'))return;const st=document.c
 .brf .sub{margin:12px 0 0 3px;padding:2px 0 2px 16px;border-left:2px solid color-mix(in srgb,var(--a) 35%,transparent);animation:brfIn .2s ease}
 .brf .sub>label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:7px}
 .brf .sub .op{padding:6px 13px;font-size:13px;min-height:34px}
-.brf input.in{border:1px solid var(--bd);background:var(--card);color:inherit;border-radius:12px;padding:8px 12px;font-size:13.5px;width:100%;max-width:440px;outline:none;font-family:inherit}
+.brf input.in{text-align:left!important;border:1px solid var(--bd);background:var(--card);color:inherit;border-radius:12px;padding:8px 12px;font-size:13.5px;width:100%;max-width:440px;outline:none;font-family:inherit}
 .brf input.in:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(37,99,235,.14)}.brf input.in.num{max-width:120px}.brf input.in.obs{max-width:none;margin-top:10px}
 .brf .cad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
 .brf .cad>div{background:var(--card-subtle,#fafbfd);border:1px solid var(--bd-subtle,#edf2f7);border-radius:14px;padding:10px 12px;min-width:0}
@@ -192,7 +192,7 @@ function painel(p,s,c){const i=SECS.indexOf(s);const ant=SECS[i-1],prox=SECS[i+1
   const cab=`<div class="ph"><span class="ic" aria-hidden="true">${s.ic}</span><h3><span class="eb">${s.n?'Bloco '+s.n+' de 9':'Antes de começar'}</span>${E(s.t)}</h3>${s.sis&&!x.na?`<button type="button" class="lk" onclick="NPBRF.na(${J(p.id)},'${s.id}',true)">Não faz parte deste projeto</button>`:''}</div>`;
   if(x.na)return `<div class="painel" data-sec="${s.id}">${cab}<div class="vazio"><div class="ic" aria-hidden="true">${s.ic}</div><b>${E(s.t)} está fora deste projeto</b><p>${(x.auto?'A proposta não tem este sistema, então ':'Marcado como fora: ')+(x.n===1?'a pergunta deste bloco não conta.':'as '+N0(x.n)+' perguntas deste bloco não contam.')}</p><button type="button" class="bt" onclick="NPBRF.na(${J(p.id)},'${s.id}',false)">Incluir no briefing</button></div>${pe}</div>`;
   return `<div class="painel" data-sec="${s.id}">${cab}${s.id==='kick'?cadastro(p):''}${s.qs.map(q=>pergunta(p,q)).join('')}${pe}</div>`}
-function corpo(p){const c=conta(p);let sid=UIB.sec[p.id];if(!SMAP[sid])sid=(SECS.find(s=>!c.por[s.id].na&&c.por[s.id].r<c.por[s.id].n)||SECS[0]).id;const s=SMAP[sid];
+function corpo(p){const c=conta(p);let sid=UIB.sec[p.id];if(!SMAP[sid]){sid=(SECS.find(s=>!c.por[s.id].na&&c.por[s.id].r<c.por[s.id].n)||SECS[0]).id;UIB.sec[p.id]=sid}/* v325b: o bloco só muda quando a pessoa muda (antes pulava ao completar e escondia o “Por quem?”) */const s=SMAP[sid];
   const CIRC=2*Math.PI*44;const fr=c.valem?c.resp/c.valem:0;const ok=c.valem>0&&c.branco===0;
   const trilho=SECS.map(x=>{const k=c.por[x.id];const st=k.na?'<span class="st">fora</span>':k.r===k.n?'<span class="st feito" title="completo">✓</span>':`<span class="st">${N0(k.r)}/${N0(k.n)}</span>`;
     return `<button type="button" class="tr-b ${x.id===sid?'on':''} ${k.na?'fora':''}" ${x.id===sid?'aria-current="true"':''} onclick="NPBRF.sec(${J(p.id)},'${x.id}')"><span class="ic" aria-hidden="true">${x.ic}</span><span class="nm">${E(x.t)}</span>${st}</button>`}).join('');
