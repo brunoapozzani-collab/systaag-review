@@ -2639,7 +2639,7 @@ Object.assign(A,{
  setEscala(nome,dia){const es=S.db.escala;const opts=[...S.db.obras.filter(o=>S.db.propostas.some(p=>p.obra_id===o.id&&['vendida','em_obra'].includes(p.estado))).map(o=>o.id),'escritorio','folga','falta'];const cur=es.alloc[nome][dia];const nx=opts[(opts.indexOf(cur)+1)%opts.length];es.alloc[nome][dia]=nx;const p=S.db.folha.find(p=>p.nome===nome);if(nx==='falta')p.falta=(p.falta||0)+1;if(cur==='falta')p.falta=Math.max(0,(p.falta||0)-1);log('escala',nome,dia,cur,nx)},
  fecharFolha(){const t=FN.folhaTot();const m=monthKey(today());if(S.db.lancamentos.some(l=>l.categoria==='Folha'&&l.origem==='folha'&&l.origem_id===m))throw new RuleError('A folha deste mês já foi fechada.');put('lancamentos',{id:uid('l'),tipo:'pagar',origem:'folha',origem_id:m,valor:t.liquido,vencimento:dplus(5),pago_em:null,categoria:'Folha'},'folha líquida → contas a pagar');put('lancamentos',{id:uid('l'),tipo:'pagar',origem:'folha',origem_id:m,valor:t.enc+t.bruto-t.liquido,vencimento:dplus(20),pago_em:null,categoria:'Encargos (INSS, FGTS, terceiros)'},'encargos → contas a pagar');put('lancamentos',{id:uid('l'),tipo:'pagar',origem:'folha',origem_id:m,valor:t.ben,vencimento:dplus(1),pago_em:null,categoria:'Benefícios (VR e saúde)'},'benefícios → contas a pagar');
   /* diárias da semana viram histórico da obra */
-  const es=S.db.escala;S.db.obras.forEach(o=>{const d=FN.diasEscala(o);DISC.forEach(k=>o.fin_real.dias[k]+=d[k])});S.db.folha.forEach(p=>{if(p.classe==='cmv'&&es.alloc[p.nome])es.semana.forEach(day=>{if(day<=today()&&es.alloc[p.nome][day]!=='folga'&&es.alloc[p.nome][day]!=='falta'&&es.alloc[p.nome][day]!=='escritorio')es.alloc[p.nome][day]='escritorio'})});S.db.folha.forEach(p=>{p.he=0;p.falta=0});S.db.params.fixos.Folha=Math.round(t.adm+t.com)},
+  const es=S.db.escala||{};S.db.obras.forEach(o=>{const d=FN.diasEscala(o);o.fin_real=o.fin_real||{};o.fin_real.dias=o.fin_real.dias||{};DISC.forEach(k=>o.fin_real.dias[k]=(+o.fin_real.dias[k]||0)+d[k])});/* v334: escala vazia (Modo treino) e obra sem dias reais não derrubam o fechamento da folha */S.db.folha.forEach(p=>{if(p.classe==='cmv'&&es.alloc&&Array.isArray(es.semana)&&es.alloc[p.nome])es.semana.forEach(day=>{if(day<=today()&&es.alloc[p.nome][day]!=='folga'&&es.alloc[p.nome][day]!=='falta'&&es.alloc[p.nome][day]!=='escritorio')es.alloc[p.nome][day]='escritorio'})});S.db.folha.forEach(p=>{p.he=0;p.falta=0});S.db.params.fixos.Folha=Math.round(t.adm+t.com)},
  liberarComissao(lid){A.pagar(lid)},
 });
 /* Vendido no Comercial NÃO cria mais dinheiro: cria a venda a confirmar. */
@@ -3000,7 +3000,7 @@ Object.assign(A,{
  setFeriasDatas(nome,ini,fim){const p=S.db.folha.find(p=>p.nome===nome);p.ferias={...p.ferias,inicio:ini,fim:fim,prog:ini&&fim?`${fmtDf(ini)} a ${fmtDf(fim)}`:p.ferias.prog};if(ini&&fim&&!(S.db.rhdocs[nome]||[]).some(r=>r.tipo==='aviso_ferias'&&r.emitido>=dplus(-40)))S.db.rhdocs[nome].push({tipo:'aviso_ferias',validade:null,emitido:today(),arquivo:`aviso_ferias_${nome.split(' ')[0].toLowerCase()}.pdf`,obs:'gerado ao programar'});log('folha',nome,'férias',null,ini+'→'+fim)},
 });
 /* fechar folha now also issues the month's holerites (to be signed) */
-const _fecharFolha18=A.fecharFolha;A.fecharFolha=function(){_fecharFolha18.call(A);const mk=monthKey(today());S.db.folha.forEach(p=>{if(!S.db.holerites.some(h=>h.mes===mk&&h.nome===p.nome))S.db.holerites.push({mes:mk,nome:p.nome,liquido:Math.round(FN.folhaLinha(p).liquido),assinado:false});S.db.rhdocs[p.nome].push({tipo:'holerite',validade:null,emitido:today(),arquivo:`holerite_${mk}_${p.nome.split(' ')[0].toLowerCase()}.pdf`,obs:mk})})};
+const _fecharFolha18=A.fecharFolha;A.fecharFolha=function(){_fecharFolha18.call(A);const mk=monthKey(today());if(!Array.isArray(S.db.holerites))S.db.holerites=[];/* v334: a base sem holerites não derruba o fechamento */S.db.folha.forEach(p=>{if(!S.db.holerites.some(h=>h.mes===mk&&h.nome===p.nome))S.db.holerites.push({mes:mk,nome:p.nome,liquido:Math.round(FN.folhaLinha(p).liquido),assinado:false});S.db.rhdocs=S.db.rhdocs||{};/* v334: pessoa nova ainda sem pasta de documentos */if(!Array.isArray(S.db.rhdocs[p.nome]))S.db.rhdocs[p.nome]=[];S.db.rhdocs[p.nome].push({tipo:'holerite',validade:null,emitido:today(),arquivo:`holerite_${mk}_${p.nome.split(' ')[0].toLowerCase()}.pdf`,obs:mk})})};
 /* reminders: docs alert now covers holerites not signed + missing mandatory docs */
 const OBRIGATORIOS=p=>p.regime==='CLT'?['contrato','aso_adm','nda',...(p.classe==='cmv'?['nr01','nr10','nr18','nr35','epi']:[])]:['termo_pj','nda'];
 const faltantes=p=>OBRIGATORIOS(p).filter(t=>!(S.db.rhdocs[p.nome]||[]).some(r=>r.tipo===t||(t==='contrato'&&r.tipo==='ctps')));
@@ -21101,6 +21101,10 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
      fechamento seguinte, com todos os guardas verdes. Agora o retrato leva
      impressão digital do próprio conteúdo e é conferido na volta; e o conteúdo
      tem de ser plausível e falar das MESMAS pessoas. */
+  /* v334 (17/12/2026): a base compartilhada (jsonb) devolve os campos de um registro em OUTRA ordem; o selo lia o texto cru e acusava
+     "ALTERADO" sem nada ter mudado — nenhuma folha podia ser fechada na base real. O selo passa a ler o conteúdo, em ordem fixa. */
+  function emOrdem(x) { if (Array.isArray(x)) return x.map(emOrdem); if (x && typeof x === 'object') { var o = {}; Object.keys(x).sort().forEach(function (k) { o[k] = emOrdem(x[k]); }); return o; } return x; }
+  function cj(x) { return JSON.stringify(emOrdem(x)); }
   function digest(txt) {                 /* FNV-1a 32 bits, só para detectar alteração */
     var h = 0x811c9dc5, i;
     txt = String(txt);
@@ -21108,7 +21112,7 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
     return ('0000000' + h.toString(16)).slice(-8);
   }
   function seloBase(b) {
-    return digest(JSON.stringify([b.hefa, b.fixoFolha, b.escala, b.desde, b.por]));
+    return digest(cj([b.hefa, b.fixoFolha, b.escala, b.desde, b.por]));
   }
   /* r6 · o valor das horas extras e faltas do retrato, pela FÓRMULA DO HOST
      (FN.hePay / FN.desc), não por uma conta minha. Tirado no momento do
@@ -21237,7 +21241,7 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
   };
   /* r7 · B1 · o retrato que CADA fechamento guarda de si (estado de antes dele),
      na mesma forma da base, para passar pela mesma conferência */
-  function seloFech(f) { return digest(JSON.stringify([f.hefa, f.fixoFolhaAntes, f.escalaAntes, f.ym, f.por])); }
+  function seloFech(f) { return digest(cj([f.hefa, f.fixoFolhaAntes, f.escalaAntes, f.ym, f.por])); }
   function retratoDe(f) { return { hefa: f.hefa, fixoFolha: f.fixoFolhaAntes, escala: f.escalaAntes, desde: f.ym, por: f.por, sel: f.retratoSel, heFalta: f.heFalta, proprio: true }; }
   /* ordem dos fechamentos: do mais recente (maior seq) para o mais antigo */
   function fechadosOrdem() {
@@ -21295,8 +21299,8 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
   /* quanto (pela fórmula do host) a pessoa custa a mais com `esperado` do que com `agora`: > 0 = fechar com `agora` daria MENOS */
   function difHF(nome, esperado, agora) { var p = pessoaDe(nome); if (!p) return 0; try { return r2(custoHF(p, esperado) - custoHF(p, agora)); } catch (e) { return null; } }
   function campoAgora() { var m = {}; S.db.folha.forEach(function (p) { m[p.nome] = hfDe(p); }); return m; }
-  function seloCampo(c) { return digest(JSON.stringify([c.valores || null, c.dono || null, c.apos || null])); }
-  function seloConf(c) { return digest(JSON.stringify([c.ym, c.valores || null, c.motivo, c.por, c.campoSel])); }
+  function seloCampo(c) { return digest(cj([c.valores || null, c.dono || null, c.apos || null])); }
+  function seloConf(c) { return digest(cj([c.ym, c.valores || null, c.motivo, c.por, c.campoSel])); }
   function campoGravar(donoDe, apos, origem) {
     var F = st(), v = campoAgora(), d = {};
     Object.keys(v).forEach(function (n) { d[n] = donoDe(n); });
@@ -21307,7 +21311,11 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
   }
   function campoIniciar() {
     var F = st();
-    if (F.campo && F.campo.valores && F.campo.dono) return F.campo;
+    if (F.campo && F.campo.valores && F.campo.dono) {
+      /* v334: livro gravado com o selo antigo, sem nenhuma folha fechada, sem pendência e com todas as horas em zero = não guarda hora de ninguém → recomeça */
+      var vazio = !Object.keys(F.fech).length && !F.pend.length && Object.keys(F.campo.valores).every(function (n) { return hfZero(F.campo.valores[n]); });
+      if (!(vazio && !campoValido(F.campo))) return F.campo;
+    }
     if (!Object.keys(F.fech).length) return campoGravar(function () { return 'pre'; }, null, 'pré-sistema: o campo como estava quando o livro das horas começou, sem nenhuma folha fechada');
     /* banco anterior ao livro (r8): o campo é o que o último fechamento deixou, ou o retrato que a última reabertura devolveu */
     var dono = null;
@@ -21845,7 +21853,7 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
     var Cc = st().campo;
     var hefa = S.db.folha.map(function (p) {
       var c = (Cc && Cc.valores && Cc.valores[p.nome]) || null, d = (Cc && Cc.dono && (p.nome in Cc.dono)) ? Cc.dono[p.nome] : null;
-      return { nome: p.nome, he: p.he, falta: p.falta, salario: +p.salario || 0, origem: (d === 'pre' && c && hfEq(hfDe(p), c)) ? 'pre' : ym };
+      return { nome: p.nome, he: p.he == null ? 0 : p.he, falta: p.falta == null ? 0 : p.falta, salario: +p.salario || 0, origem: (d === 'pre' && c && hfEq(hfDe(p), c)) ? 'pre' : ym };
     });
     var fixoAntes; try { fixoAntes = S.db.params.fixos.Folha; } catch (e) { fixoAntes = undefined; }
     var escalaAntes = null; try { escalaAntes = JSON.stringify(S.db.escala); } catch (e) { }
@@ -31049,6 +31057,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v332-obras-projetos.js"></script>
 <script src="v333-retrofit-vendida.js"></script>
 <script src="v334-rolos-metragem.js"></script>
+<script src="v334-relatorios-financeiro.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <script src="v300-datas-interacoes-0712.js"></script>
