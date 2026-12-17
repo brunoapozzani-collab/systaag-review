@@ -264,6 +264,9 @@ NP.modal=abreModal;
 NP.go=(pid,passo)=>{UI.passo[pid]=passo;rer();T(()=>window.scrollTo({top:0,behavior:'smooth'}))};
 NP.abrir=id=>{location.hash='#/editor/'+id};
 NP.toggle=k=>{UI.aberto[k]=!UI.aberto[k];rer()};
+/* 17/12/2026 (Bruno): o "Detalhe do projeto" fechava sozinho a cada clique ou número digitado — a tela é redesenhada e a dobra nascia fechada.
+   Agora a tela lembra se ela está aberta (sem redesenhar nada ao abrir/fechar). */
+NP.guarda=(k,v)=>{UI.aberto[k]=!!v};
 const passos=p=>TIPOS[tipoDe(p)].passos;
 function passoAtual(p){const ps=passos(p);let s=UI.passo[p.id];if(!ps.includes(s))s=vendida(p)?(ps.includes('sis')?'sis':ps[1]||'cad'):'cad';return s}
 function passoOk(p,s){const bl=T(()=>blocosDe(p),[]);const R=numeros(p).R;
@@ -484,7 +487,7 @@ function escopo(p){const c=T(()=>compDe(p),null);const vd=vendida(p);
  `<div class="ccard"><div class="frm"><div><label>Honorário do projeto (Projetos)</label><input ${vd?'disabled':''} value="${E(N2(p.honorarios||0))}" onchange="run(()=>A.compPreco(${J(p.id)},+String(this.value).replace(/\\./g,'').replace(',','.')),'Honorário')"></div>
  <div><label>Revisões do executivo vendidas</label><input ${vd?'disabled':''} type="number" min="0" value="${E(p.revisoes_vendidas!=null?p.revisoes_vendidas:3)}" onchange="run(()=>A.compRev(${J(p.id)},this.value),'Revisões')"></div></div>
  <div style="margin-top:10px;font-size:12.5px"><b>Entregáveis:</b> ${(p.entregaveis||[]).map(E).join(' · ')||'—'}</div></div>`+
- (typeof paneProjeto==='function'?`<details class="ccard"><summary style="cursor:pointer;font-weight:600">Detalhe do projeto (o mesmo da tela de hoje)</summary><div class="legacy" style="margin-top:8px">${T(()=>paneProjeto(p,M.resumo(p)),'')}</div></details>`:'')}
+ (typeof paneProjeto==='function'?`<details class="ccard"${UI.aberto['prj:'+p.id]?' open':''} ontoggle="NP.guarda(${J('prj:'+p.id)},this.open)"><summary style="cursor:pointer;font-weight:600" onclick="NP.guarda(${J('prj:'+p.id)},!this.parentNode.open)">Detalhe do projeto (o mesmo da tela de hoje)</summary><div class="legacy" style="margin-top:8px">${T(()=>paneProjeto(p,M.resumo(p)),'')}</div></details>`:'')}
 
 /* ───── Acústica: orçamento do Acoustaag ───── */
 function acusticaCard(p){const vd=vendida(p);const num=String(p.numero||'');
