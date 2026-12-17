@@ -67,7 +67,10 @@ function semComissao(){const out=[];(S.db.propostas||[]).forEach(p=>{if(!p||!p.f
     if(!f){if(!partes.some(x=>norm(x.nome)===norm(n)))out.push({p,nome:n,tipo:'pessoa',txt:'não está em Base › Pessoas'});return}
     if(tem(f))return;
     if(r.out[f.id]){if(T(()=>V290.partsNovas(p),[]).some(x=>x.pessoa_id===f.id))out.push({p,nome:f.nome,f,tipo:'calcular',txt:'a regra foi criada depois da venda'});return}
-    out.push({p,nome:f.nome,f,tipo:'regra',txt:'sem regra de comissão para '+un})})});
+    out.push({p,nome:f.nome,f,tipo:'regra',txt:'sem regra de comissão para '+un})});
+  /* v336: gestor, sócio, gerente… com regra que vale para esta venda e que não está nela */
+  const fora=T(()=>V290.partsNovas(p),[]).filter(x=>!partes.some(y=>y.nome===x.nome||(y.pessoa_id&&y.pessoa_id===x.pessoa_id))&&!out.some(o=>o.p===p&&o.f&&o.f.id===x.pessoa_id));
+  if(fora.length)out.push({p,nome:fora.map(x=>x.nome).join(', '),n:fora.length,tipo:'calcular',txt:(fora.length>1?fora.length+' pessoas têm regra':'tem regra')+' que vale para esta venda e não está'+(fora.length>1?'ão':'')+' nela'})});
   return out}
 
 /* ───── os 8 relatórios: cada um devolve linhas {d,quem,oque,uni,ob,p,a,f,href,falta,acao} ───── */
@@ -123,9 +126,9 @@ function partes(X,rt){const rows=[],usados=new Set();
     rows.push({d:p.fin.confirmada_em||p.fin.chegou_em||'',quem:x.nome,oque:'proposta '+p.numero+' · '+cliN(p.id)+' · '+(x.detalhe||N(x.pct)+'%')+(ret?' · retida: margem abaixo de 30%':''),uni:uniP(p),ob:obraN(p.obra_id),p:n.pago,a:r2(n.gerado-n.pago),f:r2(tot-n.gerado),href:'#/editor/'+p.id})}));
   X.filter(x=>x.rep===(rt?'rt':'comissao')&&!usados.has(x.id)).forEach(x=>rows.push(linhaDe(x)));
   let falta=[];
-  if(!rt)falta=semComissao().map(m=>({d:T(()=>m.p.fin.confirmada_em,''),quem:m.nome,oque:'proposta '+m.p.numero+' · '+cliN(m.p.id)+' · '+m.txt,uni:uniP(m.p),falta:'sem comissão',acao:m.tipo==='calcular'?`<button type="button" class="btn-apple" onclick="run(()=>A.v334comissao('${E(m.p.id)}'),'Comissão calculada')">Calcular comissão</button>`:m.tipo==='regra'?'<a class="btn-soft" href="#/rh/comissoes">Definir a regra</a>':m.tipo==='pessoa'?'<a class="btn-soft" href="#/dbpessoas">Abrir Pessoas</a>':`<a class="btn-soft" href="#/editor/${E(m.p.id)}">Abrir a proposta</a>`}));
+  if(!rt)falta=semComissao().map(m=>({d:T(()=>m.p.fin.confirmada_em,''),quem:m.nome,oque:'proposta '+m.p.numero+' · '+cliN(m.p.id)+' · '+m.txt,uni:uniP(m.p),falta:'sem comissão',acao:m.tipo==='calcular'?`<button type="button" class="btn-apple" onclick="run(()=>A.v334comissao('${E(m.p.id)}'),'Comissão calculada')">Calcular comissão</button>`:m.tipo==='regra'?`<button type="button" class="btn-soft" onclick="V334.regra('${E(m.f.id)}')">Definir a regra</button>`:m.tipo==='pessoa'?'<a class="btn-soft" href="#/dbpessoas">Abrir Pessoas</a>':`<a class="btn-soft" href="#/editor/${E(m.p.id)}">Abrir a proposta</a>`}));
   else falta=T(()=>FN.vendidas(),[]).filter(p=>!p.fin.historico&&+p.rt>0&&!((p.fin.participantes||[]).some(x=>x.papel==='rt'))).map(p=>({d:p.fin.confirmada_em||'',quem:'Sem parceiro',oque:'proposta '+p.numero+' · '+cliN(p.id)+' · tem RT de '+N(p.rt)+'% e não diz quem recebe',uni:uniP(p),falta:'sem RT',acao:`<a class="btn-soft" href="#/editor/${E(p.id)}">Abrir a proposta</a>`}));
-  return {rows,falta}}
+  return {rows,falta,vendas:rt?0:new Set(semComissao().map(m=>m.p.id)).size}}
 function dados(k,X){const r=DADOS[k](X||saidas());r.falta=r.falta||[];return r}
 const total=rows=>{const s=k=>r2(rows.reduce((a,x)=>a+(k==='f'&&x.f0!=null?x.f0:+x[k]||0),0));const p=s('p'),a=s('a'),f=s('f');return {p,a,f,t:r2(p+a+f)}};
 
@@ -133,23 +136,36 @@ const total=rows=>{const s=k=>r2(rows.reduce((a,x)=>a+(k==='f'&&x.f0!=null?x.f0:
 if(typeof A==='object')A.v334comissao=function(pr){const Err=m=>{try{return new RuleError(m)}catch(e){return new Error(m)}};
   if(!dono())throw Err('Só o Financeiro e a gestão calculam a comissão de uma venda feita.');
   const p=prop(pr);if(!p||!p.fin||!p.fin.confirmada)throw Err('Esta venda ainda não foi confirmada.');if(p.fin.historico)throw Err('Venda histórica: a comissão dela não é calculada aqui.');
-  const tem=p.fin.participantes||[],casa=tem.some(x=>x.papel!=='rt');
-  /* ninguém da casa na venda → entram todas as regras de hoje; já há alguém → só o consultor que faltou */
-  const novos=V290.partsNovas(p).filter(x=>!tem.some(y=>y.papel!=='rt'&&(y.nome===x.nome||(y.pessoa_id&&y.pessoa_id===x.pessoa_id)))&&(!casa||x.papel==='consultor'));
+  const tem=p.fin.participantes||[];
+  /* entra quem tem regra que vale para esta venda e ainda não está nela; quem já está não é tocado */
+  const novos=V290.partsNovas(p).filter(x=>!tem.some(y=>y.papel!=='rt'&&(y.nome===x.nome||(y.pessoa_id&&y.pessoa_id===x.pessoa_id))));
   if(!novos.length)throw Err('Nenhuma regra de comissão vale para esta venda. Defina em Pessoas › RH › Remuneração e comissão.');
   p.fin.participantes=tem.concat(novos);novos.forEach(x=>{x.v334='calculada depois da venda';V123C.sync(p,x,'calculada depois da venda')});
   T(()=>V317RT.carimba());put('propostas',p,'comissão calculada depois da venda: '+novos.map(x=>x.nome).join(', '));return novos.length};
 
+/* ───── quem ganha comissão: vendedores, gerentes, gestores e diretores (pelo cargo) + todo mundo que vende ou tem regra. Quem não tem regra aparece dizendo isso ───── */
+function pessoas(rows){const P=(S.db.pessoas||[]).filter(p=>p&&!p.desligado);const ids=new Set();
+  P.forEach(p=>{if((p.com_regras||[]).length||/^(s[óo]ci|diret|gest|geren|vend)/i.test(p.cargo||''))ids.add(p.id)});
+  (S.db.usuarios||[]).filter(u=>u&&u.ativo!==false&&u.perfil==='comercial').forEach(u=>{const f=P.find(p=>p.id===u.pessoa_id)||T(()=>V290.pessoaDe(u.nome),null);if(f&&!f.desligado)ids.add(f.id)});
+  T(()=>FN.vendidas(),[]).forEach(p=>(p.consultores||[]).forEach(c=>{const f=T(()=>V290.pessoaDe(c),null);if(f&&!f.desligado)ids.add(f.id)}));
+  const UN={taag:'TAAG',focal:'Focal',acu:'Acústica',pv:'Pós-venda'};
+  return P.filter(p=>ids.has(p.id)).map(f=>{const rs=f.com_regras||[];const us=Object.keys(UN).filter(u=>rs.some(r=>r.un===u));
+    const vs=T(()=>FN.vendidas(),[]).filter(p=>(p.consultores||[]).some(c=>T(()=>V290.pessoaDe(c),null)===f)).length;
+    return {f,regra:us.map(u=>UN[u]+': '+['serv','equip','toda'].map(pt=>{const q=rs.filter(r=>r.un===u&&(r.parte||'toda')===pt);return q.length?({serv:'serviço ',equip:'equip. ',toda:''})[pt]+q.map(r=>N(r.pct)+'%'+(r.de==='all'?' (todas as vendas)':r.de==='own'?'':' (equipe)')).join(' + '):''}).filter(Boolean).join(', ')).join(' · '),vs,v:r2(rows.filter(x=>x.quem===f.nome).reduce((a,x)=>a+x.p+x.a+x.f,0))}})
+    .sort((a,b)=>(a.regra?1:0)-(b.regra?1:0)||b.vs-a.vs||a.f.nome.localeCompare(b.f.nome,'pt'))}
+function cartaoPessoas(rows){const L=pessoas(rows);if(!L.length)return '';const sem=L.filter(x=>!x.regra).length;
+  return `<div class="card p-3 mb-3" id="v334-pessoas" data-n="${L.length}" data-sem="${sem}"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 class="v334-h">Quem ganha comissão</h2><span class="sub">${N(L.length)} ${L.length===1?'pessoa':'pessoas'} = ${N(L.length-sem)} com regra + ${N(sem)} sem regra</span></div><div class="tblwrap"><table class="tbl"><thead><tr><th>Pessoa</th><th>Regra (% da margem)</th><th class="text-end">Vendas próprias</th><th class="text-end">Comissão</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${E(x.f.nome)}</b></td><td>${x.regra?E(x.regra):`<span class="chip ${x.vs?'bad':'warn'}">${x.vs?'Falta a regra, e já vendeu':'Falta a regra'}</span>`}</td><td class="text-end">${N(x.vs)}</td><td class="text-end text-nowrap">${x.regra?R(x.v):'—'}</td><td class="text-end"><button type="button" class="btn-soft" onclick="V334.regra('${E(x.f.id)}')">${x.regra?'Mudar':'Definir'}</button></td></tr>`).join('')}</tbody></table></div></div>`}
+
 /* ───── tela ───── */
 const F={uni:'',mes:'',q:'',b:''};   /* b = qual número da soma foi clicado: a lista mostra só as linhas dele */
-window.V334={reporta,saidas,dados,total,semComissao,DEF,ORD,set(k,v){F[k]=v;T(()=>renderMain())},limpa(){F.uni=F.mes=F.q=F.b='';T(()=>renderMain())}};
+window.V334={pessoas,regra(id){T(()=>V290H.editar(id));location.hash='#/rh/comissoes'},reporta,saidas,dados,total,semComissao,DEF,ORD,set(k,v){F[k]=v;T(()=>renderMain())},limpa(){F.uni=F.mes=F.q=F.b='';T(()=>renderMain())}};
 const treino=()=>window.__TREINO?`<div class="card p-3 mb-3" id="v334-treino" style="border-left:4px solid #b45309"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><div><b>Você está no Modo treino</b><div class="sub">Estes números são só do que você fez no treino. Os da empresa aparecem ao sair; o treino fica guardado.</div></div><button type="button" class="btn-soft" onclick="V148.sair()">Ver os números da empresa</button></div></div>`:'';
 const falta=n=>n?`<span class="chip bad">${N(n)} para resolver</span>`:'';
 function inicio(){const X=saidas();
   const cards=ORD.map(k=>{const D=DEF[k],r=dados(k,X);
     if(r.restrito)return `<div class="col-md-6 col-xl-3"><div class="card p-3 h-100"><h2 class="v334-t"><i class="bi ${D.ic}" aria-hidden="true"></i>${D.t}</h2><div class="sub">Visível só para quem tem acesso aos salários.</div></div></div>`;
     const t=total(r.rows);const ls=[[0,'p'],[1,'a'],[2,'f']].filter(([i])=>D.c[i]).map(([i,b])=>`<div class="v334-l"><span>${D.c[i]}</span><span>${R(t[b])}</span></div>`).join('');
-    return `<div class="col-md-6 col-xl-3"><a class="card p-3 h-100 v334-c" href="#/frelat/${k}" data-rel="${k}" data-total="${t.t}"><h2 class="v334-t"><i class="bi ${D.ic}" aria-hidden="true"></i>${D.t}</h2><div class="v334-n">${R(t.t)}</div>${ls}<div class="mt-2">${falta(r.falta.length)}</div></a></div>`});
+    return `<div class="col-md-6 col-xl-3"><a class="card p-3 h-100 v334-c" href="#/frelat/${k}" data-rel="${k}" data-total="${t.t}"><h2 class="v334-t"><i class="bi ${D.ic}" aria-hidden="true"></i>${D.t}</h2><div class="v334-n">${R(t.t)}</div>${ls}<div class="mt-2">${k==='comissao'&&r.falta.length?`<span class="chip bad">${N(r.vendas)} venda${r.vendas===1?'':'s'} sem comissão completa</span>`:falta(r.falta.length)}</div></a></div>`});
   return head('Relatórios','Escolha um relatório. O número grande é o total; as linhas abaixo somam esse total.')+treino()+`<div class="row g-3" id="v334-inicio">${cards.join('')}</div>`}
 function relatorio(k){const D=DEF[k],r=dados(k);
   const top=head(D.t,'',`<a class="btn-soft" href="#/frelat">Todos os relatórios</a><a class="btn-soft" href="${D.dono}">${D.donoT}</a>`)+treino();
@@ -167,7 +183,7 @@ function relatorio(k){const D=DEF[k],r=dados(k);
   const barra=`<div class="d-flex flex-wrap gap-2 align-items-center mb-2">${sel('mes','Mês',F.mes,[['','Todos os meses']].concat(meses.map(m=>[m,mLb(m)]),r.rows.some(x=>!x.d)&&meses.length?[['sem','Sem data']]:[]))}${sel('uni','Unidade',F.uni,[['','Todas as unidades']].concat(unis.map(u=>[u,u]),[['Adm','Administração']]))}<input class="form-control form-control-sm" style="max-width:240px" aria-label="Buscar no relatório" placeholder="Buscar nome, proposta, obra…" value="${E(F.q)}" onchange="V334.set('q',this.value)">${filtrado?'<button type="button" class="btn-soft" onclick="V334.limpa()">Limpar filtros</button>':''}<span class="sub ms-auto">Mostrando ${N(rows.length)} de ${N(r.rows.length)}</span></div>`;
   const tl=total(rows);const tb=rows.length?`<div class="card"><div class="tblwrap"><table class="tbl" id="v334-lista"><thead><tr><th>${D.data}</th><th>${k==='comprar'?'Produto / fornecedor':D.entra?'Cliente':'Quem'}</th><th>O quê</th><th>Obra</th><th>Unidade</th>${cols.map(([i])=>`<th class="text-end">${D.c[i]}</th>`).join('')}<th class="text-end">Total</th></tr></thead><tbody>${rows.map(x=>`<tr class="rowlink" onclick="location.hash='${E(x.href)}'"><td class="text-nowrap">${dBR(x.d)||'—'}</td><td><a href="${E(x.href)}" onclick="event.stopPropagation()"><b>${E(x.quem)}</b></a></td><td>${E(x.oque)}</td><td>${E(x.ob||'—')}</td><td>${E(x.uni||'—')}</td>${cols.map(([,b])=>`<td class="text-end text-nowrap">${x[b]?R(x[b]):'—'}</td>`).join('')}<td class="text-end text-nowrap"><b>${R(x.p+x.a+x.f)}</b></td></tr>`).join('')}</tbody><tfoot><tr><th colspan="5">Total da lista</th>${cols.map(([,b])=>`<th class="text-end text-nowrap">${R(tl[b])}</th>`).join('')}<th class="text-end text-nowrap">${R(tl.t)}</th></tr></tfoot></table></div></div>`
     :filtrado&&r.rows.length?'<div class="card p-4"><b>Nada com esses filtros.</b></div>':r.falta.length?''/* há o que resolver: o cartão acima já diz por quê; "nenhuma venda" seria mentira */:`<div class="card p-4"><b>${D.vazio}</b></div>`;
-  return top+soma+faltam+(r.rows.length?barra:'')+tb}
+  return top+soma+faltam+(k==='comissao'&&dono()?cartaoPessoas(r.rows):'')+(r.rows.length?barra:'')+tb}
 SCREENS.frelat=function(arg){const k=String(arg||'').split(/[/?]/)[0];return DEF[k]?relatorio(k):inicio()};
 T(()=>{LABEL.frelat='Relatórios';SEC_OF.frelat='fin';if(typeof OWNER==='object')OWNER.frelat=OWNER.fhoje||'fin';
   if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.frelat=['lancamentos','fin','propostas','pedidos','obras','pessoas','unidades'];

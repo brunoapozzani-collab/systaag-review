@@ -51,7 +51,7 @@ const regraTx=r=>`${pc(r.pct)} da margem ${UN[r.un]||r.un}${PARTE_TX[r.parte||'t
 const unsDe=f=>UNS.filter(u=>(f.com_regras||[]).some(r=>r.un===u)).map(u=>UN[u]).join(' · ');
 /* v327: o valor do salário mora no cofre (v327-cofre.js); aqui só aparece com o cofre aberto */
 const salDe=f=>window.COFRE?COFRE.val(f.id):+((f.com_sal||{}).valor)||0;
-const salTx=f=>!f.com_sal||!f.com_sal.tem?'Sem salário fixo':'Salário fixo'+(salDe(f)>0?' '+RS(salDe(f)):f.com_sal.cofre?' (guardado)':'')+(f.com_sal.modo==='maior'?' · recebe o maior (salário ou comissão)':f.com_sal.modo==='soma'?' · salário + comissão':'');
+const salTx=f=>!f.com_sal?'salário ainda não informado':!f.com_sal.tem?'Sem salário fixo':'Salário fixo'+(salDe(f)>0?' '+RS(salDe(f)):f.com_sal.cofre?' (guardado)':'')+(f.com_sal.modo==='maior'?' · recebe o maior (salário ou comissão)':f.com_sal.modo==='soma'?' · salário + comissão':'');
 
 /* ───────────────────────── 2 · o motor ───────────────────────── */
 const MF_=()=>window.MF;
@@ -99,7 +99,7 @@ function abrirDe(f){W=W0();if(!f)return;W.fid=f.id;W.nivel=f.com_nivel||'';W.deg
   const team=rs.filter(r=>TEAMT.includes(r.de));W.equipe=team.length?true:(folha().some(x=>x.com_gestor===f.id)?true:false);if(team[0])W.eDe=team[0].de;
   W.membros=folha().filter(x=>x.com_gestor===f.id).map(x=>x.id);
   rs.forEach(r=>{const fld=TEAMT.includes(r.de)?'team':r.de;const pu=W.pcts[r.un]=W.pcts[r.un]||{};const pp=pu[r.parte||'toda']=pu[r.parte||'toda']||{};pp[fld]=String(r.pct)});
-  W.sal=f.com_sal?!!f.com_sal.tem:null;W.salValor=salDe(f)>0?String(salDe(f)):'';W.salModo=(f.com_sal&&f.com_sal.modo)||''}
+  W.sal=f.com_sal?!!f.com_sal.tem:(f.com_nivel?'?':null);W.salValor=salDe(f)>0?String(salDe(f)):'';W.salModo=(f.com_sal&&f.com_sal.modo)||''}
 const rr=()=>{try{render()}catch(e){}};
 let RM=null,SR=false;
 const H=window.V290H={
@@ -123,15 +123,16 @@ function valida(){const f=porId(W.fid);const rs=wRegras();
   if(W.step===4&&W.gestor&&(W.gestor===W.fid||acima(W.gestor).includes(W.fid)))return 'O gestor escolhido está abaixo desta pessoa';
   if(W.step===5&&!rs.length)return 'Preencha pelo menos um %';
   if(W.step===6&&W.sal===null)return 'Responda sim ou não';
-  if(W.step===6&&W.sal&&!(num(W.salValor)>0)&&!(f&&window.COFRE&&!COFRE.aberto()&&COFRE.tem(f.id)))return 'Digite o valor do salário fixo';if(W.step===6&&W.sal&&num(W.salValor)>0&&window.COFRE&&!COFRE.aberto())return 'Para guardar o salário, abra o RH com a senha e volte aqui';
-  if(W.step===6&&W.sal&&!W.salModo)return 'Escolha como a comissão entra no mês';
+  if(W.step===6&&W.sal===true&&!(num(W.salValor)>0)&&!(f&&window.COFRE&&!COFRE.aberto()&&COFRE.tem(f.id)))return 'Digite o valor do salário fixo';if(W.step===6&&W.sal===true&&num(W.salValor)>0&&window.COFRE&&!COFRE.aberto())return 'Para guardar o salário, abra o RH com a senha e volte aqui';
+  if(W.step===6&&W.sal===true&&!W.salModo)return 'Escolha como a comissão entra no mês';
   return ''}
 if(typeof A==='object')Object.assign(A,{
   v290salvar(){if(!acesso())throw new Error('Só Pessoas & Cultura e a gestão definem remuneração.');const f=porId(W.fid);if(!f)throw new Error('Pessoa não encontrada.');
     const antes=JSON.stringify({n:f.com_nivel,r:f.com_regras,s:f.com_sal,g:f.com_gestor});
     f.com_nivel=W.nivel;f.com_degrau=W.nivel==='vend'?W.degrau:'';f.com_gestor=W.gestor||'';
     f.com_regras=wRegras().map(r=>({id:(typeof uid==='function'?uid('cr'):'cr'+Math.random().toString(36).slice(2,8)),...r}));
-    {const v=W.sal?num(W.salValor):0,cf=window.COFRE&&!COFRE.treino;f.com_sal={tem:!!W.sal,modo:W.sal?W.salModo:'',valor:cf?0:(v||0)};if(cf&&W.sal)f.com_sal.cofre=true;if(cf&&!W.sal)COFRE.tira(f.id);if(cf&&v>0)COFRE.guarda(f.id,v).then(()=>save(),e=>{try{toast(e.message,true)}catch(x){}})}
+    /* v336: “Ainda não sei” não grava nada sobre salário — nem “sem salário” */
+    if(W.sal!=='?'){const v=W.sal?num(W.salValor):0,cf=window.COFRE&&!COFRE.treino;f.com_sal={tem:!!W.sal,modo:W.sal?W.salModo:'',valor:cf?0:(v||0)};if(cf&&W.sal)f.com_sal.cofre=true;if(cf&&!W.sal)COFRE.tira(f.id);if(cf&&v>0)COFRE.guarda(f.id,v).then(()=>save(),e=>{try{toast(e.message,true)}catch(x){}})}
     folha().forEach(x=>{if(x.id===f.id)return;if(W.equipe&&W.membros.includes(x.id))x.com_gestor=f.id;else if(x.com_gestor===f.id&&!(W.equipe&&W.membros.includes(x.id)))x.com_gestor=''});
     try{log('pessoas',f.id,'remuneração e comissão',antes,JSON.stringify({n:f.com_nivel,r:f.com_regras,s:f.com_sal,g:f.com_gestor}))}catch(e){}
     W=null},
@@ -170,13 +171,13 @@ function passo(){const f=porId(W.fid);const nm=f?f.nome:'A pessoa';const nv=W.ni
     <label class="sub mt-3">E quem é o gestor de ${E(nm)}?</label><select aria-label="Gestor" class="form-select form-select-sm" style="max-width:320px" onchange="V290H.set('gestor',this.value)"><option value="">Ninguém acima</option>${folha().filter(x=>!x.desligado&&x.id!==W.fid).map(x=>`<option value="${E(x.id)}" ${W.gestor===x.id?'selected':''}>${E(x.nome)}</option>`).join('')}</select>`}
   if(W.step===5)return `<h5 class="mb-1">Quanto ${E(nm)} ganha em cada unidade?</h5><div class="sub mb-3">Todas as vendas da unidade = qualquer pessoa que vender. Vendas próprias = só quando ${E(nm)} vende. A equipe já foi definida no passo anterior. Deixe em branco o que não se aplica.</div>
     ${W.unidades.map(u=>`<div class="card p-3 mb-2"><b class="mb-2">${UN[u]}</b><div class="tblwrap"><table class="tbl" style="font-size:13px"><thead><tr><th></th><th>Todas as vendas da unidade (%)</th><th>Vendas próprias (%)</th></tr></thead><tbody>${PARTES(u).map(([pt,l])=>`<tr><td><b>${l}</b></td><td>${inp(`V290H.pct('${u}','${pt}','all',this.value)`,val(u,pt,'all'),'','',UN[u]+' · '+l+' · todas as vendas da unidade (%)')}</td><td>${inp(`V290H.pct('${u}','${pt}','own',this.value)`,val(u,pt,'own'),'','',UN[u]+' · '+l+' · vendas próprias (%)')}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}`;
-  if(W.step===6)return `<h5 class="mb-3">Tem salário fixo?</h5><div class="d-flex gap-2">${yn('sal',W.sal)}</div>${W.sal?`<label class="sub mt-3">Salário fixo mensal (R$)</label><input type="number" min="0" step="1" aria-label="Salário fixo mensal (R$)" class="form-control form-control-sm" style="max-width:220px" value="${E(W.salValor)}" oninput="W_set('salValor',this.value)">
+  if(W.step===6)return `<h5 class="mb-3">Tem salário fixo?</h5><div class="d-flex gap-2">${yn('sal',W.sal)} <button type="button" style="${pill(W.sal==='?')}" onclick="V290H.set('sal','?')">Ainda não sei</button></div>${W.sal===true?`<label class="sub mt-3">Salário fixo mensal (R$)</label><input type="number" min="0" step="1" aria-label="Salário fixo mensal (R$)" class="form-control form-control-sm" style="max-width:220px" value="${E(W.salValor)}" oninput="W_set('salValor',this.value)">
     <div class="sub mt-3 mb-1">Como a comissão entra no mês?</div><div class="d-flex flex-wrap gap-2">${[['maior','Recebe o maior','No fim do mês compara: se a comissão passar do salário fixo, recebe a comissão; senão, o salário.'],['soma','Salário + comissão','Recebe o salário fixo e mais a comissão do mês.']].map(([k,l,d])=>`<button type="button" style="${pill(W.salModo===k)};text-align:left;max-width:320px" onclick="V290H.set('salModo','${k}')"><b>${l}</b><div class="sub" style="font-size:12.5px">${d}</div></button>`).join('')}</div>`:''}
     <div class="card p-3 mt-3" style="background:#f5f5f7;border:0;font-size:13.5px">Bônus por meta não é regra: sócios e gerentes decidem no fim do mês e o Financeiro lança em Financeiro › Comissões › Bônus do mês.</div>`;
   /* 7 · revisar */
   const rs=wRegras();const cel=(u,pt,fl)=>{const v=num(val(u,pt,fl));return v>0?pc(v):'—'};
   const linhas=[];W.unidades.forEach(u=>PARTES(u).forEach(([pt,l])=>{if(['all','own','team'].some(fl=>num(val(u,pt,fl))>0))linhas.push(`<tr><td><b>${UN[u]}</b></td><td>${l}</td><td>${cel(u,pt,'all')}</td><td>${cel(u,pt,'own')}</td><td>${W.equipe?cel(u,pt,'team'):'—'}</td></tr>`)}));
-  return `<h5 class="mb-2">Revisar ${E(nm)}</h5><div class="d-flex flex-wrap gap-2 mb-3">${nv?chip(nv[0]+(W.nivel==='vend'?' › '+(DEG[W.degrau]||''):''),nv[2],nv[3]):''}${chip(W.sal?('Salário fixo '+(num(W.salValor)>0?RS(num(W.salValor)):'')+(W.salModo==='maior'?' · recebe o maior':' · salário + comissão')):'Sem salário fixo','#3a3a3c','#f2f2f7')}${chip('Gestor: '+(W.gestor?nomeDe(W.gestor):'ninguém acima')+(W.membros.length?' · Equipe: '+W.membros.map(nomeDe).join(', '):''),'#3a3a3c','#f2f2f7')}</div>
+  return `<h5 class="mb-2">Revisar ${E(nm)}</h5><div class="d-flex flex-wrap gap-2 mb-3">${nv?chip(nv[0]+(W.nivel==='vend'?' › '+(DEG[W.degrau]||''):''),nv[2],nv[3]):''}${chip(W.sal==='?'?'Salário: ainda não informado':W.sal?('Salário fixo '+(num(W.salValor)>0?RS(num(W.salValor)):'')+(W.salModo==='maior'?' · recebe o maior':' · salário + comissão')):'Sem salário fixo','#3a3a3c','#f2f2f7')}${chip('Gestor: '+(W.gestor?nomeDe(W.gestor):'ninguém acima')+(W.membros.length?' · Equipe: '+W.membros.map(nomeDe).join(', '):''),'#3a3a3c','#f2f2f7')}</div>
    <div class="tblwrap"><table class="tbl" style="font-size:13.5px"><thead><tr><th>Unidade</th><th>Frente</th><th>Todas as vendas da unidade</th><th>Vendas próprias</th><th>Vendas da equipe${W.equipe?' ('+(REACH[W.eDe]||'').split(' (')[0].toLowerCase()+')':''}</th></tr></thead><tbody>${linhas.join('')||'<tr><td colspan="5" class="sub">Nenhum % preenchido.</td></tr>'}</tbody></table></div>
    <div class="sub mt-2">${rs.length} regra(s). Ao salvar, valem para as vendas que ainda não foram confirmadas; vendas já confirmadas guardam as participações delas.</div>`}
 window.W_set=(k,v)=>{if(W){W[k]=v;W.err=''}};

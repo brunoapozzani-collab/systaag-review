@@ -24,10 +24,12 @@ function copiaRealParaTreino(){
   RAW.keys().forEach(function(k){if(k===F||k.indexOf(P)===0||k.indexOf('systaag_')!==0||k.indexOf('systaag_snap_')===0)return;var v=RAW.get(k);if(v!=null)RAW.set(P+k,v)});
   RAW.rm(P+'systaag_guia124');          /* progresso do guia começa limpo no treino */
   RAW.set(P+FRESH,'1')}
+function guardado(){try{return !!(RAW.get(P+'systaag_erp1z')||RAW.get(P+'systaag_erp1'))&&RAW.get(P+FRESH)!=='1'}catch(e){return false}}
 function entrar(comGuia){
   if(ON){if(comGuia)abreGuia();return}
   salvaAgora();
-  try{copiaRealParaTreino();if(comGuia)RAW.set(P+AUTO,'1');RAW.set(F,'1')}catch(e){tst('Não deu para abrir o modo treino: '+e.message,true);return}
+  /* v336 (17/12/2026): a faixa diz “o treino fica guardado”, mas entrar de novo apagava tudo. Havendo treino guardado, ele continua; só “Recomeçar” apaga */
+  try{if(!guardado()){copiaRealParaTreino();if(comGuia)RAW.set(P+AUTO,'1')}RAW.set(F,'1')}catch(e){tst('Não deu para abrir o modo treino: '+e.message,true);return}
   location.reload()}
 function sair(){if(!ON)return;salvaAgora();try{RAW.set(F,'0')}catch(e){}location.reload()}
 function recomecar(){if(!ON){entrar(false);return}
@@ -123,7 +125,7 @@ function varre(){try{if(location.hash==='#/dbmapa'&&!document.getElementById('v1
 
 function zeroCom(cap){/* v149: treino novo (base real zerada) já com o guia no capítulo pedido */
   congela();try{RAW.set(F,'0');copiaRealParaTreino();RAW.set(P+AUTO,'1');RAW.set(P+'systaag_treino_cap',String(cap||0));RAW.set(F,'1')}catch(e){}location.reload()}
-window.V148={entrar:entrar,sair:sair,recomecar:recomecar,ligado:function(){return ON},_pergunta:pergunta,_congela:congela,_zeroCom:zeroCom,
+window.V148={guardado:guardado,entrar:entrar,sair:sair,recomecar:recomecar,ligado:function(){return ON},_pergunta:pergunta,_congela:congela,_zeroCom:zeroCom,
   entendi:function(){window.__v148_ok=true;try{document.getElementById('v148-ok').style.display='none'}catch(e){}tst('Certo. Agora o guia segue para o capítulo 2.')}};
 setInterval(varre,600);
 if(document.readyState==='complete')varre();else window.addEventListener('load',varre);

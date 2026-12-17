@@ -60,7 +60,8 @@ function trocaV148(){try{var V=window.V148;if(!V||V.__v168)return;V.__v168=1;var
   function salvaAgora(){try{if(window.save&&window.save.agora)window.save.agora();else if(typeof save==='function')save()}catch(e){}}
   function abreGuia(){try{if(window.GUIA&&GUIA.iniciar)GUIA.iniciar(0)}catch(e){}}
   V.entrar=function(comGuia){if(ON){if(comGuia)abreGuia();return}salvaAgora();
-    try{copiaLeve();if(comGuia)RAW.set(P+AUTO,'1');RAW.set(F,'1')}catch(e){tst(e.message,true);return}location.reload()};
+    /* v336: treino guardado continua de onde parou; só “Recomeçar” apaga */
+    try{if(!(V.guardado&&V.guardado())){copiaLeve();if(comGuia)RAW.set(P+AUTO,'1')}RAW.set(F,'1')}catch(e){tst(e.message,true);return}location.reload()};
   V.recomecar=function(){if(!ON){V.entrar(false);return}
     V._pergunta('Recomeçar o treino?','Apaga tudo o que você fez no treino e abre o cofre de novo, vazio (catálogo, listas e locais da base real). A base real não muda.','Sim, recomeçar',function(){
       V._congela();try{RAW.set(F,'0');copiaLeve();RAW.set(P+AUTO,'1');RAW.set(F,'1')}catch(e){tst(e.message,true);return}location.reload()})};
