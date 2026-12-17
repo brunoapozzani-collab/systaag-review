@@ -39,7 +39,9 @@ const LEG={bclientes:'dbclientes',bcliente:'dbclientes',bobra:'dbclientes',bprop
 const nivel=k=>{k=k||T(()=>route().k,'');const a=T(()=>UQ.nivel(k,eu()),3);const l=LEG[k];return l?Math.min(a,T(()=>UQ.nivel(l,eu()),3)):a};
 const podeEditar=()=>nivel()>=2&&T(()=>gestor(),true);
 BN.nivel=nivel;
-Object.assign(BN,{f,R,pct,pl,dt,dth,ini,norm,U,dec,eu,podeEditar});
+/* nome de produto: um código com hífen e número (REM-4000) não quebra de linha no meio */
+const nb=x=>E(x).replace(/(\S*-\d[\d.,]*\d\S*)/g,'<span style="white-space:nowrap">$1</span>');
+Object.assign(BN,{f,R,pct,pl,dt,dth,ini,norm,U,dec,eu,podeEditar,nb});
 
 /* ───────── classes com nome próprio: tudo o que as telas escrevem ganha "bn-" ───────── */
 const KEEP=/^(bn-|rowlink$|no-filter$|bi$|bi-)/;
