@@ -19,6 +19,8 @@
 if(window.__v323)return;window.__v323=true;
 if(typeof S==='undefined'||!S||!S.db)return;
 const V=window.V323={};
+/* 17/12/2026 (conserto): o C das telas de Projetos é o window.COP — não existe solto fora delas. Sem esta linha todo envio parava em “Can't find variable: C”. */
+const C=window.COP;if(!C){console.error('v323: COP ausente');return}
 const OFICIAL='systaag-review-tau.vercel.app';
 const MAX=200*1024*1024;
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
