@@ -13,10 +13,12 @@ const eu=()=>{try{return String(me().login||'-')}catch(e){return '-'}};
 let mem='',rasc='',erro=false;
 const aberto=()=>{try{return (sessionStorage.getItem(KEY)||mem)===eu()}catch(e){return mem===eu()}};
 const foco=()=>setTimeout(()=>{const i=document.getElementById('srh');if(i&&(document.activeElement===document.body||erro)){i.focus();if(erro)i.select()}},60);
+/* a mesma senha abre os salários (v327-cofre.js): não existe outra */
+const salarios=g=>{if(window.COFRE&&!COFRE.treino)COFRE.liga(SENHA,g).then(()=>{if(document.querySelector('.a7-lk .bi-hourglass-split'))renderMain()},e=>console.error('v332 salários',e))};
 const V=window.SENHARH={aberto,
   digita(v){rasc=v},
   entrar(){if(rasc.trim()!==SENHA){erro=true;renderMain();return}
-    mem=eu();try{sessionStorage.setItem(KEY,mem)}catch(e){}rasc='';erro=false;render()},
+    mem=eu();try{sessionStorage.setItem(KEY,mem)}catch(e){}rasc='';erro=false;render();salarios(true)},
   tela(){foco();return `<div style="display:grid;place-items:center;min-height:60vh"><form class="card p-4" data-srh style="width:100%;max-width:360px;text-align:center" onsubmit="event.preventDefault();SENHARH.entrar()">
    <i class="bi bi-lock-fill" aria-hidden="true" style="font-size:34px;color:#0d6efd"></i>
    <h1 style="font-size:22px;margin:8px 0 4px">Tela do RH</h1>
@@ -27,7 +29,8 @@ const V=window.SENHARH={aberto,
 /* pcpessoas sem argumento é só a lista de nomes e cargos: continua livre; com argumento é a ficha da pessoa */
 [['rh',()=>true],['rhop',()=>true],['pcadmissao',()=>true],['colaboradores',a=>!!a],['pcpessoas',a=>!!a]].forEach(([k,tranca])=>{
   const f=SCREENS[k];if(typeof f!=='function')return;
-  SCREENS[k]=function(arg){return tranca(arg)&&!aberto()?V.tela():f.apply(this,arguments)}});
+  SCREENS[k]=function(arg){if(tranca(arg)&&!aberto()){if(window.COFRE)COFRE.fechar();return V.tela()}return f.apply(this,arguments)}});
 window.addEventListener('hashchange',()=>{erro=false;rasc=''});
+if(aberto())salarios();
 if(/^#\/(rh|rhop|pcadmissao|colaboradores|pcpessoas)(\/|$)/.test(location.hash))try{renderMain()}catch(e){}
 })();
