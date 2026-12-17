@@ -459,7 +459,7 @@ function montaJob(p){const r=raizDe(p);const pl=plantaDe(p);const g=grupo(r).fil
  return {cliente:T(()=>cliente(r.id),r.sigla||''),numero:numBR(r.numero),data:hoje(),consultor:pessoa?pessoa.nome:((r.consultores||[])[0]||''),
   contato:pessoa?[pessoa.email,pessoa.telefone||pessoa.fone].filter(Boolean).join(' · '):'',prioridades:pl.prioridades||'',extras:pl.extras||{ar:'',energia:false},
   sistemas:[...sistemas],floors,projeto:T(()=>cliente(r.id),r.sigla||'')+' — '+N0(pavsU.length)+' pavimento'+(pavsU.length===1?'':'s')+(pavsU.length?' ('+pavsU.map(v=>v.nome).join(', ')+')':'')+'.',
-  items:itensJob,listas,quadro:{rows}}}
+  items:itensJob,listas,quadro:{rows},briefing:T(()=>window.NPBRF?NPBRF.doc(r):null,null)/* v325: as respostas do passo Briefing */}}
 PL.montaJob=montaJob;
 /* v307: o desenho de um pavimento num sistema, achatado numa imagem (o mesmo que a tela mostra) */
 const imgCache={};const fotoImg=t=>{const u=fotoDe(t);if(!u)return Promise.resolve(null);return imgCache[u]||(imgCache[u]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}))};

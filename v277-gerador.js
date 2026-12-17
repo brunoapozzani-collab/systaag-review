@@ -519,6 +519,44 @@ async function gerar(job, opts) {
   { const d = await sdoc(T(39)); const sh = shape(d, 'Consultor');
     if (sh) setText(sh, 'Consultor responsável: ' + (job.consultor || '') + '\nContato: ' + (job.contato || '')); }
 
+  /* ───── v325: briefing técnico (slides 53–54) preenchido com as respostas do passo Briefing ───── */
+  if (job.briefing && Array.isArray(job.briefing.secoes) && job.briefing.secoes.length) {
+    const d0 = await sdoc(T(53));
+    const pS = shape(d0, 'Seção do briefing'), pC = shape(d0, 'Campo editável');
+    if (pS && pC) {
+      const protoS = pS.cloneNode(true), protoC = pC.cloneNode(true);
+      const TOP = 6.75, BOT = 27.7, W = 18.0, LH = 0.405, CPL = 100, FS = 950, HS = 1250;
+      const lines = t => Math.max(1, String(t).split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / CPL)), 0));
+      /* blocos: um título + suas linhas; um bloco não se parte entre páginas (cabe sempre numa página) */
+      const blocks = job.briefing.secoes.map(sc => ({ t: sc.t, ls: (sc.linhas || []).map(String) }));
+      const hOf = b => 0.62 + 0.14 + b.ls.reduce((a, l) => a + lines(l) * LH + 0.1, 0) + 0.32;
+      const pages = [[]]; let y = TOP;
+      for (const b of blocks) { const h = hOf(b); if (y + h > BOT && pages[pages.length - 1].length) { pages.push([]); y = TOP; } pages[pages.length - 1].push(b); y += h; }
+      const slides = [T(53), T(54)];
+      const at = order.indexOf(T(54));
+      for (let k = 2; k < pages.length; k++) { const np = await duplicate(T(54)); slides.push(np); order.splice(at + k - 1, 0, np); }
+      if (pages.length < 2) { const ix = order.indexOf(T(54)); if (ix >= 0) order.splice(ix, 1); }
+      const fix = (el, x, yy, w, h, sz) => {
+        const c = first(el, NS.p, 'cNvPr'); const d = el.ownerDocument; c.setAttribute('id', String(newId(d)));
+        all(c, NS.a, 'extLst').forEach(remove);
+        const xf = first(el, NS.a, 'xfrm'); const off = first(xf, NS.a, 'off'), ext = first(xf, NS.a, 'ext');
+        off.setAttribute('x', String(Cm(x))); off.setAttribute('y', String(Cm(yy))); ext.setAttribute('cx', String(Cm(w))); ext.setAttribute('cy', String(Cm(h)));
+        all(el, NS.a, 'rPr').concat(all(el, NS.a, 'defRPr')).forEach(r => r.setAttribute('sz', String(sz)));
+      };
+      for (let k = 0; k < pages.length; k++) {
+        const d = await sdoc(slides[k]);
+        shapesNamed(d, 'Seção do briefing').concat(shapesNamed(d, 'Campo editável')).forEach(remove);
+        const ti = shape(d, 'Título'); if (ti) setText(ti, 'Arquitetura do Sistema (' + (k + 1) + '/' + pages.length + ')');
+        let yy = TOP;
+        for (const b of pages[k]) {
+          const hs = d.importNode(protoS, true); setText(hs, b.t); fix(hs, 1.5, yy, W, 0.62, HS); addShape(d, hs); yy += 0.62 + 0.14;
+          for (const l of b.ls) { const h = lines(l) * LH; const cf = d.importNode(protoC, true); setText(cf, l); fix(cf, 1.5, yy, W, h + 0.05, FS); addShape(d, cf); yy += h + 0.1; }
+          yy += 0.32;
+        }
+      }
+    }
+  }
+
   /* ───── reorder, delete unused pages, renumber ───── */
   const keep = new Set(order.map(s => s.path));
   const allSlides = tplSlides.concat([...docs.keys()].filter(p => /^ppt\/slides\/slide\d+\.xml$/.test(p) && !tplSlides.some(t => t.path === p)).map(p => ({ path: p })));

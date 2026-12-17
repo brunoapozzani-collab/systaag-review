@@ -277,6 +277,7 @@ function passoOk(p,s){const bl=T(()=>blocosDe(p),[]);const R=numeros(p).R;
  if(s==='plan')return planta(p).length>0||T(()=>window.PLANTANP.plantaDe(p).itens.length>0,false);
  if(s==='val')return R.tot>0&&(numeros(p).F?numeros(p).F.ok:true);
  if(s==='pag')return !!(p.fechamento&&p.fechamento.forma);
+ if(s==='brf')return T(()=>NPBRF.completo(p),false);/* v325 */
  return false}
 
 /* ───── cabeçalho (hero + opções + passos) ───── */
@@ -294,7 +295,7 @@ function hero(p){const t=TIPOS[tipoDe(p)];const g=grupoDe(p);const o=p.obra_id?T
 function rtNum(p){return +T(()=>typeof window.rtVerdade==='function'?window.rtVerdade(p):p.rt,p.rt)||0}
 function rtQuem(p){let l=T(()=>window.RTF2?window.RTF2.lista(p):null,null)||[];if(!l.length)l=T(()=>(p.fin.indicadores||[]).map(x=>({pid:x.id||x.pid})),[]);if(!l.length)l=p.rt_rec||[];return l.map(r=>T(()=>(S.db.parceiros||[]).find(x=>x.id===r.pid).nome,'')).filter(Boolean)}
 function rtTexto(p){const rec=rtQuem(p);return (rec.length?rec.join(', '):'sem parceiro')+' · RT '+N2(rtNum(p))+'%'}
-function steps(p){const ps=passos(p),cur=passoAtual(p);return `<div class="np-steps" style="grid-template-columns:repeat(${ps.length<=7?ps.length:'auto-fill'},${ps.length<=7?'minmax(0,1fr)':'minmax(118px,1fr)'})">${ps.map((s,i)=>{const ok=s!==cur&&passoOk(p,s);return `<button class="step ${s===cur?'on':''} ${ok?'ok':''}" onclick="NP.go(${J(p.id)},'${s}')"><span class="n">${ok?'✓':i+1}</span><span><b>${PASSOS[s].t}</b><span>${PASSOS[s].s}</span></span></button>`}).join('')}</div>`}
+function steps(p){const ps=passos(p),cur=passoAtual(p);return `<div class="np-steps" style="grid-template-columns:repeat(${ps.length<=8?ps.length:'auto-fill'},${ps.length<=8?'minmax(0,1fr)':'minmax(118px,1fr)'})">${ps.map((s,i)=>{const ok=s!==cur&&passoOk(p,s);return `<button class="step ${s===cur?'on':''} ${ok?'ok':''}" onclick="NP.go(${J(p.id)},'${s}')"><span class="n">${ok?'✓':i+1}</span><span><b>${PASSOS[s].t}</b><span>${PASSOS[s].s}</span></span></button>`}).join('')}</div>`}
 function navbar(p){const ps=passos(p),i=ps.indexOf(passoAtual(p));return `<div class="navbar2">${i>0?`<button class="btn2" onclick="NP.go(${J(p.id)},'${ps[i-1]}')">← ${PASSOS[ps[i-1]].t}</button>`:'<span></span>'}${i<ps.length-1?`<button class="btn2 pri" onclick="NP.go(${J(p.id)},'${ps[i+1]}')">Próximo: ${PASSOS[ps[i+1]].t} →</button>`:''}</div>`}
 const intro=(t,s)=>`<div class="intro"><h2>${t}</h2><p>${s}</p></div>`;
 
@@ -635,10 +636,10 @@ function telaNova(arg){css();if(!document.getElementById('np-css2')){const st=do
  /* um botão antigo que troca de aba (edPane=...;render()) leva ao passo Mais */
  const ep=(typeof edPane!=='undefined'&&edPane)||'proposta';if(UI.lastEd===undefined)UI.lastEd=ep;if(ep!==UI.lastEd){UI.lastEd=ep;if(ep!=='proposta')UI.passo[p.id]='mais'}
  const s=passoAtual(p);
- const corpo={cad:()=>cadastro(p),sis:()=>sistemas(p,'sis'),cab:()=>sistemas(p,'cab'),foc:()=>sistemas(p,'foc'),acu:()=>sistemas(p,'acu'),esc:()=>escopo(p),pv:()=>posvenda(p),plan:()=>plantas(p),val:()=>valores(p),pag:()=>pagamento(p),arq:()=>arquivos(p),mais:()=>mais(p)}[s];
+ const corpo={cad:()=>cadastro(p),sis:()=>sistemas(p,'sis'),cab:()=>sistemas(p,'cab'),foc:()=>sistemas(p,'foc'),acu:()=>sistemas(p,'acu'),esc:()=>escopo(p),pv:()=>posvenda(p),plan:()=>plantas(p),val:()=>valores(p),pag:()=>pagamento(p),arq:()=>arquivos(p),brf:()=>(window.NPBRF?NPBRF.tela(p):''),mais:()=>mais(p)}[s];
  let c='';try{c=corpo()}catch(e){console.error('v234',e);c=`<div class="ccard">Este passo não abriu: ${E(e.message)}.</div>`}
  let pr='';try{pr=processo(p)}catch(e){console.error('v234 processo',e)}
- const lado=['cad','pag','arq','mais'].includes(s)||(s==='plan'&&window.PLANTANP&&(passos(p).includes('sis')||tipoDe(p)==='projeto'))?'':meter(p);/* v277: a planta usa a largura toda */
+ const lado=['cad','pag','brf','arq','mais'].includes(s)||(s==='plan'&&window.PLANTANP&&(passos(p).includes('sis')||tipoDe(p)==='projeto'))?'':meter(p);/* v277: a planta usa a largura toda */
  return `<div class="np">${hero(p)}${pr}${steps(p)}<div class="${lado?'np-grid':''}"><div>${c}${navbar(p)}</div>${lado}</div></div>`}
 NP.tela=telaNova;
 
