@@ -27,7 +27,7 @@ const GRUPOS=[
    ['#/fcontas/dividas','Dívidas','bi-credit-card'],
    ['#/fcativos','Ativos','bi-box-seam'] ]]
 ];
-const TODOS=GRUPOS.flatMap(g=>g[2]).concat([['#/ffalta','O que falta','bi-list-check']]);
+const TODOS=GRUPOS.flatMap(g=>g[2]).concat([['#/ffalta','O que falta','bi-list-check'],['#/frelat','Relatórios','bi-file-earmark-bar-graph']]);
 const ABERTO={}; window.V912={tog:t=>{ const g=GRUPOS.find(x=>x[0]===t); const cur=ativo(); const ab=ABERTO[t]!==undefined?ABERTO[t]:(t==='Operacional'||(g&&g[2].some(x=>x[0]===cur))); ABERTO[t]=!ab; const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; build(); }};
 window.V912.abre=href=>{ const g=GRUPOS.find(x=>x[2].some(it=>it[0]===href||String(href).indexOf(it[0]+'/')===0)); if(!g||ABERTO[g[0]]===true)return false; if(ABERTO[g[0]]===undefined&&g[0]==='Operacional')return false; ABERTO[g[0]]=true; const sn=document.getElementById('subnav'); if(sn)delete sn.dataset.v912; build(); return true; };
 function ativo(){ const h=location.hash||''; let best=null; TODOS.forEach(it=>{ const r=it[0]; if((h===r||h.startsWith(r+'/'))&&(!best||r.length>best.length))best=r; }); return best; }
@@ -38,7 +38,7 @@ function build(){ const sn=document.getElementById('subnav'); if(!sn||!ehFin())r
   const h6=sn.querySelector('h6'); const cur=ativo();
   const it=([href,lb,ic,ck])=>{ const n=ck?conta(ck):0; return `<a href="${href}" class="v912i ${href===cur?'on':''}"><i class="bi ${ic}" style="opacity:.7"></i><span>${lb}</span>${n?`<span class="cnt">${N(n)}</span>`:''}</a>`; };
   const grpDe=GRUPOS.find(g=>g[2].some(x=>x[0]===cur)); if(grpDe&&ABERTO[grpDe[0]]===undefined)ABERTO[grpDe[0]]=true;
-  sn.innerHTML=(h6?h6.outerHTML:'<h6>Financeiro</h6>')+GRUPOS.map(([t,s,items])=>{ const ab=ABERTO[t]!==undefined?ABERTO[t]:t==='Operacional'; const tem=items.some(x=>x[0]===cur);
+  sn.innerHTML=(h6?h6.outerHTML:'<h6>Financeiro</h6>')+/* v334 (Bruno, 17/12/2026): os relatórios ficam no topo do menu, sempre à vista */it(['#/frelat','Relatórios','bi-file-earmark-bar-graph'])+GRUPOS.map(([t,s,items])=>{ const ab=ABERTO[t]!==undefined?ABERTO[t]:t==='Operacional'; const tem=items.some(x=>x[0]===cur);
     return `<button type="button" class="v912h" onclick="V912.tog('${t}')"><span>${t}</span><i class="bi bi-chevron-${ab?'down':'right'}"></i></button><div class="v912b" style="${ab?'':'display:none'}">${items.map(it).join('')}</div>${!ab&&tem?'':''}`; }).join('')
     +`<div class="v912f"><a href="#/ffalta" class="v912i ${cur==='#/ffalta'?'on':''}"><i class="bi bi-list-check" style="opacity:.7"></i><span>O que falta</span></a></div>`;
   sn.dataset.v912=location.hash; }
