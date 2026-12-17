@@ -60,13 +60,15 @@ let DBREF=null;
 const D=BN.D={limpa(force){if(force===true){C=null;return}const g=sig();if(g!==SIG||DBREF!==S.db){C=null;SIG=g;DBREF=S.db}},muda(){SV++;C=null},get c(){return C||(C=monta())},EST,LIN,EC,VEND,tipoPV,estU};
 try{if(typeof window.save==='function'&&!window.save.__bn){const _s=window.save;const g=function(){SV++;C=null;return _s.apply(this,arguments)};g.__bn=1;window.save=g}}catch(e){}
 
+const memo=(k,fn)=>{const m=D.c.memo;if(!m.has(k))m.set(k,fn());return m.get(k)};
 /* ───────── leituras por registro ───────── */
 D.cliStats=x=>memo('cs:'+x.id,()=>{const c=D.c,ps=c.propsCli.get(x.id)||[],obs=c.obrasDe.get(x.id)||[],ng=c.negsCli.get(x.id)||[],h=c.histCli.get(x.id)||[];
   return {obs,ps,ng,h,un:ps.reduce((a,p)=>a+(c.unProp.get(p.id)||[]).length,0)}});
 D.cliUn=x=>memo('cu:'+x.id,()=>{const s=D.cliStats(x),u=[];Object.keys(LIN).forEach(l=>{if(s.ps.some(p=>p.linha===l)||s.ng.some(n=>n.frente===l))u.push(l)});if(!u.length&&/Painel|Pipeline/i.test(x.origem||''))u.push('taag');if(!u.length&&/AT/.test(x.origem||''))u.push('posvenda');return u});
 D.propVal=p=>+p.valor_venda||0;
 D.propUn=p=>(D.c.unProp.get(p.id)||[]);
-D.propIt=p=>(D.c.itProp.get(p.id)||[]);
+/* itens da proposta: os da própria proposta (blocos) valem primeiro; sem eles, as linhas da tabela de itens (planilha de compras) */
+D.propIt=p=>memo('pi:'+p.id,()=>{const b=[];(p.blocos||[]).forEach(bl=>(bl.itens||[]).forEach(i=>{if(i&&!i.ocultar)b.push(i)}));return b.length?b:(D.c.itProp.get(p.id)||[])});
 D.propEst=p=>EST[p.estado]||[p.estado||'sem estado','#64748b'];
 D.propLin=p=>LIN[p.linha]||[p.linha||'—','#64748b'];
 D.vendida=p=>VEND.has(p.estado);
@@ -116,7 +118,7 @@ D.FALTA=[
   ['prop-sem-itens','propostas sem itens','Propostas','itens: 0','',()=>D.c.props.filter(p=>!D.propIt(p).length),()=>D.c.props.length,liProp],
   ['prod-sem-custo','produtos sem custo','Produtos','custo: vazio','',()=>D.c.produtos.filter(p=>!(+p.custo>0)),()=>D.c.produtos.length,liProd],
   ['prop-sem-obra','propostas sem obra válida','Propostas','obra: vazia ou inexistente','',()=>D.c.props.filter(p=>!p.obra_id||!D.c.obraPor.has(p.obra_id)),()=>D.c.props.length,liProp],
-  ['un-sem-custo','unidades sem custo de compra','Unidades','custo: vazio','',()=>D.c.unidades.filter(u=>!(+u.custo>0)&&u.natureza==='venda'&&!u.custo_do_cliente),()=>D.c.unidades.length,liUn],
+  ['un-sem-custo','unidades sem custo de compra','Unidades','custo: vazio · equipamento do cliente não conta','O custo de compra é o que entra na obra e no DRE na saída. As que estão em casa recebem o custo em Estoque › Produtos.',()=>D.c.unidades.filter(u=>!(+u.custo>0)&&!T(()=>V167.isCliente(u),!!u.custo_do_cliente)),()=>D.c.unidades.length,liUn],
   ['un-local-texto','unidades entregues com o local em texto','Unidades','estado: entregue · local: texto livre','Têm proposta ligada, mas o local é uma frase, não a obra.',()=>D.c.unidades.filter(u=>u.estado==='entregue'&&!u.loc_id),()=>D.c.unidades.length,liUn],
   ['un-serie','unidades com série ilegível','Unidades','série ilegível: sim','',()=>D.c.unidades.filter(u=>u.serie_ilegivel),()=>D.c.unidades.length,liUn]]],
  ['Informação que se contradiz',[
@@ -132,7 +134,6 @@ D.LISTAS={
  'cli-inativos':['clientes não marcados como ativos','Clientes','ativo: não',()=>D.c.clientes.filter(x=>x.ativo!==true),()=>D.c.clientes.length,liCli],
  'pes-desligadas':['pessoas desligadas','Equipe','desligada: sim',()=>D.c.pessoas.filter(p=>!D.pesAtiva(p)),()=>D.c.pessoas.length,liPes]};
 D.falta=id=>{for(const g of D.FALTA)for(const x of g[1])if(x[0]===id)return {id,nome:x[1],onde:x[2],filtro:x[3],nota:x[4],rows:x[5],de:x[6],linha:x[7]};const l=D.LISTAS[id];return l?{id,nome:l[0],onde:l[1],filtro:l[2],nota:'',rows:l[3],de:l[4],linha:l[5]}:null};
-const memo=(k,fn)=>{const m=D.c.memo;if(!m.has(k))m.set(k,fn());return m.get(k)};
 D.faltaRows=id=>memo('fr:'+id,()=>T(()=>D.falta(id).rows(),[]));
 D.faltaN=id=>D.faltaRows(id).length;
 D.pontos=()=>memo('pontos',()=>D.FALTA.reduce((a,g)=>a+g[1].filter(x=>D.faltaN(x[0])>0).length,0));
