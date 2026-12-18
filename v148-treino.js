@@ -22,7 +22,7 @@ function copiaRealParaTreino(){
   /* chaves reais → cofre (tudo que é systaag_*, menos as cópias de segurança e a própria chave do modo) */
   RAW.keys().forEach(function(k){if(k.indexOf(P)===0)RAW.rm(k)});
   RAW.keys().forEach(function(k){if(k===F||k.indexOf(P)===0||k.indexOf('systaag_')!==0||k.indexOf('systaag_snap_')===0)return;var v=RAW.get(k);if(v!=null)RAW.set(P+k,v)});
-  RAW.rm(P+'systaag_guia124');          /* progresso do guia começa limpo no treino */
+  RAW.rm(P+'systaag_guia124');RAW.rm(P+'systaag_guia_rel');          /* progresso do guia começa limpo no treino */
   RAW.set(P+FRESH,'1')}
 function guardado(){try{return !!(RAW.get(P+'systaag_erp1z')||RAW.get(P+'systaag_erp1'))&&RAW.get(P+FRESH)!=='1'}catch(e){return false}}
 function entrar(comGuia){

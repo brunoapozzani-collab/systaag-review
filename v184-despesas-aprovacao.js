@@ -9,7 +9,7 @@
      · cada despesa apontada fica em "Despesas a aprovar" — 1º o gestor responsável aprova (ou recusa, com motivo),
        2º o Financeiro confere; só então ela vira lançamento (a pagar / reembolso) e entra no custo real da obra;
      · quem aprova: Gestão, Diretoria, TI, Chefe dos técnicos, Obras · quem confere: Financeiro, Diretoria, TI;
-     · quem lançou não aprova a própria despesa.
+     · quem lançou não aprova a própria despesa (no Modo treino vale: ali uma pessoa só faz todos os papéis — v337).
    Tela: Financeiro › Despesas a aprovar (e um aviso no Apontamento de obra para o gestor).
    ===================================================================================================== */
 (function(){
@@ -48,9 +48,9 @@ function liga(){if(typeof A!=='object'||typeof A.apontarObra!=='function')return
 
 /* ───── as decisões ───── */
 const achar=id=>fila().find(x=>x.id===id);
-V.aprovar=function(id){const x=achar(id);if(!x||x.status!=='gestor')return;if(!temPerfil(GESTOR))return toast('Só o gestor responsável aprova.',true);if(x.por&&x.por===login())return toast('Quem lançou não aprova a própria despesa.',true);
+V.aprovar=function(id){const x=achar(id);if(!x||x.status!=='gestor')return;if(!temPerfil(GESTOR))return toast('Só o gestor responsável aprova.',true);if(!window.__TREINO&&x.por&&x.por===login())return toast('Quem lançou não aprova a própria despesa.',true);
   x.status='financeiro';x.gestor={por:login(),em:new Date().toISOString()};try{log('fin',x.id,'despesa aprovada pelo gestor')}catch(e){}save();rerender()};
-V.conferir=function(id){const x=achar(id);if(!x||x.status!=='financeiro')return;if(!temPerfil(FIN))return toast('Só o Financeiro confere.',true);if(x.por&&x.por===login())return toast('Quem lançou não confere a própria despesa.',true);
+V.conferir=function(id){const x=achar(id);if(!x||x.status!=='financeiro')return;if(!temPerfil(FIN))return toast('Só o Financeiro confere.',true);if(!window.__TREINO&&x.por&&x.por===login())return toast('Quem lançou não confere a própria despesa.',true);
   const l=Object.assign({},x.lanc,{aprovacao:{lancadoPor:x.por,lancadoEm:x.em,gestor:x.gestor,financeiro:{por:login(),em:new Date().toISOString()}}});
   S.db.fin.lancamentos.push(l);x.status='lancada';x.fin={por:login(),em:new Date().toISOString(),lanc:l.id};
   const ap=T(()=>S.db.apontamentos.find(a=>a.id===x.apontamento),null);if(ap)(ap.linhas||[]).forEach(y=>{if(y.aprov===x.id)y.lanc=l.id});

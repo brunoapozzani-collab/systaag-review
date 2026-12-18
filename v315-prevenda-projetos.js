@@ -46,7 +46,8 @@ V.eu=function(){var l=T(function(){return localStorage.getItem('systaag_quem')},
   var u=T(function(){return (S.db.usuarios||[]).find(function(x){return x.login===l})},null);
   return u||{login:l,nome:l||'—',perfil:''}};
 var GESTOR=['diretoria','ti'];
-var tem=function(lista){var p=V.eu().perfil;return lista.indexOf(p)>=0};
+var tem=function(lista){if(window.__TREINO)return true; /* v337: no treino a mesma pessoa faz os três papéis da cadeia (nada é real) — quem pula direto para um capítulo entra com o próprio nome e ficava parado em “aguardando” */
+  var p=V.eu().perfil;return lista.indexOf(p)>=0};
 V.pode={
   prevenda:function(){return tem(GESTOR.concat(['gestao','prevendas']))},
   gerente:function(){return tem(GESTOR.concat(['gestao']))},

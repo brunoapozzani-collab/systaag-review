@@ -16,7 +16,9 @@ const J=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 const ld=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){return {}}};
 const sv=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 let ST=Object.assign({on:false,cap:0,passo:0,min:false,feitos:{}},ld());
-const CAPS=()=>Array.isArray(window.GUIA_CAPS)?window.GUIA_CAPS:[];
+/* v337: os capítulos só valem depois de montados na ordem nova (antes disso o número do capítulo apontaria para outro) */
+const T0=Date.now();const CAPS=()=>Array.isArray(window.GUIA_CAPS)&&(window.__v337ok||Date.now()-T0>60000)?window.GUIA_CAPS:[];
+const ORD=337;const rel=(f,d)=>{try{return window.GUIAREL?GUIAREL[f](ST):''}catch(e){console.error('guia relatórios',f,e);return ''}};
 const cap=()=>CAPS()[ST.cap]||null;
 const passo=()=>{const c=cap();return c&&c.passos?c.passos[ST.passo]||null:null};
 const hashNow=()=>location.hash||'#/home';
@@ -44,6 +46,11 @@ function acha0(alvo){if(!alvo)return null;
     if(alvo.texto){const tx=tn(alvo.texto);const cand=[...d.querySelectorAll('button,a,[role=button],[onclick],label,.card,tr,option,summary,input[type=submit]')].filter(visivel).filter(e=>(tn(e.innerText||e.value||'').includes(tx)));
       if(cand.length){cand.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);return {el:cand[0],f}}}}
   return null}
+/* v337: em OUTRA tela o alvo só vale se levar à tela do passo (item de menu, ou link/botão dela). Quem pulava para Projetos caía no
+   Início e o contorno ia para o quadro da meta, que também diz “Obra 1001”, em vez de mostrar o caminho no menu. */
+function achaFora(tela,alvo){if(!alvo)return null;const h=acha(alvo.css?Object.assign({},alvo,{exato:true}):alvo);if(!h||h.f)return h;const e=h.el;
+  if(e.closest('#rail,#subnav,header'))return h;const b=e.closest('a,button,[onclick]');const k=String(tela).replace(/^#\/?/,'').split('/')[0];
+  return b&&((b.getAttribute('href')||'')+(b.getAttribute('onclick')||'')).includes('#/'+k)&&b.getBoundingClientRect().height<innerHeight*.5?h:null}
 /* on the wrong screen: the menu control that leads there — the sub-menu link if its section is open, else the
    section's button on the left rail */
 function caminho(tela){if(!tela)return null;const k=String(tela).replace(/^#\/?/,'').split('/')[0];if(!k)return null;
@@ -201,21 +208,21 @@ function feitosAntes(){let n=0;for(let i=0;i<ST.cap;i++)n+=(CAPS()[i].passos||[]
 function desenha(){
   if(!ST.on){if(box)box.style.display='none';if(ring)ring.style.display='none';return}
   ensure();box.style.display='';const lado=box.classList.contains('dir'),fino=box.classList.contains('fino');box.className=(ST.min?'min':'')+(lado?' dir':'')+(fino?' fino':'');/* v246: mantém o modo estreito entre redesenhos */posiciona();
-  const c=cap();if(!c){box.innerHTML='';return}
+  const c=cap();if(!c){box.innerHTML=CAPS().length?'':'<div class="bd"><div class="n">Abrindo o guia…</div></div>';return}
   const p=passo();const pct=Math.round(feitosAntes()/Math.max(1,total())*100);
   const hd=`<div class="hd" title="Arraste para mover · duplo clique volta ao canto"><span class="grip">⋮⋮</span><span>Aprender fazendo · Capítulo ${ST.cap+1} de ${CAPS().length} · ${E(c.depto||'')}</span><button class="x" title="${ST.min?'Abrir':'Minimizar'}" onclick="GUIA.min()">${ST.min?'▴':'▾'}</button><button class="x" title="Fechar o guia (o progresso fica guardado)" onclick="GUIA.fechar()">×</button></div><div class="bar"><i style="width:${pct}%"></i></div>`;
   if(!p&&!ST.lista){/* fim do capítulo (v239: “Capítulos” também abre a lista aqui — antes o botão não fazia nada no fim de um capítulo) */
     const prox=CAPS()[ST.cap+1];
-    box.innerHTML=hd+`<div class="bd fim"><div class="n">Capítulo ${ST.cap+1} concluído</div><h4>${E(c.titulo)}</h4>${c.aprendeu?`<ul>${c.aprendeu.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}<div class="pq">${E(c.objetivo||'')}</div></div><div class="ft">${prox?`<button class="pri" onclick="GUIA.cap(${ST.cap+1})">Próximo: ${E(prox.titulo)} →</button>`:`<button class="pri" onclick="GUIA.fechar()">Terminei a história</button>`}<button onclick="GUIA.lista()">Capítulos</button></div>`;
+    box.innerHTML=hd+`<div class="bd fim"><div class="n">Capítulo ${ST.cap+1} concluído</div><h4>${E(c.titulo)}</h4>${rel('fim')}${c.aprendeu?`<ul>${c.aprendeu.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}<div class="pq">${E(c.objetivo||'')}</div></div><div class="ft">${prox?`<button class="pri" onclick="GUIA.cap(${ST.cap+1})">Próximo: ${E(prox.titulo)} →</button>`:`<button class="pri" onclick="GUIA.fechar()">Terminei a história</button>`}<button onclick="GUIA.lista()">Capítulos</button></div>`;
     ring.style.display='none';return}
-  if(ST.lista){box.innerHTML=hd+`<div class="bd"><div class="n">Escolha onde continuar</div><div class="caps">${CAPS().map((k,i)=>`<button class="${i===ST.cap?'on':''}" onclick="GUIA.cap(${i})">${i+1}. ${E(k.titulo)} <span style="opacity:.6">· ${(k.passos||[]).length} passos</span></button>`).join('')}</div><div class="pq">Os capítulos seguem a ordem da história: cada um começa de onde o anterior terminou.</div></div><div class="ft"><button onclick="GUIA.lista(false)">Voltar ao passo</button></div>`;return}
+  if(ST.lista){box.innerHTML=hd+`<div class="bd"><div class="n">Escolha onde continuar</div><div class="caps">${CAPS().map((k,i)=>`${k.fase&&(i===0||CAPS()[i-1].fase!==k.fase)?`<h5>${E(k.fase)}</h5>`:''}<button class="${i===ST.cap?'on':''}" onclick="GUIA.cap(${i})">${i+1}. ${E(k.titulo)} <span style="opacity:.6">· ${(k.passos||[]).length} passos</span></button>`).join('')}</div><div class="pq">Primeiro a Base. Depois cada departamento usa o que está nela, e os relatórios mexem junto.</div></div><div class="ft"><button onclick="GUIA.lista(false)">Voltar ao passo</button></div>`;return}
   const pronto=evalPronto(p)||!!LATCH[p.id];const fx=!pronto&&CF&&CF.corr?CF.corr:null;const q=fx||p;const fora=q.tela&&!sameScreen(q.tela);
   const st=d=>{const r=CHK&&CHK.id===p.id?CHK.rows.find(x=>x.campo===d.campo):null;if(!r||r.ok==null)return {c:'',m:''};if(r.ok)return {c:'ok',m:'✓ '};if(r.vazio&&TENTOU!==p.id)return {c:'',m:''};return {c:'bad',m:'✗ ',a:r.vazio?'está vazio':'agora: “'+r.agora+'”'}};
   const dig=(p.digite||[]).length?`<div class="dig${p.digite.length>6?' muitos':''}">${p.digite.map(d=>{const x=st(d);return `<div class="${x.c}" title="Clique para copiar" onclick="GUIA.copia('${__H(J(d.valor))}')"><span>${x.m}${E(d.campo)}${x.a?`<small>${E(x.a)}</small>`:''}</span><b>${E(d.valor)}</b></div>`}).join('')}</div>`:'';
   const rb=CHK&&CHK.id===p.id&&TENTOU===p.id?ruins(CHK):[];
   const seg=rb.length?`<div class="cf"><b>Ainda não salvei.</b> Acerte o que está em vermelho e clique de novo em “${E((p.alvo&&p.alvo.texto)||'Salvar')}”:<ul>${rb.map(r=>`<li>${E(r.campo)}: ${r.vazio?'está vazio':'está “'+E(r.agora)+'”'} → ${E(esperado((p.digite.find(d=>d.campo===r.campo)||{}).valor)||'')}</li>`).join('')}</ul></div>`:'';
   const cf=!pronto&&CF?`<div class="cf"><b>Já foi salvo, mas ficou diferente do pedido.</b> ${E(CF.msg)}${CF.bot?`<button class="pri" style="margin-top:8px" onclick="GUIA._corrige()">${E(CF.bot.lb)}</button>`:''}${CF.corr?'<div style="margin-top:6px;opacity:.75">“Me mostre onde” leva você até lá.</div>':''}</div>`:'';
-  box.innerHTML=hd+`<div class="bd"><div class="n">Passo ${ST.passo+1} de ${c.passos.length}${p.secao?' · '+E(p.secao):''}</div><div class="faca">${E(fx?'Corrija: '+fx.faca:p.faca)}</div>${fora?`<div class="menu">Você está em outra tela. Vá por: <b>${E(q.menu||q.tela)}</b></div>`:(q.menu?`<div class="pq" style="margin-bottom:6px">Tela: ${E(q.menu)}</div>`:'')}${cf}${seg}${dig}<div class="pq"><b>Por quê:</b> ${E(p.porque||'')}</div></div>
+  box.innerHTML=hd+`<div class="bd"><div class="n">Passo ${ST.passo+1} de ${c.passos.length}${p.secao?' · '+E(p.secao):''}</div><div class="faca">${E(fx?'Corrija: '+fx.faca:p.faca)}</div>${fora?`<div class="menu">Você está em outra tela. Vá por: <b>${E(q.menu||q.tela)}</b></div>`:(q.menu?`<div class="pq" style="margin-bottom:6px">Tela: ${E(q.menu)}</div>`:'')}${cf}${seg}${dig}<div class="pq"><b>Por quê:</b> ${E(p.porque||'')}</div></div>${rel('faixa')}
    <div class="st ${pronto?'ok':''}"><span class="dot"></span>${REVER===p.id&&pronto?'Este passo já está feito ✓ — “Me mostre onde” mostra como ficou.':pronto?'Feito! Seguindo para o próximo passo…':(CF?'Esperando a correção':(p.ver?'Olhe e clique em “Vi”':'Esperando você fazer este passo'))}</div>
    <div class="ft"><button class="pri" onclick="GUIA.mostra()">Me mostre onde</button>${REVER===p.id&&pronto?'<button class="pri" onclick="GUIA.segue()">Seguir →</button>':''}${p.ver&&!pronto?'<button class="pri" onclick="GUIA.vi()">Vi ✓</button>':''}${ST.passo>0||ST.cap>0?'<button onclick="GUIA.volta()">← Voltar</button>':''}<button onclick="GUIA.lista()">Capítulos</button></div>`;
 }
@@ -225,7 +232,7 @@ function anel(){
   if(CF&&CF.corr&&!evalPronto(p))p=CF.corr;
   /* e2e fix (29/10): on the wrong screen the learner must use the side menu, which is on the LEFT — the panel (bottom-left)
      covered the lower rail buttons (e.g. "Base de dados"). While the screen is wrong, the panel stays on the right. */
-  if(FOCO&&FOCO.id===p.id&&mostrar){/* v246: em outra tela, só o alvo exato */const hf=acha(p.tela&&!sameScreen(p.tela)&&FOCO.alvo&&FOCO.alvo.css&&!FOCO.alvo.el?Object.assign({},FOCO.alvo,{exato:true}):FOCO.alvo);if(hf){const r=rectDe(hf);desvia(r);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}}
+  if(FOCO&&FOCO.id===p.id&&mostrar){/* v246: em outra tela, só o alvo exato */const hf=p.tela&&!sameScreen(p.tela)&&FOCO.alvo&&!FOCO.alvo.el?achaFora(p.tela,FOCO.alvo):acha(FOCO.alvo);if(hf){const r=rectDe(hf);desvia(r);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}}
   if(p.tela&&!sameScreen(p.tela)){if(box&&!box.classList.contains('dir'))box.classList.add('dir');
     const c=mostrar?caminho(p.tela):null;if(!c){ring.style.display='none';return}const r=rectDe(c);ring.style.display='';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';return}
   /* e2e fix (29/10): the panel kept off the target only after "Me mostre onde"; a learner who clicks without asking found the
@@ -266,7 +273,7 @@ function tick(){if(!ST.on)return;try{const m=document.getElementById('mg-ask');i
     if(TENTOU&&TENTOU!==p.id)TENTOU=null;contorna();ajeita(p);
     if(REVER===p.id){/* voltou a um passo já feito (fora do treino, ou sem foto): fica parado até “Seguir” */}
     else if(pr||okDesde){if(!okDesde){okDesde=Date.now();LATCH[p.id]=1;fotoProxima();desenha()}else{olhaAdiante();if(Date.now()-okDesde>1100)avanca()}}
-    const sig=ST.cap+'|'+ST.passo+'|'+hashNow()+'|'+pr+'|'+(CF?CF.msg+(CF.corr?1:0):'')+'|'+(TENTOU||'')+'|'+(CHK?CHK.rows.map(r=>r.ok+':'+(r.agora||'')).join(','):'');if(sig!==ultimo){ultimo=sig;desenha()}}
+    const sig=ST.cap+'|'+ST.passo+'|'+hashNow()+'|'+pr+'|'+(CF?CF.msg+(CF.corr?1:0):'')+'|'+(TENTOU||'')+'|'+(CHK?CHK.rows.map(r=>r.ok+':'+(r.agora||'')).join(','):'')+'|'+rel('sig');if(sig!==ultimo){ultimo=sig;desenha()}}
   anel()}
 /* ───────── v236 · “ME MOSTRE ONDE” SEMPRE CAI EM ALGO VISÍVEL (Bruno, 26/11/2026) ─────────
    Bruno: no Pipeline do capítulo Comercial, ao clicar em “Me mostre onde” o cartão do cliente já tinha sumido — nada para apontar.
@@ -310,7 +317,7 @@ async function rola(h,alvo){let x=h;for(let i=0;i<5;i++){if(alvo){const n=acha(a
 /* leva até o alvo q.alvo: abre a tela, prepara (painel, filtro, aba), procura, rola */
 async function chega(q){if(!q||!q.alvo)return null;
   if(!navega(q)&&!(await vai(q)))return null;
-  if(navega(q)&&q.tela&&!sameScreen(q.tela)){/* v246: em OUTRA tela só vale o alvo exato (css + texto). Sem isso a busca solta pelo texto (“Cliente Exemplo”) contornava um quadro qualquer do Início em vez do caminho no menu */const h0=acha(q.alvo&&q.alvo.css?Object.assign({},q.alvo,{exato:true}):q.alvo);if(h0){await rola(h0,q.alvo);return acha(q.alvo)||h0}const m=caminho(q.tela);return m||null}
+  if(navega(q)&&q.tela&&!sameScreen(q.tela)){/* v246: em OUTRA tela só vale o alvo exato (css + texto). Sem isso a busca solta pelo texto (“Cliente Exemplo”) contornava um quadro qualquer do Início em vez do caminho no menu *//* v337: e só se o que achou LEVA à tela do passo */const h0=achaFora(q.tela,q.alvo);if(h0){await rola(h0,q.alvo);return acha(q.alvo)||h0}const m=caminho(q.tela);return m||null}
   if(q.prepara){roda(q.prepara);await dorme(150)}
   let h=await espera(()=>acha(q.alvo),q.prepara?2000:900);
   if(!h&&/^#\/pipeline/.test(hashNow())&&limpaFiltros())h=await espera(()=>acha(q.alvo),1500);
@@ -343,7 +350,7 @@ async function mostra236(){mostrar=true;let p=passo();if(!p)return fimCap();
     const diz=f.diz?valorDe(f.diz):(alvo&&alvo.diz)||'';try{toast('Este passo já está feito ✓'+(diz?' — '+diz:'')+'.')}catch(e){}
     aponta(p.id,alvo);ULTIMO={passo:p.id,ok:!!h&&naTela(h),como:'feito',texto:h?txt(h.el):'',diz};return ULTIMO}
   let h=await chega(p);
-  if(h){aponta(p.id,p.alvo);if(p.tela&&location.hash!==NOPASSO){}h=acha(p.alvo)||h;ULTIMO={passo:p.id,ok:naTela(h),como:'alvo',texto:txt(h.el)};return ULTIMO}
+  if(h){aponta(p.id,p.alvo);if(p.tela&&location.hash!==NOPASSO){}h=(p.tela&&!sameScreen(p.tela)?achaFora(p.tela,p.alvo):acha(p.alvo))||h;ULTIMO={passo:p.id,ok:naTela(h),como:'alvo',texto:txt(h.el)};return ULTIMO}
   /* outro alvo do mesmo passo (ex.: a aba da Opção B; a caixa de busca enquanto o produto ainda não está na lista).
      v239: vem ANTES de “o passo anterior abre” — o passo sabe melhor do que o guia o que falta — e pode ser uma lista. */
   for(const al of (p.alt?(Array.isArray(p.alt)?p.alt:[p.alt]):[])){const ha=await chega(Object.assign({tela:p.tela,ir:p.ir},al));if(ha){aponta(p.id,al.alvo);if(al.diz)try{toast(al.diz)}catch(e){}ULTIMO={passo:p.id,ok:naTela(ha),como:'alt',texto:txt(ha.el)};return ULTIMO}}
@@ -399,11 +406,11 @@ function volta236(){if(ST.passo>0)ST.passo--;else if(ST.cap>0){ST.cap--;ST.passo
   REVER=p&&evalPronto(p)?p.id:null;NOPASSO=ST.cap+'|'+ST.passo;sv(ST);ultimo='';desenha();
   if(p){setTimeout(()=>{mostra236().then(r=>{if(desfez)try{toast('Voltei o treino para o começo deste passo'+(p.feito&&p.feito.voltou?' — '+p.feito.voltou:'')+'.')}catch(e){}})},desfez?350:50)}}
 window.GUIA={
-  iniciar(i){ST={on:true,cap:i||0,passo:0,min:false,feitos:{},lista:false};sv(ST);mostrar=false;okDesde=0;zera236();ultimo='';desenha()},
+  iniciar(i){ST={on:true,cap:i||0,passo:0,min:false,feitos:{},lista:false,ordem:ORD};try{if(window.GUIAREL)GUIAREL.zera()}catch(e){}sv(ST);mostrar=false;okDesde=0;zera236();ultimo='';desenha()},
   continuar(){ST.on=true;ST.lista=false;sv(ST);desenha()},
   fechar(){ST.on=false;sv(ST);desenha()},
   min(){ST.min=!ST.min;sv(ST);desenha()},
-  cap(i){ST.cap=i;ST.passo=0;ST.lista=false;sv(ST);mostrar=false;okDesde=0;zera236();/* pula os passos que já estão feitos no sistema */const c=cap();while(c&&c.passos[ST.passo]&&evalPronto(c.passos[ST.passo])&&c.passos[ST.passo].pula!==false)ST.passo++;sv(ST);desenha()},
+  cap(i){try{if(window.GUIAREL)GUIAREL.comeca(i)}catch(e){}ST.ordem=ORD;ST.cap=i;ST.passo=0;ST.lista=false;sv(ST);mostrar=false;okDesde=0;zera236();/* pula os passos que já estão feitos no sistema */const c=cap();while(c&&c.passos[ST.passo]&&evalPronto(c.passos[ST.passo])&&c.passos[ST.passo].pula!==false)ST.passo++;sv(ST);desenha()},
   volta(){volta236()},
   lista(v){ST.lista=v!==false;sv(ST);desenha()},
   mostra(){return mostra236()},
@@ -420,10 +427,14 @@ window.GUIA={
   _campos(){const p=passo();const h=p&&acha(p.alvo);const c=confereCampos(p,h);return c&&c.rows.map(r=>({campo:r.campo,ok:r.ok,agora:r.agora,bloq:r.bloq}))},
   copia(v){try{navigator.clipboard.writeText(v);toast('Copiado: '+v)}catch(e){}},
   estado:()=>JSON.parse(JSON.stringify(ST)),
+  /* v337: quem parou no meio com a ordem antiga continua no MESMO passo (achado pelo id) */
+  _ordem(antes){if(ST.ordem===ORD)return;const l=antes[ST.cap];let alvo=null,fim=false;if(l&&l.length&&(ST.cap||ST.passo)){fim=ST.passo>=l.length;alvo=l[Math.min(ST.passo,l.length-1)]}
+    if(alvo)CAPS().forEach((c,ci)=>(c.passos||[]).forEach((x,pi)=>{if(x.id===alvo){ST.cap=ci;ST.passo=pi+(fim?1:0)}}));ST.ordem=ORD;sv(ST)},
+  _redesenha(){ultimo='';desenha()},
   _tick:tick,_acha:acha,_pronto:evalPronto,_entLugar:entLugar
 };
 /* Início: "Aprender fazendo" no lugar de "Carregar história demo" */
-const BOT='<button class="inicio-more-btn" type="button" style="margin-left:8px" id="guia124-btn" onclick="GUIA.iniciar(0)" title="Monte você mesmo, passo a passo, uma venda inteira — do CRM ao Ret/Troc — com o guia ao lado"><i class="bi bi-mortarboard me-1"></i>Aprender fazendo</button>';
+const BOT='<button class="inicio-more-btn" type="button" style="margin-left:8px" id="guia124-btn" onclick="GUIA.iniciar(0)" title="Monte você mesmo, passo a passo, a empresa: primeiro a Base, depois cada departamento, com os relatórios mexendo ao lado"><i class="bi bi-mortarboard me-1"></i>Aprender fazendo</button>';
 const _home=SCREENS.home;
 if(typeof _home==='function')SCREENS.home=function(){let h=_home.apply(this,arguments);if(typeof h!=='string')return h;
   const k=h.match(/<button[^>]*id="demo124-btn"[\s\S]*?<\/button>/);if(k)h=h.replace(k[0],BOT);else if(h.indexOf('guia124-btn')<0){const i=h.indexOf('Começar do zero</button>');if(i>0){const j=i+'Começar do zero</button>'.length;h=h.slice(0,j)+BOT+h.slice(j)}}

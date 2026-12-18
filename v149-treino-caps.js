@@ -21,9 +21,10 @@ function montar(i){
   tst('Montando o treino com os capítulos 1 a '+i+' já feitos…');
   fetch('treino-snaps/cap'+(i-1)+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('foto do capítulo '+i+' não encontrada ('+r.status+')');return r.json()}).then(function(snap){
     if(window.V148&&V148._congela)V148._congela();
-    try{RAW.keys().forEach(function(k){if(/^treino:systaag_(erp1z?|zero|crm_t|guia124|treino_fresh|treino_guia|treino_cap)$/.test(k))RAW.rm(k)});
+    try{RAW.keys().forEach(function(k){if(/^treino:systaag_(erp1z?|zero|crm_t|guia124|guia_rel|treino_fresh|treino_guia|treino_cap)$/.test(k))RAW.rm(k)});
       Object.keys(snap).forEach(function(k){RAW.set(P+k,snap[k])});
-      RAW.set(P+'systaag_guia124',JSON.stringify({on:true,cap:i,passo:0,min:false,feitos:{},lista:false}));
+      if(RAW.get(P+'systaag_quem')==null&&RAW.get('systaag_quem')!=null)RAW.set(P+'systaag_quem',RAW.get('systaag_quem'));   /* v337: quem pula sem ter entrado no treino antes continua sendo quem é */
+      RAW.set(P+'systaag_guia124',JSON.stringify({on:true,cap:i,passo:0,min:false,feitos:{},lista:false,ordem:337}));RAW.rm(P+'systaag_guia_rel');
       RAW.set(F,'1')}catch(e){tst('Não deu para montar o treino: '+e.message,true);return}
     location.reload()}).catch(function(e){tst(String(e.message||e),true)})}
 

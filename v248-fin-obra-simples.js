@@ -97,7 +97,7 @@ V.dados=function(oid){
   const ids=new Set(prs.map(p=>p.id));
   const tit=(S.db.lancamentos||[]).filter(l=>l&&!l.pago_em&&(l.obra_id===o.id||(l.origem==='proposta'&&ids.has(l.origem_id))));
   const aRec=tit.filter(l=>l.tipo==='receber'),aPag=tit.filter(l=>l.tipo==='pagar');
-  const FL=(T(()=>FST.lancamentos,[])||[]).filter(l=>l&&l.obra_id===o.id);
+  const FL=(T(()=>FST.lancamentos,[])||[]).filter(l=>l&&l.obra_id===o.id&&!l.estorno_de&&!l.estornado_por);
   const pagoErp=soma(FL.filter(l=>l.tipo==='saida'&&l.fonte==='erp'),l=>l.valor);
   const pago=soma(FL.filter(l=>l.tipo==='saida'),l=>l.valor);
   const recebido=r2(x.recebido||0);
