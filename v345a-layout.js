@@ -15,11 +15,15 @@
      mínimo a largura da sua maior palavra, com QUALQUER fonte. Palavra normal nunca é partida.
    - Número e código de produto nunca partem no meio: o trecho "R$ 1.234,56" / "MDA-8140" fica inteiro numa linha
      (white-space:nowrap só no trecho). Se um código não couber, ganha reticências com o nome completo no title.
-   - Todo texto se lê: abaixo de 4,5:1 (3:1 para texto grande) a cor do texto escurece (ou clareia, em fundo escuro)
+   - Todo texto se lê: abaixo de 4,5:1 (3:1 para texto grande), com folga de 10% (o fundo real pode ser um tom diferente
+     do que o HTML diz), a cor do texto escurece (ou clareia, em fundo escuro)
      mantendo o tom; texto branco sobre cor clara escurece o FUNDO do cartão, mantendo o tom. Uma função só, para
      todas as telas, aplicada a cada render.
    - Links em tabela têm alvo de toque de 24 px.
-   O que mudou: este arquivo (CSS + um observador que corrige cada pedaço de tela que nasce). Nenhum dado é tocado.
+   O que mudou: este arquivo (CSS + um observador que corrige cada pedaço de tela que nasce, na hora, antes de a tela
+   ser pintada). O contraste da v300 (que corria "quando sobrava tempo" e media o fundo pelo HTML, não pelo que está
+   atrás do texto — ex.: "necessário" do medidor da proposta ficava escuro sobre o cartão escuro) agora entrega a
+   tarefa para esta função: uma regra só, sem duas camadas brigando pela mesma cor. Nenhum dado é tocado.
    ===================================================================================================== */
 (function(){
 'use strict';
@@ -93,21 +97,25 @@ function contraste(root){
   els.forEach(restore);
   var cache=new Map(),bgNovo=new Map(),om=new Map(),fixes=[];
   for(var j=0;j<els.length;j++){var el=els[j];
-    if(!el.getClientRects().length)continue;
-    var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')continue;
+    /* mede também o que ainda está escondido (aba/painel fechado): quando abrir por estilo, já está legível */
+    var cs=getComputedStyle(el);
     var fg=parse(cs.color);if(!fg||fg[3]===0)continue;
     if(el.closest('[disabled],[aria-disabled="true"],.disabled'))continue;
     var f=fundo(el,cache,bgNovo);if(!f)continue;
     /* opacidade do próprio elemento e dos pais até o dono do fundo */
     var op=opac(el,om)/(f.owner?opac(f.owner.parentElement,om)||1:1);
-    if(op<0.35)continue; /* quase transparente = escondido de propósito (painel em transição) — não mexe */
-    var px=parseFloat(cs.fontSize)||14,bold=(parseInt(cs.fontWeight,10)||400)>=700,thr=(px>=24||(bold&&px>=18.66))?3:4.5,need=thr+0.12;
+    if(op<0.35)op=1; /* quase transparente = painel entrando/saindo em transição: mede como ele fica quando aparecer */
+    var px=parseFloat(cs.fontSize)||14,bold=(parseInt(cs.fontWeight,10)||400)>=700,thr=(px>=24||(bold&&px>=18.66))?3:4.5,need=thr*1.15;
     var bg=f.c,fa=fg[3]*op,eff=over([fg[0],fg[1],fg[2],fa],bg);
-    if(ratio(eff,bg)>=thr)continue;
+    if(ratio(eff,bg)>=thr*1.1)continue; /* folga: cor no limite exato (4,50) cai abaixo com qualquer arredondamento do fundo */
     var selfOp=parseFloat(cs.opacity)||1,a2=fa;if(selfOp<1){a2=fa/selfOp}
     var okF=function(n){return ratio(over([n[0],n[1],n[2],a2],bg),bg)>=need};
     var escuro=lum(bg)<lum(eff)?1:-1; /* 1 = texto deve clarear (fundo escuro) */
+    /* a tela pediu uma cor no próprio elemento (style="color:#000") e uma regra !important a venceu: vale a da tela, se ela se lê */
+    var pedida=parse(el.style.color);
+    if(pedida&&!el.style.getPropertyPriority('color')&&ratio(over([pedida[0],pedida[1],pedida[2],a2],bg),bg)>=need){fixes.push([el,'color',css4(pedida)]);if(selfOp<1)fixes.push([el,'opacity','1']);continue}
     var nf=walk(fg,escuro,okF);
+    if(/(all|color)/.test(cs.transitionProperty)&&parseFloat(cs.transitionDuration)>0)fixes.push([el,'transition-property','background-color,border-color,box-shadow,transform,opacity']); /* a cor nova vale na hora, sem animar a partir da antiga */
     if(nf){fixes.push([el,'color',css4(nf)]);if(selfOp<1)fixes.push([el,'opacity','1']);continue}
     if(escuro===-1){ /* nem o preto basta por causa da transparência dos pais: firma a opacidade do caminho */
       var nf2=walk(fg,-1,function(n){return ratio(n,bg)>=need})||[0,0,0,1];fixes.push([el,'color',css4(nf2)]);
@@ -121,7 +129,7 @@ function contraste(root){
       var cam=[];for(var q=el;q&&q!==f.owner;q=q.parentElement){var qb=bgNovo.get(q)||parse(getComputedStyle(q).backgroundColor);if(qb&&qb[3]>0)cam.push(qb)}
       var sob=function(n){var acc=n;for(var z=cam.length-1;z>=0;z--)acc=over(cam[z],acc);return acc};
       var nb=walk(ob,-1,function(n){var b2=sob(n);return ratio(over([fg[0],fg[1],fg[2],a2],b2),b2)>=need&&ratio(full,n)>=need});
-      if(nb){bgNovo.set(f.owner,nb);fixes.push([f.owner,'background-color',css4(nb)]);if(selfOp<1)fixes.push([el,'opacity','1']);
+      if(nb){bgNovo.set(f.owner,nb);fixes.push([f.owner,'background-color',css4(nb)]);fixes.push([f.owner,'transition-property','border-color,box-shadow,transform,opacity']);if(selfOp<1)fixes.push([el,'opacity','1']);
         /* o fundo mudou: invalida o cache dos que já foram medidos sobre ele */
         cache=new Map()}
     }
