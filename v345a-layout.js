@@ -89,6 +89,8 @@ function opac(p,om){if(!p||p.nodeType!==1)return 1;if(om.has(p))return om.get(p)
 function restore(el){var o=el.__v345;if(!o)return;for(var k in o)el.style.setProperty(k,o[k][0],o[k][1]);el.__v345=null}
 function setp(el,k,v){if(!el.__v345)el.__v345={};if(!(k in el.__v345))el.__v345[k]=[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)];el.style.setProperty(k,v,'important')}
 
+var OKSIG=new Set();
+function assina(e){var k='',n=0;for(var q=e;q&&q.nodeType===1&&n<5;q=q.parentElement,n++){k+=q.tagName+'.'+(typeof q.className==='string'?q.className:'')+'#'+(q.getAttribute('style')||'')+'|'}return k}
 function contraste(root){
   var els=[];if(root.nodeType!==1)return;
   if(!SKIP.test(root.tagName)&&directText(root))els.push(root);
@@ -97,6 +99,10 @@ function contraste(root){
   els.forEach(restore);
   var cache=new Map(),bgNovo=new Map(),om=new Map(),fixes=[];
   for(var j=0;j<els.length;j++){var el=els[j];
+    /* v345 velocidade (21/12): a mesma "assinatura" (tag + classe + estilo do elemento e de 4 pais) já medida como
+       legível não é medida de novo — numa tabela de 6.000 elementos quase todas as linhas repetem a assinatura, e
+       getComputedStyle por elemento era metade do tempo de desenho do Estoque. */
+    var sig=assina(el);if(OKSIG.has(sig))continue;
     /* mede também o que ainda está escondido (aba/painel fechado): quando abrir por estilo, já está legível */
     var cs=getComputedStyle(el);
     var fg=parse(cs.color);if(!fg||fg[3]===0)continue;
@@ -107,7 +113,7 @@ function contraste(root){
     if(op<0.35)op=1; /* quase transparente = painel entrando/saindo em transição: mede como ele fica quando aparecer */
     var px=parseFloat(cs.fontSize)||14,bold=(parseInt(cs.fontWeight,10)||400)>=700,thr=(px>=24||(bold&&px>=18.66))?3:4.5,need=thr*1.15;
     var bg=f.c,fa=fg[3]*op,eff=over([fg[0],fg[1],fg[2],fa],bg);
-    if(ratio(eff,bg)>=thr*1.1)continue; /* folga: cor no limite exato (4,50) cai abaixo com qualquer arredondamento do fundo */
+    if(ratio(eff,bg)>=thr*1.1){if(op>=1&&OKSIG.size<20000)OKSIG.add(sig);continue} /* folga: cor no limite exato (4,50) cai abaixo com qualquer arredondamento do fundo */
     var selfOp=parseFloat(cs.opacity)||1,a2=fa;if(selfOp<1){a2=fa/selfOp}
     var okF=function(n){return ratio(over([n[0],n[1],n[2],a2],bg),bg)>=need};
     var escuro=lum(bg)<lum(eff)?1:-1; /* 1 = texto deve clarear (fundo escuro) */
