@@ -131,6 +131,9 @@ function cardObra(oid){const d=MF.obra(oid);if(!d)return '';let h='';
   return h?`<div id="v276_obra">${h}</div>`:''}
 const MEUS=new WeakSet();
 function embrulha(_f){if(typeof _f!=='function'||MEUS.has(_f))return _f;const g=function(arg){let h=_f.apply(this,arguments);if(typeof h!=='string'||!arg)return h;
+    /* v345 (21/12/2026): toda camada que reinstala SCREENS.fobras depois desta passa pelo setter e ganha MAIS um embrulho —
+       o quadro saía duas vezes na página da obra. Uma vez só. */
+    if(h.indexOf('<div id="v276_obra">')>=0)return h;
     try{const card=cardObra(arg);if(!card)return h;const i=h.indexOf('<div class="card p-3 mb-3" id="v923_tab"');return i>=0?h.slice(0,i)+card+h.slice(i):h}catch(e){console.error('v276 obra',e);return h}};
   Object.keys(_f).forEach(k=>{try{g[k]=_f[k]}catch(e){}});MEUS.add(g);return g}
 /* outras camadas (e a carga de cada departamento quando é aberto) trocam SCREENS.fobras depois: quem trocar recebe o quadro por cima */
