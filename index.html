@@ -12886,17 +12886,22 @@ FS.obraRow = function (o) {
   const receitaR = r ? r2(r.receitaR) : 0;
   return { o, r, status: STATUS(o), unidade: unidadeDaObra(o), contratado, faturado, recebido, custoPrev, custoReal, comprometido, lucroPrev: r2(contratado - custoPrev), lucroReal: r2(receitaR - custoReal), margem: contratado ? (contratado - custoPrev) / contratado : 0, viagem, planilha };
 };
-let obF = { status: 'andamento', uni: '' };
+let obF = { status: '', uni: '' };
+/* v338 (20/12/2026, Bruno — "o treino e o ERP mostram a mesma coisa"): a lista abre com TODAS as obras (uma linha por obra).
+   Antes abria só "em andamento": toda obra entregue sumia — no treino a Obra 1001 (R$ 100.000,00 vendidos, nada recebido) e no ERP 170 obras vendidas.
+   "em andamento" e "dinheiro ainda anda" (em andamento + entregues com algo a receber/pagar) continuam como filtros na linha de cima. */
+const obrasComAberto = () => { const ids = new Set(); S.db.lancamentos.forEach(l => { if (l.pago_em || l.estornado_por || (l.tipo !== 'receber' && l.tipo !== 'pagar')) return; const id = l.obra_id && l.obra_id !== 'empresa' ? l.obra_id : (obraDe(l) || {}).id; if (id) ids.add(id); }); return ids; };
 FS.obras = function () { const us = unidadesDoUsuario(); return S.db.obras.filter(o => !us || us.includes(unidadeDaObra(o))); };
 SCREENS.fobras = function (arg) {
   if (arg) return obraDetail(arg);
   const all = FS.obras(); const cnt = { andamento: 0, concluida: 0, cancelada: 0, outra: 0 }; all.forEach(o => cnt[STATUS(o)]++);
-  const rows = all.filter(o => (!obF.status || STATUS(o) === obF.status) && (!obF.uni || unidadeDaObra(o) === obF.uni)).map(FS.obraRow).sort((a, b) => b.contratado - a.contratado || a.o.nome.localeCompare(b.o.nome, 'pt'));
+  const ab = obrasComAberto(); const abAnd = all.filter(o => STATUS(o) === 'andamento').length; const abFora = all.filter(o => STATUS(o) !== 'andamento' && ab.has(o.id)).length; cnt.aberto = abAnd + abFora;
+  const rows = all.filter(o => (!obF.status || (obF.status === 'aberto' ? (STATUS(o) === 'andamento' || ab.has(o.id)) : STATUS(o) === obF.status)) && (!obF.uni || unidadeDaObra(o) === obF.uni)).map(FS.obraRow).sort((a, b) => b.contratado - a.contratado || a.o.nome.localeCompare(b.o.nome, 'pt'));
   const T = k => r2(sum(rows, x => x[k])); const us = unidadesDoUsuario();
   const term = (k, lb) => `<span class="t" style="cursor:pointer;${obF.status === k ? 'font-weight:700;border-bottom:2px solid #0d6efd' : ''}" onclick="FS.obF('status','${k}')"><b>${nBR(cnt[k])}</b> ${lb}</span>`;
   const n = rows.length; const tot = T('contratado');
   return head('Obras', `Uma linha por obra: o que foi contratado, faturado e recebido, o custo previsto × real e a margem. Clique na obra para abrir a conta analítica.${us ? ` <span class="chip info">só as obras da unidade ${us.join(' / ')}</span>` : ''}`) +
-  `<div class="card p-3 mb-3" id="fs_obras_ponte" data-n="${all.length}" data-a="${cnt.andamento}" data-b="${cnt.concluida}" data-c="${cnt.cancelada}" data-d="${cnt.outra}"><b>${nBR(all.length)} obras</b> = ${term('andamento', STATUS_LB.andamento)} + ${term('concluida', STATUS_LB.concluida)} + ${term('cancelada', STATUS_LB.cancelada)} + ${term('outra', STATUS_LB.outra)} <span class="t" style="cursor:pointer;margin-left:8px;${!obF.status ? 'font-weight:700' : ''}" onclick="FS.obF('status','')">todas</span></div>` +
+  `<div class="card p-3 mb-3" id="fs_obras_ponte" data-n="${all.length}" data-a="${cnt.andamento}" data-b="${cnt.concluida}" data-c="${cnt.cancelada}" data-d="${cnt.outra}"><b>${nBR(all.length)} obras</b> = ${term('andamento', STATUS_LB.andamento)} + ${term('concluida', STATUS_LB.concluida)} + ${term('cancelada', STATUS_LB.cancelada)} + ${term('outra', STATUS_LB.outra)} <span class="t" style="cursor:pointer;margin-left:8px;${!obF.status ? 'font-weight:700' : ''}" onclick="FS.obF('status','')">todas</span><div class="mt-2" id="fs_obras_aberto" data-n="${cnt.aberto}" data-a="${abAnd}" data-b="${abFora}">O Financeiro acompanha ${term('aberto', 'obras em que o dinheiro ainda anda')} = <b>${nBR(abAnd)}</b> em andamento + <b>${nBR(abFora)}</b> já entregues (ou paradas) com algo a receber ou a pagar</div></div>` +
   (us && us.length === 1 ? '' : `<div class="tabs">${['', ...UNID].map(u => `<button class="${obF.uni === u ? 'on' : ''}" onclick="FS.obF('uni','${u}')">${u || 'Todas as unidades'}</button>`).join('')}</div>`) +
   `<div class="card"><div class="tblwrap"><table class="tbl" id="fs_obras"><thead><tr><th>Obra · cliente</th><th>Unidade</th><th>Situação</th><th class="text-end">Contratado</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Custo previsto</th><th class="text-end">Custo real</th><th class="text-end">Lucro previsto</th><th class="text-end">Lucro real</th><th class="text-end">Margem</th></tr></thead><tbody>
   ${rows.map(x => `<tr style="cursor:pointer" onclick="location.hash='#/fobras/${x.o.id}'"><td><b>${esc(FD1.obraLabel(x.o).split(' · ').slice(0, 2).join(' · '))}</b><div class="sub">${esc(x.o.nome)}</div></td><td>${esc(x.unidade)}</td><td><span class="chip ${x.status === 'andamento' ? 'info' : ''}">${esc(x.o.situacao || '—')}</span></td><td class="text-end">${fmt(x.contratado)}</td><td class="text-end">${fmt(x.faturado)}</td><td class="text-end">${fmt(x.recebido)}</td><td class="text-end">${fmt(x.custoPrev)}</td><td class="text-end">${fmt(x.custoReal)}</td><td class="text-end">${fmt(x.lucroPrev)}</td><td class="text-end" style="color:${x.lucroReal < 0 ? '#dc3545' : 'inherit'}">${fmt(x.lucroReal)}</td><td class="text-end">${x.contratado ? pct(x.margem) : '—'}</td></tr>`).join('') || `<tr><td colspan="11" class="sub text-center py-3">Nenhuma obra neste filtro.</td></tr>`}
@@ -30991,6 +30996,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v248-fin-margem.js"></script>
 <script src="v248-fin-obra-simples.js"></script>
 <script src="v248-fin-dre-registros.js"></script>
+<script src="v338-dre-competencia.js"></script>
 <script src="v248-fin-falta.js"></script>
 <script src="v248-fin-telefone.js"></script>
 <script src="v244-fornecedor-na-cotacao.js"></script>

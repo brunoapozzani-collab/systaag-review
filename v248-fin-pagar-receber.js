@@ -30,7 +30,9 @@ const plano=()=>T_(()=>S.db.fin.plano,[])||[];
 const nomeCod=c=>{const p=plano().find(p=>p.code===c)||plano().find(p=>p.code===String(c||'').split('.')[0]);return p?p.nome:''};
 const PEDE_OBRA=c=>['100','201','203','204'].includes(String(c||'').split('.')[0]);
 const confirmado=l=>!!(l.confirmado_fin||l.origem==='manual'||l.origem==='planilha');
-const ST=window.V907=window.V907||{dir:'pagar',passo:'aberto',per:'30',perPago:'3m',uni:'',q:'',lim:60};
+/* v338 (20/12/2026): “① Em aberto” abre com TUDO o que está em aberto — antes abria só o que vence em 30 dias e o número do alto
+   (“Em aberto”) escondia as parcelas mais longas: no treino o painel dizia R$ 36.637,00 a receber e a tela R$ 35.600,23. Os períodos continuam como filtro. */
+const ST=window.V907=window.V907||{dir:'pagar',passo:'aberto',per:'tudo',perPago:'3m',uni:'',q:'',lim:60};
 
 /* ── dados ── */
 function titulos(dir){ return S.db.lancamentos.filter(l=>l.tipo===dir); }
