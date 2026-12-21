@@ -11,7 +11,7 @@ if(window.__v146)return;window.__v146=true;
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R$=v=>'R$ '+(Math.round(+v||0)).toLocaleString('pt-BR');
 const N0=v=>(+v||0).toLocaleString('pt-BR');
-const LIN={taag:'TAAG',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'Pós-venda (AT)'};
+const LIN={taag:'TAAG',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'TAAG Care'};
 const ano=()=>String((S.db.meta&&S.db.meta.ano)||new Date().getFullYear());
 const vendida=p=>['vendida','em_obra','concluida'].includes(p.estado)&&!p.demo;
 const noAno=p=>String(p.vendida_em||'').startsWith(ano());
@@ -21,7 +21,7 @@ const temCons=(p,c)=>!c||(p.consultores||[]).some(x=>String(x).toLowerCase().inc
 /* porta: Propostas já filtrada (frente + status Aprovada = vendida) */
 const porta=(fr,txt,extra)=>`<a href="javascript:void 0" class="vx-door" onclick="S.propF={st:'aprovada'${fr?`,fr:'${fr}'`:''}${extra||''}};location.hash='#/propostas';renderMain()">${txt}</a>`;
 function linhas(vend){const g={};vend.forEach(p=>{const k=p.linha==='taag'?(fil(p)==='RJ'?'taag_rj':'taag_sp'):(p.linha||'outra');g[k]=g[k]||{n:0,v:0,fr:p.linha};g[k].n++;g[k].v+=tot(p)});
-  const ord=['taag_sp','taag_rj','acustica','focal','posvenda','outra'];const lb={taag_sp:'TAAG · São Paulo',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'Pós-venda (AT)',outra:'Sem linha'};
+  const ord=['taag_sp','taag_rj','acustica','focal','posvenda','outra'];const lb={taag_sp:'TAAG Brasil',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'TAAG Care',outra:'Sem linha'};
   return ord.filter(k=>g[k]).map(k=>({k,lb:lb[k],n:g[k].n,v:g[k].v,fr:g[k].fr}))}
 function cardPropostas(vend,f){const L=linhas(vend);const total=vend.reduce((a,p)=>a+tot(p),0);
   const termos=L.map(x=>porta(x.fr,`<b>${N0(x.n)}</b> ${E(x.lb)}`)).join(' + ');
