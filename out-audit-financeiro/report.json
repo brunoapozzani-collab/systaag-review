@@ -1,0 +1,113 @@
+{
+ "results": {
+  "1 routes": {
+   "pass": true,
+   "evidence": {
+    "routes": 20,
+    "bad": []
+   }
+  },
+  "2 stubs": {
+   "pass": true,
+   "evidence": {}
+  },
+  "3 vocab": {
+   "pass": true,
+   "evidence": {}
+  },
+  "4 tree": {
+   "pass": true,
+   "evidence": "no tree declared"
+  },
+  "5 canon": {
+   "pass": true,
+   "evidence": {
+    "canon": {
+     "revisao": 0,
+     "contas": 15,
+     "entradasMes": 0,
+     "saidasMes": 0,
+     "regras": 1,
+     "planoN": 205
+    },
+    "mismatches": []
+   }
+  },
+  "6 entities": {
+   "pass": true,
+   "evidence": []
+  },
+  "7 forms": {
+   "pass": true,
+   "evidence": {
+    "flows": 0,
+    "failed": []
+   }
+  },
+  "8 loops": {
+   "pass": true,
+   "evidence": []
+  },
+  "9 propagate": {
+   "pass": true,
+   "evidence": {
+    "trace": [
+     [
+      "before",
+      {
+       "caixaGeral": [
+        "R$ 0,00"
+       ],
+       "contasTotal": [
+        "R$ 0,00"
+       ],
+       "saldosHoje": [
+        "R$ 0,00"
+       ]
+      }
+     ],
+     [
+      "pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor",
+      {
+       "caixaGeral": [
+        "−R$ 1.234,56"
+       ],
+       "contasTotal": [
+        "−R$ 1.234,56"
+       ],
+       "saldosHoje": [
+        "−R$ 1.234,56"
+       ]
+      }
+     ]
+    ],
+    "bad": []
+   }
+  },
+  "11 capabilities": {
+   "pass": true,
+   "evidence": {
+    "growth_ok": [],
+    "bad": []
+   }
+  },
+  "10 shots": {
+   "pass": true,
+   "evidence": {
+    "review these by eye": [
+     "/tmp/out/fin.png",
+     "/tmp/out/fineixos.png",
+     "/tmp/out/finlanc.png",
+     "/tmp/out/finrevisao.png",
+     "/tmp/out/finplano.png",
+     "/tmp/out/fincontas.png",
+     "/tmp/out/finaudit.png",
+     "/tmp/out/dre.png",
+     "/tmp/out/caixa.png",
+     "/tmp/out/pagar.png"
+    ]
+   }
+  }
+ },
+ "js_errors": []
+}

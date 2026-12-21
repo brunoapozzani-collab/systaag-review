@@ -1,0 +1,19 @@
+## a11y
+    0/308 routes
+    40/308 routes
+    80/308 routes
+    120/308 routes
+    160/308 routes
+    200/308 routes
+    240/308 routes
+    280/308 routes
+  27a WCAG 2.2 AA on 308 routes + the shell: 2 rule(s) broken
+      [serious] color-contrast: Elements must meet minimum color contrast ratio thresholds — 2 element(s) on 1 screen(s) e.g. dbfiliais
+           first: tr:nth-child(1) > td:nth-child(5) > .gap-1.justify-content-end.align-items-center > .btn-s  <button class="btn-soft danger" onclick="const s=document.getElementById('fil_mv_SP');if(askConfirm(
+      [serious] target-size: All touch targets must be 24px large, or leave sufficient space — 2 element(s) on 2 screen(s) e.g. dbmestra, editor/mt_S2
+           first: span[onclick="V345B.grupo('g94')"]  <span class="v345n v345b-porta" onclick="V345B.grupo('g94')" role="button" tabindex="0" title="Ver a
+  27b keyboard doors: 0 clickable element(s) on 0 screen(s) that only a mouse can open
+  27c language: <html lang="pt-BR">
+  27d zoom: viewport "width=device-width, initial-scale=1, viewport-fit=cover" → allowed
+[FAIL] 27 accessibility: 2 finding(s) · 4 WCAG element violations · 0 mouse-only doors · 308 routes
+EXIT=1

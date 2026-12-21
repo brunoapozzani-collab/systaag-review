@@ -1,0 +1,58 @@
+## audit-erp
+[PASS] 1 routes: {"routes": 56, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"inv": 905, "livre": 441, "alocado": 0, "acomprar": 3387, "em_jogo": 47, "aguardando": 0, "vendidas": 1007, "aconfirmar": 0, "obras": 488, "relatorios": 0, "tecnicos": 19, "clientes": 1029, "propostas": 1382, "produtos": 2102, "parceiros": 345, "pessoas": 82, "subetapas": 19}, "mismatches": []}
+[PASS] 6 entities: []
+[PASS] 7 forms: {"flows": 0, "failed": []}
+   loop venda atravessa os quatro departamentos (proposta real enviada, a de menor valor) steps 9
+   loop compra → entrada → Financeiro → separação → obra (proposta real) steps 5
+   loop um cadastro, todas as lentes steps 10
+   loop a empresa cresce no Financeiro steps 5
+[FAIL] 8 loops: [["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Comercial: cliente aprova, aprovação interna (proposta real em 'enviada')", {"err": null, "inv": false, "exp": true}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "recusa: Vendido sem aprovação interna (13403)", {"err": "A venda exige a aprovação do Gerente antes — veja a cadeia de aprovação no topo da proposta.", "inv": false, "exp": null}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Comercial: VENDIDO", {"err": null, "inv": false, "exp": false}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Financeiro: o Vendido cria os títulos na hora = valor da proposta (v241/v248-fin-direto, sem Confirmar)", {"err": null, "inv": false, "exp": true}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Financeiro recebe o plano do Fechamento (fecha 100%)", {"err": null, "inv": false, "exp": false}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Estoque: a proposta passa a pedir", {"err": null, "inv": false, "exp": true}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Operação → Estoque: data da subetapa = data de necessidade", {"err": null, "inv": false, "exp": true}], ["venda atravessa os quatro departamentos (proposta real enviada, a de menor valor)", "Finance
+Traceback (most recent call last):
+  File "/tmp/kit/scripts/audit.py", line 269, in <module>
+    asyncio.run(main())
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 262, in main
+    for L in layers:await getattr(au,L)()
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 162, in propagate
+    await s.pg.evaluate(mut['js']);after=await read();table.append([mut['name'],after])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 16939, in evaluate
+    await self._impl_obj.evaluate(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: RuleError: O cliente só aprova uma proposta enviada.
+    at Object.clienteAprovou (http://127.0.0.1:38441/index.html:1142:100)
+    at A.clienteAprovou (http://127.0.0.1:38441/index.html:15149:23)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:35)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:377:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+EXIT=1

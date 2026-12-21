@@ -1,0 +1,15 @@
+## audit-posvenda
+[PASS] 1 routes: {"routes": 30, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"sav": 15, "savoff": 4, "savon": 11, "unioff": 1, "unihosts": 6, "fails": 6, "obrasfin": 356, "props": 769, "abertas": 158, "analise": 0, "atend": 744, "pend": 129, "pendente": 50, "andamento": 79, "concl": 615, "reps": 0, "vinc": 0, "avul": 0, "semrel": 615, "users": 7, "semag": 25, "semenv": 0, "aguard": 0, "ativos": 6, "fila": 8}, "mismatches": []}
+[FAIL] 6 entities: [["proposta AT", "1", "pospropostas", "not found"], ["proposta AT", "13235", "pospropostas", "not found"], ["proposta AT", "104383", "pospropostas", "not found"], ["proposta AT", "104384", "pospropostas", "not found"], ["proposta AT", "104385", "pospropostas", "not found"], ["proposta AT", "104386", "pospropostas", "not found"], ["proposta AT", "104387", "pospropostas", "not found"], ["proposta AT", "104388", "pospropostas", "not found"], ["proposta AT", "104389", "pospropostas", "not found"], ["proposta AT", "104390", "pospropostas", "not found"], ["proposta AT", "104391", "pospropostas", "not found"], ["proposta AT", "104392", "pospropostas", "not found"], ["proposta AT", "104393", "pospropostas", "not found"], ["proposta AT", "104394", "pospropostas", "not found"], ["proposta AT", "104395", "pospropostas", "not found"], ["proposta AT", "104396", "pospropostas", "not found"], ["proposta AT", "104397", "pospropostas", "not found"], ["proposta AT", "104398", "pospropostas", "not found"], ["proposta AT", "104399", "pospropostas", "not found"], ["proposta AT", "104400", "pospropostas", "not found"], ["proposta AT", "104401", "pospropostas", "not found"], ["proposta AT", "104402", "pospropostas", "not found"], ["proposta AT", "104403", "pospropostas", "not found"], ["proposta AT", "104404", "pospropostas", "not found"], ["proposta AT", "104405", "pospropostas", "not found"], ["proposta AT", "104406", "pospropostas", "not found"], ["proposta AT", "104407", "pospropostas", "not fo
+[PASS] 7 forms: {"flows": 0, "failed": []}
+[PASS] 8 loops: []
+[PASS] 9 propagate: {"trace": [["before", {}]], "bad": []}
+[PASS] 11 capabilities: {"growth_ok": [], "bad": []}
+[PASS] 10 shots: {"review these by eye": ["/tmp/out/posvisao.png", "/tmp/out/posvenda.png", "/tmp/out/posandamento.png", "/tmp/out/pospropostas.png", "/tmp/out/posatend.png", "/tmp/out/posfield.png", "/tmp/out/poscrono.png", "/tmp/out/posrelos.png", "/tmp/out/posobras.png", "/tmp/out/posgerencial.png", "/tmp/out/posresultado.png", "/tmp/out/posusuarios.png", "/tmp/out/pospropostas_p5.png", "/tmp/out/posrelos_r1.png", "/tmp/out/pendencias.png", "/tmp/out/obras_o6.png", "/tmp/out/prjhoras.png", "/tmp/out/editor_pr1.png"]}
+
+=== VERDICT: FAIL at 6 entities · JS errors: 0
+EXIT=1

@@ -1,0 +1,35 @@
+## opeyes
+— layer 23: every detail page has what the operator needs, in the operator's order
+  ✓ unidade: 905 pages have ['status', 'natureza', 'proposta']… in order ['status', 'onde está', 'outros detalhes', 'histórico da série']
+  ✓ proposta (estoque): 1009 pages have ['itens vendidos', 'no cliente', 'pendente']… in order ['itens vendidos', 'produto']
+  ✓ entradas: 4 unit rows are selectable, open the unit, one chip per state
+— layer 22: identity survives every mutation
+  ✓ [livre] u_r38ndi edit→save untouched keeps identity
+  ✓ [livre] u_r38ndi no markup in any field after save
+  ✓ [livre] u_r38ndi Mover from the unit page moves (or refuses with a message)
+  ✓ [livre] u_r38ndi identity intact after Mover
+  ✓ [livre] u_r38ndi no markup after Mover
+  ✓ [livre] u_r38ndi the move is in the history
+  ✓ [consignado] u_e3cmzf edit→save untouched keeps identity
+  ✓ [consignado] u_e3cmzf no markup in any field after save
+  ✓ [consignado] u_e3cmzf Mover from the unit page moves (or refuses with a message)
+  ✓ [consignado] u_e3cmzf identity intact after Mover
+  ✓ [consignado] u_e3cmzf no markup after Mover
+  ✓ [consignado] u_e3cmzf the move is in the history
+  ✓ [patrimonio] u_bvlk3n edit→save untouched keeps identity
+  ✓ [patrimonio] u_bvlk3n no markup in any field after save
+  ✓ [patrimonio] u_bvlk3n Mover from the unit page moves (or refuses with a message)
+  ✓ [patrimonio] u_bvlk3n identity intact after Mover
+  ✓ [patrimonio] u_bvlk3n no markup after Mover
+  ✓ [patrimonio] u_bvlk3n the move is in the history
+  ✓ unit rows on Estoque Geral have a checkbox carrying the unit id
+!! STOPPED: Page.click: Timeout 2500ms exceeded.
+Call log:
+  - waiting for locator("#main input[value=\"u_as81kd\"]")
+    - locator resolved to <input data-unit="1" type="checkbox" value="u_as81kd" class="form-check-input" aria-label="Selecionar AAT400000651546 Livre ESTOQUE PRINCIPAL RJ" onchange="this.checked?selU.add(this.value):selU.delete(this.value);OPX.selLabel()"/>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+JS errors: ['console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]']
+clicks 6 · engine calls 2
+EXIT=0

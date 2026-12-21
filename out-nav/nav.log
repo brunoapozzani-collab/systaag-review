@@ -1,0 +1,11 @@
+## nav
+[PASS] 24 one place per job: 0 finding(s) · sidebars per department: home=1, est=1, com=1, fin=1, pos=1, bd=1, prj=1, ope=1, pes=1, crm=1
+      (review) C twin creator (review) · criar cotação do que falta · ['est:cep', 'est:cotacoes', 'est:ocprop', 'fin:fobras'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · novo cliente · ['ope:obras', 'pos:pospropostas'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · criar ficha · ['bd:dbpessoas', 'com:pessoas'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · novo colaborador · ['bd:dbpessoas', 'com:pessoas'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · adicionar papel · ['bd:dbpessoas', 'com:pessoas'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · novo kit · ['com:basedados', 'est:kits'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · novo fornecedor · ['bd:fornecedores', 'est:dados'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+      (review) C twin creator (review) · novo contato · ['bd:dbfocal', 'crm:fcclientes', 'crm:fcpainel'] · a record of this kind can be created from two departments — fine only if both write the same table through the same action
+EXIT=0

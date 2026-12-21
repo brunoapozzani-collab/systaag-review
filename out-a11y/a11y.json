@@ -1,0 +1,49 @@
+{
+ "rules": {
+  "color-contrast": {
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "n": 2,
+   "routes": [
+    "dbfiliais"
+   ],
+   "ex": [
+    {
+     "t": "tr:nth-child(1) > td:nth-child(5) > .gap-1.justify-content-end.align-items-center > .btn-s",
+     "h": "<button class=\"btn-soft danger\" onclick=\"const s=document.getElementById('fil_mv_SP');if(askConfirm('Apagar a filial SP?'))run(()=&gt;FIL.de",
+     "f": "  Element has insufficient color contrast of 4.15 (foreground color: #dc3545, background color: #f5f5f5, font size: 9.8pt (13px), font weigh"
+    },
+    {
+     "t": "tr:nth-child(2) > td:nth-child(5) > .gap-1.justify-content-end.align-items-center > .btn-s",
+     "h": "<button class=\"btn-soft danger\" onclick=\"const s=document.getElementById('fil_mv_RJ');if(askConfirm('Apagar a filial RJ?'))run(()=&gt;FIL.de",
+     "f": "  Element has insufficient color contrast of 4.15 (foreground color: #dc3545, background color: #f5f5f5, font size: 9.8pt (13px), font weigh"
+    }
+   ]
+  },
+  "target-size": {
+   "impact": "serious",
+   "help": "All touch targets must be 24px large, or leave sufficient space",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+   "n": 2,
+   "routes": [
+    "dbmestra",
+    "editor/mt_S2"
+   ],
+   "ex": [
+    {
+     "t": "span[onclick=\"V345B.grupo('g94')\"]",
+     "h": "<span class=\"v345n v345b-porta\" onclick=\"V345B.grupo('g94')\" role=\"button\" tabindex=\"0\" title=\"Ver as 16 propostas deste grupo\" data-v345b-r",
+     "f": "  Target has insufficient size (73.3px by 15.5px, should be at least 24px by 24px)"
+    }
+   ]
+  }
+ },
+ "mouse_only": {},
+ "doc": {
+  "lang": "pt-BR",
+  "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+  "frozen": []
+ },
+ "routes": 308
+}

@@ -1,0 +1,22 @@
+## click-05
+route reposicao
+route acustica
+route comissoes
+route fontes
+route fornecedores
+route gerencial
+route dblistas
+route prjobras
+route possavant
+route fincontas
+route fpvgar
+route pcpessoas
+route dbnegociacoes
+route blackbox
+route bprodutos
+route bdeptos
+route fccomp/rec-2026-12
+route cronogramas/OBR-0007
+route propxl/CONFERE
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

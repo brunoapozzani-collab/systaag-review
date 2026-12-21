@@ -1,0 +1,67 @@
+## perf
+    desktop 0/308 routes
+    desktop 40/308 routes
+    desktop 80/308 routes
+    desktop 120/308 routes
+    desktop 160/308 routes
+    desktop 200/308 routes
+    desktop 240/308 routes
+    desktop 280/308 routes
+    phone 0/20 routes
+  26a weight: 17.5 MB in 222 files before the app works · heaviest: index.html 10.4 MB · v161-painel-data.js 643 KB · v157-controle-at-data.js 462 KB · v141-tabela-data.js 391 KB · v169-propostas-enviadas-data.js 303 KB
+  26b first open (desktop): first screen drawn 1.6 s · every script loaded (all screens exist) 29.5 s · LCP 29.6 s → FAIL
+  26c every screen (desktop): 308 routes · 102 good ≤200 ms · 145 need work · 61 FAIL >500 ms · slowest:
+      #/home                           4775 ms ·   1054 elements · 0 ms frozen
+      #/estoque                        4342 ms ·   6197 elements · 3592 ms frozen
+      #/fobras                         2436 ms ·  11718 elements · 1373 ms frozen
+      #/gestao                         2226 ms ·   3920 elements · 0 ms frozen
+      #/negs                           1877 ms ·   3853 elements · 0 ms frozen
+      #/rcom                           1836 ms ·   3853 elements · 0 ms frozen
+      #/robras                         1642 ms ·  11723 elements · 83 ms frozen
+      #/robra                          1544 ms ·  11718 elements · 0 ms frozen
+      #/impostos                       1488 ms ·    280 elements · 0 ms frozen
+      #/dbclientes                     1466 ms ·   3349 elements · 0 ms frozen
+  26d frozen page (desktop): boot froze the page 27653 ms in total · longest [[22756, 3818], [1998, 2542], [15083, 1332]]
+  26b first open (phone): first screen drawn 6.8 s · every script loaded (all screens exist) 162.8 s · LCP 158.9 s → FAIL
+  26c every screen (phone — the 20 slowest desktop screens only): 20 routes · 0 good ≤200 ms · 0 need work · 20 FAIL >500 ms · slowest:
+      #/estoque                       13228 ms ·   6197 elements · 21669 ms frozen
+      #/home                           8885 ms ·   1054 elements · 0 ms frozen
+      #/fobras                         7830 ms ·  11718 elements · 7549 ms frozen
+      #/robras                         7773 ms ·  11718 elements · 7281 ms frozen
+      #/rfin                           7742 ms ·    463 elements · 0 ms frozen
+      #/robra                          7561 ms ·  11718 elements · 7106 ms frozen
+      #/dbclientes                     7495 ms ·   3349 elements · 17683 ms frozen
+      #/dre                            6902 ms ·    463 elements · 6348 ms frozen
+      #/clientes                       6611 ms ·   3349 elements · 0 ms frozen
+      #/rcom                           6465 ms ·   3841 elements · 568 ms frozen
+  26d frozen page (phone): boot froze the page 159131 ms in total · longest [[125195, 19631], [68883, 12711], [8732, 11821]]
+  26e storage: localStorage 869 KB of ~5 MB (17 %)
+  GUARD: no baseline yet (/tmp/out/nobaseline.json) — run with --accept once the numbers are verified, so the next run can catch a slowdown
+      ✗ 26b desktop: the app is complete only after 29.5 s (limit 4,0 s)
+      ✗ 26b desktop: largest paint at 29.6 s (limit 4,0 s)
+      ✗ 26c desktop: #/home takes 4775 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/estoque takes 4342 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/fobras takes 2436 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/gestao takes 2226 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/negs takes 1877 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/rcom takes 1836 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/robras takes 1642 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/robra takes 1544 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/impostos takes 1488 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbclientes takes 1466 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/rfin takes 1427 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dre takes 1288 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbservicos takes 1244 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/clientes takes 1218 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/epainel takes 1174 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/finplano takes 1139 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbprodutos takes 1137 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/obrasboard takes 1124 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbparceiros takes 1076 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbprodutos/catalogo takes 1038 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/posfield takes 1036 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/dbpessoas takes 952 ms to draw (limit 500 ms)
+      ✗ 26c desktop: #/entradas takes 924 ms to draw (limit 500 ms)
+      … +61 more in /tmp/out/perf.json
+[FAIL] 26 speed: 86 finding(s) · first open 29.5 s desktop / 162.8 s phone · 308 routes timed
+EXIT=1
