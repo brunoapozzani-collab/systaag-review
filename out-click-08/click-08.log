@@ -1,0 +1,22 @@
+## click-08
+route entradas
+route hoje
+route equipe
+route extrato
+route obrasboard
+route opedados
+route pendencias
+route prjhoras
+route rettroc
+route apontamento
+route crmhome
+route pcmetas
+route propxl
+route fcvisitas
+route bkits
+route lugar/SP
+route fcontas/comissoes
+route relobra/geral
+route bclientes/taag
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

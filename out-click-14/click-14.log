@@ -1,0 +1,32 @@
+## click-14
+route prevendas
+route obras
+route travado
+route colaboradores
+route celula
+route dbhistorico
+route meudia
+route posatend
+route fin
+route fccomp
+route crmgestao
+route fccontratos
+route fsaldos
+route bobra
+route bregras
+route dblistas/regras
+route cep/mt_S15
+route frelat/folha
+route bpessoa/FUN-001
+[FAIL] 12 every control does something: 5 dead / throwing / toast-only controls
+      celula · 'Escritórios ativos: 36' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      celula · 'Em aquecimento: 31' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      celula · 'Frios: 37' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','frio')
+      celula · '104' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','base')
+      celula · '0' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+EXIT=0

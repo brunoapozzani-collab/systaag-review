@@ -1,0 +1,49 @@
+{
+ "findings": {},
+ "info": {
+  "25f code that runs strings": [
+   "v308-gestao-enxuta.js: new Function(",
+   "index.html: new Function(",
+   "v155-drill.js: new Function(",
+   "loader.html: document.write(",
+   "loader.html: document.write(",
+   "loader.html: document.write(",
+   "v124-guia.js: new Function(",
+   "v124-guia.js: new Function(",
+   "v124-guia.js: new Function(",
+   "v161d-drill.js: new Function(",
+   "v161d-drill.js: new Function(",
+   "v161d-drill.js: eval(",
+   "v161d-drill.js: eval(",
+   "build.mjs: document.write(",
+   "v160-filtros.js: new Function(",
+   "v161e-final.js: new Function(",
+   "v161e-final.js: new Function(",
+   "v161-filtro.js: eval(",
+   "v156-ponte.js: eval(",
+   "v156-ponte.js: eval(",
+   "v156-ponte.js: eval(",
+   "v156-ponte.js: eval(",
+   "v156-ponte.js: new Function(",
+   "v345b-portas.js: new Function(",
+   "v123-partners.js: eval(",
+   "vendor/jspdf.umd.min.js: document.write(",
+   "vendor/jspdf.umd.min.js: document.write(",
+   "vendor/jspdf.umd.min.js: document.write("
+  ],
+  "25a secrets": [
+   "index.html: JWT role=anon (eyJhbGciOiJIUzI1…)",
+   "index.html: JWT role=anon (eyJhbGciOiJIUzI1…)",
+   "nuvem-config.js: publishable key sb_publishable_CY_sKGo… (browser key — what it can read is checked by 25g)",
+   "api/_fech/core.js: publishable key sb_publishable_CY_sKGo… (browser key — what it can read is checked by 25g)"
+  ],
+  "25d escaping": [
+   "payload written into 41 fields: clientes.nome, obras.nome, obras.obs, propostas.nome, propostas.produto, produtos.nome, produtos.apelido, produtos.descricao, pessoas.nome, bateladas.obs, parceiros.nome, parceiros.obs…",
+   "308 routes rendered with the payload in the store"
+  ],
+  "25g anonymous read": [
+   "NOT RUN (needs --live and a network that reaches the cloud base — run it on the Mac)"
+  ]
+ },
+ "files_published": 332
+}

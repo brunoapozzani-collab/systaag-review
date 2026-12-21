@@ -1,0 +1,33 @@
+## sec
+  static scan done: 332 published files
+  app ready
+    0/308 routes
+    25/308 routes
+    50/308 routes
+    75/308 routes
+    100/308 routes
+    125/308 routes
+    150/308 routes
+    175/308 routes
+    200/308 routes
+    225/308 routes
+    250/308 routes
+    275/308 routes
+    300/308 routes
+  25a secrets: 0 finding(s)
+      · index.html: JWT role=anon (eyJhbGciOiJIUzI1…)
+      · index.html: JWT role=anon (eyJhbGciOiJIUzI1…)
+      · nuvem-config.js: publishable key sb_publishable_CY_sKGo… (browser key — what it can read is checked by 25g)
+      · api/_fech/core.js: publishable key sb_publishable_CY_sKGo… (browser key — what it can read is checked by 25g)
+  25d escaping: 0 finding(s)
+      · payload written into 41 fields: clientes.nome, obras.nome, obras.obs, propostas.nome, propostas.produto, produtos.nome, produtos.apelido, produtos.descricao, pessoas.nome, bateladas.obs, parceiros.nome, parceiros.obs…
+      · 308 routes rendered with the payload in the store
+  25f code that runs strings: 0 finding(s)
+      · v308-gestao-enxuta.js: new Function(
+      · index.html: new Function(
+      · v155-drill.js: new Function(
+      · loader.html: document.write(
+  25g anonymous read: 0 finding(s)
+      · NOT RUN (needs --live and a network that reaches the cloud base — run it on the Mac)
+[PASS] 25 security: 0 finding(s) · 332 published files scanned · checks 25a-25f (25g live not run)
+EXIT=0

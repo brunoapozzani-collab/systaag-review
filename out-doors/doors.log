@@ -1,0 +1,386 @@
+## doors
+[FAIL] 19 every figure is a door: 517 number(s) on overview screens that open nothing
+      home       [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      home       [R$ 2.039.743,81] Sem propósito: 404 sem propósito = 441 livres − 37 que as pr
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: 85 obras em andamento = 40 com valor + 45 sem valor (
+      home       [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      home       [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      home       [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      epainel    [A COMPRAR] 54 obras/vendas · 3.684,7 un. · R$ 6.317.970,99
+      epainel    [A COMPRAR] 54 obras/vendas · 3.684,7 un. · R$ 6.317.970,99
+      epainel    [A COMPRAR] O mesmo número do cartão A COMPRAR desta tela: 3.684,7 un. ✓
+      epainel    [Nosso estoque ao custo de compra R$ 2.039.743,81 (] Nosso estoque ao custo de compra R$ 2.039.743,81 (617 un.) ·
+      epainel    [Ponte: 404 sem propósito = 441 livres − 37 que as ] Ponte: 404 sem propósito = 441 livres − 37 que as propostas 
+      estoque    [Custo de compra do inventário: R$ 2.039.743,81 = R] Custo de compra do inventário: R$ 2.039.743,81 = R$ 2.039.74
+      cotacoes   [A comprar — crie a cotação do que falta (47 obra/v] O mesmo número do cartão A COMPRAR de Estoque › Painel Geral
+      entradas   [Valor em estoque R$ 6.418.284]  Valor em estoque R$ 6.418.284 Empresa R$ 3.765.816 Livre R$
+      propostas  [🎯 META ANUAL DE VENDAS — 2026 ] R$ 19.605.043 / R$ 36.020.000
+      propostas  [ID	OBRA	CLIENTE	CONSULTOR	APROVAÇÃO INTERNA	STATUS] Mostrando 100 de 1.382 — use a busca para achar qualquer um 
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] J-VM (Triplex) TAAG · JVM Edson Tostes Freitas Desenvolver p
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] J-VM (Triplex) TAAG · JVM Edson Tostes Freitas Desenvolver p
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] ACL - Daniela Ergoni TAAG · DE Renata Campos Desenvolver pro
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Laura e Fabio Pinheiro TAAG · LFP Edson Tostes Freitas Desen
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Gabriel Lima TAAG · GL Isabela Desenvolver proposta Proposta
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Maria e Guibson Zaffari (POA) TAAG · MGZ Edson Tostes Freita
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Santa Pazienza (Golf Club - Itatiba) TAAG · SPI Edson Tostes
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Marina e Ricardo Avila TAAG · MA Isabela Desenvolver propost
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Bruna e Eduardo (Jaraguá do Sul) TAAG · BEJ Edson Tostes Fre
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Bruna e Eduardo (Praia Brava) TAAG · BEP Edson Tostes Freita
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Casa Áustria TAAG · CAU Edson Tostes Freitas Desenvolver pro
+      pipeline   [CLIENTE	CONSULTOR	ETAPA	CHANCE ▼	VALOR (R$)	PRÓXIM] Eloah e Rafael TAAG · ER Renata Campos Desenvolver proposta 
+      rest       [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      rest       [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      rest       [R$ 2.039.743,81] Custo de compra: R$ 2.039.743,81 = R$ 2.039.743,81 · 209 un.
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      rest       [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      rest       [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      ceo        [RESULTADO] margem líquida 0,0%
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      ceo        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      robra      [Mostrando 472 de 472] 472 obras R$ 14.703.996,11 R$ 0,00 R$ 0,00 R$ 9.151.130,19 R
+      dre        [RESULTADO] margem líquida 0,0%
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre        [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 28.200.000
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 4.100.000
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 520.000
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 1.200.000
+      rcom       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 2.000.000
+      rcom       [269 negociações fechadas no Pipeline (aba Pipeline] 269 negociações fechadas no Pipeline (aba Pipeline › Fechada
+      robras     [Mostrando 472 de 472] 472 obras R$ 14.703.996,11 R$ 0,00 R$ 0,00 R$ 9.151.130,19 R
+      rfin       [RESULTADO] margem líquida 0,0%
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      rfin       [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      pessoas    [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 28.200.000
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 4.100.000
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 520.000
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 1.200.000
+      gestao     [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 2.000.000
+      gestao     [269 negociações fechadas no Pipeline (aba Pipeline] 269 negociações fechadas no Pipeline (aba Pipeline › Fechada
+      basedados  [] Categorias (estoque e comercial) 0 de 2.102 com categoria co
+      basedados  [] Home Theater 7.2.4 (Atmos) 3 kits
+      parametros [Regra de margem da proposta] Como a TAAG fala: a margem final tem de ser 30% após a negoc
+      parametros [Regra de margem da proposta] Exemplos: 5% → 32,5% · 10% → 35% · 15% → 37,5%
+      parametros [Regra de margem da proposta] Exemplos: 5% → 32,5% · 10% → 35% · 15% → 37,5%
+      parametros [Miscelâneas e regra de serviço] Custo do dia (Projeto 650,10 · Estrutural 595,10 · Instalaçã
+      parametros [Miscelâneas e regra de serviço] Custo do dia (Projeto 650,10 · Estrutural 595,10 · Instalaçã
+      parametros [Miscelâneas e regra de serviço] Custo do dia (Projeto 650,10 · Estrutural 595,10 · Instalaçã
+      parametros [Miscelâneas e regra de serviço] Custo do dia (Projeto 650,10 · Estrutural 595,10 · Instalaçã
+      parametros [Caixa mínimo e centros de custo] Unidades de negócio: TAAG · Acústica · Focal · TAAG Care · T
+      parametros [Caixa mínimo e centros de custo] Unidades de negócio: TAAG · Acústica · Focal · TAAG Care · T
+      parametros [Caixa mínimo e centros de custo] Unidades de negócio: TAAG · Acústica · Focal · TAAG Care · T
+      parametros [Caixa mínimo e centros de custo] Unidades de negócio: TAAG · Acústica · Focal · TAAG Care · T
+      parametros [Caixa mínimo e centros de custo] Unidades de negócio: TAAG · Acústica · Focal · TAAG Care · T
+      gequip     [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      gequip     [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      gequip     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      gequip     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      gequip     [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      legado     [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      legado     [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      legado     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      legado     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      legado     [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      obrasboard [A COMPRAR] 47 obras/vendas · 3,4 un. · R$ 5.814.636,38
+      obrasboard [A COMPRAR] 47 obras/vendas · 3,4 un. · R$ 5.814.636,38
+      obrasboard [A COMPRAR] O mesmo número do cartão A COMPRAR desta tela: 3,4 un. ✓
+      obrasboard [Nosso estoque ao custo de compra R$ 2.039.743,81 (] Nosso estoque ao custo de compra R$ 2.039.743,81 (617 un.) ·
+      obrasboard [Ponte: 406 sem propósito = 441 livres − 35 que as ] Ponte: 406 sem propósito = 441 livres − 35 que as propostas 
+      stats      [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      stats      [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      stats      [A COMPRAR] O mesmo número do cartão A COMPRAR desta tela: 3.386 un. ✓
+      stats      [Nosso estoque ao custo de compra R$ 2.039.743,81 (] Nosso estoque ao custo de compra R$ 2.039.743,81 (617 un.) ·
+      stats      [Ponte: 406 sem propósito = 441 livres − 35 que as ] Ponte: 406 sem propósito = 441 livres − 35 que as propostas 
+      kits       [] Categorias (estoque e comercial) 0 de 2.102 com categoria co
+      kits       [] Home Theater 7.2.4 (Atmos) 3 kits
+      celula     [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      celula     [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      celula     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      celula     [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      celula     [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      semproposito [Ponte: 406 sem propósito = 441 livres − 35 que as ] Ponte: 406 sem propósito = 441 livres − 35 que as propostas 
+      sit        [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      sit        [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      sit        [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      sit        [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      sit        [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      auditoria  [] Como o sistema decide onde cada lançamento cai Transferência
+      dbprodutos [] Categorias (estoque e comercial) 0 de 2.102 com categoria co
+      dbprodutos [Mostrando 60 de 2.102 produtos] Mostrando 60 de 2.102 produtos (em ordem de marca) — digite 
+      dbprodutos [Mostrando 60 de 2.102 produtos] Mostrando 60 de 2.102 produtos (em ordem de marca) — digite 
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas  [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      cotacao    [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      cotacao    [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      cotacao    [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      cotacao    [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      cotacao    [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      alemvendido [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      alemvendido [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      alemvendido [A COMPRAR] O mesmo número do cartão A COMPRAR desta tela: 3.386 un. ✓
+      alemvendido [Nosso estoque ao custo de compra R$ 2.039.743,81 (] Nosso estoque ao custo de compra R$ 2.039.743,81 (617 un.) ·
+      alemvendido [Ponte: 406 sem propósito = 441 livres − 35 que as ] Ponte: 406 sem propósito = 441 livres − 35 que as propostas 
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] de R$ 36.020.000 de meta no ano · 54,4% atingido
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 28.200.000
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 4.100.000
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 520.000
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 1.200.000
+      negs       [PROPOSTAS VENDIDAS 2026 · as mesmas da aba Propost] meta R$ 2.000.000
+      negs       [269 negociações fechadas no Pipeline (aba Pipeline] 269 negociações fechadas no Pipeline (aba Pipeline › Fechada
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 1 propostas R$ 2.110.0
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  FAS · Luminotécnico · luminotécnico (obra) · negócio + parc
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 4 propostas R$ 3.850 v
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 8 propostas R$ 82.860 
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  PATRICIA MARTINEZ · Arquiteto · arquitetura (obra) · negóci
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 5 obras 30 propostas R$ 93.65
+      dbclientes [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C] Mostrando 100 de 2.902 — use a busca para achar qualquer um 
+      posmonit   [TAAG Care EM UMA LÍNGUA SÓ — os mesmos números do ] 464 cobradas ( R$ 1.310.645 vendidos — a linha AT da meta, o
+      posobras   [ENTREGA EM 03/10/2026] Rodovia Bunjiro Nakao, Km 82,5, Lote 02 da quadra A, Loteame
+      posobras   [ENTREGA EM 03/10/2026] Avenida 9 de Julho, 3.116, São Paulo - SP
+      posobras   [ENTREGA EM 03/10/2026] Avenida Antonio Mazziero, 1.615, Bairro Caxambu, Jundiaí - S
+      posobras   [ENTREGA EM 03/10/2026] Rodovia Miguel Melhado Campos, Km 83,5, Lote 02, Quadra 1M02
+      pospropostas [Total do portfólio R$ 779.042,04 = resultado líqui] Total do portfólio R$ 779.042,04 = resultado líquido de 769 
+      pospropostas [Total do portfólio R$ 779.042,04 = resultado líqui] Total do portfólio R$ 779.042,04 = resultado líquido de 769 
+      posrelos   [Atendimentos concluídos aguardando relatório] PROPOSTA 13.235 · Alexandre Birman e Geyze Diniz · 01/04/202
+      posrelos   [Atendimentos concluídos aguardando relatório] mudar os ips pra rede 192.168.10 · Miguel Mofarrej · 14/04/2
+      posrelos   [Atendimentos concluídos aguardando relatório] PROPOSTA 13.235 · Alexandre Birman e Geyze Diniz · 17/04/202
+      posrelos   [Atendimentos concluídos aguardando relatório] INSTALAÇÃO DE EQUIPAMENTO PROPOSTA 13.382 · Claudio Roberto 
+      posrelos   [Atendimentos concluídos aguardando relatório] INSTALAÇÃO DE KP LUTRON COZINHA - PROPOSTA 104.997 · Fernand
+      posrelos   [Atendimentos concluídos aguardando relatório] INSTALAÇÃO DE SAVANT LAMP, TOMADA COMANDADA - PROPOSTA 105.0
+      posrelos   [Atendimentos concluídos aguardando relatório] Instalar kypad -PROPOSTA AT 106.054 · Yasmin Batista · 08/10
+      posrelos   [Atendimentos concluídos aguardando relatório] EXECUÇÃO DA PROPOSTA 106.055 · Maria Antonieta · 07/10/2026 
+      finplano   [] Novo código Regra: “fixo” só vale no código exato (303.1 fix
+      finplano   [] Novo código Regra: “fixo” só vale no código exato (303.1 fix
+      fincontas  [] Conciliação bancária Digite o saldo total que o banco mostra
+      fincontas  [] Conciliação bancária Digite o saldo total que o banco mostra
+      finaudit   [] Como o sistema decide onde cada lançamento cai Transferência
+      fincc      [RESULTADO] margem líquida 0,0%
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fincc      [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      fobras     [Mostrando 472 de 472] 472 obras R$ 14.703.996,11 R$ 0,00 R$ 0,00 R$ 9.151.130,19 R
+      fcontas    [] Conciliação bancária Digite o saldo total que o banco mostra
+      fcontas    [] Conciliação bancária Digite o saldo total que o banco mostra
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 1 propostas R$ 2.110.0
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  FAS · Luminotécnico · luminotécnico (obra) · negócio + parc
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 4 propostas R$ 3.850 v
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 1 obra 8 propostas R$ 82.860 
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  PATRICIA MARTINEZ · Arquiteto · arquitetura (obra) · negóci
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C]  — sem parceiros — + parceiro… 5 obras 30 propostas R$ 93.65
+      clientes   [CLIENTE / OBRA / PROPOSTA	NOME · ENDEREÇO	FRENTE	C] Mostrando 100 de 2.902 — use a busca para achar qualquer um 
+      diretoria  [R$ 36.020.000] De onde vem: conversão = 269 fechadas ÷ 710 decididas (269 f
+      diretoria  [R$ 2.039.743,81] Sem propósito: 406 sem propósito = 441 livres − 35 que as pr
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: 87 obras em andamento = 41 com valor + 46 sem valor (
+      diretoria  [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      diretoria  [R$ 0,00] Ponte: Focal vendido em 2026 R$ 840.647,00 (o mesmo de Comer
+      diretoria  [356] Ponte: 356 obras finalizadas = 237 concluídas na Operação (1
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] Vendas METAS 2026 sem obra → obra do cliente 37 ligadas · R$
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] Ligadas a obra em andamento 21 · R$ 2.737.876 nº 13178 · Gia
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13178 · Gian Zezze · R$ 35.000 → CGZ - Claudia e Gian Zez
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13189 · Luis Gonçalves · R$ 90.000 → LFG - Luis Fernando 
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 12966 · Beatriz E Thomas Fuchs · R$ 574.427 → BTF - Beatr
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13185 · Rogerio Dienes · R$ 369.373 → RDP - Rogério Diene
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13277 · Ana E Berg · R$ 8.328 → Riserva Golf (RJ) - Ana e
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13278 · Pedro Eduardo Barros · R$ 3.000 → PEB - Pedro Edu
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13232-B · Haras Larissa · R$ 38.000 → Haras Larissa (Sol 
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13231 · Haras Larissa · R$ 10.302 → Haras Larissa (Sol Po
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13284 · Haras Larissa · R$ 198.000 → Haras Larissa (Sol P
+      dbmestra   [Vendas METAS 2026 sem obra → obra do cliente 37 li] nº 13382-B · Luan E Sonja · R$ 404.000 → LS - Luan e Sonja (
+      bclientes  [] Clientes 1.029 clientes na Base · cada um abre obras, propos
+      bclientes  [] Mostrando 60 de 1.029 Mostrar mais 60
+      bprodutos  [] Produtos 2.102 produtos · uma linha por produto; as unidades
+      bprodutos  [] Mostrando 60 de 2.102 Mostrar mais 60
+      bcaminho   [] avisaFinanceiro: título a pagar ao fornecedor (201.1)
+      bregras    [] um título por parcela, código 100.1, unidade e conta
+      bfalta     [] ✓ RT a pagar nasce com o código 203.1 (era sem código, e pag
+      bfalta     [] ✓ RT a pagar nasce com o código 203.1 (era sem código, e pag
+      bvendas    [] Lado a lado Propostas · 1.382 TAAG · 596 propostas TAAG Care
+      bvendas    [] Propostas: 1.382 = 596 TAAG + 769 TAAG Care + 15 Focal + 2 A
+      bfluxos    [] TAAG Venda TAAG com sinal e parcelas por etapa Percorrida em
+      bfluxos    [] TAAG Venda TAAG com sinal e parcelas por etapa Percorrida em
+      bfluxos    [] quem mandaComercial código100.1 datagatilho de cada parcela:
+      bfluxos    [] Impostos da venda: equipamento 11,61% · serviço 17%
+      bfluxos    [] quem mandaBase › Parceiro código203.1 dataconforme o cliente
+      bfluxos    [] nasce com o código 203.1 · A RT prevista usa a venda sem imp
+      bfluxos    [] quem mandaBase › Pessoa código203.2 · 203.4 datacomo o Finan
+      bfluxos    [] quem mandaBase › Pessoa código203.2 · 203.4 datacomo o Finan
+      bfluxos    [] quem mandaEstoque código201.1 datano pedido: comprometido
+      bfluxos    [] quem mandaEstoque código201.1 datana saída
+      bfluxos    [] quem mandaOperação código201.4 datano dia trabalhado
+      bfluxos    [] a diária chega ao custo da obra · Dias lançados × custo da d
+      bdeptos    [] Atividades de obra: 1.881 = 1.881 —
+      bdeptos    [] Atividades de obra: 1.881 = 1.881 —
+      lugar/SP   [INVENTÁRIO] Custo de compra (total) do que é nosso aqui: R$ 1.994.478 (4
+      separacao/%23450 [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      separacao/%23450 [A COMPRAR] 47 obras/vendas · 3.386 un. · R$ 5.814.636,38
+      separacao/%23450 [A COMPRAR] O mesmo número do cartão A COMPRAR desta tela: 3.386 un. ✓
+      separacao/%23450 [Nosso estoque ao custo de compra R$ 2.039.743,81 (] Nosso estoque ao custo de compra R$ 2.039.743,81 (617 un.) ·
+      separacao/%23450 [Ponte: 406 sem propósito = 441 livres − 35 que as ] Ponte: 406 sem propósito = 441 livres − 35 que as propostas 
+      dbprodutos/catalogo [] Categorias (estoque e comercial) 0 de 2.102 com categoria co
+      dbprodutos/catalogo [Mostrando 60 de 2.102 produtos] Mostrando 60 de 2.102 produtos (em ordem de marca) — digite 
+      dbprodutos/catalogo [Mostrando 60 de 2.102 produtos] Mostrando 60 de 2.102 produtos (em ordem de marca) — digite 
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbprodutos/catalogo [MARCA	MODELO / NOME		NOME GENÉRICO	CATEGORIA	RASTR] 2Flex 4Port AAT ABSOLUTE_CONTROL AIRON ANTHEM Absolute Ambie
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      dbpessoas/ficha [VENDAS 2026 POR PESSOA · a mesma conta de Comercia] R$ 19.605.043 = R$ 10.977.333 + R$ 4.658.163 + R$ 1.568.303 
+      rettroc/como [A REGRA DO DINHEIRO (troca interna)] Sai um item de R$ 3.000, entra um de R$ 2.000 miscelânea +R$
+      rettroc/como [A REGRA DO DINHEIRO (troca interna)] Sai um item de R$ 3.000, entra um de R$ 2.000 miscelânea +R$
+      rettroc/como [A REGRA DO DINHEIRO (troca interna)] Sai um item de R$ 3.000, entra um de R$ 2.000 miscelânea +R$
+      rettroc/como [A REGRA DO DINHEIRO (troca interna)] Sai um de R$ 2.000, entra um de R$ 3.000 miscelânea −R$ 1.00
+      rettroc/como [A REGRA DO DINHEIRO (troca interna)] Sai um de R$ 2.000, entra um de R$ 3.000 miscelânea −R$ 1.00
+      dre/P%C3%B3s-venda [RESULTADO] margem líquida 0,0%
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      dre/P%C3%B3s-venda [De onde vem o dado] De onde vem o dado Todo mês (inclusive o atual, até hoje) sa
+      bclientes/taag [] Clientes 1.029 clientes na Base · cada um abre obras, propos
+      bclientes/taag [] Mostrando 60 de 915 · 1.029 no total Mostrar mais 60
+      bparceiro/g1 [] CRM › interações e próximas ações Comercial › parceiros da n
+      bprodutos/liv [] Produtos 2.102 produtos · uma linha por produto; as unidades
+      bprodutos/liv [] Mostrando 60 de 205 · 2.102 no total Mostrar mais 60
+      bfluxos/taag [] TAAG Venda TAAG com sinal e parcelas por etapa Percorrida em
+      bfluxos/taag [] TAAG Venda TAAG com sinal e parcelas por etapa Percorrida em
+      bfluxos/taag [] quem mandaComercial código100.1 datagatilho de cada parcela:
+      bfluxos/taag [] Impostos da venda: equipamento 11,61% · serviço 17%
+      bfluxos/taag [] quem mandaBase › Parceiro código203.1 dataconforme o cliente
+      bfluxos/taag [] nasce com o código 203.1 · A RT prevista usa a venda sem imp
+      bfluxos/taag [] quem mandaBase › Pessoa código203.2 · 203.4 datacomo o Finan
+      bfluxos/taag [] quem mandaBase › Pessoa código203.2 · 203.4 datacomo o Finan
+      bfluxos/taag [] quem mandaEstoque código201.1 datano pedido: comprometido
+      bfluxos/taag [] quem mandaEstoque código201.1 datana saída
+      bfluxos/taag [] quem mandaOperação código201.4 datano dia trabalhado
+      bfluxos/taag [] a diária chega ao custo da obra · Dias lançados × custo da d
+EXIT=0

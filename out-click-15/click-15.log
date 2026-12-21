@@ -1,0 +1,22 @@
+## click-15
+route pipeline
+route programacao
+route manutencao
+route produtos
+route semproposito
+route alemvendido
+route equipes
+route posfield
+route fineixos
+route fcpolitica
+route crmconfig
+route dbfiliais
+route pagrec
+route bproposta
+route bfalta
+route editor/mt_S2
+route dbmapa/clientes
+route ffolha/2026-12
+route bprodutos/liv
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

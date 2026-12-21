@@ -1,0 +1,43 @@
+## click-00
+route home
+route creceber
+route agenda
+route cortarrolo
+route remuneracao
+route sit
+route negs
+route frota
+route posrelos
+route findetalhe
+route fcfora
+route crmparceiro
+route chamados
+route enviadas
+route bparceiros
+route blixeira
+route prjobras/OBR-0127
+route dbprodutos/catalogo
+route dre/P%C3%B3s-venda
+route bproduto/p1
+[FAIL] 12 every control does something: 10 dead / throwing / toast-only controls
+      home · 'Escritórios ativos: 36' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      home · 'Em aquecimento: 31' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      home · 'Frios: 37' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','frio')
+      home · '104' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','base')
+      home · '0' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+      sit · 'Escritórios ativos: 36' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      sit · 'Em aquecimento: 31' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      sit · 'Frios: 37' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','frio')
+      sit · '104' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','base')
+      sit · '0' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+EXIT=0

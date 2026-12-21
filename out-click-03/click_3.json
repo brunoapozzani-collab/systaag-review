@@ -1,0 +1,82 @@
+[
+{
+"route": "diretoria",
+"i": 36,
+"key": "V0_open('_','_')|Escritórios ativos: 0#1",
+"txt": "Escritórios ativos: 36",
+"tag": "path",
+"oc": "V130_open('v149:parc','ativo')",
+"href": "",
+"bs": "",
+"effect": false,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "diretoria",
+"i": 37,
+"key": "V0_open('_','_')|Em aquecimento: 0#1",
+"txt": "Em aquecimento: 31",
+"tag": "path",
+"oc": "V130_open('v149:parc','aq')",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "diretoria",
+"i": 38,
+"key": "V0_open('_','_')|Frios: 0#1",
+"txt": "Frios: 37",
+"tag": "path",
+"oc": "V130_open('v149:parc','frio')",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "diretoria",
+"i": 39,
+"key": "V0_open('_','_')|0#1",
+"txt": "104",
+"tag": "text",
+"oc": "V130_open('v149:parc','base')",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "diretoria",
+"i": 61,
+"key": "V0.abrirClientes({})|0#1",
+"txt": "0",
+"tag": "text",
+"oc": "V295.abrirClientes({})",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+}
+]

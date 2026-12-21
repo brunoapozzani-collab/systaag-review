@@ -1,0 +1,22 @@
+## click-04
+route cotacoes
+route rp
+route balanco
+route saude
+route gequip
+route montagem
+route dblocais
+route prjpainel
+route posunifi
+route finregras
+route fpvos
+route pchome
+route poscarteira
+route revisarobras
+route bfornecedores
+route bfluxos
+route finlanc/revisao
+route crmparceiro/g1
+route pcpessoas/FUN-012
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

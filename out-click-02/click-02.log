@@ -1,0 +1,23 @@
+## click-02
+route estoque
+route rest
+route robra
+route gestao
+route despesas
+route busca
+route dbparceiros
+route relobra
+route posusuarios
+route finrevisao
+route impostos
+route nf
+route dblixeira
+route poscentral
+route bequipe
+route bferramentas
+route produto/p1
+route colaboradores/Cleiton
+route dbcrm/resumo
+route balteracoes/base
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

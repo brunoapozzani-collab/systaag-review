@@ -1,0 +1,1832 @@
+{
+ "desktop": {
+  "usable_ms": 1507,
+  "complete_ms": 29185,
+  "lcp_ms": 140,
+  "boot_longtasks": [
+   [
+    22279,
+    3590
+   ],
+   [
+    29218,
+    2986
+   ],
+   [
+    1827,
+    2471
+   ],
+   [
+    14942,
+    1287
+   ],
+   [
+    27928,
+    1249
+   ],
+   [
+    16821,
+    1226
+   ],
+   [
+    11086,
+    1160
+   ],
+   [
+    26451,
+    963
+   ],
+   [
+    20607,
+    889
+   ],
+   [
+    8794,
+    849
+   ]
+  ],
+  "boot_longtask_total": 30493,
+  "bytes": 18237339,
+  "files": [
+   [
+    "index.html",
+    10875170
+   ],
+   [
+    "v161-painel-data.js",
+    659223
+   ],
+   [
+    "v157-controle-at-data.js",
+    473114
+   ],
+   [
+    "v141-tabela-data.js",
+    400930
+   ],
+   [
+    "v169-propostas-enviadas-data.js",
+    311131
+   ],
+   [
+    "v140-inv-data.js",
+    296855
+   ],
+   [
+    "v180-nome-generico-data.js",
+    258082
+   ],
+   [
+    "v165-propostas-xl-data.js",
+    226334
+   ],
+   [
+    "v159-pipeline-planilha-data.js",
+    176721
+   ],
+   [
+    "v124-guia-data.js",
+    150947
+   ]
+  ],
+  "nfiles": 218,
+  "localStorage_bytes": 2592112,
+  "routes": {
+   "home": {
+    "ms": 2827,
+    "dom": 1054,
+    "long": 958
+   },
+   "epainel": {
+    "ms": 485,
+    "dom": 540,
+    "long": 2385
+   },
+   "estoque": {
+    "ms": 1950,
+    "dom": 6198,
+    "long": 1265
+   },
+   "cep": {
+    "ms": 604,
+    "dom": 2374,
+    "long": 0
+   },
+   "cotacoes": {
+    "ms": 352,
+    "dom": 700,
+    "long": 261
+   },
+   "reposicao": {
+    "ms": 173,
+    "dom": 526,
+    "long": 169
+   },
+   "areceber": {
+    "ms": 122,
+    "dom": 34,
+    "long": 86
+   },
+   "compras": {
+    "ms": 101,
+    "dom": 69,
+    "long": 97
+   },
+   "entradas": {
+    "ms": 933,
+    "dom": 3161,
+    "long": 911
+   },
+   "separacao": {
+    "ms": 131,
+    "dom": 30,
+    "long": 89
+   },
+   "saidas": {
+    "ms": 189,
+    "dom": 1135,
+    "long": 157
+   },
+   "rma": {
+    "ms": 79,
+    "dom": 52,
+    "long": 76
+   },
+   "baixas": {
+    "ms": 89,
+    "dom": 52,
+    "long": 82
+   },
+   "propostas": {
+    "ms": 637,
+    "dom": 2659,
+    "long": 0
+   },
+   "prevendas": {
+    "ms": 156,
+    "dom": 434,
+    "long": 120
+   },
+   "pipeline": {
+    "ms": 391,
+    "dom": 2938,
+    "long": 355
+   },
+   "creceber": {
+    "ms": 291,
+    "dom": 1,
+    "long": 0
+   },
+   "cpagar": {
+    "ms": 505,
+    "dom": 1,
+    "long": 0
+   },
+   "rest": {
+    "ms": 362,
+    "dom": 3,
+    "long": 169
+   },
+   "ceo": {
+    "ms": 745,
+    "dom": 463,
+    "long": 0
+   },
+   "rp": {
+    "ms": 424,
+    "dom": 1,
+    "long": 842
+   },
+   "acustica": {
+    "ms": 233,
+    "dom": 47,
+    "long": 81
+   },
+   "nova": {
+    "ms": 385,
+    "dom": 1506,
+    "long": 322
+   },
+   "editor": {
+    "ms": 122,
+    "dom": 0,
+    "long": 77
+   },
+   "hoje": {
+    "ms": 221,
+    "dom": 443,
+    "long": 244
+   },
+   "posvenda": {
+    "ms": 332,
+    "dom": 42,
+    "long": 269
+   },
+   "focal": {
+    "ms": 258,
+    "dom": 689,
+    "long": 162
+   },
+   "mkt": {
+    "ms": 202,
+    "dom": 1,
+    "long": 0
+   },
+   "cadastros": {
+    "ms": 225,
+    "dom": 3,
+    "long": 114
+   },
+   "projetos": {
+    "ms": 555,
+    "dom": 1590,
+    "long": 126
+   },
+   "obras": {
+    "ms": 295,
+    "dom": 1696,
+    "long": 0
+   },
+   "programacao": {
+    "ms": 440,
+    "dom": 2507,
+    "long": 0
+   },
+   "agenda": {
+    "ms": 306,
+    "dom": 512,
+    "long": 0
+   },
+   "caixa": {
+    "ms": 275,
+    "dom": 376,
+    "long": 0
+   },
+   "robra": {
+    "ms": 1484,
+    "dom": 11708,
+    "long": 0
+   },
+   "dre": {
+    "ms": 1227,
+    "dom": 468,
+    "long": 0
+   },
+   "balanco": {
+    "ms": 227,
+    "dom": 44,
+    "long": 0
+   },
+   "comissoes": {
+    "ms": 321,
+    "dom": 195,
+    "long": 0
+   },
+   "fiscal": {
+    "ms": 290,
+    "dom": 71,
+    "long": 0
+   },
+   "rh": {
+    "ms": 220,
+    "dom": 7,
+    "long": 77
+   },
+   "equipe": {
+    "ms": 134,
+    "dom": 338,
+    "long": 104
+   },
+   "facilities": {
+    "ms": 144,
+    "dom": 154,
+    "long": 84
+   },
+   "rcom": {
+    "ms": 1894,
+    "dom": 3853,
+    "long": 0
+   },
+   "robras": {
+    "ms": 1454,
+    "dom": 11708,
+    "long": 0
+   },
+   "rfin": {
+    "ms": 1515,
+    "dom": 468,
+    "long": 1326
+   },
+   "obrascompras": {
+    "ms": 495,
+    "dom": 2374,
+    "long": 66
+   },
+   "travado": {
+    "ms": 139,
+    "dom": 41,
+    "long": 83
+   },
+   "manutencao": {
+    "ms": 97,
+    "dom": 23,
+    "long": 77
+   },
+   "cortarrolo": {
+    "ms": 298,
+    "dom": 1210,
+    "long": 201
+   },
+   "pessoas": {
+    "ms": 736,
+    "dom": 6721,
+    "long": 0
+   },
+   "gestao": {
+    "ms": 2167,
+    "dom": 3920,
+    "long": 0
+   },
+   "basedados": {
+    "ms": 362,
+    "dom": 1556,
+    "long": 80
+   },
+   "saude": {
+    "ms": 343,
+    "dom": 220,
+    "long": 0
+   },
+   "fontes": {
+    "ms": 277,
+    "dom": 106,
+    "long": 120
+   },
+   "vendas": {
+    "ms": 277,
+    "dom": 1,
+    "long": 0
+   },
+   "notas": {
+    "ms": 495,
+    "dom": 1,
+    "long": 0
+   },
+   "extrato": {
+    "ms": 872,
+    "dom": 942,
+    "long": 0
+   },
+   "parametros": {
+    "ms": 542,
+    "dom": 1619,
+    "long": 0
+   },
+   "norte": {
+    "ms": 174,
+    "dom": 68,
+    "long": 111
+   },
+   "fhoje": {
+    "ms": 282,
+    "dom": 220,
+    "long": 0
+   },
+   "pagar": {
+    "ms": 623,
+    "dom": 6,
+    "long": 0
+   },
+   "receber": {
+    "ms": 760,
+    "dom": 1,
+    "long": 112
+   },
+   "colaboradores": {
+    "ms": 301,
+    "dom": 7,
+    "long": 291
+   },
+   "produtos": {
+    "ms": 273,
+    "dom": 71,
+    "long": 0
+   },
+   "remuneracao": {
+    "ms": 560,
+    "dom": 195,
+    "long": 0
+   },
+   "resultado": {
+    "ms": 467,
+    "dom": 215,
+    "long": 0
+   },
+   "despesas": {
+    "ms": 453,
+    "dom": 117,
+    "long": 54
+   },
+   "unidade": {
+    "ms": 176,
+    "dom": 6,
+    "long": 72
+   },
+   "gequip": {
+    "ms": 91,
+    "dom": 3,
+    "long": 72
+   },
+   "fornecedores": {
+    "ms": 961,
+    "dom": 1003,
+    "long": 1707
+   },
+   "ocprop": {
+    "ms": 117,
+    "dom": 8,
+    "long": 74
+   },
+   "legado": {
+    "ms": 89,
+    "dom": 3,
+    "long": 70
+   },
+   "obrasboard": {
+    "ms": 1044,
+    "dom": 540,
+    "long": 1347
+   },
+   "montagens": {
+    "ms": 154,
+    "dom": 47,
+    "long": 79
+   },
+   "stats": {
+    "ms": 449,
+    "dom": 540,
+    "long": 377
+   },
+   "lugar": {
+    "ms": 963,
+    "dom": 2528,
+    "long": 0
+   },
+   "dados": {
+    "ms": 512,
+    "dom": 1353,
+    "long": 0
+   },
+   "kits": {
+    "ms": 324,
+    "dom": 1556,
+    "long": 0
+   },
+   "celula": {
+    "ms": 215,
+    "dom": 3,
+    "long": 73
+   },
+   "semproposito": {
+    "ms": 640,
+    "dom": 2431,
+    "long": 636
+   },
+   "sit": {
+    "ms": 178,
+    "dom": 3,
+    "long": 80
+   },
+   "conferencia": {
+    "ms": 453,
+    "dom": 23,
+    "long": 868
+   },
+   "busca": {
+    "ms": 115,
+    "dom": 5,
+    "long": 75
+   },
+   "produto": {
+    "ms": 151,
+    "dom": 8,
+    "long": 105
+   },
+   "montagem": {
+    "ms": 91,
+    "dom": 8,
+    "long": 70
+   },
+   "gerencial": {
+    "ms": 690,
+    "dom": 2683,
+    "long": 0
+   },
+   "auditoria": {
+    "ms": 286,
+    "dom": 200,
+    "long": 0
+   },
+   "dashboard": {
+    "ms": 294,
+    "dom": 186,
+    "long": 156
+   },
+   "opedados": {
+    "ms": 211,
+    "dom": 136,
+    "long": 0
+   },
+   "dbmapa": {
+    "ms": 300,
+    "dom": 693,
+    "long": 0
+   },
+   "dbprodutos": {
+    "ms": 1191,
+    "dom": 13059,
+    "long": 0
+   },
+   "dbpessoas": {
+    "ms": 895,
+    "dom": 6721,
+    "long": 0
+   },
+   "cotacao": {
+    "ms": 342,
+    "dom": 3,
+    "long": 239
+   },
+   "darentrada": {
+    "ms": 408,
+    "dom": 3,
+    "long": 917
+   },
+   "dbhistorico": {
+    "ms": 894,
+    "dom": 10288,
+    "long": 545
+   },
+   "alemvendido": {
+    "ms": 770,
+    "dom": 540,
+    "long": 654
+   },
+   "negs": {
+    "ms": 1945,
+    "dom": 3853,
+    "long": 0
+   },
+   "dbclientes": {
+    "ms": 1399,
+    "dom": 3349,
+    "long": 0
+   },
+   "dbparceiros": {
+    "ms": 1024,
+    "dom": 8756,
+    "long": 0
+   },
+   "dbservicos": {
+    "ms": 1091,
+    "dom": 10020,
+    "long": 0
+   },
+   "dblocais": {
+    "ms": 527,
+    "dom": 1353,
+    "long": 318
+   },
+   "dblistas": {
+    "ms": 188,
+    "dom": 679,
+    "long": 126
+   },
+   "rhop": {
+    "ms": 120,
+    "dom": 7,
+    "long": 78
+   },
+   "copainel": {
+    "ms": 148,
+    "dom": 186,
+    "long": 93
+   },
+   "pendencias": {
+    "ms": 155,
+    "dom": 476,
+    "long": 100
+   },
+   "aprovacoes": {
+    "ms": 748,
+    "dom": 3239,
+    "long": 0
+   },
+   "planejamento": {
+    "ms": 344,
+    "dom": 1642,
+    "long": 0
+   },
+   "agendaobras": {
+    "ms": 248,
+    "dom": 512,
+    "long": 111
+   },
+   "cronogramas": {
+    "ms": 208,
+    "dom": 983,
+    "long": 137
+   },
+   "execucao": {
+    "ms": 501,
+    "dom": 4487,
+    "long": 0
+   },
+   "meudia": {
+    "ms": 285,
+    "dom": 131,
+    "long": 147
+   },
+   "equipes": {
+    "ms": 244,
+    "dom": 1765,
+    "long": 175
+   },
+   "frota": {
+    "ms": 139,
+    "dom": 233,
+    "long": 83
+   },
+   "comunicados": {
+    "ms": 135,
+    "dom": 299,
+    "long": 87
+   },
+   "relobra": {
+    "ms": 169,
+    "dom": 411,
+    "long": 105
+   },
+   "ajuda": {
+    "ms": 134,
+    "dom": 175,
+    "long": 76
+   },
+   "prjpainel": {
+    "ms": 224,
+    "dom": 202,
+    "long": 164
+   },
+   "prjobras": {
+    "ms": 246,
+    "dom": 1590,
+    "long": 151
+   },
+   "prjarquivos": {
+    "ms": 648,
+    "dom": 3757,
+    "long": 0
+   },
+   "prjcrono": {
+    "ms": 379,
+    "dom": 1033,
+    "long": 0
+   },
+   "prjhoras": {
+    "ms": 144,
+    "dom": 92,
+    "long": 78
+   },
+   "posvisao": {
+    "ms": 133,
+    "dom": 240,
+    "long": 113
+   },
+   "posfila": {
+    "ms": 249,
+    "dom": 240,
+    "long": 0
+   },
+   "posmonit": {
+    "ms": 231,
+    "dom": 240,
+    "long": 0
+   },
+   "posobras": {
+    "ms": 378,
+    "dom": 808,
+    "long": 0
+   },
+   "pospropostas": {
+    "ms": 461,
+    "dom": 1436,
+    "long": 0
+   },
+   "posatend": {
+    "ms": 163,
+    "dom": 65,
+    "long": 101
+   },
+   "posfield": {
+    "ms": 1113,
+    "dom": 16550,
+    "long": 0
+   },
+   "posrelos": {
+    "ms": 1125,
+    "dom": 3759,
+    "long": 958
+   },
+   "posgerencial": {
+    "ms": 715,
+    "dom": 2683,
+    "long": 0
+   },
+   "posusuarios": {
+    "ms": 245,
+    "dom": 710,
+    "long": 132
+   },
+   "posclientes": {
+    "ms": 270,
+    "dom": 240,
+    "long": 0
+   },
+   "posunifi": {
+    "ms": 282,
+    "dom": 240,
+    "long": 0
+   },
+   "possavant": {
+    "ms": 280,
+    "dom": 240,
+    "long": 0
+   },
+   "posenergia": {
+    "ms": 289,
+    "dom": 240,
+    "long": 0
+   },
+   "poseventos": {
+    "ms": 278,
+    "dom": 240,
+    "long": 0
+   },
+   "rettroc": {
+    "ms": 136,
+    "dom": 79,
+    "long": 74
+   },
+   "consolidado": {
+    "ms": 122,
+    "dom": 3,
+    "long": 68
+   },
+   "pedidoalt": {
+    "ms": 181,
+    "dom": 3,
+    "long": 150
+   },
+   "posandamento": {
+    "ms": 380,
+    "dom": 3231,
+    "long": 79
+   },
+   "poscrono": {
+    "ms": 223,
+    "dom": 114,
+    "long": 101
+   },
+   "posresultado": {
+    "ms": 155,
+    "dom": 212,
+    "long": 112
+   },
+   "fin": {
+    "ms": 287,
+    "dom": 215,
+    "long": 0
+   },
+   "fineixos": {
+    "ms": 858,
+    "dom": 947,
+    "long": 57
+   },
+   "findetalhe": {
+    "ms": 630,
+    "dom": 12,
+    "long": 0
+   },
+   "finlanc": {
+    "ms": 930,
+    "dom": 947,
+    "long": 610
+   },
+   "finrevisao": {
+    "ms": 352,
+    "dom": 33,
+    "long": 0
+   },
+   "finplano": {
+    "ms": 1169,
+    "dom": 9049,
+    "long": 0
+   },
+   "finregras": {
+    "ms": 441,
+    "dom": 166,
+    "long": 0
+   },
+   "fincontas": {
+    "ms": 327,
+    "dom": 279,
+    "long": 0
+   },
+   "finaudit": {
+    "ms": 742,
+    "dom": 195,
+    "long": 0
+   },
+   "fincc": {
+    "ms": 421,
+    "dom": 1,
+    "long": 0
+   },
+   "apontamento": {
+    "ms": 625,
+    "dom": 1,
+    "long": 513
+   },
+   "fobras": {
+    "ms": 2353,
+    "dom": 11708,
+    "long": 0
+   },
+   "fluxo": {
+    "ms": 527,
+    "dom": 376,
+    "long": 0
+   },
+   "fcontas": {
+    "ms": 430,
+    "dom": 284,
+    "long": 0
+   },
+   "finconfig": {
+    "ms": 450,
+    "dom": 72,
+    "long": 0
+   },
+   "clientes": {
+    "ms": 1176,
+    "dom": 3349,
+    "long": 0
+   },
+   "fccomp": {
+    "ms": 449,
+    "dom": 12,
+    "long": 171
+   },
+   "fcpolitica": {
+    "ms": 279,
+    "dom": 27,
+    "long": 62
+   },
+   "fcfora": {
+    "ms": 256,
+    "dom": 15,
+    "long": 0
+   },
+   "fcfalhas": {
+    "ms": 271,
+    "dom": 13,
+    "long": 0
+   },
+   "impostos": {
+    "ms": 1349,
+    "dom": 275,
+    "long": 0
+   },
+   "ffolha": {
+    "ms": 317,
+    "dom": 71,
+    "long": 0
+   },
+   "fpvos": {
+    "ms": 279,
+    "dom": 6,
+    "long": 212
+   },
+   "fpvgar": {
+    "ms": 119,
+    "dom": 6,
+    "long": 89
+   },
+   "fpvpainel": {
+    "ms": 166,
+    "dom": 61,
+    "long": 132
+   },
+   "fpvconc": {
+    "ms": 201,
+    "dom": 53,
+    "long": 154
+   },
+   "crmhome": {
+    "ms": 146,
+    "dom": 1,
+    "long": 66
+   },
+   "crmparceiros": {
+    "ms": 220,
+    "dom": 1,
+    "long": 140
+   },
+   "crminteracoes": {
+    "ms": 151,
+    "dom": 1,
+    "long": 73
+   },
+   "crmtarefas": {
+    "ms": 156,
+    "dom": 1,
+    "long": 75
+   },
+   "crmoport": {
+    "ms": 163,
+    "dom": 1,
+    "long": 74
+   },
+   "crmesteira": {
+    "ms": 163,
+    "dom": 1,
+    "long": 79
+   },
+   "crmgestao": {
+    "ms": 159,
+    "dom": 1,
+    "long": 73
+   },
+   "crmconfig": {
+    "ms": 225,
+    "dom": 124,
+    "long": 0
+   },
+   "crmparceiro": {
+    "ms": 179,
+    "dom": 1,
+    "long": 157
+   },
+   "dbcrm": {
+    "ms": 172,
+    "dom": 1,
+    "long": 166
+   },
+   "nf": {
+    "ms": 268,
+    "dom": 76,
+    "long": 0
+   },
+   "diretoria": {
+    "ms": 443,
+    "dom": 455,
+    "long": 345
+   },
+   "pchome": {
+    "ms": 443,
+    "dom": 168,
+    "long": 879
+   },
+   "pcpessoas": {
+    "ms": 212,
+    "dom": 1328,
+    "long": 143
+   },
+   "pcentrada": {
+    "ms": 111,
+    "dom": 70,
+    "long": 74
+   },
+   "pctreinos": {
+    "ms": 143,
+    "dom": 398,
+    "long": 96
+   },
+   "pcmetas": {
+    "ms": 341,
+    "dom": 1303,
+    "long": 0
+   },
+   "pccultura": {
+    "ms": 216,
+    "dom": 129,
+    "long": 95
+   },
+   "fchome": {
+    "ms": 172,
+    "dom": 154,
+    "long": 85
+   },
+   "fcativos": {
+    "ms": 256,
+    "dom": 268,
+    "long": 0
+   },
+   "fcemprest": {
+    "ms": 306,
+    "dom": 6,
+    "long": 0
+   },
+   "fcmanut": {
+    "ms": 181,
+    "dom": 154,
+    "long": 0
+   },
+   "fccontratos": {
+    "ms": 281,
+    "dom": 1,
+    "long": 0
+   },
+   "dbfiliais": {
+    "ms": 227,
+    "dom": 282,
+    "long": 0
+   },
+   "chamados": {
+    "ms": 430,
+    "dom": 1557,
+    "long": 0
+   },
+   "dbmestra": {
+    "ms": 409,
+    "dom": 2010,
+    "long": 0
+   },
+   "dblixeira": {
+    "ms": 213,
+    "dom": 167,
+    "long": 116
+   },
+   "posconfat": {
+    "ms": 222,
+    "dom": 803,
+    "long": 157
+   },
+   "poscarteira": {
+    "ms": 254,
+    "dom": 1068,
+    "long": 186
+   },
+   "dbnegociacoes": {
+    "ms": 265,
+    "dom": 1316,
+    "long": 151
+   },
+   "dbfinlanc": {
+    "ms": 171,
+    "dom": 20,
+    "long": 105
+   },
+   "opeatividades": {
+    "ms": 173,
+    "dom": 1223,
+    "long": 126
+   },
+   "propxl": {
+    "ms": 281,
+    "dom": 1679,
+    "long": 0
+   },
+   "despaprov": {
+    "ms": 274,
+    "dom": 1,
+    "long": 0
+   },
+   "rtclassif": {
+    "ms": 553,
+    "dom": 4933,
+    "long": 108
+   },
+   "dbexportar": {
+    "ms": 240,
+    "dom": 59,
+    "long": 178
+   },
+   "dbenvio": {
+    "ms": 138,
+    "dom": 8,
+    "long": 102
+   },
+   "np": {
+    "ms": 283,
+    "dom": 1506,
+    "long": 253
+   },
+   "fsaldos": {
+    "ms": 419,
+    "dom": 331,
+    "long": 0
+   },
+   "pagrec": {
+    "ms": 365,
+    "dom": 40,
+    "long": 0
+   },
+   "enviadas": {
+    "ms": 237,
+    "dom": 603,
+    "long": 143
+   },
+   "ffalta": {
+    "ms": 282,
+    "dom": 74,
+    "long": 0
+   },
+   "poscentral": {
+    "ms": 145,
+    "dom": 17,
+    "long": 89
+   },
+   "posdash": {
+    "ms": 121,
+    "dom": 133,
+    "long": 103
+   },
+   "revisarobras": {
+    "ms": 141,
+    "dom": 0,
+    "long": 86
+   },
+   "blackbox": {
+    "ms": 311,
+    "dom": 259,
+    "long": 318
+   },
+   "fcpainel": {
+    "ms": 148,
+    "dom": 210,
+    "long": 89
+   },
+   "fcclientes": {
+    "ms": 118,
+    "dom": 54,
+    "long": 73
+   },
+   "fcvisitas": {
+    "ms": 112,
+    "dom": 23,
+    "long": 70
+   },
+   "fceventos": {
+    "ms": 123,
+    "dom": 37,
+    "long": 71
+   },
+   "dbfocal": {
+    "ms": 147,
+    "dom": 33,
+    "long": 101
+   },
+   "base": {
+    "ms": 181,
+    "dom": 91,
+    "long": 119
+   },
+   "bclientes": {
+    "ms": 222,
+    "dom": 605,
+    "long": 127
+   },
+   "bcliente": {
+    "ms": 166,
+    "dom": 8,
+    "long": 100
+   },
+   "bobra": {
+    "ms": 130,
+    "dom": 8,
+    "long": 97
+   },
+   "bproposta": {
+    "ms": 138,
+    "dom": 8,
+    "long": 98
+   },
+   "bparceiros": {
+    "ms": 202,
+    "dom": 623,
+    "long": 121
+   },
+   "bparceiro": {
+    "ms": 153,
+    "dom": 8,
+    "long": 101
+   },
+   "bequipe": {
+    "ms": 176,
+    "dom": 545,
+    "long": 121
+   },
+   "bpessoa": {
+    "ms": 166,
+    "dom": 8,
+    "long": 100
+   },
+   "bfornecedores": {
+    "ms": 217,
+    "dom": 456,
+    "long": 158
+   },
+   "bprodutos": {
+    "ms": 223,
+    "dom": 671,
+    "long": 131
+   },
+   "bproduto": {
+    "ms": 183,
+    "dom": 8,
+    "long": 101
+   },
+   "bunidade": {
+    "ms": 134,
+    "dom": 8,
+    "long": 101
+   },
+   "bkits": {
+    "ms": 220,
+    "dom": 387,
+    "long": 127
+   },
+   "bservicos": {
+    "ms": 185,
+    "dom": 293,
+    "long": 120
+   },
+   "blocais": {
+    "ms": 200,
+    "dom": 664,
+    "long": 122
+   },
+   "bnaturezas": {
+    "ms": 203,
+    "dom": 376,
+    "long": 119
+   },
+   "bcaminho": {
+    "ms": 163,
+    "dom": 100,
+    "long": 106
+   },
+   "bempresa": {
+    "ms": 151,
+    "dom": 57,
+    "long": 110
+   },
+   "bregras": {
+    "ms": 168,
+    "dom": 144,
+    "long": 110
+   },
+   "bfalta": {
+    "ms": 164,
+    "dom": 197,
+    "long": 110
+   },
+   "blixeira": {
+    "ms": 173,
+    "dom": 85,
+    "long": 104
+   },
+   "balteracoes": {
+    "ms": 170,
+    "dom": 120,
+    "long": 106
+   },
+   "bferramentas": {
+    "ms": 160,
+    "dom": 86,
+    "long": 105
+   },
+   "bvendas": {
+    "ms": 169,
+    "dom": 278,
+    "long": 112
+   },
+   "bfluxos": {
+    "ms": 181,
+    "dom": 176,
+    "long": 109
+   },
+   "bdeptos": {
+    "ms": 152,
+    "dom": 91,
+    "long": 104
+   },
+   "pcadmissao": {
+    "ms": 127,
+    "dom": 7,
+    "long": 69
+   },
+   "frelat": {
+    "ms": 298,
+    "dom": 134,
+    "long": 0
+   },
+   "lugar/SP": {
+    "ms": 352,
+    "dom": 1796,
+    "long": 0
+   },
+   "ocprop/mt_S10": {
+    "ms": 289,
+    "dom": 1300,
+    "long": 0
+   },
+   "sit/livre/loc_i5ga69": {
+    "ms": 137,
+    "dom": 9,
+    "long": 72
+   },
+   "dados/fornecedores": {
+    "ms": 233,
+    "dom": 1003,
+    "long": 194
+   },
+   "fobras/OBR-0298": {
+    "ms": 517,
+    "dom": 408,
+    "long": 0
+   },
+   "separacao/%23450": {
+    "ms": 377,
+    "dom": 3,
+    "long": 286
+   },
+   "dblistas/regras": {
+    "ms": 181,
+    "dom": 129,
+    "long": 437
+   },
+   "editor/mt_S2": {
+    "ms": 167,
+    "dom": 266,
+    "long": 113
+   },
+   "prjobras/OBR-0127": {
+    "ms": 171,
+    "dom": 334,
+    "long": 117
+   },
+   "nova/acustica": {
+    "ms": 227,
+    "dom": 1506,
+    "long": 174
+   },
+   "produto/p1": {
+    "ms": 209,
+    "dom": 509,
+    "long": 158
+   },
+   "obras/OBR-0007": {
+    "ms": 301,
+    "dom": 385,
+    "long": 232
+   },
+   "finlanc/revisao": {
+    "ms": 618,
+    "dom": 38,
+    "long": 0
+   },
+   "fccomp/rec-2026-12": {
+    "ms": 277,
+    "dom": 27,
+    "long": 0
+   },
+   "unidade/u_45uqdy": {
+    "ms": 129,
+    "dom": 6,
+    "long": 72
+   },
+   "rh/escalas": {
+    "ms": 111,
+    "dom": 7,
+    "long": 72
+   },
+   "fcontas/comissoes": {
+    "ms": 291,
+    "dom": 200,
+    "long": 0
+   },
+   "impostos/regimes": {
+    "ms": 598,
+    "dom": 376,
+    "long": 0
+   },
+   "pagrec/pagar": {
+    "ms": 301,
+    "dom": 35,
+    "long": 0
+   },
+   "receber/30d": {
+    "ms": 252,
+    "dom": 1,
+    "long": 0
+   },
+   "pagar/vencidos": {
+    "ms": 562,
+    "dom": 1,
+    "long": 0
+   },
+   "fornecedores/lista": {
+    "ms": 298,
+    "dom": 1003,
+    "long": 0
+   },
+   "cep/mt_S15": {
+    "ms": 485,
+    "dom": 1342,
+    "long": 0
+   },
+   "dbmapa/clientes": {
+    "ms": 217,
+    "dom": 97,
+    "long": 108
+   },
+   "dbprodutos/catalogo": {
+    "ms": 992,
+    "dom": 13053,
+    "long": 876
+   },
+   "dbpessoas/ficha": {
+    "ms": 776,
+    "dom": 6721,
+    "long": 0
+   },
+   "colaboradores/Cleiton": {
+    "ms": 292,
+    "dom": 7,
+    "long": 112
+   },
+   "rtclassif/exclusivo": {
+    "ms": 188,
+    "dom": 104,
+    "long": 169
+   },
+   "crmparceiro/g1": {
+    "ms": 171,
+    "dom": 350,
+    "long": 92
+   },
+   "cronogramas/OBR-0007": {
+    "ms": 308,
+    "dom": 995,
+    "long": 139
+   },
+   "equipes/pessoas": {
+    "ms": 288,
+    "dom": 1765,
+    "long": 0
+   },
+   "frota/veiculos": {
+    "ms": 177,
+    "dom": 233,
+    "long": 91
+   },
+   "relobra/geral": {
+    "ms": 146,
+    "dom": 411,
+    "long": 101
+   },
+   "ajuda/guia": {
+    "ms": 124,
+    "dom": 175,
+    "long": 79
+   },
+   "pospropostas/ps26-501275": {
+    "ms": 161,
+    "dom": 182,
+    "long": 117
+   },
+   "rettroc/como": {
+    "ms": 111,
+    "dom": 148,
+    "long": 77
+   },
+   "fcfora/anteriores": {
+    "ms": 435,
+    "dom": 26,
+    "long": 0
+   },
+   "nf/ncm": {
+    "ms": 426,
+    "dom": 74,
+    "long": 0
+   },
+   "frelat/folha": {
+    "ms": 351,
+    "dom": 37,
+    "long": 0
+   },
+   "ffolha/2026-12": {
+    "ms": 451,
+    "dom": 71,
+    "long": 178
+   },
+   "dre/P%C3%B3s-venda": {
+    "ms": 683,
+    "dom": 438,
+    "long": 55
+   },
+   "fpvpainel/garantia": {
+    "ms": 204,
+    "dom": 61,
+    "long": 133
+   },
+   "dbcrm/resumo": {
+    "ms": 183,
+    "dom": 124,
+    "long": 116
+   },
+   "pcadmissao/nova": {
+    "ms": 127,
+    "dom": 7,
+    "long": 191
+   },
+   "pcpessoas/FUN-012": {
+    "ms": 83,
+    "dom": 7,
+    "long": 71
+   },
+   "propxl/CONFERE": {
+    "ms": 223,
+    "dom": 1486,
+    "long": 146
+   },
+   "enviadas/com": {
+    "ms": 229,
+    "dom": 494,
+    "long": 102
+   },
+   "dbfocal/contatos": {
+    "ms": 161,
+    "dom": 33,
+    "long": 103
+   },
+   "bclientes/taag": {
+    "ms": 160,
+    "dom": 605,
+    "long": 130
+   },
+   "bcliente/CLI-0001": {
+    "ms": 161,
+    "dom": 59,
+    "long": 106
+   },
+   "bparceiros/semtipo": {
+    "ms": 179,
+    "dom": 623,
+    "long": 124
+   },
+   "bfalta/parc-inativos": {
+    "ms": 170,
+    "dom": 23,
+    "long": 109
+   },
+   "bparceiro/g1": {
+    "ms": 151,
+    "dom": 169,
+    "long": 110
+   },
+   "bequipe/ativas": {
+    "ms": 203,
+    "dom": 545,
+    "long": 119
+   },
+   "bpessoa/FUN-001": {
+    "ms": 182,
+    "dom": 115,
+    "long": 108
+   },
+   "bprodutos/liv": {
+    "ms": 241,
+    "dom": 660,
+    "long": 187
+   },
+   "bproduto/p1": {
+    "ms": 194,
+    "dom": 61,
+    "long": 115
+   },
+   "bregras/M%C3%A3o%20de%20obra%20e%20dist%C3%A2ncia": {
+    "ms": 175,
+    "dom": 168,
+    "long": 115
+   },
+   "balteracoes/base": {
+    "ms": 142,
+    "dom": 21,
+    "long": 101
+   },
+   "bfluxos/taag": {
+    "ms": 166,
+    "dom": 176,
+    "long": 108
+   }
+  }
+ },
+ "phone": {
+  "usable_ms": 5986,
+  "complete_ms": 138680,
+  "lcp_ms": 308,
+  "boot_longtasks": [
+   [
+    108913,
+    16246
+   ],
+   [
+    70847,
+    11982
+   ],
+   [
+    7608,
+    11013
+   ],
+   [
+    82834,
+    5872
+   ],
+   [
+    45138,
+    5184
+   ],
+   [
+    130980,
+    4613
+   ],
+   [
+    63753,
+    4257
+   ],
+   [
+    101187,
+    3846
+   ],
+   [
+    126518,
+    3453
+   ],
+   [
+    105304,
+    3297
+   ]
+  ],
+  "boot_longtask_total": 135790,
+  "bytes": 18237339,
+  "files": [
+   [
+    "index.html",
+    10875170
+   ],
+   [
+    "v161-painel-data.js",
+    659223
+   ],
+   [
+    "v157-controle-at-data.js",
+    473114
+   ],
+   [
+    "v141-tabela-data.js",
+    400930
+   ],
+   [
+    "v169-propostas-enviadas-data.js",
+    311131
+   ],
+   [
+    "v140-inv-data.js",
+    296855
+   ],
+   [
+    "v180-nome-generico-data.js",
+    258082
+   ],
+   [
+    "v165-propostas-xl-data.js",
+    226334
+   ],
+   [
+    "v159-pipeline-planilha-data.js",
+    176721
+   ],
+   [
+    "v124-guia-data.js",
+    150947
+   ]
+  ],
+  "nfiles": 218,
+  "localStorage_bytes": 2284202,
+  "routes": {
+   "home": {
+    "ms": 6978,
+    "dom": 1066,
+    "long": 0
+   },
+   "estoque": {
+    "ms": 8335,
+    "dom": 6197,
+    "long": 1217
+   },
+   "robra": {
+    "ms": 19585,
+    "dom": 11683,
+    "long": 17971
+   },
+   "dre": {
+    "ms": 7259,
+    "dom": 463,
+    "long": 14999
+   },
+   "rcom": {
+    "ms": 5791,
+    "dom": 3841,
+    "long": 1308
+   },
+   "robras": {
+    "ms": 5750,
+    "dom": 11708,
+    "long": 5325
+   },
+   "rfin": {
+    "ms": 3785,
+    "dom": 463,
+    "long": 3590
+   },
+   "gestao": {
+    "ms": 4983,
+    "dom": 3912,
+    "long": 4751
+   },
+   "obrasboard": {
+    "ms": 2254,
+    "dom": 540,
+    "long": 0
+   },
+   "dbprodutos": {
+    "ms": 4401,
+    "dom": 13059,
+    "long": 0
+   },
+   "negs": {
+    "ms": 8903,
+    "dom": 3908,
+    "long": 0
+   },
+   "dbclientes": {
+    "ms": 4910,
+    "dom": 3349,
+    "long": 8627
+   },
+   "dbparceiros": {
+    "ms": 3932,
+    "dom": 8756,
+    "long": 3790
+   },
+   "dbservicos": {
+    "ms": 4667,
+    "dom": 10020,
+    "long": 0
+   },
+   "posfield": {
+    "ms": 4974,
+    "dom": 16550,
+    "long": 0
+   },
+   "posrelos": {
+    "ms": 1917,
+    "dom": 3759,
+    "long": 0
+   },
+   "finplano": {
+    "ms": 3740,
+    "dom": 9049,
+    "long": 3481
+   },
+   "fobras": {
+    "ms": 5838,
+    "dom": 11708,
+    "long": 0
+   },
+   "clientes": {
+    "ms": 5629,
+    "dom": 3349,
+    "long": 0
+   },
+   "impostos": {
+    "ms": 5505,
+    "dom": 275,
+    "long": 275
+   }
+  }
+ }
+}
