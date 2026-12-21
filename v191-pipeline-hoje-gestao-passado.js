@@ -15,6 +15,12 @@
        por ano (gráfico) e por consultor (tabela), conversão = fechadas ÷ (fechadas + perdidas) (regra do Bruno, 18/11), valor das
        fechadas = venda METAS emprestada (regra R1 de 06/11). Todo número abre a lista exata (Comercial › Negociações).
        Data de cada uma: decisão do cliente → upgrade → envio da proposta (colunas da planilha); sem nenhuma = "sem data".
+   v339 (Bruno, 21/12/2026) "As vendas não aparecem como vendas": uma negociação fechada DENTRO do sistema (sem linha da
+     planilha) aparecia com R$ 0 e "sem data". Agora a venda é a verdade do próprio ERP:
+     · valor = as propostas vendidas ligadas à negociação (o mesmo valor do Financeiro, V916.valorProposta); só quando a
+       negociação não tem proposta vendida é que ela empresta a venda METAS (regra R1 de 06/11);
+     · data = planilha (decisão → upgrade → envio) → o dia em que a proposta foi vendida → a data da decisão;
+     · propostas vendidas no sistema sem negociação também são vendas: entram no total e abrem a própria proposta.
    ===================================================================================================== */
 (function(){
 'use strict';
@@ -100,11 +106,23 @@ function filtros(m,tela){
 
 /* ═════════════ GESTÃO · O QUE JÁ ACONTECEU ═════════════ */
 const brIso=s=>{const m=String(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
-const dataDe=n=>{const c=(n.planilha&&n.planilha.c)||[];return brIso(c[13])||brIso(c[12])||brIso(c[11])||''};
+const VENDIDA=['vendida','em_obra','concluida'];
+const ISOd=v=>{const t=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(t)?t:''};
+const pVendida=p=>p&&VENDIDA.includes(p.estado)&&!p.demo&&!p.excluida;
+const valProp=p=>T(()=>+window.V916.valorProposta(p),0)||+p.valor_venda||0;
+/* as propostas vendidas no sistema que pertencem a esta negociação */
+const vendasDe=n=>(n&&n.proposta_ids||[]).map(id=>T(()=>get('propostas',id),null)).filter(pVendida);
+const dataDe=n=>{const c=(n.planilha&&n.planilha.c)||[];const d=brIso(c[13])||brIso(c[12])||brIso(c[11]);if(d)return d;
+  const vs=vendasDe(n).map(p=>ISOd(p.vendida_em)).filter(Boolean).sort();if(vs.length)return vs[vs.length-1];
+  return ISOd(n.data_decisao)||(n.resultado&&!n.planilha?ISOd(n.movido):'')||''};
+/* propostas vendidas no sistema que nenhuma negociação carrega (fora as importadas da METAS / Mestra) */
+function vendasAvulsas(){const F=S.comF||{};const lig=new Set();NEG().forEach(n=>(n.proposta_ids||[]).forEach(i=>lig.add(String(i))));
+  return ((S.db&&S.db.propostas)||[]).filter(p=>pVendida(p)&&!p.fonte&&!lig.has(String(p.id))&&(!F.frente||p.linha===F.frente)&&(!F.cons||(p.consultores||[]).includes(F.cons)))}
 const anoDe=n=>dataDe(n).slice(0,4)||'sem data';
 const exDe=nome=>{const e=(S.db.equipe||[]).find(x=>nz(x.nome)===nz(nome)||(x.apelidos||[]).some(a=>nz(a)===nz(nome)));return !!(e&&e.ativo===false)};
 const quem=n=>{const xs=T(()=>negCons(n),[]).filter(x=>x&&!/^_/.test(x));return xs.length?[...new Set(xs)].join(' + '):(String(n.consultor||'').trim()||'—')};
-const valor=n=>T(()=>window.V161D.valorFechada(n),0)||0;
+const valorSis=n=>vendasDe(n).reduce((a,p)=>a+valProp(p),0);
+const valor=n=>valorSis(n)||T(()=>window.V161D.valorFechada(n),0)||0;
 const dBR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'—';
 function css(){if(document.getElementById('v191-css'))return;const s=document.createElement('style');s.id='v191-css';s.textContent=`
 #v191-hist .v191-chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -121,7 +139,11 @@ function historia(){
   if(st.ano!=='*'&&!anos.includes(st.ano))st.ano='*';
   const xs=st.ano==='*'?all:all.filter(n=>anoDe(n)===st.ano);
   const fe=xs.filter(n=>n.resultado==='fechada'),pe=xs.filter(n=>n.resultado==='perdida');
-  const comV=fe.filter(n=>valor(n)>0);const vt=comV.reduce((a,n)=>a+valor(n),0);
+  const comV=fe.filter(n=>valor(n)>0);
+  const sis=fe.filter(n=>valorSis(n)>0),met=comV.filter(n=>!valorSis(n));
+  const vSis=sis.reduce((a,n)=>a+valorSis(n),0),vMet=met.reduce((a,n)=>a+valor(n),0);
+  const av=vendasAvulsas().filter(p=>st.ano==='*'||(ISOd(p.vendida_em).slice(0,4)||'sem data')===st.ano);const vAv=av.reduce((a,p)=>a+valProp(p),0);
+  const vt=vSis+vMet+vAv;
   const conv=xs.length?Math.round(fe.length/xs.length*100):null;
   const ids=a=>a.map(n=>n.id);const per=st.ano==='*'?'todos os anos':st.ano;
   const chips=`<div class="v191-chips">${['*'].concat(anos).map(a=>`<button class="v191-chip${st.ano===a?' on':''}" onclick="V191.ano='${__H(J(a))}';renderMain()">${a==='*'?'Todos os anos':E(a)}</button>`).join('')}</div>`;
@@ -137,20 +159,25 @@ function historia(){
   const g={};xs.forEach(n=>{const c=quem(n);(g[c]=g[c]||{f:[],p:[]})[n.resultado==='fechada'?'f':'p'].push(n)});
   const linhas=Object.entries(g).sort((a,b)=>b[1].f.length-a[1].f.length||b[1].p.length-a[1].p.length);
   const ult=a=>a.map(dataDe).filter(Boolean).sort().pop()||'';
-  const tab=`${linhas.length>5?`<input type="search" class="form-control form-control-sm mb-2" style="max-width:260px" placeholder="Buscar consultor" aria-label="Buscar consultor" oninput="V300filtraTabela(this)">`:''}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Consultor</th><th class="text-end">Fechadas</th><th class="text-end">Perdidas</th><th class="text-end">Conversão</th><th class="text-end">Valor das fechadas (METAS)</th><th class="text-end">Última decisão</th></tr></thead><tbody>${linhas.map(([c,x])=>{const v=x.f.reduce((a,n)=>a+valor(n),0);
-      return `<tr><td><b>${E(c)}</b>${c.split(' + ').some(exDe)?' <span class="chip" style="font-size:10px">ex-consultor</span>':''}</td><td class="text-end">${x.f.length?porta(ids(x.f),'Fechadas · '+c+' · '+per,N0(x.f.length),'color:#198754;font-weight:700'):'—'}</td><td class="text-end">${x.p.length?porta(ids(x.p),'Perdidas · '+c+' · '+per,N0(x.p.length),'color:#dc3545'):'—'}</td><td class="text-end">${porta(ids(x.f.concat(x.p)),'Decididas · '+c+' · '+per,Math.round(x.f.length/(x.f.length+x.p.length)*100)+'%')}</td><td class="text-end">${v?porta(ids(x.f.filter(n=>valor(n)>0)),'Fechadas com venda METAS · '+c,R0(v)):'<span class="sub">—</span>'}</td><td class="text-end sub">${dBR(ult(x.f.concat(x.p)))}</td></tr>`}).join('')}
-    <tr style="background:rgba(127,127,127,.06)"><td class="sub">Total</td><td class="text-end"><b>${porta(ids(fe),'Fechadas · '+per,N0(fe.length))}</b></td><td class="text-end"><b>${porta(ids(pe),'Perdidas · '+per,N0(pe.length))}</b></td><td class="text-end"><b>${conv==null?'—':porta(ids(xs),'Decididas · '+per,conv+'%')}</b></td><td class="text-end"><b>${porta(ids(comV),'Fechadas com venda METAS · '+per,R0(vt))}</b></td><td></td></tr></tbody></table></div>`;
+  const tab=`${linhas.length>5?`<input type="search" class="form-control form-control-sm mb-2" style="max-width:260px" placeholder="Buscar consultor" aria-label="Buscar consultor" oninput="V300filtraTabela(this)">`:''}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Consultor</th><th class="text-end">Fechadas</th><th class="text-end">Perdidas</th><th class="text-end">Conversão</th><th class="text-end">Valor das fechadas</th><th class="text-end">Última decisão</th></tr></thead><tbody>${linhas.map(([c,x])=>{const v=x.f.reduce((a,n)=>a+valor(n),0);
+      return `<tr><td><b>${E(c)}</b>${c.split(' + ').some(exDe)?' <span class="chip" style="font-size:10px">ex-consultor</span>':''}</td><td class="text-end">${x.f.length?porta(ids(x.f),'Fechadas · '+c+' · '+per,N0(x.f.length),'color:#198754;font-weight:700'):'—'}</td><td class="text-end">${x.p.length?porta(ids(x.p),'Perdidas · '+c+' · '+per,N0(x.p.length),'color:#dc3545'):'—'}</td><td class="text-end">${porta(ids(x.f.concat(x.p)),'Decididas · '+c+' · '+per,Math.round(x.f.length/(x.f.length+x.p.length)*100)+'%')}</td><td class="text-end">${v?porta(ids(x.f.filter(n=>valor(n)>0)),'Fechadas com valor · '+c,R0(v)):'<span class="sub">—</span>'}</td><td class="text-end sub">${dBR(ult(x.f.concat(x.p)))}</td></tr>`}).join('')}
+    <tr style="background:rgba(127,127,127,.06)"><td class="sub">Total</td><td class="text-end"><b>${porta(ids(fe),'Fechadas · '+per,N0(fe.length))}</b></td><td class="text-end"><b>${porta(ids(pe),'Perdidas · '+per,N0(pe.length))}</b></td><td class="text-end"><b>${conv==null?'—':porta(ids(xs),'Decididas · '+per,conv+'%')}</b></td><td class="text-end"><b>${porta(ids(comV),'Fechadas com valor · '+per,R0(vSis+vMet))}</b>${av.length?`<div class="sub" style="font-size:11px">+ <a href="javascript:void 0" class="v191-door" onclick="V191.avulsas()">${R0(vAv)} sem negociação</a></div>`:''}</td><td></td></tr></tbody></table></div>`;
   const tile=(bg,lb,big,sub)=>`<div class="col-12 col-md-4"><div class="v191-tile" style="background:${bg}"><div class="sub" style="font-size:12px">${lb}</div><div class="v191-big">${big}</div><div class="sub" style="font-size:12px;margin-top:4px">${sub}</div></div></div>`;
   return `<div class="card p-3 mb-3" id="v191-hist" data-v191="1">
-   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2"><div><div class="sub" style="font-size:11px;letter-spacing:.06em">O QUE JÁ ACONTECEU · o passado do Comercial</div><div class="sub" style="font-size:12px">as negociações que já se decidiram na aba Pipeline da To Do Comercial — fechadas e perdidas</div></div>${chips}</div>
+   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2"><div><div class="sub" style="font-size:11px;letter-spacing:.06em">O QUE JÁ ACONTECEU · o passado do Comercial</div><div class="sub" style="font-size:12px">as negociações que já se decidiram — fechadas (vendas) e perdidas</div></div>${chips}</div>
    <div class="row g-2 mb-3">
-    ${tile('rgba(25,135,84,.12)','Fechadas · '+E(per),porta(ids(fe),'Fechadas · '+per,N0(fe.length),'color:#146c43'),`${porta(ids(comV),'Fechadas com venda METAS · '+per,R0(vt),'font-weight:700;color:#146c43')} em ${N0(comV.length)} com venda METAS · ${N0(fe.length-comV.length)} sem valor cadastrado`)}
+    ${tile('rgba(25,135,84,.12)','Fechadas · '+E(per),porta(ids(fe),'Fechadas · '+per,N0(fe.length),'color:#146c43'),`<b style="color:#146c43">${R0(vt)}</b> vendidos = ${[sis.length?porta(ids(sis),'Fechadas com proposta vendida no sistema · '+per,R0(vSis)+' de '+N0(sis.length)+' com proposta vendida','color:#146c43'):'',met.length?porta(ids(met),'Fechadas com venda METAS · '+per,R0(vMet)+' de '+N0(met.length)+' com venda METAS','color:#146c43'):'',av.length?`<a href="javascript:void 0" class="v191-door" onclick="event.stopPropagation();V191.avulsas()">${R0(vAv)} de ${N0(av.length)} ${av.length===1?'proposta vendida':'propostas vendidas'} sem negociação</a>`:''].filter(Boolean).join(' + ')||'R$ 0'}${fe.length-comV.length?' · '+porta(ids(fe.filter(n=>!valor(n))),'Fechadas sem valor · '+per,N0(fe.length-comV.length)+' sem valor cadastrado'):''}`)}
     ${tile('rgba(220,53,69,.1)','Perdidas · '+E(per),porta(ids(pe),'Perdidas · '+per,N0(pe.length),'color:#b02a37'),'propostas que o cliente não fechou')}
     ${tile('rgba(42,120,214,.1)','Conversão (fechadas ÷ decididas)',conv==null?'—':porta(ids(xs),'Decididas · '+per,conv+'%'),`${porta(ids(xs),'Decididas · '+per,N0(xs.length))} decididas = ${N0(fe.length)} fechadas + ${N0(pe.length)} perdidas ✓`)}
    </div>
    <div class="row g-3"><div class="col-12 col-lg-4"><div class="sub mb-1" style="font-size:11px;letter-spacing:.06em">POR ANO · <span style="color:#198754">■</span> fechadas <span style="color:#dc3545">■</span> perdidas</div>${svg}</div>
     <div class="col-12 col-lg-8"><div class="sub mb-1" style="font-size:11px;letter-spacing:.06em">POR CONSULTOR · ${E(per)}</div>${tab}</div></div>
-   <div class="sub mt-2" style="font-size:11.5px">Fonte: aba Pipeline da To Do Comercial (status Fechado / Perdido) · ano = data de decisão do cliente → data de upgrade → data de envio da proposta; sem nenhuma, "sem data" · valor = a venda do mesmo cliente na METAS 2026 · clique em qualquer número para ver as negociações.</div></div>`}
+   <div class="sub mt-2" style="font-size:11.5px">Fonte: as negociações do Comercial (as da aba Pipeline da To Do Comercial e as fechadas aqui no sistema) e as propostas vendidas · data = decisão do cliente → upgrade → envio (planilha) → dia em que a proposta foi vendida · valor = as propostas vendidas da negociação (o mesmo valor do Financeiro); sem proposta vendida, a venda do mesmo cliente na METAS 2026 · clique em qualquer número para ver as negociações.</div></div>`}
+st.avulsas=function(){const xs=vendasAvulsas();const D=window.V161D||{};
+  if(xs.length===1){location.hash='#/editor/'+xs[0].id;return}
+  const t=document.createElement('table');t.innerHTML=`<thead><tr><th>Proposta</th><th>Vendida em</th><th class="text-end">Valor</th></tr></thead><tbody>${xs.map(p=>`<tr onclick="location.hash='#/editor/${E(J(p.id))}'" style="cursor:pointer"><td><b>${E(p.numero||'')} · ${E(p.nome||p.cliente_nome||'')}</b></td><td>${dBR(ISOd(p.vendida_em))}</td><td class="text-end">${R0(valProp(p))}</td></tr>`).join('')}</tbody>`;
+  if(typeof D.abrir==='function')D.abrir({code:'',h:'#/propostas',tela:'Comercial › Propostas',big:N0(xs.length),lb:'Propostas vendidas sem negociação',sub:R0(xs.reduce((a,p)=>a+valProp(p),0)),tb:t,vem:'Comercial › Propostas (estado vendida)',unid:'propostas',recs:xs.map(p=>({name:(p.numero||'')+' · '+(p.nome||''),h:'#/editor/'+p.id}))});
+  else location.hash='#/propostas'};
 function gestao(m){if(m.querySelector('#v191-hist'))return;css();
   const alvo=[...m.querySelectorAll('.card')].find(c=>/^OBRAS EM TRABALHO/i.test(txt(c).slice(0,40)));
   let html;try{html=historia()}catch(e){console.error('v191 gestão',e);return}
