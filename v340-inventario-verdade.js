@@ -64,10 +64,13 @@ function demoParaLixeira(){if(window.__TREINO)return [];const feitos=[];
     try{V155.mover(V155.plano('produtos',pid));feitos.push(pid)}catch(e){console.warn('v340 lixeira',pid,e&&e.message)}});
   return feitos}
 
-function corrige(onde){try{let n=0,ins=0,ser=0;
+function corrige(onde){try{
+    /* nunca mexer na cópia embutida antes da base compartilhada chegar: corrige só a base real (ou o treino, que não sincroniza) */
+    if(!window.__TREINO&&(typeof window.__v172==='undefined'||!window.__v172pronto))return null;
+    let n=0,ins=0,ser=0;
     (S.db.unidades||[]).forEach(u=>{const a=u.estado==='insumo',b=dentro(u)&&inventada(u);if(corrigeUnidade(u,onde||'abertura')){n++;if(a)ins++;if(b)ser++}});
     const mn=limpaMinimosDemo();const lx=demoParaLixeira();
-    if(n||mn||lx.length){S.db._v340=Object.assign(S.db._v340||{},{em:hoje(),unidades:((S.db._v340||{}).unidades||0)+n,insumo:((S.db._v340||{}).insumo||0)+ins,series:((S.db._v340||{}).series||0)+ser,lixeira:[...(((S.db._v340||{}).lixeira)||[]),...lx]});
+    if(n||mn||lx.length){S.db._v340=Object.assign(S.db._v340||{},{em:hoje(),unidades:((S.db._v340||{}).unidades||0)+n,insumo:((S.db._v340||{}).insumo||0)+ins,series:((S.db._v340||{}).series||0)+ser,lixeira:[...new Set([...(((S.db._v340||{}).lixeira)||[]),...lx])]});
       T_(()=>log('unidades','v340',`Inventário: ${ser} séries inventadas retiradas · ${ins} peças "insumo" → livre · ${mn} mínimos de demonstração removidos · ${lx.length} produtos de demonstração na Lixeira`));
       T_(()=>save());T_(()=>{if(['estoque','epainel','lugar','entradas','sit','reposicao'].includes(route().k))renderMain()})}
     return {n,ins,ser,mn,lx}}catch(e){console.error('v340 corrige',e);return null}}
@@ -98,7 +101,7 @@ const _est=SCREENS.estoque;if(typeof _est==='function'&&!_est.__v340){
     return h};SCREENS.estoque.__v340=true}
 
 window.V340={corrige,desfaz,inventada};
-corrige('abertura');document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>corrige('abertura'),0));setTimeout(()=>corrige('abertura'),1500);
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>corrige('abertura'),0));setTimeout(()=>corrige('abertura'),1500);
 /* a base compartilhada chega depois — corrige de novo quando ela termina de chegar */
 window.addEventListener('v172-pronta',()=>setTimeout(()=>corrige('base compartilhada'),400));document.addEventListener('v172-pronta',()=>setTimeout(()=>corrige('base compartilhada'),400));
 })();
