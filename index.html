@@ -6638,7 +6638,7 @@ SCREENS.unidade=function(arg){
  if(u.transito)h+=`<div class="card p-2 mb-3" style="background:rgba(255,193,7,.12)"><b>Em trânsito:</b> conta para <b>${esc(u.transito.para)}</b>, fisicamente em <b>${esc(u.transito.de)}</b> desde ${dBR(u.transito.desde)} ${u.transito.motivo?'· '+esc(u.transito.motivo):''} <button class="btn-soft ms-2" style="font-size:11px" onclick="run(()=>A.chegouTransferencia(['${u.id}']),'Chegou')">chegou em ${esc(u.transito.para)}</button> <button class="btn-soft" style="font-size:11px" onclick="run(()=>A.cancelarTransferencia(['${u.id}']),'Cancelada')">cancelar</button></div>`;
  /* identity + situation */
  h+=`<div class="card p-3 mb-3"><div class="row g-3">
-  ${F('STATUS',estChip(u)+(u.serie_ilegivel?` <span class="chip warn" style="font-size:10px">série ${esc(u.serie_ilegivel)}</span>`:''))}
+  ${F('STATUS',estChip(u)+(u.serie_ilegivel?` <span class="chip warn" style="font-size:10px" title="O Excel estragou o número (ex.: 2,22541E+12). O número verdadeiro tem de vir da etiqueta da peça.">série ilegível — confirmar na peça</span>`:''))}
   ${F('NATUREZA',esc(NATL[u.natureza]||u.natureza||'À venda'))}
   ${F('PROPOSTA',pr?`<a href="#/ocprop/${esc(pr.id)}">${esc(pr.numero)} · ${esc(cliente(pr.id))}</a>`:(u.comprado_para&&get('propostas',u.comprado_para)?`<span class="sub">comprada para</span> <a href="#/ocprop/${esc(u.comprado_para)}">${esc(propTxt(u.comprado_para))}</a>`:'<span class="sub">— nenhuma (a unidade só ganha dono na Separação)</span>'))}
   ${F('FORNECEDOR',esc(u.fornecedor||'—'))}
