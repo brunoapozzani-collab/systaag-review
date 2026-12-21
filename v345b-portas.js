@@ -31,6 +31,15 @@
      B. ← → do topo: um rastreio próprio do histórico (as trocas por replaceState entram no rastreio); "voltar" pula as
         entradas iguais à tela atual (history.go(−n)) e fica disabled quando não há tela diferente antes; o mesmo para →.
      C. Enter/Espaço num SVG clicável (fatia, número do centro) dispara o clique de verdade, uma vez só.
+     D. (fix-b2, 21/12/2026) Números DENTRO de frases: a v345a passa a embrulhar cada número de frase num <span class="v345n">
+        (para não quebrar de linha). No build juntado isso fez a camada 19 achar 503 figuras sem porta em 308 rotas (40 nas 7
+        telas principais). Agora cada um desses números abre os registros dele — código do plano de contas → Lançamentos;
+        "Mostrando 60 de N" → a lista inteira; nº de proposta → a proposta; valor de uma negociação/obra/produto na linha →
+        o registro; valor de um termo de ponte → a mesma lista do termo (pela contagem citada ou pela posição na ponte);
+        total de um grupo → as propostas do grupo, já filtradas; "meta R$" → Base › Regras & metas com o campo em foco;
+        parâmetro → o campo onde é digitado; o resto (exemplos de regra, endereços, nomes de modelo) → o painel curto
+        "De onde vem", com a frase e as portas dos termos dela. Roda depois de cada desenho e depois da v345a (a escuta do
+        #main pega os spans que ela cria), em qualquer ordem.
    Só apresentação/navegação: nenhum número, regra ou dado muda.
    ===================================================================================================== */
 (function(){
@@ -189,9 +198,91 @@ R.push({rota:'fobras',faz(m,arg){if(!arg)return;const w0=m.querySelector('#v923_
     const pv=e.closest('#v923_props');if(pv){const linha=e.closest('div,li,tr');const num=(/\b(\d{4,6})\b/.exec(txt(linha))||[])[1];porta(e,num?`V345B.prop('${J(num)}','${O}')`:props,'Abrir a proposta');return}
     porta(e,props,'Ver as propostas vendidas da obra (de que este número é feito)')})}});
 
+
+/* ───────────────────────── 12 · números dentro de frases (v345a) ─────────────────────────
+   A v345a embrulha cada número que está no meio de uma frase num <span class="v345n"> (para "R$ 5.471.149,43" nunca
+   quebrar de linha — regra do Bruno, fica). Esses números viram figuras soltas que precisam abrir os registros deles.
+   Ordem de decisão (a primeira que serve):
+     a. código do plano de contas (100.1, 201.4, 203.2…) → Lançamentos filtrado nesse código;
+     b. "Mostrando 60 de 2.102" → o "Mostrar todas" da própria lista (ou a lista, se já está inteira);
+     c. número de proposta no texto ("nº 13178", "PROPOSTA 13.235") → a proposta;
+     d. número numa linha/item que já abre um registro (nome da negociação, link da obra…) → o mesmo registro;
+     e. valor de um grupo que a frase já abre ("R$ 11.980.665,54 = soma das vendas de 40 obras" → a porta "40 com valor");
+     f. "meta R$ …" → onde a meta é digitada (Base › Regras & metas), com o campo em foco;
+     g. valor que é um parâmetro digitado na mesma tela → o campo dele, em foco;
+     h. a porta principal do cartão/bloco que contém a frase (a tela onde o número mora);
+     i. sem nada disso (exemplo de regra, endereço, nome de modelo): o painel curto "de onde vem", com a frase e as
+        portas dos termos dela. */
+const NAVOK=/location\.hash|V130_open|V161_open|V130_go|V138_go|V156\.|V161\.abrirNeg|V305\.abre|V923\.|V191\.go|abrir|abre\(|irGrupo|\.go\(|V345B\./i;
+const NAONAV=/excl|apag|remov|delete|purg|cancel|prevenda\(|confirm|salv|save|put\(|bdSet|toggle|Tog\(|\.form|novo|nova|add|cria|importa|imprimir|print|download|exporta/i;
+function codigoDe(el){if(!el)return '';if(el.tagName==='A'&&el.getAttribute('href')&&/^#\//.test(el.getAttribute('href'))&&!el.getAttribute('onclick'))return `location.hash='${J(el.getAttribute('href'))}'`;return el.getAttribute('onclick')||''}
+function navega(el){const c=codigoDe(el);if(!c)return false;if(NAONAV.test(c))return false;if(el.tagName==='BUTTON'&&!/abrir|ver|ficha/i.test(txt(el)))return false;return NAVOK.test(c)||(el.tagName==='A'&&/^#\//.test(el.getAttribute('href')||''))}
+const portasEm=root=>[...root.querySelectorAll('a[href],[onclick]')].filter(x=>!x.closest('select')&&navega(x));
+const numDe=s=>+String(s).replace(/[^\d,]/g,'').replace(',','.');
+P.mostrarTudo=function(el){const box=el&&el.closest('.card,div');const b=box&&[...(box.parentElement||box).querySelectorAll('button')].find(x=>/^Mostrar (todas|todos|mais)/i.test(txt(x)));
+  if(b){b.click();return}const t=document.querySelector('#main table, #main .tbl');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+P.metas=function(v){location.hash='#/dblistas/regras';let n=0;const iv=setInterval(()=>{const ins=[...document.querySelectorAll('#main input')].filter(i=>i.offsetParent);
+  const alvo=ins.find(i=>v&&numDe(i.value)===v)||[...document.querySelectorAll('#main .card')].find(c=>/Metas anuais/.test(c.innerText||''));
+  if(alvo||++n>30){clearInterval(iv);if(alvo)try{alvo.scrollIntoView({block:'center'});if(alvo.focus)alvo.focus()}catch(e){}}},150)};
+P.foco=function(id){const i=document.querySelector('[data-v345b-foco="'+id+'"]');if(i)try{i.scrollIntoView({block:'center'});i.focus();if(i.select)i.select()}catch(e){}};
+P.grupo=function(id){const g=(P._grp||{})[id];if(g)V156.propostas(g.ps,g.lb)};
+P.frase=function(id){const el=document.querySelector('[data-v345b-f="'+id+'"]');if(!el)return;const fr=el.closest('li,p,td,.sub,.vx-ponte,.v161-ponte,div')||el.parentElement;
+  const its=portasEm(fr).filter(d=>d!==el&&!/V345B\.frase\(/.test(codigoDe(d))).map(d=>({t:txt(d)||d.getAttribute('title')||'abrir',s:'abre a lista deste termo',on:codigoDe(d)}));
+  P.painel({big:txt(el),lb:'De onde vem este número',sub:txt(fr).slice(0,400),itens:its,vazio:'É um valor de regra, de exemplo ou de identificação (não é a soma de registros): a frase acima diz de onde ele vem.'})};
+let fseq=0;
+function dentroDeFrase(e){
+  const t=txt(e);const m=document.getElementById('main');
+  /* a · código do plano de contas */
+  if(/^[1-8][01]\d(\.\d{1,2})?$/.test(t)&&!/^\d{3}$/.test(t)||/^[1-8][01]\d$/.test(t)&&/c[oó]digo|fam[ií]lia|=\s*$|\/\s*$/i.test(((e.previousSibling&&e.previousSibling.textContent)||'').slice(-12)))return [`V345B.lanc({cdc:'${J(t)}'})`,'Ver os lançamentos do código '+t,'codigo'];
+  /* b · "Mostrando 60 de 2.102" (só a frase da própria contagem) */
+  const pe=e.parentElement;const pet=txt(pe);
+  if(/^Mostrando\s+[\d.]+\s+de\s+[\d.]+/.test(pet)&&pet.indexOf(t)>=0&&pet.length<160)return ['V345B.mostrarTudo(this)','Ver a lista inteira','mostrando'];
+  /* b2 · "A COMPRAR": a lista dele mora em Cotações (regra de 08/11) */
+  if(e.closest('.v167-big')&&/A COMPRAR/i.test(txt(e.closest('.card')||pe))||/cartão A COMPRAR/i.test(pet))return [`location.hash='#/cotacoes'`,'Ver a lista do que falta comprar (Cotações)','acomprar'];
+  /* c · número de proposta escrito na mesma linha */
+  const pm=/(?:\bn[ºo°]\s*|PROPOSTA(?: AT)?\s+)([\d.]+(?:-[A-Z])?)/i.exec(pet);
+  if(pm&&pet.length<300){const num=pm[1].replace(/\./g,'');const p=(S.db.propostas||[]).find(x=>String(x.numero)===num)||(S.db.propostas||[]).find(x=>x.at&&String(x.at.proposal_number).replace(/\./g,'')===num);
+    if(p)return [p.at&&p.linha==='posvenda'?`location.hash='#/pospropostas/${J(p.at.id||p.id)}'`:`location.hash='#/editor/${J(p.id)}'`,'Abrir a proposta '+pm[1],'proposta']}
+  /* c2 · total de um grupo ("37 ligadas · R$ 3.044.489"): as propostas listadas logo abaixo dele */
+  const chip=e.closest('.chip');if(chip&&chip.parentElement){const nums=[];let on=false;for(const c of chip.parentElement.children){if(c===chip){on=true;continue}if(!on)continue;if(c.classList.contains('chip')||c.querySelector('.chip'))break;
+      const re=/\bn[ºo°]\s*(\d+(?:-[A-Z])?)/g;let q;while((q=re.exec(txt(c))))nums.push(q[1])}
+    const ps=nums.map(n=>(S.db.propostas||[]).find(x=>String(x.numero)===n)).filter(Boolean);
+    if(ps.length&&window.V156&&typeof V156.propostas==='function'){const id='g'+(++fseq);P._grp=P._grp||{};P._grp[id]={ps,lb:txt(chip).slice(0,80)};return [`V345B.grupo('${id}')`,'Ver as '+ps.length+' propostas deste grupo','grupo-props']}}
+  /* f · meta */
+  const antes0=((e.previousSibling&&e.previousSibling.textContent)||'')+'';
+  if(/meta[^.]{0,40}$/i.test(antes0)||/^\s*de meta/i.test(((e.nextSibling&&e.nextSibling.textContent)||''))||/^\/\s*$/.test(antes0.slice(-3))&&/META/i.test(txt(e.closest('.card')||pe)))return [`V345B.metas(${numDe(t)||0})`,'Abrir onde a meta é definida (Base › Regras & metas)','meta'];
+  /* g · parâmetro digitado na mesma tela */
+  {const card=e.closest('.card');const v=numDe(t);if(v&&card){const inp=[...card.querySelectorAll('input')].find(i=>i.type!=='checkbox'&&(numDe(i.value)===v||+i.value===v));if(inp){const id='f'+(++fseq);inp.setAttribute('data-v345b-foco',id);return [`V345B.foco('${id}')`,'Ir ao campo onde este valor é digitado','parametro']}}}
+  /* p · ponte paralela: "104 vendas = 91 + 5 + … · R$ T = R$ a + R$ b + …" — o n-ésimo valor é o do n-ésimo termo */
+  const fr0=pe.closest('.vx-ponte,.v161-ponte,.v161-sp,.v167-ponte,.sub,li,p,div')||pe;
+  {const D=portasEm(fr0).filter(x=>!/R\$/.test(txt(x)));const M=[...fr0.querySelectorAll('.v345n')].filter(x=>/R\$/.test(txt(x))&&!x.closest(DOOR));const i=M.indexOf(e);
+    if(i>=0&&D.length>=2&&M.length===D.length)return [codigoDe(D[i]),'Ver os registros deste valor ('+txt(D[i])+')','paralelo']}
+  /* d · a linha/item já abre um registro */
+  const REGRE=/#\/[a-z0-9_]+\/[^'"\s)]+|abre\(|abrir\(|abrirNeg|V138_go\('#\/[a-z0-9_]+\/|editor\//i;
+  {const tr=e.closest('tr');if(tr){const id=tr.getAttribute('data-row')||tr.getAttribute('data-id');if(id&&(S.db.produtos||[]).some(p=>p.id===id))return [`location.hash='#/bproduto/${J(id)}'`,'Abrir o produto','linha']}}
+  for(let c=e.closest('tr,li,.rowlink')||pe,k=0;c&&c!==m&&k<5;c=c.parentElement,k++){if(txt(c).length>400)break;const ds=portasEm(c).filter(x=>x!==e&&REGRE.test(codigoDe(x)));if(new Set(ds.map(codigoDe)).size>1&&c.tagName!=='TR')break;const d=ds[0];if(d)return [codigoDe(d),d.getAttribute('title')||'Abrir o registro desta linha','linha'];if(c.tagName==='TR')break}
+  /* e · valor de um grupo que a frase já abre */
+  const fr=e.parentElement.closest('.vx-ponte,.v161-ponte,.v161-sp,.v167-ponte,div,p,li')||e.parentElement;
+  const depois=[];for(let n=e.nextSibling,k=0;n&&k<6;n=n.nextSibling,k++){depois.push(n.textContent||'');if(depois.join('').length>90)break}
+  const dt=depois.join('').slice(0,90);const cm=/^\s*(?:=|ao|de|em|sobre|·)?[^=+·]{0,45}?\b(?:de|sobre|em)\s+(\d[\d.]*)\s/.exec(dt);
+  if(cm){const n=cm[1];const d=portasEm(fr).find(x=>x!==e&&new RegExp('^'+n.replace(/\./g,'\\.')+'\\b').test(txt(x)));if(d)return [codigoDe(d),'Ver os registros deste valor ('+txt(d)+')','grupo']}
+  /* e2 · ponte "sem propósito": o custo é o da mesma lista */
+  if(fr.closest('.v161-sp')){const d=portasEm(fr.closest('.v161-sp'))[0];if(d)return [codigoDe(d),'Ver os itens sem propósito (o custo é a soma deles)','grupo']}
+  /* h · a porta principal do cartão/bloco */
+  for(let c=fr;c&&c!==m;c=c.parentElement){if(c.matches('.card,.vx-tile,.vx149-box,.bn-card,.col-12,.col-lg-6,.col-md-4,section')){const hd=[...c.querySelectorAll('h4,h5,h6,.lb,.v167-h,.card-title')].map(h=>h.closest('[onclick],a[href]')||h.querySelector('[onclick],a[href]')).find(x=>x&&navega(x));
+      const d=hd||(c.getAttribute('onclick')&&navega(c)?c:null);if(d)return [codigoDe(d),'Abrir a tela onde este número mora','cartao']}
+    if(c.matches('.card'))break}
+  /* i · o painel curto da frase */
+  const id='n'+(++fseq);e.setAttribute('data-v345b-f',id);return [`V345B.frase('${id}')`,'De onde vem este número','frase']}
+function frases(m){m.querySelectorAll('.v345n').forEach(e=>{if(e.__v345b||e.children.length)return;if(e.closest(DOOR))return;if(e.closest('thead,th,summary,h1,h2,h3,h4'))return;
+  const t=txt(e);if(!t||!NUM.test(t.replace(/×$/,''))&&!/^[\d.]+$/.test(t))return;if(ZERO.test(t))return;
+  let r=null;try{r=dentroDeFrase(e)}catch(err){console.error('v345b frase',err)}
+  if(r&&r[0]){porta(e,r[0],r[1]);e.setAttribute('data-v345b-regra',r[2])}})}
+
 /* ───────────────────────── o laço: depois de cada desenho do #main ───────────────────────── */
 function passo(){const m=document.getElementById('main');if(!m)return;const {k,arg}=rota();
   R.forEach(r=>{try{if(r.rota&&r.rota!==k)return;if(r.quando&&!r.quando(m))return;r.faz(m,arg)}catch(e){console.error('v345b',e)}});
+  try{frases(m)}catch(e){console.error('v345b frases',e)}
   try{svgFoco(m)}catch(e){}}
 P.passo=passo;
 /* o #main é trocado por outro elemento durante a abertura do sistema: a escuta segue sempre o #main ATUAL */
