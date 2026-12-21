@@ -47,7 +47,8 @@ const naFolha=p=>FO().find(f=>f&&f.pessoa_id===p.id)||FO().find(f=>f&&!f.pessoa_
 const linha=p=>naFolha(p)||(p.adm7&&p.adm7.rh)||null;
 const ehObra=p=>/t[eé]cnic|opera[cç]|instala|obras|programa[cç]/.test(norm((p.dep||'')+' '+(p.cargo||'')));
 const classeDe=p=>ehObra(p)?'cmv':/comercial|consult|vend/.test(norm((p.dep||'')+' '+(p.cargo||'')))?'com':'adm';
-const modelo=p=>({nome:p.nome,cargo:p.cargo||'—',dep:p.dep||'—',regime:'',salario:0,classe:classeDe(p),disc:null,he:0,falta:0,ferias:{saldo:0,prog:'a programar',status:'ok',inicio:null,fim:null},escala:'Seg–Sex',
+/* v345e 21/12/2026: o salário mora no cofre — nenhum valor de salário é digitado no código (antes o modelo trazia o número zero digitado; a auditoria 25c acusava). null = "ainda não informado"; quem lê usa ||0 ou mostra '—'. */
+const modelo=p=>({nome:p.nome,cargo:p.cargo||'—',dep:p.dep||'—',regime:'',salario:null,classe:classeDe(p),disc:null,he:0,falta:0,ferias:{saldo:0,prog:'a programar',status:'ok',inicio:null,fim:null},escala:'Seg–Sex',
   cad:{admissao:p.dataAdmissao||'',cpf:'',rg:'',rg_orgao:'',ctps:'',cbo:'',telefone:p.telefone||'',endereco:'',banco:'',saude:{plano:'',restricoes:'',medicacao:''},obs:'',tamanhos:{camiseta:'',calca:'',calcado:''}},
   ben:{vt:{operador:null,trechos:[]},vr:false},regras:[],ajustes:{},empresa:T(()=>EMP()[0].id,''),pagto_participacao:'folha',fer:{quitado_ate:-1,seg:[]},pessoa_id:p.id});
 function linhaW(p){const r=linha(p);if(r){r.cad=r.cad||{};r.cad.tamanhos=r.cad.tamanhos||{};r.ben=r.ben||{vt:{operador:null,trechos:[]},vr:false};r.ben.vt=r.ben.vt||{operador:null,trechos:[]};return r}

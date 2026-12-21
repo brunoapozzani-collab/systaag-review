@@ -143,17 +143,24 @@ const ET2AT=s=>{s=String(s||'');if(/^(finalizado|conclu)/i.test(s))return 'Concl
 const AT2ET=(s,cur)=>{if(ET2AT(cur)===s||(s==='Parcialmente concluído'&&ET2AT(cur)==='Em andamento'))return cur;return {'Concluído':'Finalizado','Em andamento':'Em andamento','Parcialmente concluído':'Em andamento','Bloqueado':'Com Pendências','Aguardando':'Aguardando obra','Não iniciado':'Aguardando definição','N/A':cur}[s]||cur};
 const obraAtiva=o=>o&&o.situacao!=='Concluída'&&o.situacao!=='Cancelada'&&!(o.entrega&&o.entrega.realizada);
 function etapaId(o,e,i){if(!e.id)e.id='et_'+o.id+'_'+i;return e.id}
-function mirror(o){if(!o||!Array.isArray(o.etapas)||!o.etapas.length)return 0;S.db.atividades=S.db.atividades||[];let n=0;const ativa=obraAtiva(o);
- o.etapas.forEach((e,i)=>{const eid=etapaId(o,e,i);let a=S.db.atividades.find(x=>x.etapa_id===eid&&x.obra_id===o.id);
-  if(!a){if(!ativa)return;a={id:'ATV_'+eid,obra_id:o.id,etapa_id:eid,num:i+1,item:String(i+1),grupo:(COP.ATV_GRUPOS||[]).includes(e.etapa)?e.etapa:'Estrutural',nome:e.subetapa||e.nome||e.etapa||('Etapa '+(i+1)),requisito:'',status:'Não iniciado',pct:0,peso:1,urgencia:'Normal',inicioPlan:'',fimPlan:'',previsaoFim:'',previsoesAnteriores:[],responsavel_id:'',equipe:[],obs:'',ativo:true,origem:'Checklist da obra (o.etapas)',criadoEm:new Date().toISOString()};S.db.atividades.push(a);n++}
+/* v345f (21/12/2026): índice das atividades por obra (e por obra+etapa) — antes, cada etapa de cada obra varria todas as
+   atividades duas vezes a cada desenho (syncTudo → mirror de todas as obras). O índice vale um instante (tick) e é refeito
+   se a lista mudar de tamanho; cada achado é conferido; o resultado é o mesmo do find/forEach de antes. */
+let AX=null;const AK=(ob,et)=>ob+'\u0001'+et;
+function atvIdx(){const arr=S.db.atividades;if(!AX||AX.arr!==arr||AX.len!==arr.length||AX.velho){const map=new Map(),byObra=new Map();
+  arr.forEach(x=>{const k=AK(x.obra_id,x.etapa_id);if(!map.has(k))map.set(k,x);let l=byObra.get(x.obra_id);if(!l){l=[];byObra.set(x.obra_id,l)}l.push(x)});
+  AX={arr,len:arr.length,map,byObra,velho:false};const me=AX;setTimeout(()=>{me.velho=true},0)}return AX}
+function mirror(o){if(!o||!Array.isArray(o.etapas)||!o.etapas.length)return 0;S.db.atividades=S.db.atividades||[];let n=0;const ativa=obraAtiva(o);const X=atvIdx();
+ o.etapas.forEach((e,i)=>{const eid=etapaId(o,e,i);let a=X.map.get(AK(o.id,eid));if(a&&!(a.etapa_id===eid&&a.obra_id===o.id))a=S.db.atividades.find(x=>x.etapa_id===eid&&x.obra_id===o.id);
+  if(!a){if(!ativa)return;a={id:'ATV_'+eid,obra_id:o.id,etapa_id:eid,num:i+1,item:String(i+1),grupo:(COP.ATV_GRUPOS||[]).includes(e.etapa)?e.etapa:'Estrutural',nome:e.subetapa||e.nome||e.etapa||('Etapa '+(i+1)),requisito:'',status:'Não iniciado',pct:0,peso:1,urgencia:'Normal',inicioPlan:'',fimPlan:'',previsaoFim:'',previsoesAnteriores:[],responsavel_id:'',equipe:[],obs:'',ativo:true,origem:'Checklist da obra (o.etapas)',criadoEm:new Date().toISOString()};S.db.atividades.push(a);n++;if(X.arr===S.db.atividades){X.map.set(AK(o.id,eid),a);let l=X.byObra.get(o.id);if(!l){l=[];X.byObra.set(o.id,l)}l.push(a);X.len=S.db.atividades.length}}
   const st=ET2AT(e.status);if(a.status!==st){a.status=st;n++}if(st==='Concluído'&&a.pct!==100){a.pct=100;n++}if(st!=='Concluído'&&a.pct===100){a.pct=0;n++}
   if(st==='Bloqueado'&&!a.motivoBloqueio)a.motivoBloqueio='Com pendências no checklist';
   const nm=e.subetapa||e.nome||a.nome;if(a.nome!==nm){a.nome=nm;n++}if((e.ini||'')!==(a.inicioPlan||'')){a.inicioPlan=e.ini||'';n++}if((e.fim||'')!==(a.fimPlan||'')){a.fimPlan=e.fim||'';n++}});
  /* etapa removida do checklist → atividade espelho sai da lista (fica no histórico) */
- const ids=new Set(o.etapas.map(e=>e.id));S.db.atividades.forEach(a=>{if(a.obra_id===o.id&&a.etapa_id&&!ids.has(a.etapa_id)&&a.ativo!==false){a.ativo=false;n++}});
+ const ids=new Set(o.etapas.map(e=>e.id));const X2=atvIdx();(X2.byObra.get(o.id)||[]).forEach(a=>{if(a.obra_id===o.id&&a.etapa_id&&!ids.has(a.etapa_id)&&a.ativo!==false){a.ativo=false;n++}});
  /* fase Execução = leitura do checklist */
  const L=o.etapas;const fin=L.filter(e=>ET2AT(e.status)==='Concluído').length;const mov=L.some(e=>['Concluído','Em andamento','Bloqueado'].includes(ET2AT(e.status)));
- const calc=fin===L.length?'Concluído':mov?'Em andamento':'Não iniciado';const fx=(o.fases||{}).execucao||{};const obs=`Calculada do checklist: ${fin}/${L.length} etapas finalizadas`;
+ const calc=fin===L.length?'Concluído':mov?'Em andamento':'Não iniciado';const fx=(o.fases||{}).execucao||{};const obs=`Calculada do checklist desta obra: ${fin} finalizadas de ${L.length} etapas`;/* v345c: "3/9 etapas finalizadas" se lia como "9 etapas finalizadas" (camada 18: 7 × 9 na Execução) — o 9 é o tamanho do checklist DESTA obra (7 nas obras sem Programação), não o que foi finalizado */
  if(fx.status!==calc||fx._calc!==calc||fx.obs!==obs){o.fases=Object.assign({},o.fases||{},{execucao:Object.assign({},fx,{status:calc,_calc:calc,obs,data:fx.data||''})});n++}
  return n}
 F.mirror=mirror;
