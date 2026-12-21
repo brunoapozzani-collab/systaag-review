@@ -17,7 +17,10 @@
   var R$=function(v){return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})};
   var cat=function(pid){return +((get('produtos',pid)||{}).custo)||0};
 
-  V.devemos=function(){var q=0,v=0,sem=0;T(function(){Q.compute().rows.forEach(function(r){if(T(function(){return isMedido(r.pid)},false))return;var p=Math.max(0,r.qtd-r.ent);if(!p)return;q+=p;var c=cat(r.pid);if(c)v+=p*c;else sem+=p})});return {q:q,v:v,sem:sem}};
+  /* v347 (21/12): o cartão deixava de fora o que é vendido por medida (cabo por metro, painel por m²) e dizia 3.651,7 un.
+     logo acima de "3.721,7 vendidas = 0 já no cliente + 3.721,7 que as propostas ainda pedem" — dois números sem ponte no
+     mesmo cartão. Regra dele (06/11 e 07/12): medido também é devido e também se compra. Agora entra, e o cartão diz quanto é. */
+  V.devemos=function(){var q=0,v=0,sem=0,med=0;T(function(){Q.compute().rows.forEach(function(r){var p=Math.max(0,r.qtd-r.ent);if(!p)return;q+=p;if(T(function(){return isMedido(r.pid)},false))med+=p;var c=cat(r.pid);if(c)v+=p*c;else sem+=p})});return {q:Math.round(q*10)/10,v:v,sem:sem,med:Math.round(med*10)/10}};
   V.vendavel=function(){var us=T(function(){return S.db.unidades.filter(function(u){return ['livre','alocado'].indexOf(bucketOf(u))>=0&&u.natureza!=='consignado'&&u.natureza!=='patrimonio'})},[]);
     var vc=0,nc=0,vk=0,nk=0,sem=0;us.forEach(function(u){if(+u.custo>0){vc+=+u.custo;nc++}else{var c=cat(u.produto_id);if(c){vk+=c;nk++}else sem++}});return {q:us.length,vc:vc,nc:nc,vk:vk,nk:nk,sem:sem}};
 
@@ -31,7 +34,7 @@
     if(T(function(){return route().k},'')!=='epainel')return;var m=document.getElementById('main');if(!m)return;
     [].slice.call(m.querySelectorAll('.card')).forEach(function(c){var tx=(c.innerText||'').trim();if(c.dataset.v265)return;
       if(/^O QUE DEVEMOS AOS CLIENTES/i.test(tx)){c.dataset.v265=1;var d=V.devemos();
-        grande(c,R$(d.v),N(d.q)+' un.'+(d.sem?' <span class="sub" style="font-weight:400;font-size:12px">· '+N(d.sem)+' sem custo de catálogo (fora do valor)</span>':'')+'<div class="sub" style="font-size:11px;font-weight:400">ao custo de catálogo (o que a venda considerou)</div>')}
+        grande(c,R$(d.v),N(d.q)+' un.'+(d.med?' <span class="sub" style="font-weight:400;font-size:12px">· inclui '+N(d.med)+' vendidos por medida (m / m²)</span>':'')+(d.sem?' <span class="sub" style="font-weight:400;font-size:12px">· '+N(d.sem)+' sem custo de catálogo (fora do valor)</span>':'')+'<div class="sub" style="font-size:11px;font-weight:400">ao custo de catálogo (o que a venda considerou)</div>')}
       else if(/^ESTOQUE LIVRE/i.test(tx)){c.dataset.v265=1;var e=V.vendavel();
         grande(c,R$(e.vc+e.vk),N(e.q)+' un.'+'<div class="sub" style="font-size:11px;font-weight:400">'+R$(e.vc)+' ao custo de compra ('+N(e.nc)+' un.)'+(e.nk?' + '+R$(e.vk)+' ao custo de catálogo ('+N(e.nk)+' un. sem custo de compra)':'')+(e.sem?' · '+N(e.sem)+' sem custo nenhum':'')+'</div>')}
       else if(/^SEM PROPÓSITO/i.test(tx)){c.dataset.v265=1;var mm=/R\$\s*([\d.]+)\s*parados/.exec(tx),qq=/SEM PROPÓSITO\s*([\d.]+)\s*un/i.exec(tx),sc=/([\d.]+)\s*sem custo/.exec(tx);
