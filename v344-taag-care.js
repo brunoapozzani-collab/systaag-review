@@ -1,5 +1,5 @@
 /* =====================================================================================================
-   v343 · PÓS-VENDA AGORA É TAAG CARE (Bruno, 21/12/2026): "I need that pos-venda tab and everything that has to do
+   v344 · PÓS-VENDA AGORA É TAAG CARE (Bruno, 21/12/2026): "I need that pos-venda tab and everything that has to do
    with pos-venda sale be called TAAG Care."
    A v341 trocou só a LINHA DE VENDA e deixou o departamento com o nome antigo. Agora tudo o que a pessoa lê vira TAAG Care:
    o menu, os títulos das telas, os capítulos e passos do Aprender fazendo, as listas de unidade, os relatórios.
@@ -8,7 +8,7 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v343care)return; window.__v343care=true;
+if(window.__v344care)return; window.__v344care=true;
 const NOME='TAAG Care';
 /* a frase em português: "do Pós-venda" → "da TAAG Care" etc. A ordem importa: as formas com artigo primeiro. */
 const REG=[
@@ -63,6 +63,6 @@ V343.guia=guia;
 const nav=()=>{ try{ if(typeof NAV==='undefined'||!Array.isArray(NAV))return; const f=x=>{ if(!x||typeof x!=='object')return; ['label','titulo','nome','title'].forEach(k=>{ if(typeof x[k]==='string'){ const v=T(x[k]); if(v!==x[k])x[k]=v; } }); ['items','itens','children','sub','grupos'].forEach(k=>{ if(Array.isArray(x[k]))x[k].forEach(f); }); }; NAV.forEach(f); }catch(e){} };
 const g=()=>{ nav(); guia(); };
 setInterval(g,1000); g();
-const embrulha=()=>{ const G=window.GUIA; if(!G||G.__v343)return false; ['render','abrir','mostrar','desenha','painel'].forEach(f=>{ if(typeof G[f]==='function'){ const o=G[f]; G[f]=function(){ guia(); return o.apply(this,arguments); }; } }); G.__v343=true; return true; };
+const embrulha=()=>{ const G=window.GUIA; if(!G||G.__v344care)return false; ['render','abrir','mostrar','desenha','painel'].forEach(f=>{ if(typeof G[f]==='function'){ const o=G[f]; G[f]=function(){ guia(); return o.apply(this,arguments); }; } }); G.__v344care=true; return true; };
 let te=0; const e2=()=>{ if(!embrulha()&&++te<60)setTimeout(e2,500); }; e2();
 })();
