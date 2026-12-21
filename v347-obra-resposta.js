@@ -154,7 +154,7 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 #v347 .o7-hero .o7-eye{color:var(--o-fog)}
 #v347 .o7-ans{font-size:clamp(26px,3.8vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.015em;margin:10px 0 18px;color:var(--o-ondark)}
 #v347 .o7-ans em{font-style:normal;color:#f0c36a}#v347 .o7-ans em.g{color:#7fe0b6}#v347 .o7-ans em.r{color:#ff9aad}
-#v347 .o7-stat{font-size:clamp(34px,5vw,56px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark)}
+#v347 .o7-stat{display:block;font-size:clamp(34px,5vw,56px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark)}
 #v347 .o7-cap{color:var(--o-fog);font-size:14.5px;margin-top:6px}
 #v347 .o7-track{position:relative;height:18px;border-radius:9px;background:rgba(175,178,206,.2);margin:46px 0 56px}
 #v347 .o7-fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5266eb,#9cb4e8)}
@@ -210,7 +210,7 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 #v347 .o7-big{font-size:clamp(24px,2.1vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:8px 0 2px;white-space:nowrap}
 #v347 .o7-say{font-size:15px;font-weight:500;margin:0 0 14px}
 #v347 .o7-pace{display:grid;gap:14px;margin-top:6px}
-#v347 .o7-pace .lb{display:flex;justify-content:space-between;font-size:13.5px;font-weight:500;margin-bottom:6px;gap:10px}
+#v347 .o7-pace .lb{display:flex;width:100%;justify-content:space-between;font-size:13.5px;font-weight:500;margin-bottom:6px;gap:10px}
 #v347 .o7-pace .tr{position:relative;height:14px;border-radius:7px;background:var(--o-lav)}
 #v347 .o7-pace .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;max-width:100%}
 #v347 .o7-pace .mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--o-ink);border-radius:2px}
@@ -227,6 +227,11 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 #v347 details.o7-ex>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 4px;cursor:pointer;font-size:15.5px;font-weight:500}
 #v347 details.o7-ex>summary small{color:var(--o-ink2);font-weight:400;margin-left:auto;text-align:right}
 #v347 details.o7-ex .o7-body{padding:0 4px 20px}
+#v347 button.o7-nb{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;display:block;width:100%;letter-spacing:inherit}
+#v347 .o7-track,#v347 .o7-fill,#v347 .o7-tick,#v347 .o7-lab{display:block}
+#v347 button.o7-nb.o7-stat{font-size:clamp(34px,5vw,56px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark);width:auto}
+#v347 button.o7-nb.o7-big{font-size:clamp(24px,2.1vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:8px 0 2px;white-space:nowrap;width:auto}
+#v347 button.o7-nb.o7-big.o7-g{color:var(--o-good)}#v347 button.o7-nb.o7-big.o7-r{color:var(--o-bad)}#v347 button.o7-nb.o7-big.o7-w{color:var(--o-warn)}
 #v347 .o7-quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 #v347 .o7-quad button{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 #v347 .o7-quad b{display:block;font-size:19px;font-weight:600;white-space:nowrap}
@@ -292,7 +297,7 @@ function heroi(d,c){
     return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="${c.estado}"><div>
       <div class="o7-eye">Esta obra dá dinheiro?</div>
       <div class="o7-ans">${semV?'Ainda não foi vendida.':'Ainda não dá para responder.'}</div>
-      <div class="o7-stat">${semV?'—':brl(d.vendido)}</div>
+      ${semV?'<div class="o7-stat">—</div>':`<button type="button" class="o7-nb o7-stat" style="width:auto" onclick="V347OBRA.ir('v347_venda')" title="ver as parcelas">${brl(d.vendido)}</button>`}
       <div class="o7-cap">${semV?'quando uma proposta desta obra for vendida no Comercial, a resposta aparece aqui':'vendidos · '+pl(d.prs.length,'proposta','propostas')}</div></div>
      <div><div class="o7-bridge">${semV?'Nenhuma proposta vendida nesta obra.':`Falta a <b>lista de itens</b> da proposta no SYSTAAG (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">${E(y.p.numero)}</a>`).join(' · ')}). Sem ela não existe custo previsto nem margem prometida — e esta tela não inventa número.`}${d.gasto>0.004?`<br>Já custou <b>${brl(d.gasto)}</b> até hoje.`:''}</div></div></div>`;
   }
@@ -304,14 +309,14 @@ function heroi(d,c){
   return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="ok" data-fim="${c.fim}" data-prop="${c.prop}" data-mg-fim="${r2(c.mgFim*10000)/10000}" data-mg-prop="${r2(c.mgProp*10000)/10000}">
    <div><div class="o7-eye">Esta obra dá dinheiro?</div>
     <div class="o7-ans">${ans}</div>
-    <div class="o7-stat">${brl(c.fim)}</div>
+    <button type="button" class="o7-nb o7-stat" style="width:auto" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que aconteceu, linha por linha">${brl(c.fim)}</button>
     <div class="o7-cap">${c.concl?'ficaram com a TAAG · obra concluída':'ficam com a TAAG no fim da obra · previsão em '+dBR(hoje())}</div></div>
-   <div><div class="o7-track" role="img" aria-label="Previsão ${pc1(c.mgFim)}, proposta ${pc1(c.mgProp)}, meta ${pc1(c.alvo)}">
-      <div class="o7-fill" style="width:${pF}%"></div>
-      <div class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</div>
-      ${igual?'':`<div class="o7-tick" style="left:${pP}%"></div><div class="o7-lab dn" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</div>`}
-      <div class="o7-tick" style="left:${pA}%"></div><div class="o7-lab ${Math.abs(pA-pF)>=18?'up':'dn'}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</div></div>
-    <div class="o7-bridge">A proposta prometia <b>${brl(c.prop)}</b>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}</div></div></div>`;
+   <div><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_porque')" aria-label="Previsão ${pc1(c.mgFim)}, proposta ${pc1(c.mgProp)}, meta ${pc1(c.alvo)} — ver por quê"><span class="o7-track">
+      <span class="o7-fill" style="width:${pF}%"></span>
+      <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
+      ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
+      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${Math.abs(pA-pF)>=18?'up':'dn'}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
+    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}</div></div></div>`;
 }
 
 function acoes(d,c){
@@ -324,7 +329,7 @@ function acoes(d,c){
   const ab=(d.titRec||[]).slice().sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9')))[0];
   if(ab){const atras=ab.vencimento&&String(ab.vencimento)<hoje();const semNf=!ab.nf||/emitir/i.test(String(ab.nf));
     A.push(`<div class="o7-act"><span class="o7-st ${atras?'no':'wt'}">Financeiro</span><div class="t">${semNf?'Emitir NF e cobrar':'Cobrar'}: ${E(ab.categoria||'parcela')}</div><div class="d">${ab.vencimento?(atras?'Venceu em ':'Vence em ')+dBR(ab.vencimento):'Sem data de vencimento'}${semNf?' · a NF ainda não foi emitida':''}</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_venda')">Ver as parcelas</button></div>`)}
-  return `<div class="o7-eye" style="margin-top:26px" id="v347_agir">Para agir hoje</div>`+(A.length?`<div class="o7-acts" data-v130="v347">${A.join('')}</div>`:`<div class="o7-sub" style="margin:6px 0 0">Nada pendente nesta obra hoje.</div>`);
+  return `<div class="o7-eye" style="margin-top:26px" id="v347_agir">Para agir hoje</div>`+(A.length?`<div class="o7-acts">${A.join('')}</div>`:`<div class="o7-sub" style="margin:6px 0 0">Nada pendente nesta obra hoje.</div>`);
 }
 
 function passos(d,c){
@@ -349,7 +354,7 @@ function porque(d,c){
   const span=(hi-lo)||1,x=v=>(v-lo)/span*100;
   const linhas=P.map((s,i)=>{const a=pts[i][0],b=pts[i][1];return `<button type="button" class="o7-wfr" onclick="V347OBRA.ir('${s.alvo}')" title="ver de onde vem"><span class="n">${E(s.nome)}<small>${E(s.sub)}</small></span><span class="tr" aria-hidden="true"><span class="sg" style="left:${x(Math.min(a,b))}%;width:${Math.abs(b-a)/span*100}%;background:${s.v<0?'#cf3f58':'#16895c'}"></span></span><span class="v ${s.v<0?'o7-r':'o7-g'}">${sg(s.v)}</span></button>`}).join('');
   const tot=(nome,v,cor)=>`<div class="o7-wfr tot"><span class="n">${nome}</span><span class="tr" aria-hidden="true"><span class="sg" style="left:${x(Math.min(0,v))}%;width:${Math.abs(v)/span*100}%;background:${cor}"></span></span><span class="v${v<0?' o7-r':''}">${brl(v)}</span></div>`;
-  return `<section id="v347_porque" data-v130="v347" data-passos="${P.length}" data-soma="${r2(P.reduce((a,s)=>a+s.v,0))}"><div class="o7-eye">Por quê</div><h2 class="o7-h">${c.fim<c.prop-0.004?'O que tirou a obra do prometido':c.fim>c.prop+0.004?'O que levou a obra além do prometido':'O que mexeu na obra'}</h2>
+  return `<section id="v347_porque" data-passos="${P.length}" data-soma="${r2(P.reduce((a,s)=>a+s.v,0))}"><div class="o7-eye">Por quê</div><h2 class="o7-h">${c.fim<c.prop-0.004?'O que tirou a obra do prometido':c.fim>c.prop+0.004?'O que levou a obra além do prometido':'O que mexeu na obra'}</h2>
   <p class="o7-sub">Da proposta até ${c.concl?'o resultado':'a previsão'}, passo a passo. Vermelho tira, verde devolve. Toque numa linha para ver de onde vem.</p>
   <div class="o7-card"><div class="o7-wf">${tot('A proposta prometia',c.prop,'#9cb4e8')}${linhas}${tot(c.concl?'Resultado da obra':'Previsão no fim',c.fim,'#5266eb')}</div></div></section>`;
 }
@@ -425,7 +430,7 @@ function aconteceu(d,c){
   if(ok){h+=linhaCom(d,c);
     if(Math.abs(c.gar)>0.004)h+=row('v347_gar','TAAG Care em garantia','TAAG Care','Atendimento em garantia é custo da obra que vendeu',pl(c.garN,'OS em garantia','OS em garantia'),meter([[100,'#cf3f58']]),brl(c.gar),'fora da proposta',
       `<div class="o7-bridge">Custo das OS em garantia desta obra, recalculado a cada leitura. <a class="o7-lk" href="#/fpvgar/${id}">Abrir as OS em garantia</a></div>`)}
-  return `<section id="v347_aconteceu" data-v130="v347"><div class="o7-eye">O que aconteceu de verdade</div><h2 class="o7-h">Cada linha vem do setor que é dono dela</h2>
+  return `<section id="v347_aconteceu"><div class="o7-eye">O que aconteceu de verdade</div><h2 class="o7-h">Cada linha vem do setor que é dono dela</h2>
   <p class="o7-sub">Nada aqui é digitado na obra. A barra mostra quanto já aconteceu; abra a linha para ver os registros.</p><div class="o7-rows">${h}</div></section>`;
 }
 
@@ -468,7 +473,7 @@ function custoDia(d,c){const k=T(()=>V345OBRA.calc(d.o.id),null)||{};const dz=T(
 function simOut(c,n){const d=T(()=>V923.dados(c.oid),null);if(!d)return '';const q=custoDia(d,c);const n0=Math.max(0,r2((q.k.diasVend||0)-(q.k.diasFeitos||0)));
   const base=c.moFim-c.moReal;                        /* o que a previsão já conta de mão de obra daqui até o fim */
   const sim=r2(c.fim+base-n*q.v),dif=r2(sim-c.fim);
-  return `<div class="o7-eye">A obra terminaria com</div><div class="o7-big${sim>=c.prop-0.004?' o7-g':''}">${brl(sim)}</div>
+  return `<div class="o7-eye">A obra terminaria com</div><button type="button" class="o7-nb o7-big${sim>=c.prop-0.004?' o7-g':''}" onclick="V347OBRA.ir('v347_mo')" title="ver as diárias">${brl(sim)}</button>
    <p class="o7-say" style="margin:0">${pc1(c.tot?sim/c.tot:0)} · ${Math.abs(dif)<0.005?'igual à previsão de hoje':`<span class="${dif>0?'o7-g':'o7-r'}">${sg(dif)}</span> sobre a previsão de hoje`} · ${sim>=c.prop-0.004?'<span class="o7-g">'+(sim>c.prop+0.004?'acima da proposta':'como a proposta')+'</span>':'abaixo da proposta'}</p>
    <div class="o7-m" style="font-size:12.5px;margin-top:8px">Cada diária custa em média ${brl(q.v)} nesta obra (${n1(n0)} é o que falta para as vendidas).</div>`}
 
@@ -476,31 +481,31 @@ function direcao(d,c){
   const id=E(d.o.id);const k=T(()=>V345OBRA.calc(d.o.id),null)||{};
   const av=Math.max(0,Math.min(1,d.av||0)),pg=av*100,ex=c.execOrc?c.exec/c.execOrc*100:0;
   const esc=Math.max(100,ex,c.eqProp?c.eqReal/c.eqProp*100:0,c.moProp?c.moReal/c.moProp*100:0)/100;
-  const bar=(lb,val,cor,txt)=>`<div><div class="lb"><span>${lb}</span><span${val>100.05?' class="o7-r"':''}>${txt}</span></div><div class="tr" aria-hidden="true"><i style="width:${Math.min(100,val/esc)}%;background:${cor}"></i><span class="mk" style="left:${pg/esc}%"></span></div></div>`;
+  const bar=(lb,val,cor,txt,alvo)=>`<button type="button" class="o7-nb" onclick="V347OBRA.ir('${alvo}')" title="ver a linha"><span class="lb"><span>${lb}</span><span${val>100.05?' class="o7-r"':''}>${txt}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${Math.min(100,val/esc)}%;background:${cor}"></i><span class="mk" style="left:${pg/esc}%"></span></span></button>`;
   const ritmo=`<div class="o7-card" id="v347_ritmo" data-exec="${c.exec}" data-orc="${c.execOrc}"><div class="o7-eye">O gasto acompanha a obra?</div>
-    <div class="o7-big ${ex>pg+5?'o7-w':'o7-g'}">${pc1(c.execOrc?c.exec/c.execOrc:0)}</div>
+    <button type="button" class="o7-nb o7-big ${ex>pg+5?'o7-w':'o7-g'}" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que foi gasto, linha por linha">${pc1(c.execOrc?c.exec/c.execOrc:0)}</button>
     <p class="o7-say">do orçamento de execução gasto, com ${pc1(av)} da obra feita.</p>
-    <div class="o7-pace"><div><div class="lb"><span>Obra feita <span class="o7-m">· Operação</span></span><span>${pc1(av)}</span></div><div class="tr" aria-hidden="true"><i style="width:${pg/esc}%;background:#5266eb"></i></div></div>
-     ${bar('Equipamentos',c.eqProp?c.eqReal/c.eqProp*100:0,'#16895c',pc1(c.eqProp?c.eqReal/c.eqProp:0))}${bar('Mão de obra',c.moProp?c.moReal/c.moProp*100:0,c.moReal>c.moProp+0.004?'#cf3f58':'#16895c',pc1(c.moProp?c.moReal/c.moProp:0))}</div>
+    <div class="o7-pace"><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_x_tempo')" title="ver a linha do tempo"><span class="lb"><span>Obra feita <span class="o7-m">· Operação</span></span><span>${pc1(av)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pg/esc}%;background:#5266eb"></i></span></button>
+     ${bar('Equipamentos',c.eqProp?c.eqReal/c.eqProp*100:0,'#16895c',pc1(c.eqProp?c.eqReal/c.eqProp:0),'v347_eq')}${bar('Mão de obra',c.moProp?c.moReal/c.moProp*100:0,c.moReal>c.moProp+0.004?'#cf3f58':'#16895c',pc1(c.moProp?c.moReal/c.moProp:0),'v347_mo')}</div>
     <div class="o7-bridge">O traço é onde a obra está. Gasto de execução: <b>${brl(c.exec)}</b> de ${brl(c.execOrc)} previstos (equipamentos + mão de obra${c.desp>0.004?'; as despesas da obra não tinham orçamento':''}).</div></div>`;
   const n=d.din,banca=r2(c.jaCustou-n.recebido);
   const partes=[['execução',c.exec],['impostos',c.impReal],['RT',c.rtReal],['comissões pagas',T(()=>+d.linhas.find(l=>l.k==='com').real,0)||0]].filter(p=>p[1]>0.004);
   const resto=r2(c.jaCustou-soma(partes,p=>p[1]));if(Math.abs(resto)>0.01)partes.push(['outros lançamentos',resto]);
   const dinheiro=`<div class="o7-card" id="v347_caixa" data-custou="${c.jaCustou}" data-recebido="${n.recebido}"><div class="o7-eye">Quem está pagando a obra?</div>
-    <div class="o7-big ${banca>0.004?'o7-r':'o7-g'}">${brl(Math.abs(banca))}</div>
+    <button type="button" class="o7-nb o7-big ${banca>0.004?'o7-r':'o7-g'}" onclick="V347OBRA.ir('v347_venda')" title="ver o que o cliente já pagou">${brl(Math.abs(banca))}</button>
     <p class="o7-say">${banca>0.004?'a TAAG está bancando: a obra já custou mais do que o cliente pagou.':banca<-0.004?'o cliente está na frente: já pagou mais do que a obra custou.':'empate: o cliente pagou exatamente o que a obra custou.'}</p>
-    ${grafico(d,c)||`<div class="o7-pace"><div><div class="lb"><span>Entrou</span><span>${brl(n.recebido)}</span></div><div class="tr" aria-hidden="true"><i style="width:${pctDe(n.recebido,Math.max(d.vendido,c.jaCustou))}%;background:#16895c"></i></div></div><div><div class="lb"><span>Já custou</span><span>${brl(c.jaCustou)}</span></div><div class="tr" aria-hidden="true"><i style="width:${pctDe(c.jaCustou,Math.max(d.vendido,c.jaCustou))}%;background:#cf3f58"></i></div></div></div>`}
+    ${grafico(d,c)||`<div class="o7-pace"><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_venda')" title="ver as parcelas"><span class="lb"><span>Entrou</span><span>${brl(n.recebido)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(n.recebido,Math.max(d.vendido,c.jaCustou))}%;background:#16895c"></i></span></button><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que foi gasto"><span class="lb"><span>Já custou</span><span>${brl(c.jaCustou)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(c.jaCustou,Math.max(d.vendido,c.jaCustou))}%;background:#cf3f58"></i></span></button></div>`}
     <div class="o7-bridge">Já custou ${lkJs(`V347OBRA.ir('v347_aconteceu')`,'<b>'+brl(c.jaCustou)+'</b>','o mesmo Custo real da lista de Obras')}${partes.length>1?' = '+partes.map(p=>p[0]+' '+brl(p[1])).join(' + '):''}. Entraram ${lkJs(`V347OBRA.ir('v347_venda')`,brl(n.recebido))}.${Math.abs(c.gar)>0.004?` A garantia do TAAG Care (${brl(c.gar)}) entra na previsão, fora deste custo.`:''}</div></div>`;
   let sim='';
   if(c.concl)sim=`<div class="o7-card"><div class="o7-eye">E se algo mudar?</div><div class="o7-big">Obra concluída</div><p class="o7-say">A previsão virou resultado. Daqui em diante só mudam o número novas despesas, garantia, comissões ou um registro que faltava.</p></div>`;
   else{const q=custoDia(d,c);const n0=Math.max(0,r2((k.diasVend||0)-(k.diasFeitos||0)));const max=Math.ceil(n0)+8;
     sim=q.v>0?`<div class="o7-card o7-sim"><div class="o7-eye">E se os dias mudarem?</div>
-     <label for="v347_sd"><span>Diárias que ainda faltam</span><b id="v347_simn">${n1(n0)}</b></label>
+     <label for="v347_sd"><span>Diárias que ainda faltam</span><button type="button" class="o7-nb" style="width:auto;font-weight:700" id="v347_simn" onclick="V347OBRA.ir('v347_mo')" title="ver as diárias">${n1(n0)}</button></label>
      <input id="v347_sd" type="range" min="${r2(n0%1)}" max="${r2(n0%1+max)}" step="1" value="${n0}" oninput="V347OBRA.sim('${id}',this.value)" aria-describedby="v347_simout">
      <div class="o7-m" style="font-size:12.5px">Menos dias, mais sobra. Mais dias, menos.</div>
      <div class="o7-simout" id="v347_simout" aria-live="polite">${simOut(c,n0)}</div></div>`
      :`<div class="o7-card"><div class="o7-eye">E se os dias mudarem?</div><p class="o7-say" style="margin-top:10px">Esta obra não tem diárias vendidas nem apontadas: não há o que simular.</p></div>`}
-  return `<section id="v347_direcao" data-v130="v347"><div class="o7-eye">Estamos indo na direção certa?</div><h2 class="o7-h">Ritmo, dinheiro e previsão</h2><p class="o7-sub">Três perguntas, uma resposta cada.</p><div class="o7-dir">${ritmo}${dinheiro}${sim}</div></section>`;
+  return `<section id="v347_direcao"><div class="o7-eye">Estamos indo na direção certa?</div><h2 class="o7-h">Ritmo, dinheiro e previsão</h2><p class="o7-sub">Três perguntas, uma resposta cada.</p><div class="o7-dir">${ritmo}${dinheiro}${sim}</div></section>`;
 }
 
 function extras(d,c,B){
