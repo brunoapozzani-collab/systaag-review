@@ -37,5 +37,12 @@ function ponte(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=do
   const span=document.createElement('span');span.className='v344-ponte';span.textContent=' · a compra sobe '+F1(dif)+' para fechar peças inteiras (0,5 bobina → 1)';
   (ac||b).after(span)}catch(e){console.error('v344 ponte',e)}}
 try{new MutationObserver(()=>ponte()).observe(document.body,{childList:true,subtree:true});window.addEventListener('hashchange',()=>setTimeout(ponte,50))}catch(e){}
+
+/* Sobra = livre que nenhuma proposta pede, contada produto a produto (a mesma conta da tela Sem propósito).
+   A auditoria de 21/12 achou "441 livre … 37 pedidos por propostas e 407 sobram" (37+407=444): o motor da demanda
+   somava as bobinas que o livre cobre no "cobre", mas não as tirava da "sobra". Agora: sobra = Σ por produto (livre − cobre). */
+try{if(typeof invDemand==='function'&&!invDemand.__v344){const _d=invDemand;invDemand=function(inv){const d=_d.apply(this,arguments);
+    try{if(d&&typeof d==='object'&&typeof semPropositoList==='function'){const sp=semPropositoList(inv);if(Array.isArray(sp)){const n=sp.reduce((a,x)=>a+(+x.sobra||0),0);if(typeof d.sem_proposito==='number')d.sem_proposito=n;if(typeof d.sobra==='number')d.sobra=n}}}catch(e){console.error('v344 sobra',e)}return d};
+  invDemand.__v344=true;try{window.invDemand=invDemand}catch(e){}}}catch(e){console.error('v344 invDemand',e)}
 window.V344CI={up,ponte};
 })();
