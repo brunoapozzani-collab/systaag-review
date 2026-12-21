@@ -30,7 +30,7 @@ function contaPessoas(){
   var inBase=L.filter(function(p){return p.em&&p.em.pessoas});
   var at=P.filter(function(p){return !p.desligado&&p.ativo!==false}).length;
   return {base:P.length,ativas:at,desl:P.length-at,linhas:L.length,fora:L.length-inBase.length,repetidos:Math.max(0,P.length-inBase.length),total:L.length}}
-window.V300={contaPessoas:contaPessoas};
+window.V300AUD={contaPessoas:contaPessoas};
 function badge(){try{var a=document.querySelector('#subnav a[href="#/dbpessoas"]');if(!a)return;var c=contaPessoas();
   var sp=a.querySelector('.cnt');if(!sp){sp=document.createElement('span');sp.className='cnt';a.appendChild(sp)}
   if(sp.textContent!==String(c.ativas))sp.textContent=String(c.ativas);
