@@ -33,7 +33,7 @@
    ===================================================================================================== */
 (function(){
 'use strict';
-if(window.__v342)return;window.__v342=true;
+if(window.__v342finHonesto)return;window.__v342finHonesto=true;
 if(typeof S==='undefined'||!S.db)return;
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const r2=v=>Math.round((+v||0)*100)/100;

@@ -165,7 +165,9 @@ function wrapDbcrm(){const f=SCREENS.dbcrm;if(typeof f!=='function'||!once('dbcr
  h=h.replace(/href="#\/dbcrm\/parceiros"/g,'href="#/dbparceiros"').replace(/href="#\/dbcrm\/(listas|config)"/g,'href="#/dblistas/relacionamento"');
  const i=h.indexOf('<div class="d-flex flex-wrap gap-1 mb-3">');return i>=0?h.slice(0,i)+nota+h.slice(i):h+nota};g.__v123=true;SCREENS.dbcrm=g}
 function wrapDbparceiros(){const f=SCREENS.dbparceiros;if(typeof f!=='function'||!once('dbparceiros'))return;const g=function(){let h=f.apply(this,arguments);if(typeof h!=='string')return h;
- (S.db.parceiros||[]).forEach(p=>{const k=`bdSet('parceiros','${p.id}','nome'`;const i=h.indexOf(k);if(i<0||h.indexOf(`data-v123crm="${E(p.id)}"`)>=0)return;const j=h.indexOf('>',i);if(j<0)return;h=h.slice(0,j+1)+`<a class="sub" style="font-size:11px;white-space:nowrap" href="#/crmparceiro/${E(p.id)}" title="Ver o relacionamento deste parceiro no CRM" data-v123crm="${E(p.id)}">relacionamento ↗</a>`+h.slice(j+1)});
+ /* v345f (21/12/2026): uma passada só pelo HTML (antes: indexOf + slice do HTML inteiro para CADA parceiro = 11 s no profiler) — mesmo resultado */
+ {const ids=new Set((S.db.parceiros||[]).map(p=>String(p.id)));const ja=new Set();h.replace(/data-v123crm="([^"]*)"/g,(m,x)=>{ja.add(x);return m});
+  h=h.replace(/bdSet\('parceiros','([^']*)','nome'[^>]*>/g,(m,id)=>{if(!ids.has(id)||ja.has(E(id)))return m;ja.add(E(id));return m+`<a class="sub" style="font-size:11px;white-space:nowrap" href="#/crmparceiro/${E(id)}" title="Ver o relacionamento deste parceiro no CRM" data-v123crm="${E(id)}">relacionamento ↗</a>`})}
  const tipNote=`<div class="sub mb-2" style="font-size:12px" data-v123="tipos">Tipos de parceiro: uma lista só, a mesma do CRM e do Financeiro — edite em <a href="#/dblistas/relacionamento">Listas &amp; regras › Relacionamento</a>.</div>`;
  const pc=W('possiveis',possiveisCard)||'';const i=h.indexOf('<div class="card"><div class="tblwrap">');return i>=0?h.slice(0,i)+pc+tipNote+h.slice(i):h+pc+tipNote};g.__v123=true;SCREENS.dbparceiros=g}
 

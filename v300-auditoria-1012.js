@@ -121,7 +121,7 @@ function contraste(el){try{if(!temTexto(el))return;var r=el.getBoundingClientRec
   for(var t=.9;t>=0;t-=.1){var c=mix(f,alvo,t);if(ratio(mix(c,b,o),b)>=need+.15){el.style.setProperty('color','rgb('+c.slice(0,3).map(Math.round).join(',')+')','important');return}}
   el.style.setProperty('color',claro?'#000':'#fff','important');if(o<1){for(var e=el;e&&e.nodeType===1&&e.id!=='main';e=e.parentElement){var oe=parseFloat(getComputedStyle(e).opacity);if(oe<1&&oe>=.35&&!e.closest('#taag-chat-window,#um-win,[role=dialog]'))e.style.setProperty('opacity','1','important')}}}catch(e){}}
 var cfila=[],cagend=false,RIC=window.requestIdleCallback||function(f){return setTimeout(f,60)};
-function contrasteDe(root){if(!root||!root.querySelectorAll)return;cfila.push(root);if(cagend)return;cagend=true;Promise.resolve().then(function(){passo(150)})}
+function contrasteDe(root){if(window.__v345aLayout)return;/* v345a (21/12/2026): o contraste passou para uma função só, síncrona e que mede o fundo real atrás do texto */if(!root||!root.querySelectorAll)return;cfila.push(root);if(cagend)return;cagend=true;Promise.resolve().then(function(){passo(150)})}
 var lote=null,li=0;
 function passo(lim){var t0=Date.now(),L=typeof lim==='number'?lim:25;MB=new Map();MO=new Map();
   while(Date.now()-t0<L){if(!lote||li>=lote.length){if(!cfila.length){lote=null;cagend=false;return}var r0=cfila.shift();if(!r0.isConnected)continue;lote=[r0].concat([].slice.call(r0.querySelectorAll('*')));li=0}
