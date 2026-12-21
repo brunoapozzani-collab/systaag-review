@@ -56,6 +56,12 @@ T(()=>{const _s=V913.saidas;if(typeof _s!=='function'||_s.__v347)return;
   Object.keys(_s).forEach(k=>{try{w[k]=_s[k]}catch(e){}});w.__v347=1;V913.saidas=w;window.__finVer=(window.__finVer||0)+1});
 
 /* ───────────── a previsão: UMA função (a página, a lista de Obras e o Início leem daqui, por d.fim) ───────────── */
+/* memória de um tique: a lista de Obras pede a previsão de 200+ obras no mesmo desenho — o que é da base inteira
+   (a comprar por destino, saídas do estoque) é lido UMA vez por desenho, não uma vez por obra */
+let TIQUE=null;
+function tique(){if(!TIQUE){TIQUE={};setTimeout(()=>{TIQUE=null},0)}return TIQUE}
+function faltaDe(oid){const t=tique();if(!t.fal){t.fal=new Map();(T(()=>FI.faltaPorDestino(),[])||[]).forEach(y=>{if(y&&y.oid)t.fal.set(y.oid,y)})}return t.fal.get(oid)||null}
+function saidasDe(oid){const t=tique();if(!t.sai){t.sai=new Map();(T(()=>V913.saidas(),[])||[]).forEach(x=>{if(!x||!x.obra_id)return;if(!t.sai.has(x.obra_id))t.sai.set(x.obra_id,[]);t.sai.get(x.obra_id).push(x)})}return t.sai.get(oid)||[]}
 function compute(d){
   const o=d.o,oid=o.id;
   const c={oid,estado:!d.prs.length?'semvenda':!d.com.length?'semlista':'ok',parcial:d.com.length>0&&d.sem.length>0};
@@ -64,13 +70,13 @@ function compute(d){
   /* equipamentos, produto por produto: a linha fecha quando sai do estoque */
   const prod={},ordem=[];const pega=k=>{if(!prod[k]){prod[k]={id:k,qtd:0,cat:0,env:0,real:0,ult:''};ordem.push(k)}return prod[k]};
   d.com.forEach(y=>(y.p.blocos||[]).forEach(b=>(b.itens||[]).forEach(i=>{const q=+i.qtd||0;if(!i.produto_id||!(q>0))return;const x=pega(i.produto_id);x.qtd+=q;x.cat+=q*(+i.custo_unit||0)})));
-  const sai=T(()=>V913.saidas().filter(x=>x.obra_id===oid),[])||[];
+  const sai=saidasDe(oid);
   sai.forEach(x=>{const k=T(()=>x.u.produto_id,'')||'?';const p=pega(k);p.env++;p.real+=+x.custo||0;if(String(x.data||'')>p.ult)p.ult=String(x.data||'').slice(0,10)});
   c.prod=ordem.map(k=>{const p=prod[k];const un=p.qtd?p.cat/p.qtd:0;const f=Math.min(p.env,p.qtd);
     return {id:k,nome:T(()=>{const q=get('produtos',k);return q?(q.nome||q.modelo||k):k},k),qtd:p.qtd,env:p.env,falta:Math.max(0,p.qtd-p.env),cat:r2(p.cat),fechCat:r2(f*un),restoCat:r2((p.qtd-f)*un),real:r2(p.real),ult:p.ult}});
   c.eqProp=P('equip');c.eqReal=Rl('equip');c.eqEstoque=r2(d.equipEstoque||0);c.eqDireto=r2(c.eqReal-c.eqEstoque);
   c.eqFechCat=soma(c.prod,p=>p.fechCat);c.eqEnvUn=soma(c.prod,p=>p.env);c.eqUn=soma(c.prod,p=>p.qtd);
-  const fal=T(()=>FI.faltaPorDestino().find(y=>y.oid===oid),null);
+  const fal=faltaDe(oid);
   c.falta=fal?{un:+fal.un||0,itens:+fal.itens||0,custo:r2(fal.custo)}:null;
   if(c.estado!=='ok'){c.jaCustou=r2(d.gasto);return c}
   c.eqResto=r2(Math.max(0,c.eqProp-c.eqFechCat-Math.max(0,c.eqDireto)));c.eqSemSaida=c.concl&&c.eqResto>0.004;
@@ -119,9 +125,10 @@ function compute(d){
 /* embrulha V923.dados: d.fim passa a ser a previsão desta página (o v345 leva d.fim para a lista de Obras e o Início) */
 let dentro=0;
 T(()=>{const _d=V923.dados;if(_d.__v347)return;
-  const w=function(oid){const d=_d.apply(this,arguments);if(!d||dentro)return d;dentro++;
-    try{const c=compute(d);d.v347=c;if(c.estado==='ok')d.fim=c.fim}catch(e){console.error('v347 calc',e)}finally{dentro--}
-    return d};
+  const w=function(oid){if(!dentro){const m=tique().d;if(m&&m.has(oid))return m.get(oid)}
+    const d=_d.apply(this,arguments);if(!d||dentro)return d;dentro++;
+    try{const t=tique();t.calc=t.calc||new Map();let c=t.calc.get(oid);if(!c){c=compute(d);t.calc.set(oid,c)}d.v347=c;if(c.estado==='ok')d.fim=c.fim}catch(e){console.error('v347 calc',e)}finally{dentro--}
+    const t=tique();(t.d=t.d||new Map()).set(oid,d);return d};
   Object.keys(_d).forEach(k=>{try{w[k]=_d[k]}catch(e){}});w.__v347=1;V923.dados=w});
 V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 
@@ -133,6 +140,7 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
  color:var(--o-ink);font-variant-numeric:tabular-nums;max-width:1180px}
 [data-theme=dark] #v347{--o-good:#5fd3a6;--o-bad:#ff9aad;--o-warn:#f0c36a;--o-prit:#b3bcff}
 #v347 *{box-sizing:border-box;min-width:0}
+#v347 .sub a{color:var(--o-prit)}
 #v347 section{margin-top:44px}
 #v347 .o7-eye{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--o-ink2)}
 #v347 h2.o7-h{font-size:clamp(20px,2.4vw,26px);font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:2px 0 4px;color:var(--o-ink)}
@@ -437,7 +445,7 @@ function aconteceu(d,c){
 /* dinheiro que entrou × custo, no tempo — só desenha quando TODAS as datas existem e as somas fecham */
 function serie(d,c){
   const oid=d.o.id;const ent=(T(()=>FST.lancamentos,[])||[]).filter(l=>l&&l.obra_id===oid&&l.tipo==='entrada'&&!l.estorno_de&&!l.estornado_por&&l.data).map(l=>[String(l.data).slice(0,10),+l.valor||0]);
-  const cu=[];T(()=>V913.saidas().filter(x=>x.obra_id===oid).forEach(x=>cu.push([String(x.data||'').slice(0,10),+x.custo||0])));
+  const cu=[];saidasDe(oid).forEach(x=>cu.push([String(x.data||'').slice(0,10),+x.custo||0]));
   (T(()=>V916.lancObra(oid),[])||[]).forEach(l=>cu.push([String(l.data||'').slice(0,10),+l.valor||0]));
   const rt=T(()=>S.db.rates,{})||{};(S.db.apontamentos||[]).filter(a=>a&&a.obra_id===oid).forEach(a=>cu.push([String(a.data||'').slice(0,10),(+a.dias||0)*(+((rt[a.disc]||{}).custo)||0)]));
   if(cu.some(x=>!x[0])||ent.some(x=>!x[0]))return null;
@@ -517,7 +525,7 @@ function extras(d,c,B){
   const ev=[];const oid=d.o.id;
   d.prs.forEach(p=>{if(p.vendida_em)ev.push([p.vendida_em,`Proposta ${p.numero} vendida`,'Comercial'])});
   const porData=(arr,fd,fv)=>{const G={};arr.forEach(x=>{const k=String(fd(x)||'').slice(0,10);if(!k)return;G[k]=G[k]||{n:0,v:0};G[k].n++;G[k].v+=+fv(x)||0});return G};
-  const sa=porData(T(()=>V913.saidas().filter(x=>x.obra_id===oid),[])||[],x=>x.data,x=>x.custo);Object.keys(sa).forEach(k=>ev.push([k,`Estoque enviou ${pl(sa[k].n,'unidade','unidades')} · ${brl(sa[k].v)}`,'Estoque']));
+  const sa=porData(saidasDe(oid),x=>x.data,x=>x.custo);Object.keys(sa).forEach(k=>ev.push([k,`Estoque enviou ${pl(sa[k].n,'unidade','unidades')} · ${brl(sa[k].v)}`,'Estoque']));
   const ap=porData((S.db.apontamentos||[]).filter(a=>a&&a.obra_id===oid),a=>a.data,a=>a.dias);Object.keys(ap).forEach(k=>ev.push([k,`${pl(ap[k].v,'diária apontada','diárias apontadas')}`,'Operação']));
   (T(()=>V916.lancObra(oid),[])||[]).forEach(l=>{if(l.data)ev.push([String(l.data).slice(0,10),`${l.descricao||l.favorecido||'Lançamento'} · ${brl(l.valor)}`,'Lançamentos'])});
   (c.titRec||d.titRec||[]).forEach(l=>{if(l.pago_em)ev.push([String(l.pago_em).slice(0,10),`Recebido: ${l.descricao||l.categoria||''} · ${brl(l.valor)}`,'Financeiro']);else if(l.vencimento)ev.push([String(l.vencimento).slice(0,10),`Vence: ${l.descricao||l.categoria||''} · ${brl(l.valor)}`,'Financeiro'])});
