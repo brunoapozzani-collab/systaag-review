@@ -18,5 +18,24 @@ try{if(typeof prodInv==='function'&&!prodInv.__v344){const _p=prodInv;
 try{if(typeof Q!=='undefined'&&Q&&typeof Q.compute==='function'&&!Q.compute.__v344){const _c=Q.compute;
   const g=function(){const r=_c.apply(this,arguments);try{(r&&r.rows||[]).forEach(x=>{if(x&&typeof x.falta==='number'){const u=up(x.falta);if(u!==x.falta){if(x.falta_vendida===undefined)x.falta_vendida=x.falta;x.falta=u}}})}catch(e){}return r};
   Object.keys(_c).forEach(k=>{try{g[k]=_c[k]}catch(e){}});g.__v344=true;Q.compute=g}}catch(e){console.error('v344 Q.compute',e)}
-window.V344CI={up};
+
+/* Ponte no Painel Geral (auditoria 21/12): "3.721,7 vendidas = 0 já no cliente + 3.724 que as propostas ainda pedem" não fechava
+   depois do arredondamento. A frase passa a mostrar a diferença como ponte: o que as propostas pedem (3.721,7) e, ao lado,
+   quanto o arredondamento para peças inteiras acrescenta à compra (+2,3). */
+const P=s=>+(String(s||'').replace(/\./g,'').replace(',','.'))||0;
+const F1=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function ponte(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  const dev=[...m.querySelectorAll('.sub')].find(e=>/vendidas =/.test(e.textContent||'')&&/que as propostas ainda pedem/.test(e.textContent||''));
+  if(!dev||dev.__v344)return;const t=dev.textContent;
+  const req=P((t.match(/^\s*([\d.,]+)\s+vendidas/)||[])[1]),ent=P((t.match(/=\s*([\d.,]+)\s+já no cliente/)||[])[1]),
+        sep=P((t.match(/\+\s*([\d.,]+)\s+separados/)||[])[1]);
+  const b=[...dev.querySelectorAll('b')].find(x=>/que as propostas ainda pedem/.test(x.textContent));if(!b)return;
+  const pede=P((b.textContent.match(/([\d.,]+)\s+que as propostas/)||[])[1]);const real=Math.round((req-ent-sep)*10)/10;const dif=Math.round((pede-real)*10)/10;
+  dev.__v344=1;if(!(dif>0.05))return;
+  b.textContent=F1(real)+' que as propostas ainda pedem';
+  const ac=[...dev.querySelectorAll('b')].find(x=>/a comprar/.test(x.textContent));
+  const span=document.createElement('span');span.className='v344-ponte';span.textContent=' · a compra sobe '+F1(dif)+' para fechar peças inteiras (0,5 bobina → 1)';
+  (ac||b).after(span)}catch(e){console.error('v344 ponte',e)}}
+try{new MutationObserver(()=>ponte()).observe(document.body,{childList:true,subtree:true});window.addEventListener('hashchange',()=>setTimeout(ponte,50))}catch(e){}
+window.V344CI={up,ponte};
 })();
