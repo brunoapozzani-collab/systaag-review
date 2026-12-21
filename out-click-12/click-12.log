@@ -1,0 +1,29 @@
+## click-12
+route baixas
+route cadastros
+route rfin
+route pagar
+route dados
+route cotacao
+route cronogramas
+route posobras
+route poscrono
+route finconfig
+route crmoport
+route fcemprest
+route dbenvio
+route bclientes
+route bcaminho
+route fobras/OBR-0298
+route pagar/vencidos
+route fcfora/anteriores
+route bparceiro/g1
+[FAIL] 12 every control does something: 4 dead / throwing / toast-only controls
+      cadastros · 'Página anterior' · no effect · 
+      cotacao · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      cotacao · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      cotacao · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+EXIT=0

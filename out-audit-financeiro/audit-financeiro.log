@@ -1,0 +1,15 @@
+## audit-financeiro
+[FAIL] 1 routes: {"routes": 20, "bad": [["fiscal", "empty screen"]]}
+[FAIL] 2 stubs: {"pagar": {"prompt": 0, "stubs": ["abra um chamado"], "junk": []}}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"revisao": 0, "contas": 15, "entradasMes": 0, "saidasMes": 0, "regras": 1, "planoN": 205}, "mismatches": []}
+[FAIL] 6 entities: [["conta bancária", "missing on", "caixa", ["CAIXINHA", "TAAG VALVERDE", "ANA", "C6", "TAAG VALVERDE INV.", "COFRE", "C6 GLOBAL", "TAAG", "TAAG INV.", "ACÚSTICA", "TG", "HADES TEC", "HADES TEC INV.", "NUBANK TAAG", "C6 EU"]]]
+[PASS] 7 forms: {"flows": 0, "failed": []}
+[PASS] 8 loops: []
+[FAIL] 9 propagate: {"trace": [["before", {"caixaFinInicio": null, "contasTotal": ["0"], "caixaCard": null, "caixaHoje": null}], ["pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor", {"caixaFinInicio": null, "contasTotal": ["0"], "caixaCard": null, "caixaHoje": null}]], "bad": [["pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor", "did not change", ["caixaFinInicio", "contasTotal", "caixaCard", "caixaHoje"]]]}
+[FAIL] 11 capabilities: {"growth_ok": [], "bad": [["crud", "fin.lancamentos", "finlanc", "no affordance \"Importar planilha\" on screen"]]}
+[PASS] 10 shots: {"review these by eye": ["/tmp/out/fin.png", "/tmp/out/fineixos.png", "/tmp/out/finlanc.png", "/tmp/out/finrevisao.png", "/tmp/out/finplano.png", "/tmp/out/fincontas.png", "/tmp/out/finaudit.png", "/tmp/out/dre.png", "/tmp/out/caixa.png", "/tmp/out/pagar.png"]}
+
+=== VERDICT: FAIL at 1 routes, 2 stubs, 6 entities, 9 propagate, 11 capabilities · JS errors: 0
+EXIT=1

@@ -1,0 +1,20 @@
+## ui
+[FAIL] CUT text: 2
+      ["select", "100%", 62, 65] @ desktop:pipeline, phone:pipeline
+      ["select", "Aguardando apresentação", 202, 212] @ desktop:pipeline, phone:pipeline
+[FAIL] NUMBER split in the middle ("R$ 111.79 / 4"): 11
+      "AMP — Amplificador e stream-12" @ desktop:estoque
+      "MG-PTANKS-4-GBMW-NO-1200W" @ desktop:entradas
+      "▸ AMP — Amplificador e stream-" @ desktop:semproposito
+      "R$ 2.039.743,81" @ phone:celula, phone:cotacao, phone:home, phone:legado, phone:rest, phone:sit
+      "HST-SIPA 1-X2SG — SAVANT HST-S" @ phone:focal
+      "ADP-PWR-2460 — DIN Power Suppl" @ phone:focal
+      "R$ 1.182" @ phone:dbservicos
+      "R$ 1.455" @ phone:dbservicos
+      "R$ 1.637" @ phone:dbservicos
+      "REINSTALAR MDA-8140" @ phone:posfield
+      "FUN-019 Renata Campos Martins" @ phone:dbmestra
+[PASS] OVERLAPPING controls: 0
+[PASS] FREE-TEXT field for a cadastro entity: 0
+[PASS] PICKERS offer every record: 4/4
+EXIT=0

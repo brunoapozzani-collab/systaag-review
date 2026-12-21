@@ -1,0 +1,58 @@
+## audit-erp
+[FAIL] 1 routes: {"routes": 59, "bad": [["resultado", "empty screen"], ["remuneracao/indicadores", "empty screen"], ["remuneracao/liberar", "empty screen"]]}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[FAIL] 5 canon: {"canon": {"inv": 905, "livre": 441, "alocado": 0, "acomprar": 3684.7, "em_jogo": 47, "aguardando": 0, "vendidas": 1008, "aconfirmar": 0, "obras": 486, "relatorios": 0, "tecnicos": 19, "clientes": 1029, "propostas": 1382, "produtos": 2112, "parceiros": 345, "pessoas": 82, "subetapas": 17}, "mismatches": [["dbmapa", "produtos", 2112, [2102]], ["dbmapa", "obras", 486, [488]]]}
+[FAIL] 6 entities: [["proposta", "missing on", "propostas", ["344025", "344027", "344029", "344033", "12567", "11733", "11327", "12240", "12299", "12607", "12749", "12772", "12844", "13094", "11412", "11513", "12023", "12243", "12434", "12520", "12521", "12522", "11557", "12155", "12187", "12188", "12189", "11473", "11474", "11449", "11357", "10602", "11309", "12143", "11861", "11897", "12538", "12734", "12609", "11383", "11414", "12332", "12111", "12324", "11427", "12591", "12618", "11610", "12046", "12827", "12393", "12893", "12890", "13015", "13030", "13082", "13084", "11745", "11884", "11594", "11117", "11280", "12251", "12841", "12861", "13078", "11380", "11903", "11964", "12339", "12344", "12373", "12471", "11964", "11965", "12373", "12435", "12471", "12492", "12493", "13104", "12712", "11463", "11260", "12033", "12114", "12008", "12059", "12060", "12457", "12566", "11468", "10843", "12588", "12534", "12648", "12847", "12255", "12319", "12535", "12586", "12325", "12624", "13110", "11874", "12203", "12201", "12202", "12579", "11896", "11897", "12298", "12865", "11477", "11605", "11970", "12433", "11847", "12927", "12930", "11994", "13113", "13114", "12975", "12443", "11419", "11323", "11439", "11374", "12387", "12328", "11524", "11523", "11606", "11686", "11775", "11817", "11531", "11532", "11533", "12060", "12268", "12374", "12697", "12723", "12732", "12658", "12720", "12503", "11939", "12292", "10863", "12171", "11539", "11856", "13098", "11280", "11330", "11596", "12440", "10977", "1188
+[PASS] 7 forms: {"flows": 0, "failed": []}
+   loop venda atravessa os quatro departamentos (13404) steps 11
+   loop compra → entrada → Financeiro → separação → obra steps 5
+   loop um cadastro, todas as lentes steps 10
+   loop a empresa cresce no Financeiro steps 5
+[FAIL] 8 loops: [["venda atravessa os quatro departamentos (13404)", "Comercial: pré-vendas valida, cliente aprova, aprovação interna", {"err": "Cannot read properties of undefined (reading 'versoes')", "inv": false, "exp": "expect threw: Cannot read properties of undefined (reading 'aprov')"}], ["venda atravessa os quatro departamentos (13404)", "recusa: Vendido sem aprovação interna (13403)", {"err": "Cannot read properties of undefined (reading 'aprov')", "inv": false, "exp": null}], ["venda atravessa os quatro departamentos (13404)", "Comercial: VENDIDO", {"err": "Cannot read properties of undefined (reading 'comp')", "inv": false, "exp": "expect threw: Cannot read properties of undefined (reading 'estado')"}], ["venda atravessa os quatro departamentos (13404)", "Financeiro: cai em Vendas a confirmar, sem dinheiro ainda", {"err": null, "inv": false, "exp": false}], ["venda atravessa os quatro departamentos (13404)", "Financeiro recebe o plano do Fechamento (fecha 100%)", {"err": null, "inv": false, "exp": "expect threw: Cannot read properties of undefined (reading 'fin')"}], ["venda atravessa os quatro departamentos (13404)", "Estoque: a proposta passa a pedir", {"err": null, "inv": false, "exp": false}], ["venda atravessa os quatro departamentos (13404)", "Operação → Estoque: data da subetapa = data de necessidade", {"err": "Cannot read properties of undefined (reading 'etapas')", "inv": false, "exp": "expect threw: Cannot read properties of undefined (reading 'obra_id')"}], ["venda atr
+Traceback (most recent call last):
+  File "/tmp/kit/scripts/audit.py", line 269, in <module>
+    asyncio.run(main())
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 262, in main
+    for L in layers:await getattr(au,L)()
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 162, in propagate
+    await s.pg.evaluate(mut['js']);after=await read();table.append([mut['name'],after])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 16939, in evaluate
+    await self._impl_obj.evaluate(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'versoes')
+    at A.validar (http://127.0.0.1:34897/index.html:1834:88)
+    at Object.validar (http://127.0.0.1:34897/v187-rt-parceiro.js:96:167)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:3)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:377:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+EXIT=1

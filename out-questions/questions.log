@@ -1,0 +1,15 @@
+## questions
+[FAIL] 21 the business's questions get answered: 3/11
+      ✗ Onde está a série X agora, e por onde ela passou (SP, RJ, prateleira, cliente)?  →  #/dbhistorico/u_ycwxmv
+      ✗ Qual compra trouxe esta peça (pedido, NF, fornecedor)?  →  #/dbhistorico/u_fbxzek
+      ✓ O que já foi comprado e aprovado e ainda não chegou — e há quanto tempo?  →  #/areceber
+      ✗ Aprovadas, A receber e Pedidos dizem o mesmo número?  →  #/compras
+      ✓ Quanto gastamos em compras este ano, com quem, e o que já chegou?  →  #/compras
+      ✗ Para quem foi comprado cada item (proposta, empresa ou insumo)?  →  #/?  (Page.evaluate: TypeError: Cannot read properties of undefined (reading 'id')
+    at eval (eval at evaluate (:377:30), <a)
+      ✓ O que a proposta ainda deve, e o inventário tem para separar?  →  #/ocprop/mt_S2
+      ✗ Quanto vale o que está em SP, e o que está em cada lugar?  →  #/lugar/SP
+      ✗ Abrir qualquer número de série mostra a história dele (em qualquer tela)?  →  #/produto/p1
+      ✗ A página da série começa pela história (onde está agora + por onde passou)?  →  #/unidade/u_nh81ox
+      ✗ Onde estão as peças de showroom (TAAG Showroom ou Focal) — e toda peça à venda num showroom está travada?  →  #/travado
+EXIT=0

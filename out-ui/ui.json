@@ -1,0 +1,89 @@
+{
+ "cut": {
+  "[\"select\", \"100%\", 62, 65]": [
+   "desktop:pipeline",
+   "phone:pipeline"
+  ],
+  "[\"select\", \"Aguardando apresentação\", 202, 212]": [
+   "desktop:pipeline",
+   "desktop:pipeline",
+   "desktop:pipeline",
+   "phone:pipeline",
+   "phone:pipeline",
+   "phone:pipeline"
+  ]
+ },
+ "num": {
+  "\"AMP — Amplificador e stream-12\"": [
+   "desktop:estoque"
+  ],
+  "\"MG-PTANKS-4-GBMW-NO-1200W\"": [
+   "desktop:entradas"
+  ],
+  "\"▸ AMP — Amplificador e stream-\"": [
+   "desktop:semproposito"
+  ],
+  "\"R$ 2.039.743,81\"": [
+   "phone:home",
+   "phone:rest",
+   "phone:legado",
+   "phone:celula",
+   "phone:sit",
+   "phone:cotacao"
+  ],
+  "\"HST-SIPA 1-X2SG — SAVANT HST-S\"": [
+   "phone:focal"
+  ],
+  "\"ADP-PWR-2460 — DIN Power Suppl\"": [
+   "phone:focal"
+  ],
+  "\"R$ 1.182\"": [
+   "phone:dbservicos",
+   "phone:dbservicos"
+  ],
+  "\"R$ 1.455\"": [
+   "phone:dbservicos"
+  ],
+  "\"R$ 1.637\"": [
+   "phone:dbservicos"
+  ],
+  "\"REINSTALAR MDA-8140\"": [
+   "phone:posfield"
+  ],
+  "\"FUN-019 Renata Campos Martins\"": [
+   "phone:dbmestra"
+  ]
+ },
+ "overlap": {},
+ "free": {},
+ "pickers": [
+  {
+   "name": "Nova oportunidade · Indicador oferece todos os parceiros",
+   "field": "#wz_ind",
+   "offered": 346,
+   "must": 345,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Arquitetura oferece escritórios e arquitetos",
+   "field": "#wz_arq",
+   "offered": 266,
+   "must": 265,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Gerenciadora oferece as gerenciadoras",
+   "field": "#wz_ger",
+   "offered": 23,
+   "must": 15,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Luminotécnico oferece os luminotécnicos",
+   "field": "#wz_lum",
+   "offered": 10,
+   "must": 8,
+   "missing": []
+  }
+ ]
+}

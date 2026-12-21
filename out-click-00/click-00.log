@@ -1,0 +1,35 @@
+## click-00
+route home
+route creceber
+route agenda
+route cortarrolo
+route remuneracao
+route sit
+route negs
+route frota
+route posrelos
+route findetalhe
+route fcfora
+route crmparceiro
+route chamados
+route enviadas
+route bparceiros
+route blixeira
+route prjobras/OBR-0127
+route dbprodutos/catalogo
+route dre/P%C3%B3s-venda
+route bproduto/p1
+[FAIL] 12 every control does something: 6 dead / throwing / toast-only controls
+      home · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      home · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      home · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+      sit · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      sit · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      sit · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+EXIT=0

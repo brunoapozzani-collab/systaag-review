@@ -1,0 +1,22 @@
+## click-09
+route separacao
+route posvenda
+route facilities
+route parametros
+route montagens
+route dbmapa
+route aprovacoes
+route posvisao
+route consolidado
+route fobras
+route crmparceiros
+route pccultura
+route despaprov
+route fceventos
+route bservicos
+route ocprop/mt_S10
+route impostos/regimes
+route ajuda/guia
+route bcliente/CLI-0001
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

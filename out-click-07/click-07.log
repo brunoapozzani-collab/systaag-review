@@ -1,0 +1,22 @@
+## click-07
+route compras
+route editor
+route rh
+route notas
+route legado
+route dashboard
+route copainel
+route prjcrono
+route poseventos
+route fincc
+route fpvconc
+route pctreinos
+route opeatividades
+route fcclientes
+route bunidade
+route frelat
+route rh/escalas
+route frota/veiculos
+route dbfocal/contatos
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

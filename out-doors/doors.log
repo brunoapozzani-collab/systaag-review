@@ -1,0 +1,83 @@
+## doors
+[FAIL] 19 every figure is a door: 138 number(s) on overview screens that open nothing
+      rcom       [O QUE JÁ ACONTECEU · o passado do Comercial] R$ 11.929.826 vendidos = R$ 11.929.826 de 45 com venda METAS
+      rcom       [O QUE JÁ ACONTECEU · o passado do Comercial] 2023
+      rcom       [O QUE JÁ ACONTECEU · o passado do Comercial] 2024
+      rcom       [O QUE JÁ ACONTECEU · o passado do Comercial] 2025
+      rcom       [O QUE JÁ ACONTECEU · o passado do Comercial] 2026
+      gestao     [O QUE JÁ ACONTECEU · o passado do Comercial] R$ 11.929.826 vendidos = R$ 11.929.826 de 45 com venda METAS
+      gestao     [O QUE JÁ ACONTECEU · o passado do Comercial] 2023
+      gestao     [O QUE JÁ ACONTECEU · o passado do Comercial] 2024
+      gestao     [O QUE JÁ ACONTECEU · o passado do Comercial] 2025
+      gestao     [O QUE JÁ ACONTECEU · o passado do Comercial] 2026
+      parametros [Trechos de transporte (tarifa)] Metrô R$ 5,92 excluir
+      parametros [Trechos de transporte (tarifa)] Ônibus do município R$ 5,80 excluir
+      parametros [Trechos de transporte (tarifa)] Intermunicipal R$ 7,63 excluir
+      parametros [Trechos de transporte (tarifa)] Integração ônibus + metrô R$ 11,32 excluir
+      negs       [O QUE JÁ ACONTECEU · o passado do Comercial] R$ 11.929.826 vendidos = R$ 11.929.826 de 45 com venda METAS
+      negs       [O QUE JÁ ACONTECEU · o passado do Comercial] 2023
+      negs       [O QUE JÁ ACONTECEU · o passado do Comercial] 2024
+      negs       [O QUE JÁ ACONTECEU · o passado do Comercial] 2025
+      negs       [O QUE JÁ ACONTECEU · o passado do Comercial] 2026
+      aprovacoes [Mostrando 209 de 209] LCG - Lolly da Cunha Guedes Acompanhar com o consultor SISTE
+      aprovacoes [Mostrando 209 de 209] Tatiana e Vitor Acompanhar com o consultor SISTEMA Renata No
+      aprovacoes [Mostrando 209 de 209] Gabriel Zezze Acompanhar com o consultor ACÚSTICA Ricardo Pe
+      rettroc    [COMO UMA MUDANÇA ANDA] 1
+      rettroc    [COMO UMA MUDANÇA ANDA] 2
+      rettroc    [COMO UMA MUDANÇA ANDA] 3
+      rettroc    [COMO UMA MUDANÇA ANDA] 4
+      rettroc    [COMO UMA MUDANÇA ANDA] 5
+      rettroc    [COMO UMA MUDANÇA ANDA] 6
+      finregras  [] alliance escritorio virtual 302.9 Centro de Custo por Endere
+      finregras  [] família 102 Imposto → Admin/Financeiro vale antes do eixo
+      finregras  [] família 201 Custo de Produção → Execução vale antes do eixo
+      finregras  [] família 202 Pessoal Cadeia Produtiva → Execução vale antes d
+      finregras  [] família 203 Comissões → Comercial vale antes do eixo
+      finregras  [] família 204 → Execução vale antes do eixo
+      finregras  [] família 301 Despesas com Pessoal Operacional → Admin/Finance
+      finregras  [] família 302 Serviços Profissionais Externos → Admin/Financei
+      finregras  [] família 311 Despesas de Marketing → Comercial vale antes do 
+      finregras  [] família 401 Bens Duráveis → Admin/Financeiro vale antes do e
+      finregras  [] família 402 Despesas/Receitas Financeiras → Admin/Financeiro
+      finregras  [] família 801 Repasse de Receita a Terceiros → Admin/Financeir
+      pccultura  [dezembro de 2026] 1
+      pccultura  [dezembro de 2026] 2
+      pccultura  [dezembro de 2026] 3
+      pccultura  [dezembro de 2026] 4
+      pccultura  [dezembro de 2026] 5
+      pccultura  [dezembro de 2026] 6
+      pccultura  [dezembro de 2026] 7
+      pccultura  [dezembro de 2026] 8
+      pccultura  [dezembro de 2026] 9
+      pccultura  [dezembro de 2026] 10
+      pccultura  [dezembro de 2026] 11
+      pccultura  [dezembro de 2026] 12
+      dbmestra   [LINHAS NA PLANILHA] 349
+      dblixeira  [10] 10
+      dblixeira  [10] 10
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] jan/2026 R$ 85.037,00 R$ 85.037,00 —
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] jan/2026 R$ 85.037,00 R$ 85.037,00 —
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] fev/2026 R$ 51.328,00 R$ 51.183,00 R$ 145,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] fev/2026 R$ 51.328,00 R$ 51.183,00 R$ 145,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] fev/2026 R$ 51.328,00 R$ 51.183,00 R$ 145,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] mar/2026 R$ 138.505,12 R$ 139.185,12 -R$ 680,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] mar/2026 R$ 138.505,12 R$ 139.185,12 -R$ 680,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] abr/2026 R$ 143.667,01 R$ 143.202,01 R$ 465,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] abr/2026 R$ 143.667,01 R$ 143.202,01 R$ 465,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] abr/2026 R$ 143.667,01 R$ 143.202,01 R$ 465,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] mai/2026 R$ 192.471,50 R$ 188.186,50 R$ 4.285,00
+      posconfat  [2026: soma das linhas × total digitado no Gráfico] mai/2026 R$ 192.471,50 R$ 188.186,50 R$ 4.285,00
+      fobras/OBR-0298 [] Avanço físico 0%
+      fobras/OBR-0298 [SOBRA HOJE] R$ 3.800.000,00
+      fobras/OBR-0298 [Vendido R$ 3.800.000,00 − gasto R$ 0,00 = sobra ho] Vendido R$ 3.800.000,00 − gasto R$ 0,00 = sobra hoje R$ 3.80
+      fobras/OBR-0298 [Vendido R$ 3.800.000,00 − gasto R$ 0,00 = sobra ho] Vendido R$ 3.800.000,00 − gasto R$ 0,00 = sobra hoje R$ 3.80
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] 51,3%
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] 28,3%
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] 31,1%
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] R$ 1.180.701 = R$ 232.337 (serviço) + R$ 948.364 (equipament
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] Custo −R$ 66.834 −R$ 1.415.710 −R$ 1.482.544 39,0%
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] Impostos (17% m.o. · 11,61% equip.) −R$ 77.001 −R$ 388.593 −
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] Comissão RT (15% sobre a venda sem impostos) −R$ 56.392 −R$ 
+      fobras/OBR-0298 [Margem por frente · o que foi vendido] Bonificação (4,5%) −R$ 20.383 −R$ 150.617 −R$ 171.000 4,5%
+      produto/p1 [Sem foto] Desconto máx. 0%
+EXIT=0

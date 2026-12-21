@@ -1,0 +1,161 @@
+{
+ "results": {
+  "1 routes": {
+   "pass": false,
+   "evidence": {
+    "routes": 20,
+    "bad": [
+     [
+      "fiscal",
+      "empty screen"
+     ]
+    ]
+   }
+  },
+  "2 stubs": {
+   "pass": false,
+   "evidence": {
+    "pagar": {
+     "prompt": 0,
+     "stubs": [
+      "abra um chamado"
+     ],
+     "junk": []
+    }
+   }
+  },
+  "3 vocab": {
+   "pass": true,
+   "evidence": {}
+  },
+  "4 tree": {
+   "pass": true,
+   "evidence": "no tree declared"
+  },
+  "5 canon": {
+   "pass": true,
+   "evidence": {
+    "canon": {
+     "revisao": 0,
+     "contas": 15,
+     "entradasMes": 0,
+     "saidasMes": 0,
+     "regras": 1,
+     "planoN": 205
+    },
+    "mismatches": []
+   }
+  },
+  "6 entities": {
+   "pass": false,
+   "evidence": [
+    [
+     "conta bancária",
+     "missing on",
+     "caixa",
+     [
+      "CAIXINHA",
+      "TAAG VALVERDE",
+      "ANA",
+      "C6",
+      "TAAG VALVERDE INV.",
+      "COFRE",
+      "C6 GLOBAL",
+      "TAAG",
+      "TAAG INV.",
+      "ACÚSTICA",
+      "TG",
+      "HADES TEC",
+      "HADES TEC INV.",
+      "NUBANK TAAG",
+      "C6 EU"
+     ]
+    ]
+   ]
+  },
+  "7 forms": {
+   "pass": true,
+   "evidence": {
+    "flows": 0,
+    "failed": []
+   }
+  },
+  "8 loops": {
+   "pass": true,
+   "evidence": []
+  },
+  "9 propagate": {
+   "pass": false,
+   "evidence": {
+    "trace": [
+     [
+      "before",
+      {
+       "caixaFinInicio": null,
+       "contasTotal": [
+        "0"
+       ],
+       "caixaCard": null,
+       "caixaHoje": null
+      }
+     ],
+     [
+      "pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor",
+      {
+       "caixaFinInicio": null,
+       "contasTotal": [
+        "0"
+       ],
+       "caixaCard": null,
+       "caixaHoje": null
+      }
+     ]
+    ],
+    "bad": [
+     [
+      "pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor",
+      "did not change",
+      [
+       "caixaFinInicio",
+       "contasTotal",
+       "caixaCard",
+       "caixaHoje"
+      ]
+     ]
+    ]
+   }
+  },
+  "11 capabilities": {
+   "pass": false,
+   "evidence": {
+    "growth_ok": [],
+    "bad": [
+     [
+      "crud",
+      "fin.lancamentos",
+      "finlanc",
+      "no affordance \"Importar planilha\" on screen"
+     ]
+    ]
+   }
+  },
+  "10 shots": {
+   "pass": true,
+   "evidence": {
+    "review these by eye": [
+     "/tmp/out/fin.png",
+     "/tmp/out/fineixos.png",
+     "/tmp/out/finlanc.png",
+     "/tmp/out/finrevisao.png",
+     "/tmp/out/finplano.png",
+     "/tmp/out/fincontas.png",
+     "/tmp/out/finaudit.png",
+     "/tmp/out/dre.png",
+     "/tmp/out/caixa.png",
+     "/tmp/out/pagar.png"
+    ]
+   }
+  }
+ },
+ "js_errors": []
+}

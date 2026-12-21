@@ -1,0 +1,19 @@
+## a11y
+    0/308 routes
+    40/308 routes
+    80/308 routes
+    120/308 routes
+    160/308 routes
+    200/308 routes
+    240/308 routes
+    280/308 routes
+  27a WCAG 2.2 AA on 308 routes + the shell: 2 rule(s) broken
+      [serious] color-contrast: Elements must meet minimum color contrast ratio thresholds — 984 element(s) on 19 screen(s) e.g. agenda, alemvendido, basedados, celula
+           first: div:nth-child(13) > .info[title="BTF - Beatriz e Tomas Fuchs"][href$="#/obras/OBR-0042"]  <a href="#/obras/OBR-0042" class="chip info" style="display:block;margin-top:3px;font-size:10.5px;wh
+      [serious] target-size: All touch targets must be 24px large, or leave sufficient space — 19 element(s) on 1 screen(s) e.g. poscarteira
+           first: a[href$="#/obras/OBR-0322"]  <a href="#/obras/OBR-0322">Anderson Birman - SP</a>
+  27b keyboard doors: 0 clickable element(s) on 0 screen(s) that only a mouse can open
+  27c language: <html lang="pt-BR">
+  27d zoom: viewport "width=device-width, initial-scale=1, viewport-fit=cover" → allowed
+[FAIL] 27 accessibility: 2 finding(s) · 1003 WCAG element violations · 0 mouse-only doors · 308 routes
+EXIT=1

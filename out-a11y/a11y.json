@@ -1,0 +1,71 @@
+{
+ "rules": {
+  "color-contrast": {
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "n": 984,
+   "routes": [
+    "agenda",
+    "travado",
+    "pessoas",
+    "gestao",
+    "basedados",
+    "kits",
+    "celula",
+    "semproposito",
+    "sit",
+    "dbmapa",
+    "cotacao",
+    "darentrada",
+    "alemvendido",
+    "negs",
+    "dbclientes",
+    "dbparceiros",
+    "dbservicos",
+    "prjcrono",
+    "editor/mt_S2"
+   ],
+   "ex": [
+    {
+     "t": "div:nth-child(13) > .info[title=\"BTF - Beatriz e Tomas Fuchs\"][href$=\"#/obras/OBR-0042\"]",
+     "h": "<a href=\"#/obras/OBR-0042\" class=\"chip info\" style=\"display:block;margin-top:3px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-ov",
+     "f": "  Element has insufficient color contrast of 3.55 (foreground color: #5787a8, background color: #f0f6fd, font size: 7.9pt (10.5px), font wei"
+    },
+    {
+     "t": "div:nth-child(13) > .bad[title=\"RRR - Renata e Rodrigo Rosa\"][href$=\"#/obras/OBR-0252\"]",
+     "h": "<a href=\"#/obras/OBR-0252\" class=\"chip bad\" style=\"display:block;margin-top:3px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-ove",
+     "f": "  Element has insufficient color contrast of 4.04 (foreground color: #ba5862, background color: #fcf0f1, font size: 7.9pt (10.5px), font wei"
+    }
+   ]
+  },
+  "target-size": {
+   "impact": "serious",
+   "help": "All touch targets must be 24px large, or leave sufficient space",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+   "n": 19,
+   "routes": [
+    "poscarteira"
+   ],
+   "ex": [
+    {
+     "t": "a[href$=\"#/obras/OBR-0322\"]",
+     "h": "<a href=\"#/obras/OBR-0322\">Anderson Birman - SP</a>",
+     "f": "  Target has insufficient size (130.5px by 14px, should be at least 24px by 24px)"
+    },
+    {
+     "t": "a[href$=\"#/obras/OBR-0097\"]",
+     "h": "<a href=\"#/obras/OBR-0097\">Daniela Arges (FBV)</a>",
+     "f": "  Target has insufficient size (119.8px by 14px, should be at least 24px by 24px)"
+    }
+   ]
+  }
+ },
+ "mouse_only": {},
+ "doc": {
+  "lang": "pt-BR",
+  "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+  "frozen": []
+ },
+ "routes": 308
+}

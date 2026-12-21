@@ -1,0 +1,29 @@
+## click-13
+route propostas
+route projetos
+route obrascompras
+route receber
+route kits
+route darentrada
+route execucao
+route pospropostas
+route posresultado
+route clientes
+route crmesteira
+route fcmanut
+route np
+route bcliente
+route bempresa
+route separacao/%23450
+route fornecedores/lista
+route nf/ncm
+route bequipe/ativas
+[FAIL] 12 every control does something: 4 dead / throwing / toast-only controls
+      projetos · 'Página anterior' · no effect · 
+      darentrada · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','ativo')
+      darentrada · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V130_open('v149:parc','aq')
+      darentrada · '' · THREW click ElementHandle.evaluate: TypeError: t.click is not a function
+    at eval ( · V295.abrirClientes({})
+EXIT=0

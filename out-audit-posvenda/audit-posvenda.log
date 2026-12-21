@@ -1,0 +1,15 @@
+## audit-posvenda
+[PASS] 1 routes: {"routes": 30, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"sav": 15, "savoff": 4, "savon": 11, "unioff": 1, "unihosts": 6, "fails": 6, "obrasfin": 356, "props": 769, "abertas": 158, "analise": 0, "atend": 744, "pend": 129, "pendente": 50, "andamento": 79, "concl": 615, "reps": 0, "vinc": 0, "avul": 0, "semrel": 615, "users": 7, "semag": 25, "semenv": 0, "aguard": 0, "ativos": 6, "fila": 8}, "mismatches": []}
+[FAIL] 6 entities: [["proposta AT", "missing on", "pospropostas", ["104383", "104384", "104385", "104386", "104387", "104388", "104389", "104390", "104391", "104392", "104393", "104394", "104395", "104396", "104397", "104398", "104399", "104400", "104401", "104402", "104403", "104404", "104405", "104406", "104407", "104408", "104409", "104410", "104411", "104412", "104413", "104414", "104415", "104416", "104417", "104418", "104419", "104420", "104421", "104422", "104423", "104424", "104425", "104426", "104427", "104428", "104429", "104430", "104431", "104432", "104433", "104434", "104435", "104436", "104437", "104438", "104439", "104440", "104441", "104442", "104443", "104444", "104445", "104446", "104447", "104448", "104449", "104450", "104451", "104452", "104453", "104554", "104555", "104556", "104557", "104558", "104559", "104560", "104561", "104562", "104563", "104564", "104565", "104566", "104567", "104568", "104569", "104570", "104571", "104572", "104573", "104574", "104575", "104576", "104577", "104578", "104579", "104580", "104581", "104582", "104583", "104584", "104585", "104586", "104587", "104588", "104589", "104590", "104591", "104592", "104594", "104595", "104596", "104597", "104598", "104599", "104600", "104601", "104602", "104603", "104604", "104605", "104606", "104607", "104608", "104609", "104610", "104611", "104612", "104613", "104614", "104615", "104616", "104617", "104618", "104619", "104620", "104621", "104622", "104623", "104624", "104625", "104626", "104627", "104628", "1
+[PASS] 7 forms: {"flows": 0, "failed": []}
+[PASS] 8 loops: []
+[PASS] 9 propagate: {"trace": [["before", {}]], "bad": []}
+[FAIL] 11 capabilities: {"growth_ok": [], "bad": [["crud", "at_usuarios", "posusuarios", "no affordance \"Novo usuário\" on screen"]]}
+[PASS] 10 shots: {"review these by eye": ["/tmp/out/posvisao.png", "/tmp/out/posvenda.png", "/tmp/out/posandamento.png", "/tmp/out/pospropostas.png", "/tmp/out/posatend.png", "/tmp/out/posfield.png", "/tmp/out/poscrono.png", "/tmp/out/posrelos.png", "/tmp/out/posobras.png", "/tmp/out/posgerencial.png", "/tmp/out/posresultado.png", "/tmp/out/posusuarios.png", "/tmp/out/pospropostas_p5.png", "/tmp/out/posrelos_r1.png", "/tmp/out/pendencias.png", "/tmp/out/obras_o6.png", "/tmp/out/prjhoras.png", "/tmp/out/editor_pr1.png"]}
+
+=== VERDICT: FAIL at 6 entities, 11 capabilities · JS errors: 0
+EXIT=1

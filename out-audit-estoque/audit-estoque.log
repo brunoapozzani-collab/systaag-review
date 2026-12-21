@@ -1,0 +1,70 @@
+## audit-estoque
+[FAIL] 1 routes: {"routes": 37, "bad": [["dados/naturezas", "empty screen"]]}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[FAIL] 4 tree: {"nodes": 107, "bad": [["Estoque Principal RJ", "total", 128, 0], ["Estoque Principal RJ", "livre", 128, 0]]}
+[FAIL] 5 canon: {"canon": {"inv": 905, "livre": 441, "alocado": 0, "nao_venda": 464, "cliente": 0, "acomprar": 3684.7, "pedido": 3721.7, "cobre": 37, "sobra": 407, "aguardando": 0, "obras": 486, "propostas": 1384, "vendidas": 288}, "mismatches": [["epainel", "acomprar", 3684.7, [5, 7]], ["entradas", "acomprar", 3684.7, [3]], ["entradas", "sobra", 407, [409]], ["gequip", "aguardando", 0, [4]], ["legado", "aguardando", 0, [4]], ["obrasboard", "acomprar", 3684.7, [5, 386]], ["obrasboard", "cobre", 37, [35]], ["stats", "acomprar", 3684.7, [5, 386]], ["stats", "cobre", 37, [35]], ["rest", "aguardando", 0, [4]], ["semproposito", "sobra", 407, [406]], ["busca/P1", "livre", 441, [2]], ["busca/P1", "pedido", 3721.7, [12, 14, 42, 185]]]}
+[FAIL] 6 entities: [["proposta", "missing on", "obrascompras", ["13138", "13165", "13134", "13097", "13083", "13275", "13277", "13033", "13278", "13287", "13338", "13341", "13352", "13340", "13390", "13355", "13397", "13362", "13296", "13418", "13368", "13410", "13268", "13339", "12987", "13412", "13415", "13183", "13258", "13255", "13332", "200033", "12567", "11733", "11327", "12240", "12299", "12607", "12749", "12772", "12844", "13094", "11412", "11513", "12023", "12243", "12434", "12520", "12521", "12522", "11557", "12155", "12187", "12188", "12189", "11473", "11474", "11449", "11357", "10602", "11309", "12143", "11861", "11897", "12538", "12734", "12609", "11383", "11414", "12332", "12111", "12324", "11427", "12591", "12618", "11610", "12046", "12827", "12393", "12893", "12890", "13015", "13030", "13082", "13084", "11745", "11884", "11594", "11117", "11280", "12251", "12841", "12861", "13078", "11380", "11903", "11964", "12339", "12344", "12373", "12471", "11964", "11965", "12373", "12435", "12471", "12492", "12493", "13104", "12712", "11463", "11260", "12033", "12114", "12008", "12059", "12060", "12457", "12566", "11468", "10843", "12588", "12534", "12648", "12847", "12255", "12319", "12535", "12586", "12325", "12624", "13110", "11874", "12203", "12201", "12202", "12579", "11896", "11897", "12298", "12865", "11477", "11605", "11970", "12433", "11847", "12927", "12930", "11994", "13113", "13114", "12975", "12443", "11419", "11323", "11439", "11374", "12387", "12328", "11524", "11523", "1160
+Traceback (most recent call last):
+  File "/tmp/kit/scripts/audit.py", line 269, in <module>
+    asyncio.run(main())
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 262, in main
+    for L in layers:await getattr(au,L)()
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 128, in forms
+    r=await fill(f['fields'])
+      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 122, in fill
+    elif typ=='checkbox':await el.set_checked(bool(v))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 6683, in set_checked
+    await self._impl_obj.set_checked(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/element_handle.py", line 404, in set_checked
+    await self.check(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/element_handle.py", line 368, in check
+    return await self._element_channel.check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: ElementHandle.set_checked: Timeout 30000ms exceeded.
+Call log:
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div id="qv-list">…</div> from <div id="qv" role="dialog" aria-label="Quem é você?">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div id="qv-list">…</div> from <div id="qv" role="dialog" aria-label="Quem é você?">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    55 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div id="qv-list">…</div> from <div id="qv" role="dialog" aria-label="Quem é você?">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+
+EXIT=1

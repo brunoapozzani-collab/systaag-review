@@ -1,0 +1,50 @@
+[
+{
+"route": "celula",
+"i": 36,
+"key": "V0_open('_','_')|#1",
+"txt": "",
+"tag": "path",
+"oc": "V130_open('v149:parc','ativo')",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "celula",
+"i": 37,
+"key": "V0_open('_','_')|#2",
+"txt": "",
+"tag": "path",
+"oc": "V130_open('v149:parc','aq')",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+},
+{
+"route": "celula",
+"i": 67,
+"key": "V0.abrirClientes({})|#1",
+"txt": "",
+"tag": "text",
+"oc": "V295.abrirClientes({})",
+"href": "",
+"bs": "",
+"effect": true,
+"toastonly": false,
+"toast": "",
+"threw": [
+"click ElementHandle.evaluate: TypeError: t.click is not a function\n    at eval (eval at evaluate (:377:30)"
+]
+}
+]
