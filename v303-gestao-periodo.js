@@ -45,7 +45,10 @@ function faixa(){const p=per();const h=D(hoje());if(!h)return null;
 const dentro=(d,f)=>!!d&&d>=f.de&&d<=f.ate;
 
 /* ---------- a data de cada coisa ---------- */
-const dNeg=n=>{const c=(n&&n.planilha&&n.planilha.c)||[];return norm(c[13])||norm(c[12])||norm(c[11])||norm(n.data_decisao)||norm(n.data_upgrade)||norm(n.data_envio)||norm(n.criado)};
+const dNeg=n=>{const c=(n&&n.planilha&&n.planilha.c)||[];const p=norm(c[13])||norm(c[12])||norm(c[11]);if(p)return p;
+  /* v339: uma negociação fechada no sistema conta no dia em que a proposta foi vendida (não no dia em que foi criada) */
+  if(n&&n.resultado==='fechada'){const vs=(n.proposta_ids||[]).map(id=>{try{return get('propostas',id)}catch(e){return null}}).filter(x=>x&&['vendida','em_obra','concluida'].includes(x.estado)).map(x=>norm(x.vendida_em)).filter(Boolean).sort();if(vs.length)return vs[vs.length-1]}
+  return norm(n.data_decisao)||norm(n.data_upgrade)||norm(n.data_envio)||(n&&n.resultado&&!n.planilha?norm(n.movido):'')||norm(n.criado)};
 const dProp=p=>norm(p&&p.vendida_em);
 const FONTES=[
   {k:'negociacoes',rot:'negociações',onde:()=>S.db,d:dNeg},
