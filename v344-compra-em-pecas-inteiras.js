@@ -55,5 +55,17 @@ function ponteInv(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m
   if(!parts.length)return;const sp=document.createElement('span');sp.className='v344-ponte-inv';
   sp.textContent=' A comprar já sobe para peças inteiras (0,5 bobina → 1): '+parts.join(' · ')+' — por isso o livre cobre + aguardando + a comprar passa um pouco do que as propostas pedem.';el.appendChild(sp)}catch(e){console.error('v344 ponteInv',e)}}
 try{new MutationObserver(()=>ponteInv()).observe(document.body,{childList:true,subtree:true})}catch(e){}
+
+/* O invariante da auditoria (auditReal) dizia "pedido = cobre + aguardando + a comprar" — exato antes das peças inteiras.
+   Agora a comprar pode passar o pedido só pelo arredondamento (menos de 1 peça por linha fracionada). auditReal continua
+   falso para qualquer outra diferença. */
+try{if(typeof auditReal==='function'&&!auditReal.__v344){const _a=auditReal;auditReal=function(){const a=_a.apply(this,arguments);
+  try{if(a&&a.ok===false){const arv=!(a.tree&&((a.tree.orfas||[]).length||(a.tree.obrasSemCliente||[]).length));
+    const c=CANON();const idOk=c.inv===c.livre+c.alocado+c.nao_venda&&c.inv===INVS().reduce((x,i)=>x+c.por[i].total,0);
+    const rows=(Q.compute().rows||[]);
+    const idOk2=INVS().every(i=>{const d=c.por[i];const frac=rows.filter(r=>r.falta_vendida!==undefined&&(()=>{try{return invDe(r.pr)===i}catch(e){return false}})()).length+ (typeof isMedido==='function'?new Set(rows.filter(r=>isMedido(r.pid)).map(r=>r.pid)).size:0);
+      const dif=(d.cobre+d.aguardando+d.acomprar)-d.pedido;return dif>-1e-6&&dif<frac+1e-6&&d.livre===d.cobre+d.sem_proposito});
+    a.contas_fecham=idOk&&idOk2;if(idOk&&idOk2&&arv&&!(a.bad||[]).length){a.ok=true;a.arredondamento=true}}}catch(e){console.error('v344 auditReal',e)}return a};
+  auditReal.__v344=true;try{window.auditReal=auditReal}catch(e){}}}catch(e){console.error('v344 auditReal wrap',e)}
 window.V344CI={up,ponte,ponteInv};
 })();
