@@ -43,7 +43,10 @@ const tipoDe=l=>{const v=String(l.viagem||'').toLowerCase();if(TIPO[v])return v;
   const t=(l.descricao||'')+' '+(l.favorecido||'');if(/hotel|hosped/i.test(t))return 'hotel';if(/uber|t[áa]xi|combust|transporte/i.test(t))return 'uber';if(/aliment|almo[çc]o|refei|diária/i.test(t))return 'diaria';if(/frete/i.test(t))return 'frete';if(/terceir/i.test(t))return 'terceiros';return ''};
 
 /* memória de um tique: a lista de Obras pede o mesmo cálculo várias vezes por desenho */
-let MEMO=null;const memo=()=>{if(!MEMO){MEMO=new Map();setTimeout(()=>{MEMO=null},0)}return MEMO};
+/* v345b (21/12): a memória também cai a cada gravação (o carimbo do v153 muda em put/save) — aprovar e conferir uma
+   despesa no MESMO instante deixava a margem velha na tela até a próxima navegação (achado pela auditoria, camada 8). */
+let MEMO=null,MEMO_K='';const carimbo=()=>{try{return (window.__v153_stamp?__v153_stamp():'')+'|'+((S.db.fin&&S.db.fin.lancamentos)||[]).length+'|'+((S.db.fin&&S.db.fin.despAprov)||[]).map(x=>x.status).join('')+'|'+(S.db.apontamentos||[]).length}catch(e){return ''}};
+const memo=()=>{const k=carimbo();if(!MEMO||k!==MEMO_K){MEMO=new Map();MEMO_K=k;setTimeout(()=>{MEMO=null},0)}return MEMO};
 let dentro=0;
 
 V.calc=function(oid){
