@@ -120,7 +120,7 @@ X.p=function(k){const R=pv();const xs=k==='afazer'?R.af:k==='and'?R.and:(R.b[k]|
   painelObras({xs,lb:lb.charAt(0).toUpperCase()+lb.slice(1),code:`COP.ui.prevendas={st:'${J(k)}'};location.hash='#/prevendas'`,h:'#/prevendas',tela:'Comercial › Pré-vendas',col:colPv,recH:'#/prjobras/',
     vem:'Planilha Mestra › Painel de Controle · entregável "Diagrama de equipamentos"'})};
 function pontePv(R){const b=R.b;const o=k=>`V161E.p('${k}')`;const n=k=>N0(b[k].length);
-  return `${u('<b>'+N0(R.n)+' diagramas a fazer</b>',o('afazer'))} = ${u(n('aguardando')+' aguardando arquitetura (A/P)',o('aguardando'))} + ${u(n('andamento')+' em andamento (A)',o('andamento'))} + ${u(n('semst')+' sem status',o('semst'))}`+
+  return `${u('<b>'+N0(R.n)+' diagramas a fazer</b>',o('afazer'))} = ${u('aguardando arquitetura (A/P): '+n('aguardando'),o('aguardando'))} + ${u(n('andamento')+' em andamento (A)',o('andamento'))} + ${u(n('semst')+' sem status',o('semst'))}`+
     ` · já feitos ${u(n('feito')+' (C)',o('feito'))} · não se aplica ${u(n('na')+' (N/A)',o('na'))}${b.semlinha.length?` · ${u(n('semlinha')+' sem linha no Painel',o('semlinha'))}`:''}`+
     `<div class="sub">das ${u(N0(R.and.length)+' obras em andamento',o('and'))} = ${N0(R.n)} a fazer + ${n('feito')} feitos + ${n('na')} N/A${b.semlinha.length?' + '+n('semlinha')+' sem linha':''} ${R.n+b.feito.length+b.na.length+b.semlinha.length===R.and.length?'<span style="color:#198754">✓</span>':'<span class="bad">✗</span>'} · lido do entregável "Diagrama de equipamentos" do Painel de Controle (a Base) — obra concluída, cancelada ou histórica nunca é pendência</div>`}
 X.pontePv=()=>pontePv(pv());
