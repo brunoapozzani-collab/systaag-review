@@ -44,5 +44,16 @@ try{new MutationObserver(()=>ponte()).observe(document.body,{childList:true,subt
 try{if(typeof invDemand==='function'&&!invDemand.__v344){const _d=invDemand;invDemand=function(inv){const d=_d.apply(this,arguments);
     try{if(d&&typeof d==='object'&&typeof semPropositoList==='function'){const sp=semPropositoList(inv);if(Array.isArray(sp)){const n=sp.reduce((a,x)=>a+(+x.sobra||0),0);if(typeof d.sem_proposito==='number')d.sem_proposito=n;if(typeof d.sobra==='number')d.sobra=n}}}catch(e){console.error('v344 sobra',e)}return d};
   invDemand.__v344=true;try{window.invDemand=invDemand}catch(e){}}}catch(e){console.error('v344 invDemand',e)}
-window.V344CI={up,ponte};
+
+/* Tabela POR INVENTÁRIO (auditoria 21/12): "SP pedem 3.385,5 = 33 cobre + 0 + 3.354 a comprar" (33+3.354 = 3.387). A legenda
+   ganha a ponte do arredondamento por inventário, para a linha fechar na leitura. */
+function ponteInv(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  if(m.querySelector('.v344-ponte-inv'))return;const RX=/Propostas pedem = o livre cobre \+ aguardando \+ a comprar/;
+  const el=[...m.querySelectorAll('div,span,p')].filter(e=>RX.test(e.textContent||'')).find(e=>![...e.children].some(c=>RX.test(c.textContent||'')));
+  if(!el||typeof invDemand!=='function'||typeof INVS!=='function')return;el.__v344i=1;
+  const parts=INVS().map(i=>{const d=invDemand(i)||{};const real=(+d.pedido||0)-(+d.cobre||0)-(+d.aguardando||0);const dif=Math.round(((+d.acomprar||0)-real)*10)/10;return dif>0.05?'+'+F1(dif)+' '+i:''}).filter(Boolean);
+  if(!parts.length)return;const sp=document.createElement('span');sp.className='v344-ponte-inv';
+  sp.textContent=' A comprar já sobe para peças inteiras (0,5 bobina → 1): '+parts.join(' · ')+' — por isso o livre cobre + aguardando + a comprar passa um pouco do que as propostas pedem.';el.appendChild(sp)}catch(e){console.error('v344 ponteInv',e)}}
+try{new MutationObserver(()=>ponteInv()).observe(document.body,{childList:true,subtree:true})}catch(e){}
+window.V344CI={up,ponte,ponteInv};
 })();
