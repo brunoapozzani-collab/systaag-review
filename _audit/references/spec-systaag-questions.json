@@ -1,0 +1,58 @@
+[
+ {
+  "q": "Onde está a série X agora, e por onde ela passou (SP, RJ, prateleira, cliente)?",
+  "route_js": "'dbhistorico/'+S.db.unidades.find(u=>(u.hist||[]).length>1).id",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /HISTÓRICO DA UNIDADE/.test(t)&&/Onde está agora/i.test(t)&&document.querySelectorAll('#main .bi-box-arrow-in-down, #main .bi-house-door, #main .bi-truck, #main .bi-box-seam').length>=2})()"
+ },
+ {
+  "q": "Qual compra trouxe esta peça (pedido, NF, fornecedor)?",
+  "route_js": "'dbhistorico/'+S.db.unidades.find(u=>(u.hist||[])[0]&&u.hist[0].ref&&u.hist[0].ref.fornecedor).id",
+  "expect": "/Entrada no estoque/.test(document.getElementById('main').innerText)&&/AUDIOGENE|Audiogene|Furukawa|Absolute|Samatec|Sony|STAR|Roehn|AAT/i.test(document.getElementById('main').innerText)"
+ },
+ {
+  "q": "O que já foi comprado e aprovado e ainda não chegou — e há quanto tempo?",
+  "route": "areceber",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return t.includes(CQ.aReceber().length+' pedido(s)')&&/Idade/i.test(t)&&/Previsão/i.test(t)})()"
+ },
+ {
+  "q": "Aprovadas, A receber e Pedidos dizem o mesmo número?",
+  "route": "compras",
+  "expect": "new RegExp('AGUARDANDO RECEBIMENTO\\\\s*'+CQ.aReceber().length).test(document.getElementById('main').innerText)"
+ },
+ {
+  "q": "Quanto gastamos em compras este ano, com quem, e o que já chegou?",
+  "route": "compras",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /GASTO NO ANO/i.test(t)&&/Fornecedor/i.test(t)&&/Recebimento/i.test(t)})()"
+ },
+ {
+  "q": "Para quem foi comprado cada item (proposta, empresa ou insumo)?",
+  "route_js": "'cotacao/'+S.db.pedidos.find(p=>p.estado!=='cotacao').id",
+  "expect": "/Para quem/i.test(document.getElementById('main').innerText)"
+ },
+ {
+  "q": "O que a proposta ainda deve, e o inventário tem para separar?",
+  "route_js": "'ocprop/'+S.db.propostas.find(p=>['vendida','em_obra'].includes(p.estado)).id",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /Pendente/.test(t)&&/No inventário/i.test(t)})()"
+ },
+ {
+  "q": "Quanto vale o que está em SP, e o que está em cada lugar?",
+  "route": "lugar/SP",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /Custo total/i.test(t)&&/Estoque Principal SP/.test(t)})()"
+ },
+ {
+  "q": "Abrir qualquer número de série mostra a história dele (em qualquer tela)?",
+  "route": "produto/p1",
+  "expect": "(()=>{const ser=new Set(S.db.unidades.map(u=>String(u.serie||'').toUpperCase()).filter(Boolean));const hits=[...document.querySelectorAll('#main *')].filter(e=>!e.children.length&&ser.has((e.innerText||'').trim().toUpperCase()));return hits.length>0&&hits.every(e=>e.closest('a[href^=\"#/unidade/\"]'))})()"
+ },
+ {
+  "q": "A página da série começa pela história (onde está agora + por onde passou)?",
+  "route_js": "'unidade/'+S.db.unidades.find(u=>(u.hist||[]).length>1).id",
+  "expect": "(()=>{const c=document.querySelector('#main .card');return !!c&&/HISTÓRICO DA SÉRIE/.test(c.innerText)&&/Agora:/.test(c.innerText)})()"
+ },
+ {
+  "q": "Onde estão as peças de showroom (TAAG Showroom ou Focal) — e toda peça à venda num showroom está travada?",
+  "route": "travado",
+  "setup": "S.trTab='showroom'",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;const ok=S.db.unidades.filter(u=>u.estado==='showroom').every(u=>__isShowroomLoc(u.loc_id))&&!S.db.unidades.some(u=>__isShowroomLoc(u.loc_id)&&u.estado==='livre'&&(u.natureza||'venda')==='venda');return ok&&/ONDE ESTÃO AS PEÇAS DE SHOWROOM/.test(t)&&/TAAG Showroom|Focal/.test(t)})()"
+ }
+]

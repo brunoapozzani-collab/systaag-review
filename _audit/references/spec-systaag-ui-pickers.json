@@ -1,0 +1,6 @@
+{"pickers":[
+ {"name":"Nova oportunidade · Indicador oferece todos os parceiros","open":"location.hash='#/pipeline';S.wiz={step:1,modo:'novo'};render()","field":"#wz_ind","must_offer":"S.db.parceiros.map(p=>p.nome)"},
+ {"name":"Nova oportunidade · Arquitetura oferece escritórios e arquitetos","open":"location.hash='#/pipeline';S.wiz={step:1,modo:'novo'};render()","field":"#wz_arq","must_offer":"S.db.parceiros.filter(p=>['escritorio','arquiteto'].includes(p.tipo)).map(p=>p.nome)"},
+ {"name":"Nova oportunidade · Gerenciadora oferece as gerenciadoras","open":"location.hash='#/pipeline';S.wiz={step:1,modo:'novo'};render()","field":"#wz_ger","must_offer":"S.db.parceiros.filter(p=>p.tipo==='gerenciadora').map(p=>p.nome)"},
+ {"name":"Nova oportunidade · Luminotécnico oferece os luminotécnicos","open":"location.hash='#/pipeline';S.wiz={step:1,modo:'novo'};render()","field":"#wz_lum","must_offer":"S.db.parceiros.filter(p=>p.tipo==='luminotecnico').map(p=>p.nome)"}
+]}

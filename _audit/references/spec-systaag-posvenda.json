@@ -1,0 +1,465 @@
+{
+ "main_selector": "#main",
+ "reset": "localStorage.clear();location.reload()",
+ "reload_wait_ms": 26000,
+ "stub_patterns": [
+  "(fake)",
+  "próxima sessão",
+  "em breve",
+  "mantida como no SysTAAG",
+  "abra um chamado"
+ ],
+ "_comment": "Pós-venda department (the Central): 14 nav routes + the two detail families. Forms/loops/propagate are exercised by real clicks in scripts/drive_posvenda.py (layer 13), so they are not re-declared here as engine calls.",
+ "routes": [
+  "posvisao",
+  "posfila",
+  "posclientes",
+  "posunifi",
+  "possavant",
+  "posenergia",
+  "poseventos",
+  "posvenda",
+  "posandamento",
+  "pospropostas",
+  "posatend",
+  "posfield",
+  "poscrono",
+  "posrelos",
+  "posobras",
+  "posgerencial",
+  "posresultado",
+  "posusuarios",
+  "pospropostas/p6",
+  "posrelos/r1",
+  "pospropostas/p1",
+  "pospropostas/p5",
+  "posrelos/r2",
+  "pendencias",
+  "obras/o6",
+  "cronogramas",
+  "prjhoras",
+  "parametros",
+  "editor/pr1",
+  "dblistas/regras"
+ ],
+ "banned_words": [
+  "\\(fake\\)",
+  "versão anterior",
+  "legado(?! \\(card)",
+  "em breve"
+ ],
+ "canon": {
+  "expr": "(async()=>{for(let i=0;i<200&&!(document.readyState==='complete'&&(Object.getOwnPropertyDescriptor(S.db,'at_propostas')||{}).get);i++){location.hash='#/posvisao';try{render()}catch(x){}await new Promise(r=>setTimeout(r,300))}const m=S.db.at_monit;const P=S.db.at_propostas,C_=S.db.at_atendimentos,R=S.db.at_relatorios,U=S.db.at_usuarios;const f=id=>(S.db.at_fsr||{})[id]||{status:'PENDENTE'};const savOff=m.savant.filter(s=>s.status==='offline').length;return {sav:m.savant.length,savoff:savOff,savon:m.savant.length-savOff,unioff:m.unifi.hosts.filter(h=>h.status!=='connected').length,unihosts:m.unifi.hosts.length,fails:m.ev.filter(e=>e.type==='failure').length,obrasfin:COP.pos.obrasFinalizadas().length,props:P.length,abertas:P.filter(p=>p.open_status==='EM ABERTO').length,analise:P.filter(p=>p.approval_status==='EM ANALISE').length,atend:C_.length,pend:C_.filter(c=>f(c.id).status!=='CONCLUIDO').length,pendente:C_.filter(c=>f(c.id).status==='PENDENTE').length,andamento:C_.filter(c=>f(c.id).status==='EM_ANDAMENTO').length,concl:C_.filter(c=>f(c.id).status==='CONCLUIDO').length,reps:R.length,vinc:R.filter(r=>r.card_id).length,avul:R.filter(r=>!r.card_id).length,semrel:C_.filter(c=>f(c.id).status==='CONCLUIDO'&&!R.some(r=>r.card_id===c.id)).length,users:U.length,semag:P.filter(p=>p.open_status!=='FECHADO'&&p.approval_status==='APROVADO'&&!C_.some(c=>c.proposal_id===p.id)).length,semenv:R.filter(r=>!r.sent_at).length,aguard:P.filter(p=>p.open_status!=='FECHADO'&&p.approval_status==='EM ANALISE').length,ativos:U.filter(u=>u.active).length,fila:(()=>{location.hash='#/posfila';render();return (document.getElementById('main').innerText.match(/Todos \\((\\d+)\\)/)||[0,0])[1]*1})()}})()",
+  "scopes": "({})",
+  "route_scopes": {},
+  "labels": [
+   [
+    "SISTEMAS SAVANT\\n(\\d+)",
+    "sav"
+   ],
+   [
+    "SAVANT OFFLINE\\n(\\d+)",
+    "savoff"
+   ],
+   [
+    "\\nOffline (\\d+)",
+    "savoff"
+   ],
+   [
+    "\\nOnline (\\d+)",
+    "savon"
+   ],
+   [
+    "(\\d+) online no snapshot",
+    "savon"
+   ],
+   [
+    "CONSOLES UNIFI OFFLINE\\n(\\d+)",
+    "unioff"
+   ],
+   [
+    "(\\d+) consoles\\n",
+    "unihosts"
+   ],
+   [
+    "FALHAS DE ENERGIA\\n(\\d+)",
+    "fails"
+   ],
+   [
+    "OBRAS FINALIZADAS\\n(\\d+)",
+    "obrasfin"
+   ],
+   [
+    "PROPOSTAS AT EM ABERTO\\n(\\d+)",
+    "abertas"
+   ],
+   [
+    "\\nEM ABERTO\\n(\\d+)\\n",
+    "abertas"
+   ],
+   [
+    "PROPOSTAS EM ABERTO\\n(\\d+)",
+    "abertas"
+   ],
+   [
+    "(\\d+) cadastradas",
+    "props"
+   ],
+   [
+    "PROPOSTAS CADASTRADAS\\n(\\d+)",
+    "props"
+   ],
+   [
+    "\\n(\\d+) proposta\\(s\\)\\n",
+    "props"
+   ],
+   [
+    "EM ANÁLISE\\n(\\d+)\\n",
+    "analise"
+   ],
+   [
+    "ATENDIMENTOS PENDENTES\\n(\\d+)",
+    "pend"
+   ],
+   [
+    "(\\d+) no total",
+    "atend"
+   ],
+   [
+    "TOTAL DE O\\.S\\.\\n(\\d+)",
+    "atend"
+   ],
+   [
+    "(\\d+) ordem\\(ns\\) encontrada",
+    "atend"
+   ],
+   [
+    "\\nPENDENTES\\n(\\d+)",
+    "pendente"
+   ],
+   [
+    "(?s)TOTAL DE O\\.S\\..*?\\nEM ANDAMENTO\\n(\\d+)",
+    "andamento"
+   ],
+   [
+    "\\nCONCLUÍDAS\\n(\\d+)",
+    "concl"
+   ],
+   [
+    "RELATÓRIOS ENVIADOS\\n(\\d+)",
+    "reps"
+   ],
+   [
+    "VINCULADOS A O\\.S\\.\\n(\\d+)",
+    "vinc"
+   ],
+   [
+    "\\nAVULSOS\\n(\\d+)",
+    "avul"
+   ],
+   [
+    "O\\.S\\. CONCLUÍDAS SEM RELATÓRIO\\n(\\d+)",
+    "semrel"
+   ],
+   [
+    "\\nSEM RELATÓRIO\\n(\\d+)",
+    "semrel"
+   ],
+   [
+    "\\nUSUÁRIOS\\n(\\d+)",
+    "users"
+   ],
+   [
+    "\\nATIVOS\\n(\\d+)",
+    "ativos"
+   ],
+   [
+    "Ver a fila completa \\((\\d+)\\)",
+    "fila"
+   ],
+   [
+    "Todos \\((\\d+)\\)",
+    "fila"
+   ],
+   [
+    "APROVADAS SEM AGENDAMENTO\\n(\\d+)",
+    "semag"
+   ],
+   [
+    "RELATÓRIOS SEM ENVIO\\n(\\d+)",
+    "semenv"
+   ],
+   [
+    "ENVIO INTERNO PENDENTE\\n(\\d+)",
+    "semenv"
+   ],
+   [
+    "AGUARDANDO O CLIENTE\\n(\\d+)",
+    "aguard"
+   ],
+   [
+    "CONCLUÍDOS SEM RELATÓRIO\\n(\\d+)",
+    "semrel"
+   ]
+  ]
+ },
+ "entities": [
+  {
+   "kind": "proposta AT",
+   "ids": "S.db.at_propostas.map(p=>p.proposal_number)",
+   "presence": [
+    {
+     "route": "pospropostas",
+     "setup": "COP.ui.pospropostas={}"
+    },
+    {
+     "route": "posgerencial",
+     "setup": "COP.ui.posgerencial={tipo:'propostas',modo:'reduzido'}"
+    }
+   ],
+   "agreement": {
+    "tuple": "Object.fromEntries(S.db.at_propostas.map(p=>[p.proposal_number,[p.id,S.db.at_atendimentos.filter(c=>c.proposal_id===p.id).length]]))",
+    "screens": [
+     {
+      "route": "pospropostas/{id}",
+      "regex": "ATENDIMENTOS \\((\\d+)\\)"
+     },
+     {
+      "route": "pospropostas",
+      "setup": "COP.ui.pospropostas={}",
+      "regex": "{id}.*?ATENDIMENTOS \\((\\d+)\\)"
+     }
+    ]
+   },
+   "integrity": [
+    {
+     "name": "proposta AT sem obra do cadastro (toda ação seria recusada)",
+     "expr": "S.db.at_propostas.filter(p=>!p.obra_id||!get('obras',p.obra_id)).map(p=>p.proposal_number)"
+    },
+    {
+     "name": "proposta AT sem contato",
+     "expr": "S.db.at_propostas.filter(p=>!(p.contacts||[]).length).map(p=>p.proposal_number)"
+    },
+    {
+     "name": "número de proposta duplicado",
+     "expr": "(a=>a.filter((n,i)=>a.indexOf(n)!==i))(S.db.at_propostas.map(p=>p.proposal_number))"
+    },
+    {
+     "name": "atendimento órfão (proposta inexistente)",
+     "expr": "S.db.at_atendimentos.filter(c=>!S.db.at_propostas.some(p=>p.id===c.proposal_id)).map(c=>c.id)"
+    },
+    {
+     "name": "FSR sem card",
+     "expr": "Object.keys(S.db.at_fsr||{}).filter(id=>!S.db.at_atendimentos.some(c=>c.id===id))"
+    },
+    {
+     "name": "relatório vinculado a card inexistente",
+     "expr": "S.db.at_relatorios.filter(r=>r.card_id&&!S.db.at_atendimentos.some(c=>c.id===r.card_id)).map(r=>r.id)"
+    },
+    {
+     "name": "relatório vinculado com horários ≠ check-in/out",
+     "expr": "S.db.at_relatorios.filter(r=>r.card_id&&S.db.at_fsr[r.card_id]&&(r.arrival_at!==S.db.at_fsr[r.card_id].checkin_at||r.departure_at!==S.db.at_fsr[r.card_id].checkout_at)).map(r=>r.id)"
+    },
+    {
+     "name": "grupo de solicitação fora da lista",
+     "expr": "S.db.at_propostas.filter(p=>p.proposal_type!=='SERVICE_PLAN'&&!COP.pos.GRUPOS().includes(p.request_group)).map(p=>p.proposal_number)"
+    },
+    {
+     "name": "período fora da lista",
+     "expr": "S.db.at_atendimentos.filter(c=>!COP.pos.PERIODOS().includes(c.period)).map(c=>c.id)"
+    },
+    {
+     "name": "monitor: nobreak sem vínculo Savant",
+     "expr": "S.db.at_monit.nb.filter(c=>!S.db.at_monit.links[c.name]).map(c=>c.name)"
+    },
+    {
+     "name": "atendimento em proposta não aprovada / plano não vigente (regra: sem proposta aprovada não há atendimento)",
+     "expr": "S.db.at_atendimentos.filter(c=>{const p=S.db.at_propostas.find(p=>p.id===c.proposal_id);return !p||!COP.pos.elegivel(p)}).map(c=>c.id)"
+    },
+    {
+     "name": "adicional aprovado ≠ additional_value_cents",
+     "expr": "S.db.at_propostas.filter(p=>(p.adicionais||[]).length&&p.adicionais.filter(a=>a.status==='APROVADO').reduce((n,a)=>n+a.cents,0)!==(p.additional_value_cents||0)).map(p=>p.proposal_number)"
+    },
+    {
+     "name": "técnico de card fora da lista de técnicos (base central + usuários AT)",
+     "expr": "[...new Set(S.db.at_atendimentos.flatMap(c=>c.technicians))].filter(t=>!COP.pos.tecOpts().includes(t))"
+    },
+    {
+     "name": "pendência sem histórico",
+     "expr": "(ensurePendHist(),(S.db.pendencias||[]).filter(p=>!(p.historico||[]).length).map(p=>p.id))"
+    },
+    {
+     "name": "atendimento sem classificação de custo",
+     "expr": "S.db.at_atendimentos.filter(c=>!c.custo_depto||!c.tipo||!c.cobranca).map(c=>c.id)"
+    },
+    {
+     "name": "hora de campo sem atendimento",
+     "expr": "(S.db.prj_horas||[]).filter(h=>h.origem==='campo'&&!S.db.at_atendimentos.some(c=>c.id===h.card_id)).map(h=>h.id)"
+    },
+    {
+     "name": "atividade com equipe fora do formato de lista",
+     "expr": "(fixEquipeAtividades(),(S.db.atividades||[]).filter(a=>a.equipe&&!Array.isArray(a.equipe)).map(a=>a.id))"
+    },
+    {
+     "name": "proposta com bonificação ≠ padrão da Base sem rastro de gestor",
+     "expr": "S.db.propostas.filter(p=>p.linha!=='posvenda'&&+p.bonificacao!==+S.db.regras.bonificacao_padrao&&!S.eventos.some(e=>e.id===p.id&&/bonificação .* por /.test(e.acao))).map(p=>p.numero)"
+    }
+   ]
+  },
+  {
+   "kind": "usuário",
+   "ids": "S.db.at_usuarios.map(u=>u.name)",
+   "presence": [
+    {
+     "route": "posusuarios",
+     "setup": "COP.ui.posusuarios={}"
+    }
+   ],
+   "integrity": [
+    {
+     "name": "e-mail duplicado",
+     "expr": "(a=>a.filter((n,i)=>a.indexOf(n)!==i))(S.db.at_usuarios.map(u=>u.email))"
+    },
+    {
+     "name": "nenhum administrador ativo",
+     "expr": "S.db.at_usuarios.some(u=>u.role==='ADMINISTRADOR'&&u.active)?[]:['sem admin']"
+    }
+   ]
+  },
+  {
+   "kind": "relatório de O.S.",
+   "ids": "S.db.at_relatorios.map(r=>r.os_title)",
+   "presence": [
+    {
+     "route": "posrelos",
+     "setup": "COP.ui.posrelos={}"
+    }
+   ]
+  },
+  {
+   "kind": "console UniFi",
+   "ids": "S.db.at_monit.unifi.hosts.map(h=>h.name)",
+   "presence": [
+    {
+     "route": "posunifi",
+     "setup": "COP.ui.posmonit={}"
+    }
+   ]
+  },
+  {
+   "kind": "sistema Savant",
+   "ids": "S.db.at_monit.savant.map(s=>s.name)",
+   "presence": [
+    {
+     "route": "possavant",
+     "setup": "COP.ui.posmonit={savLim:999}"
+    }
+   ]
+  }
+ ],
+ "forms": [],
+ "loops": [],
+ "propagate": {
+  "reads": [],
+  "reads_must_change": [],
+  "mutations": []
+ },
+ "shots": [
+  "posvisao",
+  "posvenda",
+  "posandamento",
+  "pospropostas",
+  "posatend",
+  "posfield",
+  "poscrono",
+  "posrelos",
+  "posobras",
+  "posgerencial",
+  "posresultado",
+  "posusuarios",
+  "pospropostas/p5",
+  "posrelos/r1",
+  "pendencias",
+  "obras/o6",
+  "prjhoras",
+  "editor/pr1"
+ ],
+ "capabilities": {
+  "invariant": "true",
+  "crud": [
+   {
+    "table": "at_propostas",
+    "route": "pospropostas",
+    "affordances": [
+     "Nova proposta",
+     "Novo Plano de Serviços"
+    ]
+   },
+   {
+    "table": "at_atendimentos",
+    "route": "posatend",
+    "affordances": [
+     "Novo atendimento"
+    ]
+   },
+   {
+    "table": "at_relatorios",
+    "route": "posrelos",
+    "affordances": [
+     "Novo relatório avulso"
+    ]
+   },
+   {
+    "table": "at_usuarios",
+    "route": "posusuarios",
+    "affordances": [
+     "Novo usuário"
+    ]
+   },
+   {
+    "table": "at_listas.grupos",
+    "route": "pospropostas",
+    "affordances": [
+     "Grupos"
+    ]
+   },
+   {
+    "table": "at_listas.periodos",
+    "route": "posatend",
+    "affordances": [
+     "Períodos"
+    ]
+   },
+   {
+    "table": "at_despesas",
+    "route": "posresultado",
+    "affordances": [
+     "Lançar despesa (manual)",
+     "Orçamento",
+     "Rateio de pessoal"
+    ]
+   },
+   {
+    "table": "clientes (base central)",
+    "route": "pospropostas",
+    "affordances": [
+     "Novo cliente",
+     "Nova proposta (Comercial)"
+    ]
+   }
+  ],
+  "growth": [],
+  "literals": [
+   {
+    "name": "grupos de solicitação",
+    "values": "COP.pos.GRUPOS()",
+    "allow": 1
+   },
+   {
+    "name": "períodos de atendimento",
+    "values": "COP.pos.PERIODOS()",
+    "allow": 1
+   }
+  ]
+ }
+}
