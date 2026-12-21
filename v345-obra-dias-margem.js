@@ -147,6 +147,7 @@ const instala=()=>{
   const _f=SCREENS.fobras;
   const g=function(arg){let h=_f.apply(this,arguments);if(typeof h!=='string')return h;if(!arg)return V.lista(h);
     try{const oid=String(arg).split('?')[0];const c=V.calc(oid);if(!c)return h;
+      if(h.indexOf('id="v347"')>=0)return h;          /* v347: a página da obra é outra — sem o cartão e sem as frases reescritas */
       if(h.indexOf('id="v345_margem"')>=0)return h;   /* já posto por uma cópia de baixo */
       const card=V.cartao(oid);
       const i1=h.indexOf('<div id="v276_obra">');const i2=h.indexOf('<div class="card p-3 mb-3" id="v923_tab"');const j=i1>=0?i1:i2;
