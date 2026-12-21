@@ -174,7 +174,7 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 #v347 .o7-tick{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--o-ondark);border-radius:2px}
 #v347 .o7-lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12.5px;color:var(--o-fog);font-weight:500;line-height:1.25}
 #v347 .o7-lab b{display:block;font-size:18px;font-weight:600;color:var(--o-ondark)}
-#v347 .o7-lab.up{bottom:26px}#v347 .o7-lab.dn{top:28px}
+#v347 .o7-lab.up{bottom:26px}#v347 .o7-lab.dn{top:28px}#v347 .o7-lab.le{transform:translateX(calc(-100% - 6px));text-align:right}#v347 .o7-lab.ri{transform:translateX(6px);text-align:left}
 #v347 .o7-hero .o7-bridge{background:var(--o-night2);color:var(--o-fog);margin-top:6px}
 #v347 .o7-hero .o7-bridge b{color:var(--o-ondark)}
 #v347 .o7-hero .o7-bridge .o7-lk{color:#ffb3c0}#v347 .o7-hero .o7-bridge .o7-lk.g{color:#7fe0b6}
@@ -319,6 +319,7 @@ function heroi(d,c){
   const max=Math.max(40,Math.ceil((Math.max(c.mgFim,c.mgProp,c.alvo)*100+5)/10)*10),x=v=>Math.max(0,Math.min(100,v*100/max*100));
   const pF=x(c.mgFim),pP=x(c.mgProp),pA=x(c.alvo);const perto=Math.abs(pF-pP)<9;
   const parcial=c.parcial?`<br>A conta é das propostas com lista de itens: <b>${brl(d.totLista)}</b> de ${brl(d.vendido)} vendidos. ${brl(d.semLista)} (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">proposta ${E(y.p.numero)}</a>`).join(' · ')}) não tem lista e fica fora.`:'';
+  const metaUp=Math.abs(pA-pF)>=18,junto=!igual&&!metaUp&&Math.abs(pA-pP)<20;   /* meta e proposta lado a lado: um rótulo para cada lado do seu traço */
   return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="ok" data-fim="${c.fim}" data-prop="${c.prop}" data-mg-fim="${r2(c.mgFim*10000)/10000}" data-mg-prop="${r2(c.mgProp*10000)/10000}">
    <div><div class="o7-eye">Esta obra dá dinheiro?</div>
     <div class="o7-ans">${ans}</div>
@@ -327,8 +328,8 @@ function heroi(d,c){
    <div><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_porque')" aria-label="Previsão ${pc1(c.mgFim)}, proposta ${pc1(c.mgProp)}, meta ${pc1(c.alvo)} — ver por quê"><span class="o7-track">
       <span class="o7-fill" style="width:${pF}%"></span>
       <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
-      ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
-      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${Math.abs(pA-pF)>=18?'up':'dn'}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
+      ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
+      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
     <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div></div>`;
 }
 
