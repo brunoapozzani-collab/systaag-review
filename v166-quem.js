@@ -90,7 +90,7 @@ function ligarPessoas(){
 }
 
 /* ───────── 3. "Quem é você?" ───────── */
-var GRUPOS=[['Gestão',['diretoria','ti']],['Comercial',['comercial','prevendas','marketing']],['Estoque e compras',['estoque']],['Financeiro e administração',['financeiro','admin']],['Pessoas & Cultura',['pessoas']],['Operação',['chefetec','obras','gestao']],['Técnicos',['tecnico']],['Projetos',['projetos']],['Pós-venda',['posvenda']],['Outros',[]]];
+var GRUPOS=[['Gestão',['diretoria','ti']],['Comercial',['comercial','prevendas','marketing']],['Estoque e compras',['estoque']],['Financeiro e administração',['financeiro','admin']],['Pessoas & Cultura',['pessoas']],['Operação',['chefetec','obras','gestao']],['Técnicos',['tecnico']],['Projetos',['projetos']],['TAAG Care',['posvenda']],['Outros',[]]];
 /* 12/11/2026 (Bruno): ordem fixa em Gestão — Cesar, Rodolfo, Bruno */
 var ORDEM_GESTAO=function(u){var n=norm(nomeCurto(u)+' '+u.login);return /\bcesar\b/.test(n)?0:/\brodolfo\b/.test(n)?1:/\bbruno\b/.test(n)?2:9};
 var CORES=['#0071e3','#be185d','#16a34a','#d97706','#7c3aed','#0891b2','#dc2626','#475569'];
