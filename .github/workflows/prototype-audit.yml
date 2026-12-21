@@ -3,7 +3,7 @@ on:
   push:
     branches: [ 'audit-run-*' ]
 permissions:
-  contents: read
+  contents: write
 jobs:
   layer:
     runs-on: ubuntu-latest
@@ -99,3 +99,18 @@ jobs:
         with:
           name: out-${{ matrix.name }}
           path: /tmp/out
+  collect:
+    needs: layer
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+      - name: push results to a results branch
+        run: |
+          cd res
+          git init -q -b audit-results-${GITHUB_REF_NAME#audit-run-}
+          git config user.name "audit-bot"; git config user.email "noreply@github.com"
+          git add -A && git commit -qm "audit results ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:audit-results-${GITHUB_REF_NAME#audit-run-}
