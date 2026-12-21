@@ -32,7 +32,7 @@ const txt=l=>norm([l.conta,l.favorecido,l.descricao,(l.planilha||{}).Projeto,(l.
 const numDe=s=>String(s||'').replace(/\D/g,'');
 const refProposta=l=>{ const t=(l.descricao||'')+' '+((l.planilha||{}).Projeto||''); const m=t.match(/PROP(?:OSTA)?\.?\s*(?:N[ºo°]?\s*)?(\d{1,3}(?:\.\d{3})+|\d{4,6})/i); return m?numDe(m[1]):''; };
 V.unidadePeloNumero=n=>{ n=numDe(n); if(n.length===5)return 'TAAG'; if(n.length===6){ const p=n.slice(0,2); if(p==='10'||p==='50')return 'Pós-venda'; if(p==='33'||p==='34')return 'Focal'; if(p==='20')return 'Acústica'; } return ''; };
-const UNI_LINHA={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'Pós-venda'};
+const UNI_LINHA={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'TAAG Care'};
 V.regras=()=>{ const db=S.db; const F=db.fin=db.fin||{}; const L=F.lancamentos||[]; if(!L.length)return null;
   const st=F.v916=F.v916||{feitos:{},faltando:{}}; const ovr=F.dre_ovr=F.dre_ovr||{}; const mot=F.dre_ovr_motivo=F.dre_ovr_motivo||{};
   const byNum={}; (db.propostas||[]).forEach(p=>{ const n=numDe(p.numero); if(n)byNum[n]=p; });

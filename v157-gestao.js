@@ -32,7 +32,7 @@ const temCons=(p,c)=>!c||(p.consultores||[]).some(x=>String(x).toLowerCase().inc
 const subProps=()=>{const f=S.comF||{};return (S.db.propostas||[]).filter(p=>(!f.frente||p.linha===f.frente)&&temCons(p,f.cons))};
 const vendidaP=p=>['vendida','em_obra','concluida'].includes(p.estado)&&!p.demo;
 const linhaK=p=>p.linha==='taag'?(fil(p)==='RJ'?'taag_rj':'taag_sp'):(p.linha||'outra');
-const LINLB={'':'Grupo TAAG',taag_sp:'TAAG · São Paulo',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'Pós-venda (AT)'};
+const LINLB={'':'Grupo TAAG',taag_sp:'TAAG Brasil',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'TAAG Care'};
 const KDE={};Object.keys(LINLB).forEach(k=>KDE[LINLB[k]]=k);
 const door=(on,html,ti)=>`<a href="javascript:void 0" class="vx-door" data-v157="1" onclick="event.stopPropagation();${on}"${ti?` title="${E(ti)}"`:''}>${html}</a>`;
 const DEC=v=>String(v).replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
@@ -85,7 +85,7 @@ function insightsHTML(h){
     const pt=fora.length?` <span class="sub" style="font-size:12px">· ${zero?`= ${door(`V156.gestaoProp('')`,N0(vAno.length)+' propostas vendidas em '+ano())}; as outras ${door(`V157.propsDe('semAno','propostas vendidas sem data de venda em ${ano()}')`,N0(fora.length)+' vendidas')} não têm venda em ${ano()} e valem R$ 0`:`${N0(vAll.length)} vendidas = ${N0(vAno.length)} de ${ano()} + ${N0(fora.length)} de outros anos (${R$(vFora)})`}</span>`:'';
     return `Grupo em ${door(on,`<b>${p}%</b>`,'abrir as '+N0(nAb)+' propostas vendidas que formam o número')} da meta (${door(on,mid)}).${pt}`});
   /* as lacunas por linha: "Acústica (5%)" → as propostas vendidas da linha */
-  [['acustica','Acústica'],['focal','Focal (FPBN)'],['focal','Focal'],['posvenda','Pós-venda (AT)'],['posvenda','Pós-venda']].forEach(([k,l])=>{
+  [['acustica','Acústica'],['focal','Focal (FPBN)'],['focal','Focal'],['posvenda','TAAG Care'],['posvenda','Pós-venda (AT)'],['posvenda','Pós-venda']].forEach(([k,l])=>{
     const re=new RegExp('(\\s|, |>)('+l.replace(/[()]/g,'\\$&')+') \\((-?[\\d.,]+|NaN|Infinity)%\\)');h=h.replace(re,(m,pre,lb,v)=>{const n=subProps().filter(p=>vendidaP(p)&&String(p.vendida_em||'').startsWith(ano())&&linhaK(p)===k).length;return n?`${pre}${door(`V156.gestaoProp('${k}')`,`${lb} (${v}%)`,'abrir as '+n+' propostas vendidas de '+lb)}`:m})});
   /* 18/11/2026 (Bruno): conversão = fechadas ÷ (fechadas + perdidas) */
   h=h.replace(/Conversão do pipeline <b>([^<]*)<\/b> \((\d+) ganhas, (\d+) perdidas\)/,(m,p,g,pd)=>`Conversão do pipeline ${door(`V156.negF({res:'decidida'})`,`<b>${p}</b>`,`abrir as ${N0(fech+perd)} negociações decididas (${g} ganhas + ${pd} perdidas)`)} (${door(`V156.negF({res:'fechada'})`,`${g} ganhas`)}, ${door(`V156.negF({res:'perdida'})`,`${pd} perdidas`)} · conversão = ${g} fechadas ÷ ${+g + +pd} decididas)`);

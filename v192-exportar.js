@@ -113,7 +113,7 @@ function listaParceiros(){const D=dadosCrm();const P=D.P.slice().sort((a,b)=>Str
 const NEG=()=>(S.db&&S.db.negociacoes)||[];
 const vivo=n=>n&&n.resultado!=='fechada'&&n.resultado!=='perdida';
 const consDe=n=>T(()=>negCons(n),[n.consultor]).filter(Boolean).join(', ');
-const FRENTE={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'Pós-venda'};
+const FRENTE={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'TAAG Care'};
 const ETQ={null:'Em jogo',sem_status:'Status vazio na planilha',futuro:'No futuro'};
 function valorNeg(n){const v=+n.valor||0;if(v>0)return v;
   const ps=(n.proposta_ids||[]).map(id=>T(()=>(S.db.propostas||[]).find(p=>p.id===id),null)).filter(Boolean);

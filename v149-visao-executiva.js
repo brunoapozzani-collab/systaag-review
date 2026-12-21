@@ -79,7 +79,7 @@ const parcDe=g=>{const parc=S.db.parceiros||[];if(g==='*')return parc;if(g==='ou
 const tarefasAb=()=>(((window.CRM_T||{}).tarefas)||[]).filter(x=>!/conclu|cancel/i.test(x.status||''));
 const tarDe=l=>{const ids=new Set(l.flatMap(p=>[String(p.id),String(p.crm_id)]));return tarefasAb().filter(x=>ids.has(String(x.parceiro_id)))};
 const pNome=id=>{const p=(S.db.parceiros||[]).find(x=>x.id===id||String(x.crm_id)===String(id));return p?p.nome:null};
-const LIN_LB={taag_sp:'TAAG · São Paulo',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'Pós-venda (AT)'};
+const LIN_LB={taag_sp:'TAAG Brasil',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'TAAG Care'};
 const LIN_COR={taag_sp:COR.azul,taag_rj:COR.azul,acustica:COR.lar,focal:COR.verde,posvenda:COR.roxo};
 const linhaDe=p=>{const l=String(p.linha||'').toLowerCase();if(l==='taag'){const f=T(()=>FIL.daProposta(p),'');return f==='RJ'?'taag_rj':'taag_sp'}return LIN_LB[l]?l:'outra'};
 const Mtot=p=>T(()=>+M.total(p),0)||0;
@@ -88,7 +88,7 @@ const chanceB=n=>{if(window.V161D&&V161D.faixa)return V161D.faixa(n);const ch=+n
 const CH_LB={alta:'Alta · 70% ou mais',media:'Média · 30% a 69%',baixa:'Baixa · abaixo de 30%',sem:'Sem chance informada'};try{if(window.V161D&&V161D.CH_LB)Object.assign(CH_LB,V161D.CH_LB())}catch(e){}
 const etapaLb=e=>({desenvolver:'Desenvolver proposta',enviada:'Proposta enviada',revisao:'Revisão de proposta',desenvolvida:'Proposta desenvolvida',encontro:'Encontro',aguardando:'Aguardando'})[String(e||'').toLowerCase()]||(e?String(e):'Sem etapa');
 const resLb=n=>!n.resultado?'aberta':String(n.resultado).toLowerCase();
-const FR_LB={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'Pós-venda'};
+const FR_LB={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'TAAG Care'};
 const parcNeg=n=>{const ps=n.parceiros||{};const id=ps.indicador||ps.arquitetura||ps.gerenciadora;return id?(pNome(id)||('Parceiro '+id)):'Sem parceiro (direto)'};
 /* negociações filtradas: f = {res, frente, etapa, chance, cons, parc} */
 function negs(f){f=f||{};return (S.db.negociacoes||[]).filter(n=>(!f.res||(f.res==='decidida'?['fechada','perdida'].includes(resLb(n)):resLb(n)===f.res))&&(!f.frente||String(n.frente||'').toLowerCase()===f.frente)&&(!f.etapa||etapaLb(n.etapa)===f.etapa)&&(!f.chance||chanceB(n)===f.chance)&&(!f.cons||(window.V161D&&V161D.consDe?V161D.consDe(n).includes(f.cons):(n.consultor||'Sem consultor')===f.cons))&&(!f.parc||parcNeg(n)===f.parc))}
@@ -103,7 +103,7 @@ const nomeProd=pid=>{const p=getRow('produtos',pid)||{};return (p.nome||pid)+(p.
 const terrDe=u=>{const p=T(()=>L.path(u.loc_id),[])||[];return (p[0]||{}).nome||'Sem lugar'};
 const lancs=(tipo,grp)=>{const t=hoje(),d30=addDias(t,30);const L=(S.db.lancamentos||[]).filter(l=>!l.pago_em&&String(l.vencimento||'').slice(0,10)<=d30&&l.tipo===tipo);
   const orig=l=>String(l.origem||l.categoria||'').toLowerCase();const folha=l=>/folha|salari|comiss|rt\b/.test(orig(l)),fixo=l=>!folha(l)&&/fixo|aluguel|conta|assinatura/.test(orig(l));
-  const propDe=l=>l.origem_id?getRow('propostas',l.origem_id):null;const linhaR=l=>{const p=propDe(l);const k=p?String(p.linha||'').toLowerCase():'';return k==='acustica'?'TAAG Acoustic':k==='posvenda'?'Pós-vendas':k==='focal'?'Focal':k==='taag'?'Projetos TAAG':'Outros'};
+  const propDe=l=>l.origem_id?getRow('propostas',l.origem_id):null;const linhaR=l=>{const p=propDe(l);const k=p?String(p.linha||'').toLowerCase():'';return k==='acustica'?'TAAG Acoustic':k==='posvenda'?'TAAG Care':k==='focal'?'Focal':k==='taag'?'Projetos TAAG':'Outros'};
   if(!grp||grp==='*')return L;if(tipo==='pagar')return L.filter(l=>grp==='Folha'?folha(l):grp==='Custos fixos'?fixo(l):!folha(l)&&!fixo(l));return L.filter(l=>linhaR(l)===grp)};
 
 /* ───────── 1 · RELACIONAMENTO ───────── */
@@ -214,7 +214,7 @@ function bFin(){if(!can('fin'))return '';const t=hoje();
   const mx=Math.max(1,vP,vR);
   const br=(tipo,grp,cor)=>{const l=lancs(tipo,grp);return {lb:grp,v:sum(l,x=>x.valor),max:mx,cor,txt:`<b>${R$(sum(l,x=>x.valor))}</b> · ${plural(l.length,'título','títulos')}`,on:my('lanc',tipo+'|'+grp)}};
   const aPag=box('Contas a pagar · '+R$(vP),barras([br('pagar','Folha',COR.verm),br('pagar','Custos fixos',COR.verm),br('pagar','Custos variáveis',COR.verm)]),'',my('lanc','pagar|*'));
-  const recG=['Projetos TAAG','TAAG Acoustic','Pós-vendas','Focal'].concat(lancs('receber','Outros').length?['Outros']:[]);
+  const recG=['Projetos TAAG','TAAG Acoustic','TAAG Care','Focal'].concat(lancs('receber','Outros').length?['Outros']:[]);
   const aRec=box('Contas a receber · '+R$(vR),barras(recG.map(g=>br('receber',g,COR.verde))),'',my('lanc','receber|*'));
   return sec('b6',secHead('6','Financeiro','Caixa hoje, o que sai e o que entra nos próximos 30 dias — os mesmos títulos de Financeiro › Hoje.',['Financeiro › Hoje','#/fhoje'],semf),
     tiles+`<div class="vx149-grid c2">${aPag}${aRec}</div>`+(vazio?`<div class="vx-ponte" style="background:rgba(224,164,0,.1)">Ainda sem lançamentos reais — os valores aparecem assim que o Financeiro for carregado na Base (${door(go('#/finlanc'),'Financeiro › Lançamentos')}).</div>`:ponte(`${u(R$(caixa),go('#/fincontas'))} hoje + ${u(R$(vR),my('lanc','receber|*'))} a receber − ${u(R$(vP),my('lanc','pagar|*'))} a pagar = ${u(R$(caixa+vR-vP),go('#/fluxo'))} em 30 dias · a pagar = ${['Folha','Custos fixos','Custos variáveis'].map(g=>u(R$(sum(lancs('pagar',g),x=>x.valor))+' '+g.toLowerCase(),my('lanc','pagar|'+g))).join(' + ')}`,'o mesmo de Financeiro › Hoje')))}
@@ -226,11 +226,11 @@ function bPos(){if(!can('pos'))return '';const p=API.pos();
   const chance=[['alta','🟢 '+CH_LB.alta,COR.verde],['media','🟡 '+CH_LB.media,COR.amb],['baixa','🔴 '+CH_LB.baixa,COR.verm],['sem','⚪ '+CH_LB.sem,COR.cinza]].filter(([k])=>k!=='sem'||byB.sem.length).map(([k,lb,cor])=>({lb,v:byB[k].length,max:Math.max(1,ab.length),cor,txt:`<b>${N0(byB[k].length)}</b> · ${R0(sum(byB[k],negV))}`,on:my('neg','frente=posvenda&res=aberta&chance='+k)}));
   const semf=semafo('7',(p&&p.osAtr.length)?'rd':(p&&p.os.length)?'am':'gn',[p&&p.osAtr.length?`${N0(p.osAtr.length)} chamados abertos há mais de 7 dias → vermelho`:'nenhum chamado parado há mais de 7 dias',p&&p.os.length?`${N0(p.os.length)} chamados abertos → amarelo`:'nenhum chamado aberto']);
   const tiles=`<div class="vx-tiles vx-c3">${tile('Em negociação (Pipeline · Pós-venda)',N0(ab.length),my('neg','frente=posvenda&res=aberta'),'',R0(sum(ab,negV)))}${tile('Propostas AT enviadas ou aprovadas',N0(p?p.pv.length:0),op('pvProp'),'pos',p?R$(p.vPv):'')}${tile('Chamados abertos',N0(p?p.os.length:0),op('os'),p&&p.osAtr.length?'neg':'',p&&p.osAtr.length?N0(p.osAtr.length)+' há mais de 7 dias':'')}</div>`;
-  return sec('b7',secHead('7','Pós-vendas','Oportunidades de assistência técnica em negociação (o Pipeline, frente Pós-venda) e os chamados abertos.',['Pós-venda › Visão geral','#/posvisao'],semf),
+  return sec('b7',secHead('7','TAAG Care','Oportunidades de assistência técnica em negociação (o Pipeline, frente Pós-venda) e os chamados abertos.',['Pós-venda › Visão geral','#/posvisao'],semf),
     tiles+`<div class="vx149-grid c2">${box('Por chance de fechamento',ab.length?barras(chance):`<div class="vx149-vazio">Nenhuma negociação de pós-venda aberta no Pipeline · ${door(my('neg','frente=posvenda'),'ver todas as de pós-venda')}</div>`,'',my('neg','frente=posvenda&res=aberta'))}${box('Pipeline Pós-venda',pilha([{lb:'ganhas',v:fech.length,cor:COR.verde,on:my('neg','frente=posvenda&res=fechada')},{lb:'perdidas',v:perd.length,cor:COR.cinza,on:my('neg','frente=posvenda&res=perdida')},{lb:'abertas',v:ab.length,cor:COR.azul,on:my('neg','frente=posvenda&res=aberta')}],`${N0(N.length)} = ${N0(fech.length)} + ${N0(perd.length)} + ${N0(ab.length)}${fut?' + '+N0(fut)+' futuro':''}`,my('neg','frente=posvenda')),'',my('neg','frente=posvenda'))}</div>`)}
 
 /* ───────── semáforo: a empresa num olhar ───────── */
-function semaforo(blocks){const lb={b1:'Relacionamento',b2:'Comercial',b3:'Projetos',b4:'Operações',b5:'Estoque',b6:'Financeiro',b7:'Pós-vendas'};
+function semaforo(blocks){const lb={b1:'Relacionamento',b2:'Comercial',b3:'Projetos',b4:'Operações',b5:'Estoque',b6:'Financeiro',b7:'TAAG Care'};
   return `<div class="vx149-sem">${blocks.map(b=>{const n=b.id.slice(1);const r=SEMREG[n]||{cls:'gr'};return `<a href="javascript:void 0" onclick="V130_sec('${b.id}')" title="Clique para ir ao bloco · o ponto explica a cor"><i class="vx149-dot ${r.cls}" onclick="event.stopPropagation();${my('sem',n)}"></i><b>${lb[b.id]}</b><span>${SEM_TXT[r.cls]}</span></a>`}).join('')}</div>`}
 
 /* ───────── GAVETAS desta tela (as do Início v130 continuam valendo para as chaves antigas) ───────── */
@@ -246,7 +246,7 @@ const dealGo=n=>`S.deal='${J(n.id)}';location.hash='#/pipeline'`;
 
 function gaveta149(k,a){
   /* semáforo: por que esta cor */
-  if(k==='sem'){const r=SEMREG[a]||{cls:'gr',porque:[]};const lb={1:'Relacionamento',2:'Comercial',3:'Projetos',4:'Operações',5:'Estoque',6:'Financeiro',7:'Pós-vendas'}[a];
+  if(k==='sem'){const r=SEMREG[a]||{cls:'gr',porque:[]};const lb={1:'Relacionamento',2:'Comercial',3:'Projetos',4:'Operações',5:'Estoque',6:'Financeiro',7:'TAAG Care'}[a];
     return gHead('Por que '+E(lb)+' está assim: «'+SEM_TXT[r.cls]+'»?',`<i class="vx149-dot ${r.cls}" style="width:22px;height:22px"></i>`,'a cor é calculada agora, com os registros do sistema')+`<ul class="vx149-why">${(r.porque||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ul><div class="note">Regra: verde = nada pendente · amarelo = algo para acompanhar · vermelho = algo vencido ou que pede alguém agora · cinza = ainda sem dados na Base.</div>`}
   if(k==='ano'){const t=hoje();const d=Math.round((new Date(t+'T12:00:00')-new Date(t.slice(0,4)+'-01-01T12:00:00'))/864e5);return gHead('Quanto do ano já passou',P1(d,365),`${N0(d)} dias desde 01/01/${t.slice(0,4)} ÷ 365`,'a data de hoje do sistema. É o traço vertical nas barras de meta: uma linha abaixo do traço está atrasada em relação à meta do ano.')}
   /* relacionamento: escritórios por grupo */

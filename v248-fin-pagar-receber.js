@@ -19,7 +19,7 @@ const N=v=>(+v||0).toLocaleString('pt-BR');
 const dBR=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
 const hoje=()=>new Date().toISOString().slice(0,10);
 const soma=a=>r2(a.reduce((s,l)=>s+(+l.valor||0),0));
-const UNIS=[['','Todas'],['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','Pós-venda'],['Adm','Adm.']];
+const UNIS=[['','Todas'],['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','TAAG Care'],['Adm','Adm.']];
 const ehAdm=u=>/^(corporativo|administrativo|administração|adm)/i.test(u||'');
 const unidadeDe=l=>l.unidade||'';
 const CONH=['TAAG','Acústica','Focal','Pós-venda'];

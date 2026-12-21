@@ -43,7 +43,7 @@ T_(()=>{ if(window.FUI&&!FUI.novo.__v911){ const f=FUI.novo; FUI.novo=function()
     return r; }; FUI.novo.__v911=true;
   const rf=FUI.readForm; FUI.readForm=function(){ const l=rf.apply(this,arguments); if(l&&l.tipo!=='transferencia'){ if(!l.obra_id){l.obra_id=null;l.sem_obra=true;} rev(l,false); } return l; }; } });
 /* ── Para revisão: uma lista simples — só o que falta (código ou unidade) ── */
-const UNIS=[['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','Pós-venda'],['Corporativo','Administração']];
+const UNIS=[['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','TAAG Care'],['Corporativo','Administração']];
 const E=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dB=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
@@ -91,7 +91,7 @@ const w=function(){ const h=f.apply(this,arguments); if(typeof h!=='string')retu
   d.querySelectorAll('button').forEach(b=>{ if(b.textContent.trim()==='Administrativo')b.textContent='Administração'; });
   const on=[...d.querySelectorAll('button.on')]; const mb=on.map(b=>/dreSet\('m','([^']+)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean); const ub=on.map(b=>/dreSet\('u','([^']*)'\)/.exec(b.getAttribute('onclick')||'')).find(Boolean);
   if(!mb||!ub||ub[1]!=='')return d.innerHTML;
-  const m=mb[1]; const U=[['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','Pós-venda'],['Corporativo','Administração']];
+  const m=mb[1]; const U=[['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','TAAG Care'],['Corporativo','Administração']];
   const C=FS.dre(m,''); const P=U.map(([u,t])=>{const x=FS.dre(m,u);return [u,t,+x.receita||0,+x.res||0]});
   const sr=P.reduce((a,x)=>a+x[2],0), ss=P.reduce((a,x)=>a+x[3],0); const gr=(+C.receita||0)-sr, gs=(+C.res||0)-ss;
   const t=(lb,v,u)=>u!=null?`<a href="javascript:void 0" onclick="FS.dreSet('u','${u}')">${lb} <b>${R(v)}</b></a>`:`${lb} <b>${R(v)}</b>`;

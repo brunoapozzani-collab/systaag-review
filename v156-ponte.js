@@ -57,7 +57,7 @@ function envolve(){const O=window.V130_open;if(typeof O!=='function'||O.__v156)r
 if(!envolve()){let n=0;const iv=setInterval(()=>{if(envolve()||++n>60)clearInterval(iv)},500)}
 
 /* ───────── §3 Comercial › Gestão ───────── */
-const LINLB={taag_sp:'TAAG · São Paulo',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'Pós-venda (AT)',outra:'Sem linha'};
+const LINLB={taag_sp:'TAAG Brasil',taag_rj:'TAAG · Rio de Janeiro',acustica:'Acústica',focal:'Focal (FPBN)',posvenda:'TAAG Care',outra:'Sem linha'};
 const fil=p=>T(()=>FIL.daProposta(p),'');
 const temCons=(p,c)=>!c||(p.consultores||[]).some(x=>String(x).toLowerCase().includes(String(c).toLowerCase().split(' ')[0]));
 const linhaK=p=>p.linha==='taag'?(fil(p)==='RJ'?'taag_rj':'taag_sp'):(p.linha||'outra');

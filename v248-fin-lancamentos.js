@@ -14,7 +14,7 @@ const V=window.V908={aberto:false};
 try{const st=document.createElement('style');st.textContent='.v907root .fx2-search,.lx .fx2-search{display:none!important}';document.head.appendChild(st)}catch(e){}
 V.toggle=()=>{V.aberto=!V.aberto;const m=document.getElementById('v908more');if(m)m.style.display=V.aberto?'':'none'};
 V.row=(ev,id)=>{ if(ev&&ev.target&&ev.target.closest('input,select,button,a,label'))return; T_(()=>V907.abrir(id)); };
-const UN=[['','Todas'],['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','Pós-venda'],['Corporativo','Adm.']];
+const UN=[['','Todas'],['TAAG','TAAG'],['Acústica','Acústica'],['Focal','Focal'],['Pós-venda','TAAG Care'],['Corporativo','Adm.']];
 function baloes(){
   const L=T_(()=>LX.__semUni,[])||[]; const curV=T_(()=>LX.f.uni,'')||''; const CUR=Array.isArray(curV)?curV:(curV?[curV]:[]); const cur=CUR.length?CUR:[''];
   const ag=k=>{const ls=k?L.filter(l=>k==='Corporativo'?/^(corporativo|administrativo|administração)/i.test(l.unidade||''):(l.unidade||'')===k):L; let e=0,s=0; ls.forEach(l=>{if(l.tipo==='entrada')e+=+l.valor;else if(l.tipo==='saida')s+=+l.valor}); return {n:ls.length,e,s}};

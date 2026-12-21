@@ -53,7 +53,7 @@ const filP=p=>T(()=>FIL.daProposta(p),'');
 const filO=o=>T(()=>FIL.daObra(o),'');
 const noEsc=p=>{if(!p)return false;if(VD.uni&&uniP(p)!==VD.uni)return false;if(VD.fil&&filP(p)!==VD.fil)return false;return true};
 const obraEsc=o=>{if(!o)return true;if(VD.fil&&filO(o)!==VD.fil)return false;if(VD.uni){const u=uniO(o);if(u&&u!==VD.uni)return false}return true};
-const FRENTE={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'Pós-venda'};
+const FRENTE={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'TAAG Care'};
 const negEsc=n=>!VD.uni||!n.frente||FRENTE[String(n.frente).toLowerCase()]===VD.uni;
 const escTxt=()=>(VD.uni?uniLb(VD.uni):'Empresa toda')+(VD.fil?' · filial '+VD.fil:'');
 const MESES=()=>{const m=T(()=>FS.dreMeses(),[]).slice();const cur=ymOf(hoje());if(m.indexOf(cur)<0)m.unshift(cur);return m};
@@ -582,7 +582,7 @@ function metas(){return C('meta',()=>{
   const hoje_=new Date();const mesesRest=Math.max(1,12-hoje_.getMonth());const fracAno=(hoje_.getMonth()+hoje_.getDate()/30)/12;
   /* v140: TAAG tem duas linhas (São Paulo · Rio de Janeiro) e cada linha pode ter um "realizado fora do sistema" (planilha METAS), mostrado com nome, nunca somado em silêncio */
   const RF=M_.realizado_fora||{};const fil=p=>T(()=>FIL.daProposta(p),'')||'';
-  const linhas=M_._v140?[{k:'taag_sp',u:'TAAG · São Paulo',f:p=>p.linha==='taag'&&fil(p)!=='RJ',c:'TAAG'},{k:'taag_rj',u:'TAAG · Rio de Janeiro',f:p=>p.linha==='taag'&&fil(p)==='RJ',c:'TAAG'},{k:'acustica',u:'Acústica',f:p=>p.linha==='acustica',c:'Acústica'},{k:'focal',u:'Focal (FPBN)',f:p=>p.linha==='focal',c:'Focal'},{k:'posvenda',u:'Pós-venda (AT)',f:p=>p.linha==='posvenda',c:'Pós-venda'}]
+  const linhas=M_._v140?[{k:'taag_sp',u:'TAAG Brasil',f:p=>p.linha==='taag'&&fil(p)!=='RJ',c:'TAAG'},{k:'taag_rj',u:'TAAG · Rio de Janeiro',f:p=>p.linha==='taag'&&fil(p)==='RJ',c:'TAAG'},{k:'acustica',u:'Acústica',f:p=>p.linha==='acustica',c:'Acústica'},{k:'focal',u:'Focal (FPBN)',f:p=>p.linha==='focal',c:'Focal'},{k:'posvenda',u:'TAAG Care',f:p=>p.linha==='posvenda',c:'Pós-venda'}]
     :fr.map(f=>({k:f.k,u:f.v,f:p=>p.linha===f.k,c:f.v}));
   const ls=linhas.map(f=>{const meta=+M_[f.k]||0;const ps=vend.filter(f.f);const sis=r2(sum(ps,tot));const fora=r2(+RF[f.k]||0);const real=r2(sis+fora);const falta=r2(Math.max(0,meta-real));
     return {k:f.k,u:f.u,c:f.c,fr:f.k.startsWith('taag')?'taag':f.k,meta,real,sis,fora,n:ps.length,pct:meta?real/meta:0,falta,ritmo:r2(falta/mesesRest),esperado:r2(meta*fracAno)}});

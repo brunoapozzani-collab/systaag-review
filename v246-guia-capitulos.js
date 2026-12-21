@@ -321,7 +321,7 @@ const AJUSTE={
  /* escolher numa lista sem dizer o valor no quadro de copiar */
  cPp03:{semGuarda:true,digite:[{campo:'Gestor da área “Projetos”',valor:'Rodolfo Liviero'}]},
  c8p07:{semGuarda:true},
- c8p08:{ver:true,faca:'Volte ao Início e, em “Comercial”, veja a barra “TAAG · São Paulo”: meta, realizado no ano, % e o que falta. Depois clique em “Vi ✓”.'},
+ c8p08:{ver:true,faca:'Volte ao Início e, em “Comercial”, veja a barra “TAAG Brasil”: meta, realizado no ano, % e o que falta. Depois clique em “Vi ✓”.'},
  c6p13:{ver:true,ir:IRPV,prepara:NAPV,faca:'No ambiente “Sala de estar”, veja o quadro de diárias: o que for digitado ali é o que vale. Depois clique em “Vi ✓”.'},
  c6p14:{ir:IRPV,prepara:NAPV,semGuarda:true},
  c6p15:{ir:IRPV},
