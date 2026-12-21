@@ -4,8 +4,7 @@
    Os rótulos das linhas foram trocados na fonte (Gestão, Início, Visão executiva, Base › Metas, Pipeline, Exportar,
    Financeiro, guia). As CHAVES gravadas na base não mudam (linha 'posvenda', unidade 'Pós-venda', meta taag_sp) —
    só o que a pessoa lê. Esta camada pega o que sobrou: telas que usam a mesma palavra como valor e como rótulo
-   (listas de unidade de negócio do Financeiro, tile de rentabilidade). O DEPARTAMENTO Pós-venda (menu, chamados,
-   atendimentos, a equipe) continua com o nome dele — só a linha de venda virou TAAG Care.
+   (listas de unidade de negócio do Financeiro, tile de rentabilidade). (21/12, mais tarde: a v343 troca TAMBÉM o departamento — menu, telas, guia — para TAAG Care.)
    ===================================================================================================== */
 (function(){
 'use strict';
