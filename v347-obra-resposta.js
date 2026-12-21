@@ -70,11 +70,16 @@ function compute(d){
   /* equipamentos, produto por produto: a linha fecha quando sai do estoque */
   const prod={},ordem=[];const pega=k=>{if(!prod[k]){prod[k]={id:k,qtd:0,cat:0,env:0,real:0,ult:''};ordem.push(k)}return prod[k]};
   d.com.forEach(y=>(y.p.blocos||[]).forEach(b=>(b.itens||[]).forEach(i=>{const q=+i.qtd||0;if(!i.produto_id||!(q>0))return;const x=pega(i.produto_id);x.qtd+=q;x.cat+=q*(+i.custo_unit||0)})));
-  const sai=saidasDe(oid);
+  /* só entra na conta a saída das propostas que estão na conta (ou sem proposta, ligada à obra). O que saiu para outra
+     proposta da obra — sem venda registrada — não tem preço de venda para comparar: fica fora, à vista, com a ponte */
+  const naConta=new Set(d.com.map(y=>y.p.id)),foraP={};c.eqFora=0;c.eqForaUn=0;
+  const sai=saidasDe(oid).filter(x=>{if(!x.proposta_id||naConta.has(x.proposta_id)||c.estado!=='ok')return true;
+    const v=+x.custo||0;c.eqFora+=v;c.eqForaUn++;const q=foraP[x.proposta_id]||(foraP[x.proposta_id]={id:x.proposta_id,numero:T(()=>get('propostas',x.proposta_id).numero,'')||x.proposta_id,un:0,custo:0});q.un++;q.custo+=v;return false});
+  c.eqFora=r2(c.eqFora);c.foraProps=Object.values(foraP).map(q=>(q.custo=r2(q.custo),q)).sort((a,b)=>b.custo-a.custo);
   sai.forEach(x=>{const k=T(()=>x.u.produto_id,'')||'?';const p=pega(k);p.env++;p.real+=+x.custo||0;if(String(x.data||'')>p.ult)p.ult=String(x.data||'').slice(0,10)});
   c.prod=ordem.map(k=>{const p=prod[k];const un=p.qtd?p.cat/p.qtd:0;const f=Math.min(p.env,p.qtd);
     return {id:k,nome:T(()=>{const q=get('produtos',k);return q?(q.nome||q.modelo||k):k},k),qtd:p.qtd,env:p.env,falta:Math.max(0,p.qtd-p.env),cat:r2(p.cat),fechCat:r2(f*un),restoCat:r2((p.qtd-f)*un),real:r2(p.real),ult:p.ult}});
-  c.eqProp=P('equip');c.eqReal=Rl('equip');c.eqEstoque=r2(d.equipEstoque||0);c.eqDireto=r2(c.eqReal-c.eqEstoque);
+  c.eqProp=P('equip');c.eqRealTot=Rl('equip');c.eqReal=r2(Math.max(0,c.eqRealTot-c.eqFora));c.eqEstoque=r2(Math.max(0,(d.equipEstoque||0)-c.eqFora));c.eqDireto=r2(c.eqReal-c.eqEstoque);
   c.eqFechCat=soma(c.prod,p=>p.fechCat);c.eqEnvUn=soma(c.prod,p=>p.env);c.eqUn=soma(c.prod,p=>p.qtd);
   const fal=faltaDe(oid);
   c.falta=fal?{un:+fal.un||0,itens:+fal.itens||0,custo:r2(fal.custo)}:null;
@@ -324,13 +329,15 @@ function heroi(d,c){
       <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
       ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
       <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${Math.abs(pA-pF)>=18?'up':'dn'}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
-    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}</div></div></div>`;
+    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div></div>`;
 }
 
+function foraLinks(c){const a=c.foraProps||[];return (a.length===1?'proposta ':'propostas ')+a.slice(0,8).map(q=>`<a class="o7-lk" href="#/editor/${E(q.id)}" title="${brl(q.custo)} em ${pl(q.un,'unidade','unidades')}">${E(q.numero)}</a>`).join(' · ')+(a.length>8?` e mais ${n1(a.length-8)}`:'')}
 function acoes(d,c){
   const id=E(d.o.id),A=[];
   if(c.falta&&c.falta.custo>0.004)A.push(`<div class="o7-act"><span class="o7-st no">Estoque</span><div class="t">Comprar ${pl(c.falta.itens,'produto','produtos')}</div><div class="d">${pl(c.falta.un,'unidade','unidades')} sem estoque livre nem compra · ${brl(c.falta.custo)}</div><button type="button" class="o7-btn o7-pri" onclick="FI.cotar('${id}')">Criar cotação do que falta</button></div>`);
   if(c.eqSemSaida)A.push(`<div class="o7-act"><span class="o7-st at">Estoque</span><div class="t">Conferir ${brl(c.eqResto)} sem saída</div><div class="d">A obra está concluída, mas parte do equipamento da proposta não tem saída do Estoque registrada. Até registrar, a conta mantém o custo da proposta.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
+  if(c.eqFora>0.004)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Registrar a venda de ${pl(c.foraProps.length,'proposta','propostas')}</div><div class="d">${brl(c.eqFora)} de equipamento saíram do Estoque para ${foraLinks(c)}, que não têm venda registrada. Sem o valor vendido, elas ficam fora desta conta.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
   const k=T(()=>V345OBRA.calc(d.o.id),null);
   if(k&&k.pend&&k.pend.length)A.push(`<div class="o7-act"><span class="o7-st at">Lançamentos</span><div class="t">Aprovar ${pl(k.pend.length,'despesa','despesas')}</div><div class="d">${brl(k.pendTot)} esperando aprovação (${n1(k.pendGestor)} com o gestor · ${n1(k.pendFin)} com o Financeiro) — ainda fora da conta${c.estado==='ok'?`; aprovadas, a previsão cai para ${brl(r2(c.fim-k.pendTot))}`:''}</div><a class="o7-btn" href="#/pagrec/pagar">Abrir as despesas</a></div>`);
   if(k&&k.diasAcima>0.004&&d.prs.length)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Avaliar aditivo de ${pl(k.diasAcima,'diária','diárias')}</div><div class="d">A equipe fez ${n1(k.diasFeitos)} e a proposta vendeu ${n1(k.diasVend)}. Se a mudança foi pedida pelo cliente, dá para cobrar.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_mo')">Ver as diárias</button></div>`);
@@ -385,7 +392,7 @@ function linhaEquip(d,c){
   let ponte='';
   if(ok){const itens=soma(c.prod,p=>p.cat);
     const dir=r2(c.eqProp-c.eqFechCat-c.eqResto);
-    ponte=`<div class="o7-bridge">${brl(c.eqProp)} na proposta = <b>${brl(c.eqFechCat)}</b> já enviados${c.eqSemSaida?` + <b class="o7-w">${brl(c.eqResto)}</b> sem saída do Estoque (a obra está concluída: conferir)`:c.eqResto>0.004||c.eqComprar>0.004?` + <b>${brl(c.eqReserv)}</b> cobertos pelo estoque ou por compra + <b>${brl(c.eqComprar)}</b> a comprar`:''}${dir>0.01?` + <b>${brl(dir)}</b> comprado direto na obra`:''}.<br>O que saiu do Estoque custou de verdade <b>${brl(c.eqEstoque)}</b> (custo de compra)${c.eqDireto>0.004?`, mais ${brl(c.eqDireto)} de compra lançada direto na obra`:''}.${Math.abs(itens-c.eqProp)>0.01?`<br><span class="o7-m">A lista de produtos soma ${brl(itens)}; a linha da proposta, ${brl(c.eqProp)} (${brl(r2(c.eqProp-itens))} de equipamento fora da lista de itens).</span>`:''}</div>`}
+    ponte=`<div class="o7-bridge">${brl(c.eqProp)} na proposta = <b>${brl(c.eqFechCat)}</b> já enviados${c.eqSemSaida?` + <b class="o7-w">${brl(c.eqResto)}</b> sem saída do Estoque (a obra está concluída: conferir)`:c.eqResto>0.004||c.eqComprar>0.004?` + <b>${brl(c.eqReserv)}</b> cobertos pelo estoque ou por compra + <b>${brl(c.eqComprar)}</b> a comprar`:''}${dir>0.01?` + <b>${brl(dir)}</b> comprado direto na obra`:''}.<br>O que saiu do Estoque custou de verdade <b>${brl(c.eqEstoque)}</b> (custo de compra)${c.eqDireto>0.004?`, mais ${brl(c.eqDireto)} de compra lançada direto na obra`:''}.${Math.abs(itens-c.eqProp)>0.01?`<br><span class="o7-m">A lista de produtos soma ${brl(itens)}; a linha da proposta, ${brl(c.eqProp)} (${brl(r2(c.eqProp-itens))} de equipamento fora da lista de itens).</span>`:''}${c.eqFora>0.004?`<br><span id="v347_fora">Saiu do Estoque para esta obra: <b>${brl(c.eqRealTot)}</b> = ${brl(c.eqReal)} das propostas desta conta + <b class="o7-w">${brl(c.eqFora)}</b> (${pl(c.eqForaUn,'unidade','unidades')}) de ${foraLinks(c)}, sem venda registrada — fora da conta.</span>`:''}</div>`}
   const env=soma(c.prod,p=>Math.min(p.env,p.qtd||p.env)),fal=soma(c.prod,p=>p.falta);
   const cap=c.prod.length?`${n1(env)} un. enviadas${fal>0?` · ${n1(fal)} a enviar`:''}${c.falta?` · ${n1(c.falta.un)} a comprar`:''}`:'nada saiu do Estoque ainda';
   const met=ok?meter([[pctDe(c.eqFechCat,c.eqProp),'#16895c'],[pctDe(c.eqReserv,c.eqProp),'#9cb4e8'],[pctDe(c.eqComprar,c.eqProp),'#cf3f58']]):meter([]);
@@ -498,7 +505,7 @@ function direcao(d,c){
     <div class="o7-bridge">O traço é onde a obra está. Gasto de execução: <b>${brl(c.exec)}</b> de ${brl(c.execOrc)} previstos (equipamentos + mão de obra${c.desp>0.004?'; as despesas da obra não tinham orçamento':''}).</div></div>`;
   const n=d.din,banca=r2(c.jaCustou-n.recebido);
   const partes=[['execução',c.exec],['impostos',c.impReal],['RT',c.rtReal],['comissões pagas',T(()=>+d.linhas.find(l=>l.k==='com').real,0)||0]].filter(p=>p[1]>0.004);
-  const resto=r2(c.jaCustou-soma(partes,p=>p[1]));if(Math.abs(resto)>0.01)partes.push(['outros lançamentos',resto]);
+  const resto=r2(c.jaCustou-soma(partes,p=>p[1]));if(c.eqFora>0.004&&resto>=c.eqFora-0.01)partes.push(['equipamento de propostas sem venda registrada',c.eqFora]);const resto2=r2(c.jaCustou-soma(partes,p=>p[1]));if(Math.abs(resto2)>0.01)partes.push(['outros lançamentos',resto2]);
   const dinheiro=`<div class="o7-card" id="v347_caixa" data-custou="${c.jaCustou}" data-recebido="${n.recebido}"><div class="o7-eye">Quem está pagando a obra?</div>
     <button type="button" class="o7-nb o7-big ${banca>0.004?'o7-r':'o7-g'}" onclick="V347OBRA.ir('v347_venda')" title="ver o que o cliente já pagou">${brl(Math.abs(banca))}</button>
     <p class="o7-say">${banca>0.004?'a TAAG está bancando: a obra já custou mais do que o cliente pagou.':banca<-0.004?'o cliente está na frente: já pagou mais do que a obra custou.':'empate: o cliente pagou exatamente o que a obra custou.'}</p>
