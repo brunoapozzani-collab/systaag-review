@@ -34,7 +34,7 @@ const PV="((S.db.propostas||[]).find(p=>p.linha==='posvenda'&&/Revis[aã]o do [a
 const pv=(n,m,faca,alvo,pq,ok,prep)=>({id:'cPv'+n,secao:'Serviço pago',tela:'#/editor',irAbre:true,ir:"'#/editor/'+"+PV+".id",prepara:prep,menu:'Comercial › Proposta (linha Pós-venda) › '+m,faca:faca,digite:[],alvo:alvo,porque:pq,pronto:ok});
 const dp=(id,faca,fn,tx,pq,ok)=>({id:id,secao:'Despesas da equipe',tela:'#/pagrec',irAbre:true,ir:"'#/pagrec/pagar'",prepara:"try{if(V907.dir!=='pagar'||V907.passo!=='aberto'){V907.dir='pagar';V907.passo='aberto';renderMain()}}catch(e){}",menu:'Financeiro › A pagar e receber › A pagar',faca:faca,digite:[],
   alvo:{css:'#main button[onclick*="'+fn+'"]',texto:tx,frame:null},porque:pq,pronto:'(()=>{const DA=((S.db.fin&&S.db.fin.despAprov)||[]).filter(x=>x.obra_id==='+PR1+'.obra_id);return '+ok+'})()'});
-const SAIRAM=['c2p06','c2p07','c2p08','c2p09g','c2p09','c1p35','c1p36','c1p37','c1p38','c1p39','c1p41','c1p42','c1p43'];   /* trocados pela cadeia de aprovação nova */
+const SAIRAM=['c2p06','c2p07','c2p08','c2p09g','c2p09','c1p35','c1p36','c1p37','c1p38','c1p39','c1p41','c1p42','c1p43','c11p99'];   /* c11p99 (Sair do zero) não existe mais fora do treino: o zero só acontece no Modo treino (27/11) */   /* trocados pela cadeia de aprovação nova */
 const NOVOS={
  cSn1:senha('cSn1','#/pcadmissao','Pessoas › Admitir pessoa'),
  cRc0:{id:'cRc0',tela:'#/rh',menu:'Pessoas › RH · folha e colaboradores',faca:'Na barra da esquerda, abra “Pessoas” e, no menu, clique em “RH · folha e colaboradores”.',digite:[],

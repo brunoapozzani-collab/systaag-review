@@ -132,7 +132,7 @@ function css(){if(document.getElementById('v191-css'))return;const s=document.cr
 #v191-hist .v191-tile{border-radius:16px;padding:14px 16px;height:100%}
 #v191-hist a.v191-door,.v191-door{color:inherit;text-decoration:underline dotted;cursor:pointer}
 #v191-hist table td,#v191-hist table th{padding:6px 10px;font-size:13px}
-#v191-hist .v191-bar{cursor:pointer}#v191-hist .v191-bar:hover{opacity:.8}`;document.head.appendChild(s)}
+#v191-hist .v191-graf{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}#v191-hist .v191-par{display:flex;gap:4px;align-items:flex-end;height:150px}#v191-hist .v191-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:transparent;padding:0;cursor:pointer;color:inherit;font-size:11px;height:100%}#v191-hist .v191-bb{display:block;width:26px;border-radius:4px}#v191-hist .v191-bar:hover .v191-bb,#v191-hist .v191-bar:focus-visible .v191-bb{opacity:.8;outline:2px solid #2a78d6;outline-offset:2px}#v191-hist .v191-al{text-align:center;font-size:12px;opacity:.75;margin-top:4px}`;document.head.appendChild(s)}
 function decididas(){const F=S.comF||{};return NEG().filter(n=>(n.resultado==='fechada'||n.resultado==='perdida')&&(!F.frente||n.frente===F.frente)&&(!F.cons||T(()=>negMatch(n,{cons:F.cons}),true)))}
 function historia(){
   const all=decididas();const anos=[...new Set(all.map(anoDe))].sort((a,b)=>a==='sem data'?1:b==='sem data'?-1:a.localeCompare(b));
@@ -150,11 +150,11 @@ function historia(){
   /* gráfico por ano: fechadas × perdidas (cada barra abre a lista) */
   const porAno=anos.map(a=>({a,f:all.filter(n=>anoDe(n)===a&&n.resultado==='fechada'),p:all.filter(n=>anoDe(n)===a&&n.resultado==='perdida')}));
   const mx=Math.max(1,...porAno.map(x=>Math.max(x.f.length,x.p.length)));const H=120,bw=26,gap=14,gw=bw*2+gap+26;
-  const svg=`<svg viewBox="0 0 ${porAno.length*gw+10} ${H+52}" style="width:100%;max-width:${porAno.length*gw*1.6+20}px;height:auto;display:block">${porAno.map((x,i)=>{const x0=10+i*gw;const hf=x.f.length/mx*H,hp=x.p.length/mx*H;const on=st.ano==='*'||st.ano===x.a;
+  /* v339b: barras em HTML (botões) — clicáveis por mouse E teclado; o SVG não tinha .click() nem foco */
+  const svg=`<div class="v191-graf" role="group" aria-label="Fechadas e perdidas por ano">${porAno.map((x,i)=>{const hf=Math.round(x.f.length/mx*H),hp=Math.round(x.p.length/mx*H);const on=st.ano==='*'||st.ano===x.a;
     REG['bf'+i]={ids:ids(x.f),lb:'Fechadas · '+x.a};REG['bp'+i]={ids:ids(x.p),lb:'Perdidas · '+x.a};
-    return `<g opacity="${on?1:.35}"><rect class="v191-bar" x="${x0}" y="${H-hf+22}" width="${bw}" height="${Math.max(hf,1)}" rx="4" fill="#198754" onclick="V191.go('bf${i}')"><title>${x.f.length} fechadas em ${x.a}</title></rect><text x="${x0+bw/2}" y="${H-hf+17}" font-size="11" text-anchor="middle" fill="currentColor">${x.f.length}</text>
-      <rect class="v191-bar" x="${x0+bw+4}" y="${H-hp+22}" width="${bw}" height="${Math.max(hp,1)}" rx="4" fill="#dc3545" onclick="V191.go('bp${i}')"><title>${x.p.length} perdidas em ${x.a}</title></rect><text x="${x0+bw+4+bw/2}" y="${H-hp+17}" font-size="11" text-anchor="middle" fill="currentColor">${x.p.length}</text>
-      <text x="${x0+bw+2}" y="${H+40}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".75">${E(x.a)}</text></g>`}).join('')}</svg>`;
+    const bar=(k,n,h,cor,lb)=>`<button type="button" class="v191-bar" onclick="V191.go('${k}')" title="${n} ${lb} em ${E(x.a)}" aria-label="${n} ${lb} em ${E(x.a)}"><span class="v191-bn">${n}</span><span class="v191-bb" style="height:${Math.max(h,2)}px;background:${cor}"></span></button>`;
+    return `<div class="v191-ano" style="opacity:${on?1:.35}"><div class="v191-par">${bar('bf'+i,x.f.length,hf,'#198754','fechadas')}${bar('bp'+i,x.p.length,hp,'#dc3545','perdidas')}</div><div class="v191-al">${E(x.a)}</div></div>`}).join('')}</div>`;
   /* por consultor: o campo consultor da planilha (a soma das linhas = o total) */
   const g={};xs.forEach(n=>{const c=quem(n);(g[c]=g[c]||{f:[],p:[]})[n.resultado==='fechada'?'f':'p'].push(n)});
   const linhas=Object.entries(g).sort((a,b)=>b[1].f.length-a[1].f.length||b[1].p.length-a[1].p.length);
