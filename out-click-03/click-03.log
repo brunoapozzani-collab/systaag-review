@@ -1,0 +1,23 @@
+## click-03
+route cep
+route ceo
+route dre
+route basedados
+route unidade
+route produto
+route dbservicos
+route ajuda
+route posclientes
+route finplano
+route ffolha
+route diretoria
+route posconfat
+route posdash
+route bpessoa
+route bvendas
+route obras/OBR-0007
+route rtclassif/exclusivo
+route pcadmissao/nova
+route bfluxos/taag
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

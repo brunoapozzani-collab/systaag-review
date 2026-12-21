@@ -1,0 +1,23 @@
+## click-01
+route epainel
+route cpagar
+route caixa
+route pessoas
+route resultado
+route conferencia
+route dbclientes
+route comunicados
+route posgerencial
+route finlanc
+route fcfalhas
+route dbcrm
+route dbmestra
+route ffalta
+route bparceiro
+route balteracoes
+route nova/acustica
+route dbpessoas/ficha
+route fpvpainel/garantia
+route bregras/M%C3%A3o%20de%20obra%20e%20dist%C3%A2ncia
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

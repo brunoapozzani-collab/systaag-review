@@ -1,0 +1,22 @@
+## click-06
+route areceber
+route nova
+route fiscal
+route vendas
+route ocprop
+route auditoria
+route rhop
+route prjarquivos
+route posenergia
+route finaudit
+route fpvpainel
+route pcentrada
+route dbfinlanc
+route fcpainel
+route bproduto
+route pcadmissao
+route unidade/u_45uqdy
+route equipes/pessoas
+route enviadas/com
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

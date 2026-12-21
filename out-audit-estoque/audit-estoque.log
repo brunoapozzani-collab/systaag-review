@@ -1,0 +1,56 @@
+## audit-estoque
+[PASS] 1 routes: {"routes": 37, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: {"nodes": 107, "bad": []}
+[PASS] 5 canon: {"canon": {"inv": 905, "livre": 441, "alocado": 0, "nao_venda": 464, "cliente": 0, "acomprar": 3387, "pedido": 3421, "cobre": 35, "sobra": 406, "aguardando": 0, "obras": 488, "propostas": 1384, "vendidas": 273}, "mismatches": []}
+[FAIL] 6 entities: [["proposta", "10977", "cep", "not found"], ["proposta", "11709", "cep", "not found"], ["proposta", "11743", "cep", "not found"], ["proposta", "11848", "cep", "not found"], ["proposta", "11859", "cep", "not found"], ["proposta", "11889", "cep", "not found"], ["proposta", "11939", "cep", "not found"], ["proposta", "11947", "cep", "not found"], ["proposta", "12035", "cep", "not found"], ["proposta", "12236", "cep", "not found"], ["proposta", "12277", "cep", "not found"], ["proposta", "12286", "cep", "not found"], ["proposta", "12292", "cep", "not found"], ["proposta", "12309", "cep", "not found"], ["proposta", "12325", "cep", "not found"], ["proposta", "12368", "cep", "not found"], ["proposta", "12430", "cep", "not found"], ["proposta", "12440", "cep", "not found"], ["proposta", "12441", "cep", "not found"], ["proposta", "12460", "cep", "not found"], ["proposta", "12478", "cep", "not found"], ["proposta", "12485", "cep", "not found"], ["proposta", "12486", "cep", "not found"], ["proposta", "12513", "cep", "not found"], ["proposta", "12542", "cep", "not found"], ["proposta", "12546", "cep", "not found"], ["proposta", "12579", "cep", "not found"], ["proposta", "12595", "cep", "not found"], ["proposta", "12609", "cep", "not found"], ["proposta", "12611", "cep", "not found"], ["proposta", "12648", "cep", "not found"], ["proposta", "12657", "cep", "not found"], ["proposta", "12658", "cep", "not found"], ["proposta", "12659", "cep", "not found"], ["proposta", "12693", "cep", "not fou
+[FAIL] 7 forms: {"flows": 14, "failed": [["produto.add", "ASSERT FAILED", "modal still open"], ["produto.duplicate.refused", "ASSERT FAILED", "modal still open"], ["operador.product.pending", "ASSERT FAILED", "modal still open"]]}
+   loop full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa) steps 13
+   loop kit out and back steps 3
+   loop cross-inventory transfer steps 4
+   loop montagem like SysTAAG steps 4
+[FAIL] 8 loops: [["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "sell +2 of a product with no livre", {"err": "Cannot read properties of undefined (reading 'id')", "inv": false, "exp": "expect threw: AU_PID is not defined"}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "cotar faltantes → inventory-level cotação", {"err": "AU_PR is not defined", "inv": false, "exp": "expect threw: AU_PD is not defined"}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "approve as operator must be refused", {"err": "AU_PD is not defined", "inv": false, "exp": null}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "approve as gestor → pedido → financeiro → a receber", {"err": "AU_PD is not defined", "inv": false, "exp": "expect threw: AU_PD is not defined"}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "dar entrada → units born LIVRE", {"err": "AU_PD is not defined", "inv": false, "exp": "expect threw: AU_PID is not defined"}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "separar 2 → alocado", {"err": "AU_PR is not defined", "inv": false, "exp": "expect threw: AU_PR is not defined"}], ["full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)", "despachar → no cliente", {"err": "AU_PR is not defined", "inv": false, "exp": "expect threw: AU_PR is not defined"}], ["full circle 
+Traceback (most recent call last):
+  File "/tmp/kit/scripts/audit.py", line 269, in <module>
+    asyncio.run(main())
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 262, in main
+    for L in layers:await getattr(au,L)()
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/kit/scripts/audit.py", line 162, in propagate
+    await s.pg.evaluate(mut['js']);after=await read();table.append([mut['name'],after])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 16939, in evaluate
+    await self._impl_obj.evaluate(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'id')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:56)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:377:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+EXIT=1

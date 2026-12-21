@@ -1,0 +1,49 @@
+{
+ "rules": {
+  "target-size": {
+   "impact": "serious",
+   "help": "All touch targets must be 24px large, or leave sufficient space",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+   "n": 2,
+   "routes": [
+    "dbmestra",
+    "editor/mt_S2"
+   ],
+   "ex": [
+    {
+     "t": "span[onclick=\"V345B.grupo('g94')\"]",
+     "h": "<span class=\"v345n v345b-porta\" onclick=\"V345B.grupo('g94')\" role=\"button\" tabindex=\"0\" title=\"Ver as 16 propostas deste grupo\" data-v345b-r",
+     "f": "  Target has insufficient size (73.3px by 15.5px, should be at least 24px by 24px)"
+    }
+   ]
+  },
+  "color-contrast": {
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "n": 2,
+   "routes": [
+    "posdash"
+   ],
+   "ex": [
+    {
+     "t": ".btn-outline-secondary.btn.btn-sm:nth-child(2)",
+     "h": "<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"COP.v247.dash.atalho('quinzena')\" style=\"\">Quinzena atual</button>",
+     "f": "  Element has insufficient color contrast of 4.4 (foreground color: #6c757d, background color: #f6f8fb, font size: 10.5pt (14px), font weigh"
+    },
+    {
+     "t": "button[onclick=\"COP.v247.dash.atalho('tudo')\"]",
+     "h": "<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"COP.v247.dash.atalho('tudo')\" style=\"\">Todo o histórico</button>",
+     "f": "  Element has insufficient color contrast of 4.4 (foreground color: #6c757d, background color: #f6f8fb, font size: 10.5pt (14px), font weigh"
+    }
+   ]
+  }
+ },
+ "mouse_only": {},
+ "doc": {
+  "lang": "pt-BR",
+  "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+  "frozen": []
+ },
+ "routes": 308
+}

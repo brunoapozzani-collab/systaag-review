@@ -1,0 +1,15 @@
+## audit-financeiro
+[PASS] 1 routes: {"routes": 20, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"revisao": 0, "contas": 15, "entradasMes": 0, "saidasMes": 0, "regras": 1, "planoN": 205}, "mismatches": []}
+[PASS] 6 entities: []
+[PASS] 7 forms: {"flows": 0, "failed": []}
+[PASS] 8 loops: []
+[PASS] 9 propagate: {"trace": [["before", {"caixaGeral": ["R$ 0,00"], "contasTotal": ["R$ 0,00"], "saldosHoje": ["R$ 0,00"]}], ["pagar uma conta aberta no ERP → aparece no Financeiro TAAG, caixa e conta padrão caem pelo valor", {"caixaGeral": ["−R$ 1.234,56"], "contasTotal": ["−R$ 1.234,56"], "saldosHoje": ["−R$ 1.234,56"]}]], "bad": []}
+[PASS] 11 capabilities: {"growth_ok": [], "bad": []}
+[PASS] 10 shots: {"review these by eye": ["/tmp/out/fin.png", "/tmp/out/fineixos.png", "/tmp/out/finlanc.png", "/tmp/out/finrevisao.png", "/tmp/out/finplano.png", "/tmp/out/fincontas.png", "/tmp/out/finaudit.png", "/tmp/out/dre.png", "/tmp/out/caixa.png", "/tmp/out/pagar.png"]}
+
+=== VERDICT: ALL LAYERS PASS · JS errors: 0
+EXIT=0
