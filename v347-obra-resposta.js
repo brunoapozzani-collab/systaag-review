@@ -337,6 +337,8 @@ function acoes(d,c){
   const id=E(d.o.id),A=[];
   if(c.falta&&c.falta.custo>0.004)A.push(`<div class="o7-act"><span class="o7-st no">Estoque</span><div class="t">Comprar ${pl(c.falta.itens,'produto','produtos')}</div><div class="d">${pl(c.falta.un,'unidade','unidades')} sem estoque livre nem compra · ${brl(c.falta.custo)}</div><button type="button" class="o7-btn o7-pri" onclick="FI.cotar('${id}')">Criar cotação do que falta</button></div>`);
   if(c.eqSemSaida)A.push(`<div class="o7-act"><span class="o7-st at">Estoque</span><div class="t">Conferir ${brl(c.eqResto)} sem saída</div><div class="d">A obra está concluída, mas parte do equipamento da proposta não tem saída do Estoque registrada. Até registrar, a conta mantém o custo da proposta.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
+  const xs=(c.prod||[]).filter(p=>!(p.qtd>0)&&p.real>0.004);
+  if(c.estado==='ok'&&xs.length)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Conferir ${pl(xs.length,'produto','produtos')} fora da proposta</div><div class="d">${brl(soma(xs,p=>p.real))} de equipamento saíram do Estoque para esta obra e não estão na lista de itens da proposta. Se o cliente pediu, cabe um aditivo.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
   if(c.eqFora>0.004)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Registrar a venda de ${pl(c.foraProps.length,'proposta','propostas')}</div><div class="d">${brl(c.eqFora)} de equipamento saíram do Estoque para ${foraLinks(c)}, que não têm venda registrada. Sem o valor vendido, elas ficam fora desta conta.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
   const k=T(()=>V345OBRA.calc(d.o.id),null);
   if(k&&k.pend&&k.pend.length)A.push(`<div class="o7-act"><span class="o7-st at">Lançamentos</span><div class="t">Aprovar ${pl(k.pend.length,'despesa','despesas')}</div><div class="d">${brl(k.pendTot)} esperando aprovação (${n1(k.pendGestor)} com o gestor · ${n1(k.pendFin)} com o Financeiro) — ainda fora da conta${c.estado==='ok'?`; aprovadas, a previsão cai para ${brl(r2(c.fim-k.pendTot))}`:''}</div><a class="o7-btn" href="#/pagrec/pagar">Abrir as despesas</a></div>`);
@@ -354,7 +356,11 @@ function passos(d,c){
   add(c.dMo,c.dMo<0?(dd>0.004?pl(dd,'diária a mais que o vendido','diárias a mais que o vendido'):'Mão de obra acima do vendido'):(dd<-0.004?pl(-dd,'diária a menos que o vendido','diárias a menos que o vendido'):'Mão de obra abaixo do vendido'),`${n1(k.diasFeitos||0)} feitas · ${n1(k.diasVend||0)} vendidas`,'v347_mo');
   const nomes=[...new Set((d.desp||[]).map(y=>String(y.nome||'').split(' / ')[0]))].filter(Boolean);
   add(-c.desp,(nomes.length?nomes.slice(0,2).join(' e ')+(nomes.length>2?' e outras despesas':''):'Despesas da obra')+' que a proposta não previa',pl(d.nLanc?soma(d.desp,y=>y.n):0,'lançamento','lançamentos'),'v347_desp');
-  add(c.dEq,c.dEq>0?'Equipamentos saíram mais baratos':'Equipamentos saíram mais caros','custo de compra × custo da proposta, no que já saiu do estoque','v347_eq');
+  /* o que foi enviado e não está na lista da proposta é outra história que "saiu mais caro": mostra separado, a soma é a mesma */
+  const extras=(c.prod||[]).filter(p=>!(p.qtd>0)&&p.real>0.004),ext=r2(Math.min(soma(extras,p=>p.real),Math.max(0,-c.dEq)));
+  add(-ext,'Equipamento enviado que não está na proposta',pl(soma(extras,p=>p.env),'unidade','unidades')+' de '+pl(extras.length,'produto','produtos')+' fora da lista de itens','v347_eq');
+  const dPreco=r2(c.dEq+ext);
+  add(dPreco,dPreco>0?'Equipamentos saíram mais baratos':'Equipamentos saíram mais caros','custo de compra × custo da proposta, no que já saiu do estoque','v347_eq');
   add(c.dImp,'Impostos acima do previsto','guias lançadas na obra','v347_imp');
   add(c.dRt,'RT acima do previsto','RT paga ligada à obra','v347_rt');
   add(-c.gar,c.gar>0?'TAAG Care em garantia':'Diárias que eram do TAAG Care',c.gar>0?pl(c.garN,'OS em garantia nesta obra','OS em garantia nesta obra'):'apontadas aqui e cobradas do cliente','v347_gar');
