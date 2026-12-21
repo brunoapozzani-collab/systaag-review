@@ -203,7 +203,7 @@ function financeiro(ant){
   {id:'c5p13d',secao:'Análise',tela:'#/fobras',menu:'Financeiro › Análise › Resultado por obra',digite:[],
    faca:'Clique na linha da “Obra 1001 — Cliente Exemplo”.',
    alvo:{css:'#fs_obras tbody tr',texto:'Cliente Exemplo',exato:true,frame:null},
-   porque:'A obra numa página só: Vendido · Gasto até agora · Sobra hoje, o que foi vendido × o que já foi gasto, as despesas da obra e o dinheiro da obra.',
+   porque:'A obra responde uma pergunta: esta obra dá dinheiro? Em cima, quanto fica com a TAAG ao lado do que a proposta prometeu e da meta; depois o que fazer hoje, por quê o número mudou, o que cada setor já registrou (venda, equipamentos, mão de obra, impostos, RT, despesas, comissões) e, fechados, os títulos, a linha do tempo e as notas.',
    pronto:"(!!"+PR1+".obra_id&&location.hash==='#/fobras/'+"+PR1+".obra_id)"},
   /* Cadastros */
   {id:'c5p14a',secao:'Cadastros',tela:null,menu:'Financeiro › Cadastros',digite:[],

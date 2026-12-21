@@ -22,6 +22,8 @@
        a barra contra o mínimo, os dias "18 de 14 (+4)" em vermelho quando passam, e o aviso das despesas à espera;
      · "Despesas da obra" separa por tipo (Uber / transporte, Hotel, Alimentação / diárias, Terceiros, Frete);
      · as duas frases enganosas são reescritas.
+   v347 (21/12/2026): a previsão (d.fim) passa a vir de V347OBRA.calc — inclusive nas obras com proposta sem lista
+   (a conta é das propostas com lista); o cartão "A margem desta obra" sai da página (a página nova é do v347).
    Nada é gravado: este arquivo só lê.
    ===================================================================================================== */
 (function(){
@@ -93,7 +95,7 @@ if(typeof _dados==='function'&&!_dados.__v345){
 /* UMA projeção: a lista, o Início e a página leem a mesma */
 if(typeof FN==='object'&&typeof FN.obra==='function'&&!FN.obra.__v345){
   const _o=FN.obra;const g=function(o){const r=_o.apply(this,arguments);if(!r||!o||dentro)return r;
-    T(()=>{const c=V.calc(o.id);if(c&&c.fim!=null&&c.d.tudoComLista){r.resProj=c.fim;r.custoProj=r2((+r.v||0)-c.fim);r.margProj=r.v?c.fim/r.v:0;r.v345=c}},null);return r};
+    T(()=>{const c=V.calc(o.id);if(c&&c.fim!=null&&(c.d.tudoComLista||c.d.v347)){r.resProj=c.fim;r.custoProj=r2((+r.v||0)-c.fim);r.margProj=r.v?c.fim/r.v:0;r.v345=c}},null);return r};
   Object.keys(_o).forEach(k=>{try{g[k]=_o[k]}catch(e){}});g.__v345=1;FN.obra=g;
 }
 
@@ -129,7 +131,7 @@ V.lista=function(h){
     h=h.replace(/<tr\b[^>]*onclick="location\.hash='#\/fobras\/([^']+)'"[^>]*>[\s\S]*?<\/tr>/g,(row,id)=>{
       const c=V.calc(id);const C=colsDe(row);let kk=0,j=-1;for(let q=0;q<C.length;q++){if(kk===col){j=q;break}kk+=C[q].cs}
       if(j<0)return row;const old=parse(C[j].txt);
-      if(!c||c.fim==null||!c.d.tudoComLista){tot+=old||0;return row}
+      if(!c||c.fim==null||!(c.d.tudoComLista||c.d.v347)){tot+=old||0;return row}
       tot+=c.fim;mudou=true;
       const cor=c.mgProj!=null&&c.mgProj<c.minimo-0.0005?'color:#dc3545;':'';
       const cell=C[j].html.replace(/>[\s\S]*<\/t([dh])>$/,`><span style="${cor}" title="margem projetada ${pc1(c.mgProj)} · ${n1(c.diasFeitos)} de ${n1(c.diasVend)} diárias${c.pendTot?' · '+brl(c.pendTot)+' à espera de aprovação':''}">${brl(c.fim)}</span><div class="sub" style="font-size:11px">${pc1(c.mgProj)}${c.diasAcima>0?' · +'+n1(c.diasAcima)+' diária(s)':''}</div></t$1>`);
@@ -145,6 +147,7 @@ const instala=()=>{
   const _f=SCREENS.fobras;
   const g=function(arg){let h=_f.apply(this,arguments);if(typeof h!=='string')return h;if(!arg)return V.lista(h);
     try{const oid=String(arg).split('?')[0];const c=V.calc(oid);if(!c)return h;
+      if(h.indexOf('id="v347"')>=0)return h;          /* v347: a página da obra é outra — sem o cartão e sem as frases reescritas */
       if(h.indexOf('id="v345_margem"')>=0)return h;   /* já posto por uma cópia de baixo */
       const card=V.cartao(oid);
       const i1=h.indexOf('<div id="v276_obra">');const i2=h.indexOf('<div class="card p-3 mb-3" id="v923_tab"');const j=i1>=0?i1:i2;
