@@ -76,7 +76,11 @@ function compute(d){
   const sai=saidasDe(oid).filter(x=>{if(!x.proposta_id||naConta.has(x.proposta_id)||c.estado!=='ok')return true;
     const v=+x.custo||0;c.eqFora+=v;c.eqForaUn++;const q=foraP[x.proposta_id]||(foraP[x.proposta_id]={id:x.proposta_id,numero:T(()=>get('propostas',x.proposta_id).numero,'')||x.proposta_id,un:0,custo:0});q.un++;q.custo+=v;return false});
   c.eqFora=r2(c.eqFora);c.foraProps=Object.values(foraP).map(q=>(q.custo=r2(q.custo),q)).sort((a,b)=>b.custo-a.custo);
-  sai.forEach(x=>{const k=T(()=>x.u.produto_id,'')||'?';const p=pega(k);p.env++;p.real+=+x.custo||0;if(String(x.data||'')>p.ult)p.ult=String(x.data||'').slice(0,10)});
+  /* a tabela de preços tem o mesmo produto em duas linhas (ex.: "HQR-VCRX-BA" e "HQR-VCRX-BA."): a proposta usa uma, o Estoque
+     deu saída na outra. É a mesma peça — a saída fecha a linha da proposta, não vira "fora da lista" */
+  const cod=id=>T(()=>String((get('produtos',id)||{}).nome||'').split(' — ')[0].toUpperCase().replace(/[\s.]+$/,'').replace(/\s+/g,' ').trim(),'');
+  const porCod={};ordem.forEach(id=>{const c0=cod(id);if(c0&&!porCod[c0])porCod[c0]=id});
+  sai.forEach(x=>{let k=T(()=>x.u.produto_id,'')||'?';if(!prod[k]){const c0=cod(k);if(c0&&porCod[c0])k=porCod[c0]}const p=pega(k);p.env++;p.real+=+x.custo||0;if(String(x.data||'')>p.ult)p.ult=String(x.data||'').slice(0,10)});
   c.prod=ordem.map(k=>{const p=prod[k];const un=p.qtd?p.cat/p.qtd:0;const f=Math.min(p.env,p.qtd);
     return {id:k,nome:T(()=>{const q=get('produtos',k);return q?(q.nome||q.modelo||k):k},k),qtd:p.qtd,env:p.env,falta:Math.max(0,p.qtd-p.env),cat:r2(p.cat),fechCat:r2(f*un),restoCat:r2((p.qtd-f)*un),real:r2(p.real),ult:p.ult}});
   c.eqProp=P('equip');c.eqRealTot=Rl('equip');c.eqReal=r2(Math.max(0,c.eqRealTot-c.eqFora));c.eqEstoque=r2(Math.max(0,(d.equipEstoque||0)-c.eqFora));c.eqDireto=r2(c.eqReal-c.eqEstoque);
