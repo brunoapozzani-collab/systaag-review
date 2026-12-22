@@ -216,10 +216,7 @@ if(window.V907&&V907.abrir){const _a=V907.abrir;
     return r};
   const _s=V907.salvarTit;
   V907.salvarTit=function(id){const l=S.db.lancamentos.find(x=>x.id===id),o=l&&V.origem(l),s=document.getElementById('v360fin');const forma=s?s.value:null,v0=l&&l.vencimento;
-    /* CONSERTO ACHADO NO CAMINHO: "Salvar" não fazia NADA em título com código de obra (201.x…) e sem obra — toda compra
-       para o estoque. A tela antiga fazia uma pergunta (confirm) que este botão não consegue mostrar, e parava calada.
-       Regra do Bruno (21/11): obra nunca é obrigatória. Salva direto. */
-    const c0=window.confirm;window.confirm=()=>true;let r;try{r=_s.apply(this,arguments)}finally{window.confirm=c0}
+    const r=_s.apply(this,arguments);   /* a pergunta "salvar sem obra?" agora aparece (v369) */
     if(o&&forma!==null&&!document.getElementById('v907dr'))T(()=>{     /* painel aberto = o formulário recusou */
       const i=Object.assign({},o.i,{forma:!!forma});if(l.vencimento!==v0||o.estimado){if(i.venc==='chegada')i.modo='data';i.venc='financeiro';l.data_caixa=l.vencimento}   /* salvar = o Financeiro conferiu a data */
       l.pag_info=i;if(forma)l.pagamento=forma;put('lancamentos',l,'pagamento conferido pelo Financeiro');window.__finVer=(window.__finVer||0)+1;save();renderMain()});
@@ -286,7 +283,8 @@ const _pr2=SCREENS.pagrec;
 if(typeof _pr2==='function'){SCREENS.pagrec=function(){const h=_pr2.apply(this,arguments);if(typeof h!=='string'||T(()=>V907.dir,'')!=='pagar'||T(()=>V907.passo,'')!=='aberto')return h;
   return T(()=>{const t=document.createElement('template');t.innerHTML=h;const M=new Map(S.db.lancamentos.map(l=>[l.id,l]));
     t.content.querySelectorAll('tr[onclick^="V907.abrir("]').forEach(tr=>{const m=/V907\.abrir\('([^']+)'/.exec(tr.getAttribute('onclick'));const l=m&&M.get(m[1]);if(!l||l.origem!=='pedido')return;const s=V.sinc(l.origem_id);if(!s)return;
-      tr.cells[2].insertAdjacentHTML('beforeend','<div class="mt-1" data-v360-prod>'+V.chipProduto(s)+(l.pag_info&&l.pag_info.venc==='chegada'?' '+ch_('','paga quando chegar'):l.pag_info&&l.pag_info.modo==='antes'?' '+ch_('warn','pagar antes de chegar'):'')+'</div>')});
+      if(V.travado(l)){const b=tr.querySelector('button[onclick*="V907.pagar("]');if(b)b.outerHTML='<span class="p6 p6-st nt" data-v360-trava title="Paga quando o produto chegar — o Estoque ainda não deu entrada"><i class="bi bi-lock"></i>&nbsp;aguarda o produto</span>'}
+      tr.cells[2].insertAdjacentHTML('beforeend','<div class="mt-1" data-v360-prod>'+V.chipProduto(s)+(l.pag_info&&l.pag_info.venc==='chegada'?' '+ch_(l.pag_info.liberado_em?'warn':'',l.pag_info.liberado_em?'liberado antes de chegar':'paga quando chegar'):l.pag_info&&l.pag_info.modo==='antes'?' '+ch_('warn','pagar antes de chegar'):'')+'</div>')});
     const cs=V.chegouSemPagar();
     if(cs.length){const tot=r2(cs.reduce((a,s)=>a+s.aberto,0));const root=t.content.querySelector('.v907root');const alvo=root&&[...root.children].find(e=>e.classList&&e.classList.contains('card'));
       const box=document.createElement('template');box.innerHTML=`<div class="p6 p6-note ok" id="v360-chegou-pagar" data-n="${cs.length}" data-total="${tot}"><div><div class="p6-eye"><i class="bi bi-box-seam me-1"></i>Chegou · falta pagar</div><div class="p6-stat">${brl(tot)}</div></div><div><div class="p6-h">${cs.length} compra${cs.length===1?'':'s'} que já ${cs.length===1?'chegou':'chegaram'} e espera${cs.length===1?'':'m'} pagamento</div><div class="p6-m" style="font-size:13.5px">O combinado na cotação foi pagar quando o produto chegasse. O Estoque já deu entrada.</div></div><div class="p6-rows">${cs.map(s=>`<div><a href="#" onclick="event.preventDefault();V907.abrir('${E(s.prox.id)}')"><b>${E(s.pd.fornecedor||'—')}</b> · ${E(s.pd.nome||s.pd.id)}</a><b>${brl(s.aberto)}</b><span class="p6-m">chegou ${dBR(s.chegouEm)}</span></div>`).join('')}</div></div>`;
@@ -294,6 +292,22 @@ if(typeof _pr2==='function'){SCREENS.pagrec=function(){const h=_pr2.apply(this,a
     return t.innerHTML},h)};Object.keys(_pr2).forEach(k=>{try{SCREENS.pagrec[k]=_pr2[k]}catch(e){}})}
 if(window.V907&&V907.abrir){const _a2=V907.abrir;V907.abrir=function(id){const r=_a2.apply(this,arguments);T(()=>{const l=S.db.lancamentos.find(x=>x.id===id);const s=l&&l.origem==='pedido'&&V.sinc(l.origem_id);const alvo=document.getElementById('v360info')||[...document.querySelectorAll('#v907dr .sub')].find(e=>/^vence /.test(e.textContent));
   if(s&&alvo&&!document.getElementById('v360prod'))alvo.insertAdjacentHTML('afterend',`<div id="v360prod" class="d-flex justify-content-between gap-3 align-items-center" style="padding:6px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:13.5px"><span class="sub">Produto (Estoque)</span><span>${V.chipProduto(s)}</span></div>`)});return r}}
+
+/* ═════════ "PAGAR QUANDO CHEGAR" É TRAVA, NÃO SÓ ETIQUETA (Bruno, 22/12, 17:40) ═════════
+   Combinado na cotação: pagar quando o produto chegar → o título não pode ser pago enquanto o Estoque não der entrada no
+   pedido inteiro. Sai da trava de dois jeitos: o produto chega (entrada no estoque), ou alguém do Financeiro LIBERA no
+   título (fica gravado quem e quando). A trava mora em A.pagar — vale para qualquer botão de qualquer tela. */
+V.travado=function(l){l=typeof l==='string'?T(()=>get('lancamentos',l),null):l;if(!l||l.pago_em||!l.pag_info||l.pag_info.venc!=='chegada'||l.pag_info.liberado_em)return false;const s=V.sinc(l.origem_id);return !!s&&!s.chegou};
+const MSG_TRAVA='Combinado na cotação: pagar quando o produto chegar. O Estoque ainda não deu entrada — para pagar antes, abra o título e libere o pagamento.';
+const _pgT=A.pagar;A.pagar=function(lid){if(V.travado(lid))throw new RuleError(MSG_TRAVA);return _pgT.apply(this,arguments)};
+V.liberar=function(id){const l=get('lancamentos',id);if(!l||!V.travado(l))return;const q=T(()=>me().login,'')||'sem login';
+  l.pag_info=Object.assign({},l.pag_info,{liberado_em:today(),liberado_por:q});put('lancamentos',l,'pagamento liberado antes da chegada do produto por '+q);save();renderMain();
+  T(()=>toast('Liberado — já pode pagar. Ficou registrado: '+E(q)+', '+dBR(today())+'.'));T(()=>V907.abrir(id))};
+if(window.V907&&V907.pagar){const _vp=V907.pagar;V907.pagar=function(id){if(V.travado(id)){T(()=>toast(MSG_TRAVA,true));T(()=>V907.abrir(id));return}return _vp.apply(this,arguments)}}
+if(window.V907&&V907.abrir){const _a3=V907.abrir;V907.abrir=function(id){const r=_a3.apply(this,arguments);T(()=>{const dr=document.getElementById('v907dr');if(!dr)return;const l=get('lancamentos',id);
+  if(V.travado(l)){const b=dr.querySelector('button[onclick*="V907.pagar("]');if(b)b.outerHTML=`<button type="button" class="btn-soft" id="v360liberar" onclick="V360PAG.liberar('${E(id)}')"><i class="bi bi-unlock me-1"></i>Liberar pagamento antes da chegada</button>`;
+    const inf=document.getElementById('v360prod');if(inf)inf.insertAdjacentHTML('afterend','<div class="p6 p6-box" id="v360trava" style="margin:10px 0 0"><div class="p6-eye"><i class="bi bi-lock me-1"></i>Aguardando o produto</div><div style="font-size:13.5px;margin-top:4px">Este título só pode ser pago depois que o Estoque der entrada. Se o Financeiro decidir pagar antes, use “Liberar pagamento antes da chegada” — fica registrado quem liberou.</div></div>')}
+  else if(l&&l.pag_info&&l.pag_info.liberado_em&&!l.pago_em){const inf=document.getElementById('v360prod');if(inf)inf.insertAdjacentHTML('afterend',`<div class="d-flex justify-content-between gap-3" style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:13.5px"><span class="sub">Liberado antes da chegada</span><span>${E(l.pag_info.liberado_por||'')} · ${dBR(l.pag_info.liberado_em)}</span></div>`)}});return r}}
 
 /* ── Aprender fazendo: os dois passos do orçamento contam que o bloco existe e é opcional ── */
 function guia(){const c=window.GUIA_CAPS;if(!Array.isArray(c))return false;let n=0;
