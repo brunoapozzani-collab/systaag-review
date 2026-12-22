@@ -1,0 +1,38 @@
+## opeyes
+— layer 23: every detail page has what the operator needs, in the operator's order
+  ✓ unidade: 905 pages have ['status', 'natureza', 'proposta']… in order ['status', 'onde está', 'outros detalhes', 'histórico da série']
+  ✓ proposta (estoque): 1009 pages have ['itens vendidos', 'no cliente', 'pendente']… in order ['itens vendidos', 'produto']
+  ✓ entradas: 4 unit rows are selectable, open the unit, one chip per state
+— layer 22: identity survives every mutation
+  ✓ [livre] u_cxsupf edit→save untouched keeps identity
+  ✓ [livre] u_cxsupf no markup in any field after save
+  ✓ [livre] u_cxsupf Mover from the unit page moves (or refuses with a message)
+  ✓ [livre] u_cxsupf identity intact after Mover
+  ✓ [livre] u_cxsupf no markup after Mover
+  ✓ [livre] u_cxsupf the move is in the history
+  ✓ [consignado] u_cw0jkn edit→save untouched keeps identity
+  ✓ [consignado] u_cw0jkn no markup in any field after save
+  ✓ [consignado] u_cw0jkn Mover from the unit page moves (or refuses with a message)
+  ✓ [consignado] u_cw0jkn identity intact after Mover
+  ✓ [consignado] u_cw0jkn no markup after Mover
+  ✓ [consignado] u_cw0jkn the move is in the history
+  ✓ [patrimonio] u_gjw8uk edit→save untouched keeps identity
+  ✓ [patrimonio] u_gjw8uk no markup in any field after save
+  ✓ [patrimonio] u_gjw8uk Mover from the unit page moves (or refuses with a message)
+  ✓ [patrimonio] u_gjw8uk identity intact after Mover
+  ✓ [patrimonio] u_gjw8uk no markup after Mover
+  ✓ [patrimonio] u_gjw8uk the move is in the history
+  ✓ unit rows on Estoque Geral have a checkbox carrying the unit id
+  ✓ Mover dialog opens for the ticked unit (not "selecione unidades livres")
+  ✓ identity intact after toolbar Mover
+  ✓ toolbar Mover moved the ticked unit
+  ✓ Separar dialog names the ticked product AND serial
+     toast: ['ERR Só 0 un. livre(s) de PA-200 contam para SP. Há unidades no outro inventário — transfira primeiro (Estoque Geral › Transferir).']
+  ✓ Separar separated THE TICKED unit (or refused with a reason)
+  ✓ identity intact after Separar
+  ✗ invariant (auditReal) still true after the mutations  →  
+
+=== OPERATOR LAYERS: FAIL · 28 ok · 1 bad · JS errors 49
+JS errors: ['console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]', 'console [FPV] GUARDA [Object]']
+clicks 11 · engine calls 3
+EXIT=0

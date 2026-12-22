@@ -1,0 +1,23 @@
+## click-00
+route home
+route creceber
+route agenda
+route cortarrolo
+route remuneracao
+route sit
+route negs
+route frota
+route posrelos
+route findetalhe
+route fcfora
+route crmparceiro
+route chamados
+route enviadas
+route bparceiros
+route blixeira
+route prjobras/OBR-0127
+route dbprodutos/catalogo
+route dre/P%C3%B3s-venda
+route bproduto/p1
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

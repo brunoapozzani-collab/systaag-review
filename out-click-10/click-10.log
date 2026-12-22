@@ -1,0 +1,22 @@
+## click-10
+route saidas
+route focal
+route rcom
+route norte
+route stats
+route dbprodutos
+route planejamento
+route posfila
+route pedidoalt
+route fluxo
+route crminteracoes
+route fchome
+route rtclassif
+route dbfocal
+route blocais
+route sit/livre/loc_i5ga69
+route pagrec/pagar
+route pospropostas/ps26-501275
+route bparceiros/semtipo
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

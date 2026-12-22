@@ -1,0 +1,22 @@
+## click-11
+route rma
+route mkt
+route robras
+route fhoje
+route lugar
+route dbpessoas
+route agendaobras
+route posmonit
+route posandamento
+route fcontas
+route crmtarefas
+route fcativos
+route dbexportar
+route base
+route bnaturezas
+route dados/fornecedores
+route receber/30d
+route rettroc/como
+route bfalta/parc-inativos
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

@@ -1,0 +1,7 @@
+## ui
+[PASS] CUT text: 0
+[PASS] NUMBER split in the middle ("R$ 111.79 / 4"): 0
+[PASS] OVERLAPPING controls: 0
+[PASS] FREE-TEXT field for a cadastro entity: 0
+[PASS] PICKERS offer every record: 4/4
+EXIT=0

@@ -1,0 +1,22 @@
+## click-12
+route baixas
+route cadastros
+route rfin
+route pagar
+route dados
+route cotacao
+route cronogramas
+route posobras
+route poscrono
+route finconfig
+route crmoport
+route fcemprest
+route dbenvio
+route bclientes
+route bcaminho
+route fobras/OBR-0298
+route pagar/vencidos
+route fcfora/anteriores
+route bparceiro/g1
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0

@@ -1,0 +1,15 @@
+## audit-financeiro
+[PASS] 1 routes: {"routes": 19, "bad": []}
+[PASS] 2 stubs: {}
+[PASS] 3 vocab: {}
+[PASS] 4 tree: "no tree declared"
+[PASS] 5 canon: {"canon": {"revisao": 0, "contas": 15, "entradasMes": 0, "saidasMes": 0, "regras": 1, "planoN": 205}, "mismatches": []}
+[PASS] 6 entities: []
+[PASS] 7 forms: {"flows": 0, "failed": []}
+[PASS] 8 loops: []
+[PASS] 9 propagate: {"trace": [["before", {"caixaHoje": ["R$ 0,00"], "contasTotal": ["R$ 0,00"], "pago": ["0,00"]}], ["uma conta a pagar (R$ 1.234,56) é paga no ERP → Financeiro, caixa e contas caem pelo valor", {"caixaHoje": ["−R$ 1.234,56"], "contasTotal": ["−R$ 1.234,56"], "pago": ["1.234,56"]}]], "bad": []}
+[PASS] 11 capabilities: {"growth_ok": [], "bad": []}
+[PASS] 10 shots: {"review these by eye": ["/tmp/out/fhoje.png", "/tmp/out/finlanc.png", "/tmp/out/finrevisao.png", "/tmp/out/finplano.png", "/tmp/out/fcontas_contas.png", "/tmp/out/finaudit.png", "/tmp/out/dre.png", "/tmp/out/fluxo.png", "/tmp/out/pagrec_pagar.png"]}
+
+=== VERDICT: ALL LAYERS PASS · JS errors: 0
+EXIT=0

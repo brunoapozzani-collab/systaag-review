@@ -1,0 +1,27 @@
+{
+ "rules": {
+  "color-contrast": {
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+   "n": 1,
+   "routes": [
+    "travado"
+   ],
+   "ex": [
+    {
+     "t": ".btn-apple",
+     "h": "<a class=\"btn-apple\" style=\"background: rgb(255, 193, 7); color: rgb(0, 0, 0);\" href=\"#/montagens\">Ver montagens por cliente →</a>",
+     "f": "  Element has insufficient color contrast of 4.23 (foreground color: #5a5a5a, background color: #ffc107, font size: 10.1pt (13.5px), font we"
+    }
+   ]
+  }
+ },
+ "mouse_only": {},
+ "doc": {
+  "lang": "pt-BR",
+  "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+  "frozen": []
+ },
+ "routes": 308
+}

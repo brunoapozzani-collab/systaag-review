@@ -1,0 +1,14 @@
+## questions
+[PASS] 21 the business's questions get answered: 11/11
+      ✓ Onde está a série X agora, e por onde ela passou (SP, RJ, prateleira, cliente)?  →  #/unidade/u_7nmlb9
+      ✓ Qual compra trouxe esta peça (pedido, NF, fornecedor)?  →  #/unidade/u_oyc6nz
+      ✓ O que já foi comprado e aprovado e ainda não chegou — e há quanto tempo?  →  #/areceber
+      ✓ Aprovadas, A receber e Pedidos dizem o mesmo número?  →  #/compras
+      ✓ Quanto gastamos em compras este ano, com quem, e o que já chegou?  →  #/compras
+      ✓ Para quem foi comprado cada item (proposta, empresa ou insumo)?  →  #/compras
+      ✓ O que a proposta ainda deve, e o inventário tem para separar?  →  #/ocprop/mt_S2
+      ✓ Quanto vale o que está em SP, e o que está em cada lugar?  →  #/lugar/SP
+      ✓ Abrir qualquer número de série mostra a história dele (em qualquer tela)?  →  #/produto/p9
+      ✓ A página da série mostra a história (onde está agora + por onde passou), por último na ordem do operador?  →  #/unidade/u_qjhd55
+      ✓ As peças de showroom (TAAG Showroom, Focal) aparecem à venda, e a tela de showroom diz onde estão?  →  #/travado
+EXIT=0
