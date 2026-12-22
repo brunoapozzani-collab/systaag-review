@@ -13803,7 +13803,7 @@ function listas(root) {
     const isForm = t => !t.tHead || [...t.querySelectorAll('tbody tr')].every(tr => tr.cells.length <= 2 && tr.querySelector('input,select,textarea'));
     const tabs = [...root.querySelectorAll('table')].filter(t => t.querySelectorAll('tbody tr').length >= 7 && !t.closest('.fx2-wrapped') && !isForm(t));
     /* v300 (11/12/2026, auditoria camada 6): a tela que já conta a própria lista ("Mostrando 100 de 1.382") não ganha um segundo contador que diga outra coisa */ const temContagem = /Mostrando [\d.]+ de [\d.]+/.test(root.innerText || ''); tabs.forEach((t, i) => {
-      if (temContagem && i === 0) { t.classList.add('fx2-wrapped'); return; } const n = t.querySelectorAll('tbody tr').length; const bar = document.createElement('div'); bar.className = 'fx2-search';
+      if (temContagem && (i === 0 || /Mostrando [\d.]+ de [\d.]+/.test(t.innerText || ''))) { t.classList.add('fx2-wrapped'); return; } /* v354 (21/12): a tabela cortada em 100 já diz "Mostrando 100 de 769" na própria linha — não ganha outro contador ("Mostrando 101 de 101") */ const n = t.querySelectorAll('tbody tr').length; const bar = document.createElement('div'); bar.className = 'fx2-search';
       const id = 'fx2q_' + i; const withInput = !temBusca || i > 0;
       bar.innerHTML = (withInput ? `<input class="form-control form-control-sm fx2-q" id="${id}" placeholder="Buscar nesta lista…">` : '') + `<span class="fx2-most" data-n="${n}" data-m="${n}">Mostrando ${nBR(n)} de ${nBR(n)}</span>`;
       const host = t.closest('.tblwrap') || t; host.parentNode.insertBefore(bar, host);
@@ -31075,6 +31075,10 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v345-obra-dias-margem.js"></script>
 <script src="v346-porta-sem-acesso.js"></script>
 <script src="v347-auditoria-acessivel.js"></script>
+<script src="v348-regras-venda.js"></script>
+<script src="v352-base-novo-cliente.js"></script>
+<script src="v353-obras-compras-medido.js"></script>
+<script src="v354-portas-antigas.js"></script>
 <script src="v347-obra-resposta.js"></script>
 <script src="v345a-layout.js"></script>
 <script src="v345b-portas.js"></script>
