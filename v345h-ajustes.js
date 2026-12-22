@@ -20,7 +20,9 @@ s.textContent='.btn-apple[onclick^="V148."]{background:#a85000!important;border-
   /* 22/12: número inteiro numa linha mesmo quando a tela pede quebra (vx-tile b, ponte do Início no celular) */
   '.v345n{white-space:nowrap!important}'+
   /* 22/12: seletores Etapa/Chance do Pipeline cabem na própria célula (width:100% + padding passava da coluna e encostava no vizinho) */
-  '.v305-cell{box-sizing:border-box!important;max-width:100%;min-width:0}'+
+  '.v305-cell{box-sizing:border-box!important}'+
+  /* as colunas Etapa e Chance ganham a largura da opção mais longa (v345a mantém min-width:max-content para não cortar o texto) */
+  '#v305-tbl thead th:nth-child(3){width:244px!important}#v305-tbl thead th:nth-child(4){width:104px!important}'+
   /* 22/12: número-porta (v345b) com área de toque de 24px (WCAG 2.2 · 2.5.8) */
   '.v345b-porta{display:inline-block;min-height:24px;min-width:24px}'+
   /* 22/12: botões contornados cinza (Bootstrap #6c757d = 4,4:1 sobre o fundo #f6f8fb) com AA */
