@@ -28,11 +28,18 @@ const PESSOAS=[
  {id:'pes_z8vp4e',nome:'David Silva',nomeCompleto:'David Rodrigues da Silva',cargo:'Analista de Infra Estrutura (Técnico)',dep:'Obras',departamento:'obras',setores:[],status:'Ativo',ativo:true,desligado:false,lider:false,liderDe:[],origem:'Base de funcionários 13/11'}];
 /* Só mexe no S.db quando a nuvem NÃO carregou (cópia offline: auditoria, primeira abertura sem internet). Com a nuvem, a
    base real já traz tudo isto e nada aqui pode subir para ela por engano. */
-function offline(){return !window.__v172pronto}
+function offline(){return !window.__v172pronto&&!window.__TREINO /* o treino (Aprender fazendo) tem a sua própria base: não mexer */}
 /* planos: liga à obra quando a semente monta (na base real a nuvem já traz o mesmo valor) */
 const PLANO_OBRA={'ps26-501295':['OBR-AT048',/Guibson Zaffari — SP/],'ps26-501325':['OBR-M0177',/Haras Larissa/]};
 function liga(){try{if(typeof S==='undefined'||!S.db||!Array.isArray(S.db.at_propostas))return false;if(!offline())return true;let ok=true;
-  const pes=S.db.pessoas=S.db.pessoas||[];PESSOAS.forEach(p=>{if(!pes.some(x=>x.id===p.id||x.nome===p.nome))pes.push(Object.assign({},p))});
+  const pes=S.db.pessoas=S.db.pessoas||[];
+  /* um registro por pessoa: se a semente já tem a pessoa (nome curto "Danilo", ou o nome completo), ela é RENOMEADA para o
+     nome da base real — não entra um segundo cadastro (as camadas de fusão juntariam os dois e o nome curto venceria) */
+  PESSOAS.forEach(p=>{if(pes.some(x=>x.id===p.id||x.nome===p.nome))return;
+    const pri=p.nome.split(' ')[0].toLowerCase();
+    const cand=pes.filter(x=>{const n=String(x.nome||'').toLowerCase(),c=String(x.nomeCompleto||'').toLowerCase();return n===pri||c===p.nomeCompleto.toLowerCase()||n===p.nome.toLowerCase()||(x.aliases||[]).some(a=>String(a).toLowerCase()===p.nome.toLowerCase())||(n.split(' ')[0]===pri&&/brides/.test(n+c)&&/brides/i.test(p.nome))});
+    if(cand.length===1){const x=cand[0];x.aliases=[...new Set([...(x.aliases||[]),x.nome])];x.nome=p.nome;x.nomeCompleto=x.nomeCompleto&&x.nomeCompleto.length>p.nome.length?x.nomeCompleto:p.nomeCompleto}
+    else pes.push(Object.assign({},p))});
   for(const id in PLANO_OBRA){const p=S.db.at_propostas.find(x=>x.id===id);if(!p){ok=false;continue}
     if(!p.obra_id){const [oid,re]=PLANO_OBRA[id];const o=(S.db.obras||[]).find(o=>o.id===oid)||(S.db.obras||[]).find(o=>re.test(o.nome||''));if(o)p.obra_id=o.id}}
   /* cards já montados numa cópia local antiga (antes desta camada) */
