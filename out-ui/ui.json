@@ -1,0 +1,36 @@
+{
+ "cut": {},
+ "num": {},
+ "overlap": {},
+ "free": {},
+ "pickers": [
+  {
+   "name": "Nova oportunidade · Indicador oferece todos os parceiros",
+   "field": "#wz_ind",
+   "offered": 346,
+   "must": 345,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Arquitetura oferece escritórios e arquitetos",
+   "field": "#wz_arq",
+   "offered": 266,
+   "must": 265,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Gerenciadora oferece as gerenciadoras",
+   "field": "#wz_ger",
+   "offered": 23,
+   "must": 15,
+   "missing": []
+  },
+  {
+   "name": "Nova oportunidade · Luminotécnico oferece os luminotécnicos",
+   "field": "#wz_lum",
+   "offered": 10,
+   "must": 8,
+   "missing": []
+  }
+ ]
+}

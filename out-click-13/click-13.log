@@ -1,0 +1,22 @@
+## click-13
+route propostas
+route projetos
+route obrascompras
+route receber
+route kits
+route darentrada
+route execucao
+route pospropostas
+route posresultado
+route clientes
+route crmesteira
+route fcmanut
+route np
+route bcliente
+route bempresa
+route separacao/%23450
+route fornecedores/lista
+route nf/ncm
+route bequipe/ativas
+[PASS] 12 every control does something: 0 dead / throwing / toast-only controls
+EXIT=0
