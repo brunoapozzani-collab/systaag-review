@@ -245,20 +245,28 @@ function wrapDblistas(){const f=SCREENS.dblistas;if(typeof f!=='function'||!once
 
 /* =============================================== 7 · one list: frentes de venda = unidades de negócio =============================================== */
 const frL=()=>{S.db.listas=S.db.listas||{};if(!Array.isArray(S.db.listas.frentes))S.db.listas.frentes=[];return S.db.listas.frentes};
+/* v368 (22/12/2026): a frente de venda 'posvenda' passou a se chamar "TAAG Care" (v341, 21/12), mas a UNIDADE DE NEGÓCIO gravada nos
+   lançamentos, títulos e obras continua sendo a chave 'Pós-venda' ("as chaves da base não mudam"). Sem isto a lista de unidades ganhava
+   DUAS linhas (TAAG Care + Pós-venda): a DRE mostrava "TAAG Care" duas vezes e o lançamento feito à mão caía numa unidade que nenhuma tela soma. */
+const UNI_POS='Pós-venda';
+const uniV=x=>(x&&x.k==='posvenda')?UNI_POS:(x?x.v:'');
+const uniNomes=()=>{const out=[];frL().forEach(x=>{const n=uniV(x);if(String(n||'').trim()&&!out.some(y=>nz(y)===nz(n)))out.push(n)});return out};
+function umaTaagCare(){const L=frL();if(!L.some(x=>x.k==='posvenda'))return false;let ch=false;
+ for(let i=L.length-1;i>=0;i--){const x=L[i];if(x&&x.k!=='posvenda'&&x.venda===false&&(nz(x.v)===nz(UNI_POS)||nz(x.v)===nz('TAAG Care'))){L.splice(i,1);ch=true}}return ch}
 function frKey(v){let k=slug(v).replace(/_/g,''),i=2;const has=x=>frL().some(f=>f.k===x);if(!k)k='frente';const b=k;while(has(k))k=b+(i++);return k}
 function migrateFrentes(){const f=F();if(f.frentes)return false;const L=frL();let add=[];
- W('un',()=>{const raw=Object.getOwnPropertyDescriptor(S.db.cad||{},'unidades_negocio');const arr=raw&&!raw.get?raw.value:[];(arr||[]).forEach(u=>{const nm=typeof u==='string'?u:(u&&(u.nome||u.id));if(!nm)return;if(!L.some(x=>nz(x.v)===nz(nm))){L.push({id:'li_'+slug(nm),k:frKey(nm),v:nm,venda:false});add.push(nm)}})});
- W('UNI',()=>{(window.FD1&&FD1.UNIDADES||[]).forEach(nm=>{if(typeof nm==='string'&&!L.some(x=>nz(x.v)===nz(nm))){L.push({id:'li_'+slug(nm),k:frKey(nm),v:nm,venda:false});add.push(nm)}})});
+ W('un',()=>{const raw=Object.getOwnPropertyDescriptor(S.db.cad||{},'unidades_negocio');const arr=raw&&!raw.get?raw.value:[];(arr||[]).forEach(u=>{const nm=typeof u==='string'?u:(u&&(u.nome||u.id));if(!nm)return;if(!L.some(x=>nz(x.v)===nz(nm)||nz(uniV(x))===nz(nm))){L.push({id:'li_'+slug(nm),k:frKey(nm),v:nm,venda:false});add.push(nm)}})});
+ W('UNI',()=>{(window.FD1&&FD1.UNIDADES||[]).forEach(nm=>{if(typeof nm==='string'&&!L.some(x=>nz(x.v)===nz(nm)||nz(uniV(x))===nz(nm))){L.push({id:'li_'+slug(nm),k:frKey(nm),v:nm,venda:false});add.push(nm)}})});
  f.frentes={em:hoje(),unidades_adicionadas:add};return true}
-function sweepFrentes(){let ch=false;frL().forEach(x=>{if(!x.k&&String(x.v||'').trim()){x.k=frKey(x.v);ch=true}});
+function sweepFrentes(){let ch=false;W('uma TAAG Care',()=>{if(umaTaagCare())ch=true});frL().forEach(x=>{if(!x.k&&String(x.v||'').trim()){x.k=frKey(x.v);ch=true}});
  W('FRENTES',()=>{if(typeof FRENTES==='undefined')return;frL().forEach(x=>{if(!x.k||x.venda===false)return;const y=FRENTES.find(z=>z[0]===x.k);if(y){if(y[1]!==x.v)y[1]=x.v}else FRENTES.push([x.k,x.v])})});
- W('FD1',()=>{if(!window.FD1||!Array.isArray(FD1.UNIDADES))return;const names=frL().filter(x=>String(x.v||'').trim()).map(x=>x.v);if(FD1.UNIDADES.join('|')!==names.join('|')){FD1.UNIDADES.length=0;names.forEach(n=>FD1.UNIDADES.push(n))}});
+ W('FD1',()=>{if(!window.FD1||!Array.isArray(FD1.UNIDADES))return;const names=uniNomes();if(FD1.UNIDADES.join('|')!==names.join('|')){FD1.UNIDADES.length=0;names.forEach(n=>FD1.UNIDADES.push(n))}});
  return ch}
-function installUnidades(){const c=S.db.cad=S.db.cad||{};const d=Object.getOwnPropertyDescriptor(c,'unidades_negocio');if(d&&d.get&&d.get.__v123)return;const g=function(){return frL().filter(x=>String(x.v||'').trim()).map(x=>x.v)};g.__v123=true;
+function installUnidades(){const c=S.db.cad=S.db.cad||{};const d=Object.getOwnPropertyDescriptor(c,'unidades_negocio');if(d&&d.get&&d.get.__v123)return;const g=function(){return uniNomes()};g.__v123=true;
  Object.defineProperty(c,'unidades_negocio',{get:g,set(arr){const names=(arr||[]).map(u=>typeof u==='string'?u:(u&&(u.nome||u.id))).filter(Boolean);const L=frL();
-  names.forEach(n=>{if(!L.some(x=>nz(x.v)===nz(n)))L.push({id:'li_'+Math.random().toString(36).slice(2,8),k:frKey(n),v:n,venda:false})});
-  const fora=L.filter(x=>String(x.v||'').trim()&&!names.some(n=>nz(n)===nz(x.v)));const venda=fora.filter(x=>x.venda!==false);if(venda.length)throw Err(`${venda.map(x=>x.v).join(', ')} é frente de venda — remova em Base › Listas & regras › Comercial.`);fora.forEach(x=>L.splice(L.indexOf(x),1));sweepFrentes()},configurable:true,enumerable:true})}
-function wrapCadAdd(){if(typeof A==='undefined'||typeof A.cadAdd!=='function'||!once('cadAdd'))return;const f=A.cadAdd;const g=function(lista,obj){if(lista==='unidades_negocio'){const nm=String(obj&&obj.nome||'').trim();if(!nm)throw Err('Digite o nome da unidade.');if(frL().some(x=>nz(x.v)===nz(nm)))throw Err(`"${nm}" já existe.`);frL().push({id:'li_'+Math.random().toString(36).slice(2,8),k:frKey(nm),v:nm,venda:false});sweepFrentes();lg('cad','unidades_negocio','adicionado '+nm);sv();return}
+  names.forEach(n=>{if(!L.some(x=>nz(x.v)===nz(n)||nz(uniV(x))===nz(n)))L.push({id:'li_'+Math.random().toString(36).slice(2,8),k:frKey(n),v:n,venda:false})});
+  const fora=L.filter(x=>String(x.v||'').trim()&&!names.some(n=>nz(n)===nz(x.v)||nz(n)===nz(uniV(x))));const venda=fora.filter(x=>x.venda!==false);if(venda.length)throw Err(`${venda.map(x=>x.v).join(', ')} é frente de venda — remova em Base › Listas & regras › Comercial.`);fora.forEach(x=>L.splice(L.indexOf(x),1));sweepFrentes()},configurable:true,enumerable:true})}
+function wrapCadAdd(){if(typeof A==='undefined'||typeof A.cadAdd!=='function'||!once('cadAdd'))return;const f=A.cadAdd;const g=function(lista,obj){if(lista==='unidades_negocio'){const nm=String(obj&&obj.nome||'').trim();if(!nm)throw Err('Digite o nome da unidade.');if(frL().some(x=>nz(x.v)===nz(nm)||nz(uniV(x))===nz(nm)))throw Err(`"${nm}" já existe.`);frL().push({id:'li_'+Math.random().toString(36).slice(2,8),k:frKey(nm),v:nm,venda:false});sweepFrentes();lg('cad','unidades_negocio','adicionado '+nm);sv();return}
  const r=f.apply(this,arguments);if(lista==='ind_tipos'){sweepTipos();syncIndTipos()}return r};g.__v123=true;A.cadAdd=g}
 const semVenda=h=>{if(typeof h!=='string')return h;frL().filter(x=>x.venda===false&&x.k).forEach(x=>{h=h.split(`<option value="${__H(x.k)}" >${__H(x.v)}</option>`).join('').split(`<option value="${__H(x.k)}" selected>${__H(x.v)}</option>`).join(`<option value="${__H(x.k)}" selected>${__H(x.v)}</option>`)});return h};
 function wrapSemVenda(){['editor','dbclientes'].forEach(k=>{const f=SCREENS[k];if(typeof f!=='function'||!once('sv_'+k))return;const g=function(){return semVenda(f.apply(this,arguments))};g.__v123sv=true;SCREENS[k]=g})}
