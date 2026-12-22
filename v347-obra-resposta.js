@@ -30,6 +30,8 @@
        garantia do TAAG Care = FPV.garantiaDaObra · títulos = S.db.lancamentos · saídas do estoque = V913.saidas.
    CONSERTO ACHADO NO CAMINHO: V913.saidas contava como custo da obra a unidade que SAIU e VOLTOU (Ret/Troc): no treino,
      2 caixas devolvidas somavam R$ 4.230,00 ao custo real da Obra 1001 e ao CMV. Unidade que voltou ao estoque não é custo.
+   v369 (22/12/2026): a mão de obra passa a ser prevista POR SERVIÇO e os dias de Projeto vêm do Cronograma de projetos
+   (V369DP, v369-dias-de-projeto.js): a linha, a barra "Da venda até o que fica" e a corrente dos três setores são de lá.
    Nada é gravado: este arquivo só lê.
    ===================================================================================================== */
 (function(){
@@ -94,6 +96,8 @@ function compute(d){
   /* mão de obra: enquanto a obra anda, conta o maior entre vendido e feito; concluída, fecha no que foi feito */
   c.diasFeitos=r2(Object.values(T(()=>o.fin_real.dias,{})||{}).reduce((a,v)=>a+(+v||0),0));
   c.moProp=P('mo');c.moReal=Rl('mo');c.moFechou=c.concl&&c.diasFeitos>0;c.moFim=c.moFechou?c.moReal:Math.max(c.moProp,c.moReal);c.dMo=r2(c.moProp-c.moFim);
+  /* v369 (22/12/2026): a previsão passa a ser POR SERVIÇO — dia a mais de Projeto não some atrás de dia de Instalação ainda não feito */
+  T(()=>{if(window.V369DP)V369DP.ajustaMo(d,c)});
   c.impProp=P('imp');c.impReal=Rl('imp');c.impFim=Math.max(c.impProp,c.impReal);c.dImp=r2(c.impProp-c.impFim);
   c.rtProp=P('rt');c.rtReal=Rl('rt');c.rtFim=Math.max(c.rtProp,c.rtReal);c.dRt=r2(c.rtProp-c.rtFim);
   c.desp=r2(d.despTotal||0);
@@ -334,7 +338,7 @@ function heroi(d,c){
       <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
       ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
       <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
-    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div></div>`;
+    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>`;
 }
 
 function foraLinks(c){const a=c.foraProps||[];return (a.length===1?'proposta ':'propostas ')+a.slice(0,8).map(q=>`<a class="o7-lk" href="#/editor/${E(q.id)}" title="${brl(q.custo)} em ${pl(q.un,'unidade','unidades')}">${E(q.numero)}</a>`).join(' · ')+(a.length>8?` e mais ${n1(a.length-8)}`:'')}
@@ -358,7 +362,7 @@ function passos(d,c){
   const k=T(()=>V345OBRA.calc(d.o.id),null)||{};const out=[];
   const add=(v,nome,sub,alvo)=>{if(Math.abs(v)>0.004)out.push({v:r2(v),nome,sub,alvo})};
   const dd=r2((k.diasFeitos||0)-(k.diasVend||0));
-  add(c.dMo,c.dMo<0?(dd>0.004?pl(dd,'diária a mais que o vendido','diárias a mais que o vendido'):'Mão de obra acima do vendido'):(dd<-0.004?pl(-dd,'diária a menos que o vendido','diárias a menos que o vendido'):'Mão de obra abaixo do vendido'),`${n1(k.diasFeitos||0)} feitas · ${n1(k.diasVend||0)} vendidas`,'v347_mo');
+  add(c.dMo,T(()=>V369DP.nomeMo(c),null)||(c.dMo<0?(dd>0.004?pl(dd,'diária a mais que o vendido','diárias a mais que o vendido'):'Mão de obra acima do vendido'):(dd<-0.004?pl(-dd,'diária a menos que o vendido','diárias a menos que o vendido'):'Mão de obra abaixo do vendido')),`${n1(k.diasFeitos||0)} feitas · ${n1(k.diasVend||0)} vendidas`,'v347_mo');
   const nomes=[...new Set((d.desp||[]).map(y=>String(y.nome||'').split(' / ')[0]))].filter(Boolean);
   add(-c.desp,(nomes.length?nomes.slice(0,2).join(' e ')+(nomes.length>2?' e outras despesas':''):'Despesas da obra')+' que a proposta não previa',pl(d.nLanc?soma(d.desp,y=>y.n):0,'lançamento','lançamentos'),'v347_desp');
   /* o que foi enviado e não está na lista da proposta é outra história que "saiu mais caro": mostra separado, a soma é a mesma */
@@ -410,6 +414,7 @@ function linhaEquip(d,c){
   return row('v347_eq','Equipamentos','Estoque','Fecha quando o produto sai do estoque, ao custo real de compra',cap,met,brl(c.eqReal),ok?`de ${brl(c.eqProp)} na proposta`:'já saiu para a obra',tb+ponte);
 }
 function linhaMo(d,c){
+  {const nova=T(()=>window.V369DP?V369DP.linhaMo(d,c,{row,meter}):null,null);if(nova)return nova}   /* v369: por serviço, com a previsão e a origem de cada um */
   const k=T(()=>V345OBRA.calc(d.o.id),null)||{diasVend:0,diasFeitos:0,diasAcima:0};const ok=c.estado==='ok';
   const dz=T(()=>d.o.fin_real.dias,{})||{},rt=T(()=>S.db.rates,{})||{};
   const vend={};d.prs.forEach(p=>T(()=>(p.blocos||[]).forEach(b=>Object.keys(b.servicos||{}).forEach(q=>{vend[q]=(vend[q]||0)+(+b.servicos[q]||0)}))));
@@ -575,7 +580,7 @@ function extras(d,c,B){
 
 function pagina(d,velha){
   const c=d.v347||compute(d);const B=blocosAntigos(velha);
-  let h=`<div id="v347" data-obra="${E(d.o.id)}" data-estado="${c.estado}" data-vendido="${d.vendido}" data-gasto="${d.gasto}"${c.estado==='ok'?` data-fim="${c.fim}" data-prop="${c.prop}"`:''}>`+cabecalho(d)+heroi(d,c)+acoes(d,c);
+  let h=`<div id="v347" data-obra="${E(d.o.id)}" data-estado="${c.estado}" data-vendido="${d.vendido}" data-gasto="${d.gasto}"${c.estado==='ok'?` data-fim="${c.fim}" data-prop="${c.prop}"`:''}>`+cabecalho(d)+T(()=>window.V369DP?V369DP.corrente(d.o.id,'financeiro'):'','')+heroi(d,c)+acoes(d,c);
   if(c.estado==='ok')h+=porque(d,c);
   if(c.estado!=='semvenda'||d.gasto>0.004||d.din.recebido>0.004)h+=aconteceu(d,c);
   if(c.estado==='ok')h+=direcao(d,c);
