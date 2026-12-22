@@ -12274,7 +12274,7 @@ const fmt0 = v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(+v || 0)).t
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const propsDaObra = oid => S.db.propostas.filter(p => p.obra_id === oid);
+const propsDaObra = oid => __IDX('propostas', 'obra_id', oid); /* v372 (velocidade, 22/12/2026): era S.db.propostas.filter(...) — a tabela inteira varrida a cada obra; mesmas linhas, mesma ordem, lista nova (índice de um instante, ver __IDX) */
 const unidadeDaLinha = linha => linha === 'focal' ? 'Focal' : linha === 'acustica' ? 'Acústica' : linha === 'posvenda' ? 'Pós-venda' : 'TAAG';
 function unidadeDaObra(o) {
   if (!o) return '';
