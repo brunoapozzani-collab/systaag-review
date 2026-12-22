@@ -468,7 +468,6 @@ function serie(d,c){
   const rt=T(()=>S.db.rates,{})||{};(S.db.apontamentos||[]).filter(a=>a&&a.obra_id===oid).forEach(a=>cu.push([String(a.data||'').slice(0,10),(+a.dias||0)*(+((rt[a.disc]||{}).custo)||0)]));
   if(cu.some(x=>!x[0])||ent.some(x=>!x[0]))return null;
   if(Math.abs(soma(cu,x=>x[1])-c.jaCustou)>0.01||Math.abs(soma(ent,x=>x[1])-d.din.recebido)>0.01)return null;
-  if(new Set([...cu,...ent].map(x=>x[0])).size<3)return null;
   return {ent:ent.sort((a,b)=>a[0].localeCompare(b[0])),cu:cu.sort((a,b)=>a[0].localeCompare(b[0]))};
 }
 function grafico(d,c){
@@ -476,22 +475,32 @@ function grafico(d,c){
   const dia=t=>Date.parse(t+'T00:00:00Z'),H=hoje();
   const ab=(d.titRec||[]).filter(l=>l.vencimento).map(l=>[String(l.vencimento).slice(0,10),+l.valor||0]).sort((a,b)=>a[0].localeCompare(b[0]));
   const vend=d.prs.map(p=>p.vendida_em).filter(Boolean).sort()[0];
-  const datas=[...s.ent,...s.cu,...ab].map(x=>x[0]).concat([H,vend||H]).sort();
+  if(!s.ent.length&&!s.cu.length&&!ab.length)return '';
+  const entg=T(()=>String(d.o.entrega.realizada||d.o.entrega.prevista||'').slice(0,10),'');const entFut=entg&&entg>H?entg:'';
+  const datas=[...s.ent,...s.cu,...ab].map(x=>x[0]).concat([H,vend||H]).concat(entFut?[entFut]:[]).sort();
   const d0=dia(datas[0]),d1=Math.max(dia(datas[datas.length-1]),dia(H))+86400000;if(d1-d0<86400000*2)return '';
-  const top=Math.max(d.vendido,c.jaCustou,d.din.recebido+soma(ab,x=>x[1]))||1;
+  const custoFim=c.estado==='ok'?r2(c.tot-c.fim):0;
+  const top=Math.max(d.vendido,c.jaCustou,custoFim,d.din.recebido+soma(ab,x=>x[1]))||1;
   const X=t=>(dia(t)-d0)/(d1-d0)*100,Y=v=>100-v/top*100;
   const degraus=(ev,ate)=>{let a=0;const p=[[0,Y(0)]];ev.forEach(e=>{p.push([X(e[0]),Y(a)]);a+=e[1];p.push([X(e[0]),Y(a)])});p.push([X(ate),Y(a)]);return {p,a}};
   const path=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2)).join(' ');
   const E1=degraus(s.ent,H),C1=degraus(s.cu,H);
   let fut='';if(ab.length){let a=E1.a;const p=[[X(H),Y(a)]];ab.forEach(e=>{const x=Math.max(X(e[0]),X(H));p.push([x,Y(a)]);a+=e[1];p.push([x,Y(a)])});p.push([100,Y(a)]);fut=`<path d="${path(p)}" fill="none" stroke="#16895c" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity=".6"/>`}
   const tx=X(H);
+  /* onde a TAAG banca: a faixa entre o que já custou e o que entrou, até hoje */
+  const val=(ev,t)=>ev.reduce((a,e)=>a+(e[0]<=t?e[1]:0),0);
+  const cortes=[...new Set([...s.ent,...s.cu].map(e=>e[0]).filter(t=>t<=H))].sort();let faixa='';
+  cortes.forEach((t,i)=>{const cv=val(s.cu,t),ev=val(s.ent,t);if(cv>ev+0.004){const x0=X(t),x1=i+1<cortes.length?X(cortes[i+1]):tx;if(x1>x0)faixa+=`<rect x="${x0.toFixed(2)}" y="${Y(cv).toFixed(2)}" width="${(x1-x0).toFixed(2)}" height="${(Y(ev)-Y(cv)).toFixed(2)}" fill="#cf3f58" opacity=".13"/>`}});
+  /* para onde o custo vai: de hoje até o fim, no custo total da previsão */
+  const proj=custoFim>C1.a+0.004&&tx<99?`<line x1="${tx.toFixed(2)}" y1="${Y(C1.a).toFixed(2)}" x2="100" y2="${Y(custoFim).toFixed(2)}" stroke="#cf3f58" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity=".6"/>`:'';
+  const aRec=r2(E1.a+soma(ab,x=>x[1]));
   return `<div class="o7-chart" role="img" aria-label="Dinheiro que entrou contra o que a obra já custou, de ${dBR(datas[0])} até hoje">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${tx}" x2="${tx}" y1="0" y2="100" stroke="#a3a3b3" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${fut}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${tx}" x2="${tx}" y1="0" y2="100" stroke="#a3a3b3" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${faixa}${fut}${proj}
      <path d="${path(E1.p)}" fill="none" stroke="#16895c" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="${path(C1.p)}" fill="none" stroke="#cf3f58" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
     <span class="lb o7-g" style="left:0;top:${Math.max(0,Y(E1.a))}%;transform:translateY(-120%)">entrou</span>
     <span class="lb o7-r" style="right:${Math.max(0,100-tx)+1}%;top:${Math.max(0,Y(C1.a))}%;transform:translateY(${Y(C1.a)<Y(E1.a)?'-120%':'20%'})">já custou</span>
-    <span class="lb o7-m" style="left:${tx}%;top:0;transform:translate(-50%,-115%)">hoje</span>
-   </div><div class="o7-xax"><span>${dBR(datas[0])}</span>${ab.length?`<span>próxima parcela ${dBR(ab[0][0])}</span>`:''}<span>${dBR(new Date(d1-86400000).toISOString().slice(0,10))}</span></div>`;
+    <span class="lb o7-m" style="left:${tx}%;top:0;transform:translate(-50%,-115%)">hoje</span>${ab.length&&tx<90?`<span class="lb o7-m" style="right:0;top:${Math.max(0,Y(aRec))}%;transform:translateY(-120%)">${Math.abs(aRec-d.vendido)<0.01?'vendido':'a receber'}</span>`:''}
+   </div><div class="o7-xax"><span>${dBR(datas[0])}</span>${ab.length?`<span>parcela ${dBR(ab[0][0])}</span>`:''}<span>${entFut&&dia(entFut)+86400000>=d1?'entrega ':''}${dBR(new Date(d1-86400000).toISOString().slice(0,10))}</span></div>`;
 }
 function custoDia(d,c){const k=T(()=>V345OBRA.calc(d.o.id),null)||{};const dz=T(()=>d.o.fin_real.dias,{})||{},rt=T(()=>S.db.rates,{})||{};
   const feitos=k.diasFeitos||0;if(feitos>0&&c.moReal>0)return {v:c.moReal/feitos,k};
@@ -517,10 +526,10 @@ function direcao(d,c){
   const n=d.din,banca=r2(c.jaCustou-n.recebido);
   const partes=[['execução',c.exec],['impostos',c.impReal],['RT',c.rtReal],['comissões pagas',T(()=>+d.linhas.find(l=>l.k==='com').real,0)||0]].filter(p=>p[1]>0.004);
   const resto=r2(c.jaCustou-soma(partes,p=>p[1]));if(c.eqFora>0.004&&resto>=c.eqFora-0.01)partes.push(['equipamento de propostas sem venda registrada',c.eqFora]);const resto2=r2(c.jaCustou-soma(partes,p=>p[1]));if(Math.abs(resto2)>0.01)partes.push(['outros lançamentos',resto2]);
-  const dinheiro=`<div class="o7-card" id="v347_caixa" data-custou="${c.jaCustou}" data-recebido="${n.recebido}"><div class="o7-eye">Quem está pagando a obra?</div>
+  const dinheiro=`<div class="o7-card" id="v347_caixa" data-eventos="${(c.jaCustou>0.004||n.recebido>0.004||(d.titRec||[]).some(l=>l.vencimento))?1:0}" data-custou="${c.jaCustou}" data-recebido="${n.recebido}"><div class="o7-eye">Quem está pagando a obra?</div>
     <button type="button" class="o7-nb o7-big ${banca>0.004?'o7-r':'o7-g'}" onclick="V347OBRA.ir('v347_venda')" title="ver o que o cliente já pagou">${brl(Math.abs(banca))}</button>
     <p class="o7-say">${banca>0.004?'a TAAG está bancando: a obra já custou mais do que o cliente pagou.':banca<-0.004?'o cliente está na frente: já pagou mais do que a obra custou.':'empate: o cliente pagou exatamente o que a obra custou.'}</p>
-    ${grafico(d,c)||`<div class="o7-pace"><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_venda')" title="ver as parcelas"><span class="lb"><span>Entrou</span><span>${brl(n.recebido)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(n.recebido,Math.max(d.vendido,c.jaCustou))}%;background:#16895c"></i></span></button><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que foi gasto"><span class="lb"><span>Já custou</span><span>${brl(c.jaCustou)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(c.jaCustou,Math.max(d.vendido,c.jaCustou))}%;background:#cf3f58"></i></span></button></div>`}
+    ${T(()=>grafico(d,c),'')||`<div class="o7-pace"><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_venda')" title="ver as parcelas"><span class="lb"><span>Entrou</span><span>${brl(n.recebido)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(n.recebido,Math.max(d.vendido,c.jaCustou))}%;background:#16895c"></i></span></button><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que foi gasto"><span class="lb"><span>Já custou</span><span>${brl(c.jaCustou)}</span></span><span class="tr" aria-hidden="true" style="display:block"><i style="width:${pctDe(c.jaCustou,Math.max(d.vendido,c.jaCustou))}%;background:#cf3f58"></i></span></button></div>`}
     <div class="o7-bridge">Já custou ${lkJs(`V347OBRA.ir('v347_aconteceu')`,'<b>'+brl(c.jaCustou)+'</b>','o mesmo Custo real da lista de Obras')}${partes.length>1?' = '+partes.map(p=>p[0]+' '+brl(p[1])).join(' + '):''}. Entraram ${lkJs(`V347OBRA.ir('v347_venda')`,brl(n.recebido))}.${Math.abs(c.gar)>0.004?` A garantia do TAAG Care (${brl(c.gar)}) entra na previsão, fora deste custo.`:''}</div></div>`;
   let sim='';
   if(c.concl)sim=`<div class="o7-card"><div class="o7-eye">E se algo mudar?</div><div class="o7-big">Obra concluída</div><p class="o7-say">A previsão virou resultado. Daqui em diante só mudam o número novas despesas, garantia, comissões ou um registro que faltava.</p></div>`;
