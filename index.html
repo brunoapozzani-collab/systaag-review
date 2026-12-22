@@ -25373,7 +25373,24 @@ function citadosObra(o) {
 }
 const temNegocio = p => (S.db.negociacoes || []).some(n => (n.proposta_ids || []).includes(p.id));
 const obrasDe = c => new Set(S.db.obras.filter(o => o.cliente_id === c.id).map(o => o.id));
-function semNegocio(c) { const ob = obrasDe(c); return S.db.propostas.filter(p => Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida' && ob.has(p.obra_id) && !temNegocio(p)); }
+/* v372 (velocidade, 22/12/2026): syncTodos roda em TODO save() e perguntava, para cada cliente, a base inteira de novo
+   (negócios do cliente, obras do cliente, propostas com RT sem negócio: ~700 clientes × 4 tabelas). Durante UMA chamada de
+   syncTodos essas perguntas são respondidas por grupos montados uma vez no começo (CTX) — as mesmas linhas, na mesma ordem.
+   syncCliente não muda cliente_id, obra_id, rt_rec, estado nem proposta_ids (só c.parceiros, c.arquiteto e n.cadeia), então
+   os grupos valem até o fim da chamada; fora dela (syncCliente chamado sozinho) CTX é null e a leitura é a de sempre. */
+let CTX = null;
+function montaCTX() {
+  const grupo = (xs, k) => { const m = new Map(); (xs || []).forEach(x => { const v = x[k]; let l = m.get(v); if (!l) { l = []; m.set(v, l); } l.push(x); }); return m; };
+  const comNeg = new Set(); (S.db.negociacoes || []).forEach(n => (n.proposta_ids || []).forEach(id => comNeg.add(id)));
+  const obrasCli = grupo(S.db.obras, 'cliente_id');
+  const cliDaObraId = new Map(); S.db.obras.forEach(o => { let l = cliDaObraId.get(o.id); if (!l) { l = []; cliDaObraId.set(o.id, l); } if (!l.includes(o.cliente_id)) l.push(o.cliente_id); });
+  const semNeg = new Map();
+  S.db.propostas.forEach(p => { if (!(Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida')) return; const cs = cliDaObraId.get(p.obra_id); if (!cs || comNeg.has(p.id)) return; cs.forEach(cid => { let l = semNeg.get(cid); if (!l) { l = []; semNeg.set(cid, l); } l.push(p); }); });
+  return { negs: grupo(S.db.negociacoes, 'cliente_id'), obras: obrasCli, semNeg };
+}
+const negsDoCli = c => CTX ? (CTX.negs.get(c.id) || []) : (S.db.negociacoes || []).filter(n => n.cliente_id === c.id);
+const obrasDoCli = c => CTX ? (CTX.obras.get(c.id) || []) : S.db.obras.filter(o => o.cliente_id === c.id);
+function semNegocio(c) { if (CTX) return CTX.semNeg.get(c.id) || []; const ob = obrasDe(c); return S.db.propostas.filter(p => Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida' && ob.has(p.obra_id) && !temNegocio(p)); }
 function citadosProp(p) { const out = new Map(); (p.rt_rec || []).forEach(r => { const x = byId(r.pid); if (!x) return; const e = out.get(x.id) || { papeis: [], pct: 0 }; if (!e.papeis.includes('RT')) e.papeis.push('RT'); e.pct += +r.pct || 0; out.set(x.id, e); }); return out; }
 function syncCliente(c) {
   if (!Array.isArray(c.parceiros)) c.parceiros = [];
@@ -25382,12 +25399,12 @@ function syncCliente(c) {
     const w = want.get(pid) || { papeis: [], pct: 0, negs: [] };
     e.papeis.forEach(x => { if (!w.papeis.includes(x)) w.papeis.push(x); }); w.pct += e.pct; if (!w.negs.includes(origem)) w.negs.push(origem); want.set(pid, w);
   });
-  (S.db.negociacoes || []).filter(n => n.cliente_id === c.id).forEach(n => juntar(citados(n), n.codinome || n.cliente_nome || n.id));
-  S.db.obras.filter(o => o.cliente_id === c.id).forEach(o => juntar(citadosObra(o), 'obra ' + o.nome));
+  negsDoCli(c).forEach(n => juntar(citados(n), n.codinome || n.cliente_nome || n.id));
+  obrasDoCli(c).forEach(o => juntar(citadosObra(o), 'obra ' + o.nome));
   /* a proposal made without a Pipeline deal carries its own RT recipients (Nova proposta › quem indicou / Fechamento › RT) */
   semNegocio(c).forEach(p => juntar(citadosProp(p), 'proposta ' + p.numero));
   /* the client's chain on an OPEN deal shows the client's partners when the deal leaves the slot empty (Base → Pipeline) */
-  (S.db.negociacoes || []).filter(n => n.cliente_id === c.id && !n.resultado).forEach(n => {
+  negsDoCli(c).filter(n => !n.resultado).forEach(n => {
     n.cadeia = n.cadeia || {};
     [['arquiteto', ['arquiteto']], ['escritorio', ['escritorio']], ['gerenciadora', ['gerenciadora']]].forEach(([slot, tipos]) => {
       if (String(n.cadeia[slot] || '').trim()) return;
@@ -25418,9 +25435,12 @@ function syncTodos() {
   const ids = new Set((S.db.negociacoes || []).map(n => n.cliente_id).filter(Boolean));
   S.db.clientes.forEach(c => { if (Array.isArray(c.parceiros) && c.parceiros.some(x => x.auto)) ids.add(c.id); });
   S.db.obras.forEach(o => { if (o.cliente_id && (o.arquitetura || o.gerenciadora || o.engenharia || o.luminotecnico)) ids.add(o.cliente_id); });
-  S.db.propostas.forEach(p => { if (Array.isArray(p.rt_rec) && p.rt_rec.length) { const o = S.db.obras.find(o => o.id === p.obra_id); if (o && o.cliente_id) ids.add(o.cliente_id); } });
+  const obraPorId = new Map(); S.db.obras.forEach(o => { if (!obraPorId.has(o.id)) obraPorId.set(o.id, o); });
+  S.db.propostas.forEach(p => { if (Array.isArray(p.rt_rec) && p.rt_rec.length) { const o = obraPorId.get(p.obra_id); if (o && o.cliente_id) ids.add(o.cliente_id); } });
   const msgs = [];
-  ids.forEach(id => { const c = S.db.clientes.find(x => x.id === id); if (c) msgs.push(...syncCliente(c)); });
+  const cliPorId = new Map(); S.db.clientes.forEach(c => { if (!cliPorId.has(c.id)) cliPorId.set(c.id, c); });
+  CTX = montaCTX();
+  try { ids.forEach(id => { const c = cliPorId.get(id); if (c) msgs.push(...syncCliente(c)); }); } finally { CTX = null; }
   msgs.forEach(m => log('clientes', 'parceiros-do-negocio', m));
   return msgs;
 }
