@@ -26,7 +26,7 @@ function liga(){if(typeof SCREENS==='undefined'||typeof SCREENS.ocprop!=='functi
     return h.replace(/>([^<]+)</g,(a,txt)=>/\d\.\d/.test(txt)?'>'+BR(txt)+'<':a)};
   Object.keys(antes).forEach(k=>{try{nova[k]=antes[k]}catch(e){}});nova.__v354=true;SCREENS.ocprop=nova;return true}
 /* as células da tabela também (algumas são preenchidas depois do desenho) */
-function celulas(){if(!/^#\/(ocprop|cep)\//.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+function celulas(){if(!/^#\/(ocprop\/|cep\/|obrascompras)/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
   m.querySelectorAll('td').forEach(td=>{if(!/\d\.\d/.test(td.textContent))return;const w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=BR(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}})}
 try{new MutationObserver(()=>celulas()).observe(document.body,{childList:true,subtree:true})}catch(e){}
 liga();ligaDados();setInterval(()=>{liga();ligaDados()},1000);
