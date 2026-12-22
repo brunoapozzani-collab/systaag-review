@@ -145,6 +145,7 @@ function gaveta(titulo,rows,cols,linha){const tot=soma(rows,l=>l.valor);
   V.fechar();document.body.insertAdjacentHTML('beforeend','<div id="v921dr" style="position:fixed;inset:0;z-index:2000"><div onclick="V921.fechar()" style="position:absolute;inset:0;background:rgba(0,0,0,.35)"></div><div style="position:absolute;right:0;top:0;bottom:0;width:min(640px,100%);background:var(--bs-body-bg,#fff);box-shadow:-10px 0 30px rgba(0,0,0,.2);padding:18px 20px;overflow:auto"><button class="btn-soft" style="float:right" onclick="V921.fechar()">Fechar</button>'+
    '<h5>'+E(titulo)+'</h5><div class="sub mb-2" id="v921dr_tot" data-n="'+rows.length+'" data-total="'+tot+'">'+nBR(rows.length)+' registro(s) · <b>'+brl(tot)+'</b></div>'+
    (rows.length?'<table class="table table-sm" style="font-size:13px"><thead><tr>'+cols.map((c,i)=>'<th'+(i===cols.length-1?' class="text-end"':'')+'>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,400).map(linha).join('')+'</tbody></table>'+(rows.length>400?'<div class="sub">Mostrando 400 de '+nBR(rows.length)+'.</div>':''):'<div class="sub">Nenhum registro nesta semana.</div>')+'</div></div>')}
+V.gaveta=gaveta;   /* v369 usa a mesma gaveta */
 V.fechar=()=>{const d=document.getElementById('v921dr');if(d)d.remove()};
 V.verSemana=function(i,lado){const w=semanas()[i];const rows=V.titulosDaSemana(i,lado);
   gaveta((lado==='ent'?'A receber':'A pagar')+' · semana '+(i+1)+' ('+dBR(w.inicio)+' a '+dBR(w.fim)+(i===0?', com o que já venceu':'')+')',rows,['Vencimento',lado==='ent'?'Cliente':'Fornecedor','Descrição','Valor'],
