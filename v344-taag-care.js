@@ -27,13 +27,16 @@ V343.txt=function(t){ if(typeof t!=='string'||!TEM.test(t))return t; let s=t; RE
 const T=V343.txt;
 const PULA={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};
 const ATTR=['title','placeholder','aria-label','data-label','alt'];
+/* v368 (22/12/2026): <option>Pós-venda</option> sem atributo value usa o TEXTO como valor — trocar o texto trocava a chave que o
+   formulário grava (o lançamento saía com unidade "TAAG Care" em vez de 'Pós-venda'). O valor é fixado antes de o texto mudar. */
+function fixaValor(el){ try{ if(el&&el.tagName==='OPTION'&&!el.hasAttribute('value'))el.setAttribute('value',el.value); }catch(e){} }
 function trocaNo(root){ try{
   if(!root)return;
-  if(root.nodeType===3){ const p=root.parentElement; if(p&&!PULA[p.tagName]&&!p.isContentEditable){ const v=T(root.nodeValue); if(v!==root.nodeValue)root.nodeValue=v; } return; }
+  if(root.nodeType===3){ const p=root.parentElement; if(p&&!PULA[p.tagName]&&!p.isContentEditable){ const v=T(root.nodeValue); if(v!==root.nodeValue){ fixaValor(p); root.nodeValue=v; } } return; }
   if(root.nodeType!==1||PULA[root.tagName])return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; const mud=[];
   while((n=w.nextNode())){ const p=n.parentElement; if(!p||PULA[p.tagName]||p.isContentEditable)continue; const t=n.nodeValue; if(!t||!TEM.test(t))continue; mud.push([n,T(t)]); }
-  mud.forEach(([x,v])=>{ if(x.nodeValue!==v)x.nodeValue=v; });
+  mud.forEach(([x,v])=>{ if(x.nodeValue!==v){ fixaValor(x.parentElement); x.nodeValue=v; } });
   const els=root.querySelectorAll?[root,...root.querySelectorAll('['+ATTR.join('],[')+']')]:[];
   els.forEach(el=>ATTR.forEach(a=>{ const v=el.getAttribute&&el.getAttribute(a); if(v&&TEM.test(v))el.setAttribute(a,T(v)); }));
 }catch(e){} }
