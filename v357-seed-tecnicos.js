@@ -28,7 +28,7 @@ const PESSOAS=[
  {id:'pes_z8vp4e',nome:'David Silva',nomeCompleto:'David Rodrigues da Silva',cargo:'Analista de Infra Estrutura (Técnico)',dep:'Obras',departamento:'obras',setores:[],status:'Ativo',ativo:true,desligado:false,lider:false,liderDe:[],origem:'Base de funcionários 13/11'}];
 /* Só mexe no S.db quando a nuvem NÃO carregou (cópia offline: auditoria, primeira abertura sem internet). Com a nuvem, a
    base real já traz tudo isto e nada aqui pode subir para ela por engano. */
-function offline(){return !window.__v172pronto}
+function offline(){return !window.__v172pronto&&!window.__TREINO /* o treino (Aprender fazendo) tem a sua própria base: não mexer */}
 /* planos: liga à obra quando a semente monta (na base real a nuvem já traz o mesmo valor) */
 const PLANO_OBRA={'ps26-501295':['OBR-AT048',/Guibson Zaffari — SP/],'ps26-501325':['OBR-M0177',/Haras Larissa/]};
 function liga(){try{if(typeof S==='undefined'||!S.db||!Array.isArray(S.db.at_propostas))return false;if(!offline())return true;let ok=true;
