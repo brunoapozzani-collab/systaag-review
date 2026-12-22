@@ -26341,7 +26341,14 @@ const semPrefixoSigla=n=>String(n||'').replace(/^\s*[A-Za-z0-9]{2,6}(?:\s*\([^)]
 const semParen=n=>semPrefixoSigla(n).replace(/\([^)]*\)/g,' ');
 const toks=n=>[...new Set(nz(semParen(n).replace(/\b(apto|apartamento|apt|ap|casa|cobertura|loja|sala|obra|unid|unidade|bloco|torre|andar)\.?\s*[0-9]+[a-z]?\b/gi,' ')).split(' ').filter(t=>t&&!STOP.has(t)&&!OBRA_W.has(t)))].sort();
 const prefixo=n=>{const m=String(n||'').match(/^\s*([A-Za-z0-9]{2,6})(?:\s*\([^)]*\))?\s+[-–]\s+/);return m?m[1].toUpperCase():''};
-const mesmaPessoa=(nome,c,codinome)=>{if(!c||!String(nome||'').trim())return false;if(nz(nome)===nz(c.nome))return true;if(nz(semParen(nome))===nz(semParen(c.nome)))return true;const t=toks(nome);if(!t.length)return false;const tc=toks(c.nome);const key=t.join(' ');if(tc.join(' ')===key&&(t.length>=2||nz(semParen(nome))===nz(semParen(c.nome))))return true;if((c.aliases||[]).some(a=>toks(a).join(' ')===key||nz(a)===nz(nome)))return true;const cod=UP(codinome);if(cod&&t.length>=2&&(UP(c.sigla)===cod||prefixo(c.nome)===cod)&&t.every(x=>tc.includes(x)))return true;return false};
+/* v372 (velocidade da abertura, 22/12/2026): "é a mesma pessoa?" é perguntado para cada nome × cada um dos ~1.000 clientes, e cada
+   pergunta refazia do zero as palavras do nome (toks: regex + sem acento + ordenar) dos dois lados — a 2ª tarefa mais longa da
+   abertura. As palavras de um nome não mudam: ficam guardadas por texto, como o nz logo acima já faz ("mesma função, com
+   memória"). Mesma regra, mesma resposta; toks/CRM_MATCH.toks continuam devolvendo uma lista nova a quem chama de fora. */
+const memS=f=>{const m=new Map();return s=>{if(typeof s!=='string')return f(s);let v=m.get(s);if(v===undefined){if(m.size>60000)m.clear();v=f(s);m.set(s,v)}return v}};
+const TK=memS(n=>{const t=toks(n);return {t,key:t.join(' ')}});
+const SPN=memS(n=>nz(semParen(n)));
+const mesmaPessoa=(nome,c,codinome)=>{if(!c||!String(nome||'').trim())return false;if(nz(nome)===nz(c.nome))return true;const sp=SPN(nome),spc=SPN(c.nome);if(sp===spc)return true;const T1=TK(nome),t=T1.t;if(!t.length)return false;const T2=TK(c.nome),tc=T2.t;const key=T1.key;if(T2.key===key&&(t.length>=2||sp===spc))return true;if((c.aliases||[]).some(a=>TK(a).key===key||nz(a)===nz(nome)))return true;const cod=UP(codinome);if(cod&&t.length>=2&&(UP(c.sigla)===cod||prefixo(c.nome)===cod)&&t.every(x=>tc.includes(x)))return true;return false};
 const clientesDaPessoa=(nome,codinome)=>(S.db.clientes||[]).filter(c=>mesmaPessoa(nome,c,codinome));
 const clientePreferido=(nome,codinome)=>{const h=clientesDaPessoa(nome,codinome);if(h.length===1)return h[0];const ex=h.filter(c=>nz(c.nome)===nz(nome));return ex.length===1?ex[0]:null};
 window.CRM_MATCH={toks,mesmaPessoa,clientesDaPessoa,clientePreferido};
