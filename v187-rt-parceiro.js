@@ -11,7 +11,7 @@
          · travada no parceiro — na proposta ninguém muda o %; para mudar, muda o tipo no parceiro;
          · cada parceiro da proposta (indicador, gerenciadora, arquitetura…) recebe o % do SEU tipo; a RT da proposta é a soma;
          · vale só para propostas novas / em rascunho / em pré-vendas — enviadas e vendidas ficam com a RT que já têm;
-         · parceiro sem tipo → usa o tipo PADRÃO (Indica a TAAG e outros, 10% — Base › regras.rt_tipo_padrao) e a proposta segue (Bruno, 22/12; antes a proposta ficava travada).
+         · parceiro sem tipo → usa o tipo do RT % já gravado nele ou, sem %, o tipo PADRÃO (Indica a TAAG e outros, 10% — Base › regras.rt_tipo_padrao) e a proposta segue (Bruno, 22/12; antes a proposta ficava travada).
    3 · A Classificação (Platinum / Ouro / Prata / Bronze) passa a ser CALCULADA pelos 5 critérios da anotação, sem escolha manual:
          entrada de projeto ............ oportunidades da Pipeline em que o parceiro aparece (indicador, arquitetura, gerenciadora)
          fechamento de projeto ......... dessas, quantas estão FECHADO
@@ -48,7 +48,10 @@ const tipoReal=p=>p&&TIPOS.some(x=>x[0]===p.rt_tipo)?p.rt_tipo:'';
 /* 22/12 (Bruno): parceiro sem tipo não trava mais a proposta — usa o TIPO PADRÃO (Base › regras.rt_tipo_padrao;
    sem nada escolhido = "Indica a TAAG e outros"). O cadastro não é regravado: o padrão vale até alguém escolher o tipo. */
 const PADRAO=()=>{const v=T(()=>S.db.regras.rt_tipo_padrao,'');return TIPOS.some(x=>x[0]===v)?v:'indica'};
-const tipoDe=p=>tipoReal(p)||(p?PADRAO():'');
+/* se o parceiro já tem um RT % gravado (cadastro antigo), o padrão é o tipo com esse % (5% → Só pediu proposta, 15% → Só trabalha
+   com a TAAG…); sem % gravado, o tipo padrão. Assim ninguém muda de RT por causa do padrão. */
+const tipoPeloPct=p=>{const v=p&&p.rt_pct;if(v==null||v===''||isNaN(+v))return '';const hit=TIPOS.filter(x=>pctDe(x[0])===+v).map(x=>x[0]);return hit.includes(PADRAO())?PADRAO():(hit[0]||'')};
+const tipoDe=p=>tipoReal(p)||(p?(tipoPeloPct(p)||PADRAO()):'');
 const nomeTipo=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'';
 const parcById=id=>(S.db.parceiros||[]).find(p=>p.id===id);
 const parcByCrm=cid=>cid==null||cid===''?null:(S.db.parceiros||[]).find(p=>p.crm_id!=null&&+p.crm_id===+cid);
