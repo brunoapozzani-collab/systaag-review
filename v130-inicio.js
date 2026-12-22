@@ -88,6 +88,7 @@ const propLb=p=>'Proposta '+(p.numero||p.id);
 
 /* comercial */
 function com(){return C('com',()=>{
+  if(!VD.ym)VD.ym=ymOf(hoje()); /* 22/12: chamado antes da tela Início escolher o mês (erro no console a cada abertura) */
   const y=VD.ym.slice(0,4);const P=S.db.propostas||[];
   const vend=P.filter(p=>VEND.includes(p.estado)&&!p.demo&&p.vendida_em&&noEsc(p));
   const mes=vend.filter(p=>ymOf(p.vendida_em)===VD.ym);
