@@ -112,6 +112,7 @@ function ptbr(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=doc
   const F=x=>(+x).toLocaleString('pt-BR',{maximumFractionDigits:1});
   const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))L.push(n);
   L.forEach(t=>{const v=t.nodeValue;if(!v||v.indexOf('.')<0)return;let r=v;
+    if(/^\s*-?\d{1,3}(\.\d{3})+\s*$/.test(v))return; /* 21/12: "3.421" já é milhar pt-BR — não é 3,4 */
     if(/^\s*-?\d+\.\d+\s*$/.test(v))r=v.replace(/-?\d+\.\d+/,x=>F(x));
     else if(/^\s*●/.test(v)||/^\s*\d[\d.]*\s*$/.test(v)===false&&/(^|\s)\d{4,}\.\d(\s|$)/.test(v))r=v.replace(/(^|\s)(\d{4,}\.\d)(?=\s|$)/g,(a,b,c)=>b+F(c)).replace(/(●[^\d]*)(\d+\.\d+)\s*$/,(a,b,c)=>b+F(c));
     if(r!==v)t.nodeValue=r})}catch(e){console.error('v285 ptbr',e)}}
