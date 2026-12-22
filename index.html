@@ -5302,12 +5302,16 @@ window.__noBreakCodes=function(){document.querySelectorAll('#main *').forEach(e=
        that repeated the top cards (its "82 un. livres que nenhuma proposta pede" was the old meaning of livre — the right number is the 57
        of Sem propósito). Estoque loses the four equation boxes and the "por lugar" cards, whose 93 contradicted the 87 of the table. */
 window.__lessIsMore=function(k){const m=document.getElementById('main');if(!m)return;const cards=[...m.querySelectorAll('.card')];const txt=e=>(e.innerText||'').trim();
- if(k==='epainel'||k==='estoque'){cards.forEach(c=>{const t=txt(c).replace(/\s+/g,' ');if(/^A RÉGUA/i.test(t)||/^Cabos \(medido/.test(t)||(c.querySelector('.eq')&&/todos os depósitos|registros|pelo que é|fora do inventário|unidades em inventário/.test(t)))c.remove()})}
- if(k==='epainel'){[...m.querySelectorAll('.card')].filter(c=>/^POR TERRITÓRIO/i.test((c.innerText||'').trim())).forEach(c=>c.remove());
+ /* v372 (velocidade, 22/12/2026): innerText obriga o navegador a refazer o layout e era pedido de TODOS os cartões (o da tabela de
+    6.000 elementos inclusive) uma vez por pergunta — 30 % do desenho do Estoque. Agora só de quem pode casar: o texto procurado tem de
+    estar no textContent (leitura barata, sem layout; sem espaços e sem caixa, porque o innerText só muda espaços e maiúsculas). */
+ const liso=x=>String(x||'').replace(/\s+/g,'').toLowerCase();const tem=(e,f)=>liso(e.textContent).indexOf(liso(f))>=0;
+ if(k==='epainel'||k==='estoque'){cards.forEach(c=>{if(!(c.querySelector('.eq')||tem(c,'A RÉGUA')||tem(c,'Cabos (medido')))return;const t=txt(c).replace(/\s+/g,' ');if(/^A RÉGUA/i.test(t)||/^Cabos \(medido/.test(t)||(c.querySelector('.eq')&&/todos os depósitos|registros|pelo que é|fora do inventário|unidades em inventário/.test(t)))c.remove()})}
+ if(k==='epainel'){[...m.querySelectorAll('.card')].filter(c=>tem(c,'POR TERRITÓRIO')&&/^POR TERRITÓRIO/i.test((c.innerText||'').trim())).forEach(c=>c.remove());
   /* only three cards on top (Bruno 30-Sep) */
-  const nv=[...m.querySelectorAll('a.card')].find(c=>/^NÃO ESTÁ À VENDA/i.test(txt(c)));if(nv){const col=nv.closest('[class*="col-"]');const row=col&&col.parentElement;(col||nv).remove();if(row)[...row.children].forEach(c=>{c.className=c.className.replace(/col-md-3/,'col-md-4')})}
+  const nv=[...m.querySelectorAll('a.card')].find(c=>tem(c,'NÃO ESTÁ À VENDA')&&/^NÃO ESTÁ À VENDA/i.test(txt(c)));if(nv){const col=nv.closest('[class*="col-"]');const row=col&&col.parentElement;(col||nv).remove();if(row)[...row.children].forEach(c=>{c.className=c.className.replace(/col-md-3/,'col-md-4')})}
   /* every figure is a door (macro → micro) */
-  const card=t=>[...m.querySelectorAll('.card')].find(c=>!c.querySelector('.card')&&new RegExp('^'+t,'i').test(txt(c)));
+  const card=t=>[...m.querySelectorAll('.card')].find(c=>!c.querySelector('.card')&&tem(c,t)&&new RegExp('^'+t,'i').test(txt(c)));
   const LISTA="setTimeout(()=>document.getElementById('estLista')&&document.getElementById('estLista').scrollIntoView(),150)";
   const wire=(c,fn)=>{if(!c)return;c.querySelectorAll('div.d-flex,li').forEach(r=>{if(r.querySelector('div.d-flex'))return;const lv=[...r.querySelectorAll('*')].filter(e=>!e.children.length&&txt(e));const lab=(lv[0]?txt(lv[0]):txt(r)).replace(/^●\s*/,'').trim();const act=fn(lab,r);if(!act)return;r.style.cursor='pointer';r.classList.add('rowlink');r.setAttribute('onclick',act)})};
   const cats=new Set((S.db.categorias||[]).map(x=>x.nome).concat(S.db.produtos.map(p=>p.categoria)));
@@ -5325,9 +5329,9 @@ window.__lessIsMore=function(k){const m=document.getElementById('main');if(!m)re
      else if(h==='ALOCADO'&&node)act=`S.lugarSit={node:'${node.id}',k:'alocado'};location.hash='#/lugar/${inv}'`;
      else if(/PEDEM|COBRE|AGUARDANDO|COMPRAR/.test(h))act=`S.ocFiltro='vendidas';location.hash='#/obrascompras'`;
      if(act){td.style.cursor='pointer';td.setAttribute('onclick','event.stopPropagation();'+act)}})})}}
- if(k==='epainel'){const cap=[...m.querySelectorAll('.card')].find(c=>/^CAPITAL PARADO/i.test(txt(c)));if(cap){const row=cap.closest('.row');if(row)row.remove();else cap.remove()}
-  const dev=[...m.querySelectorAll('.card')].find(c=>/^O QUE DEVEMOS AOS CLIENTES/i.test(txt(c)));if(dev){try{const c=CANON();const sub=[...dev.children].slice(-1)[0];if(sub)sub.innerHTML=`${c.req} vendidas · ${__H(c.cliente)} já no cliente · ${c.alocado} já separados · <b>${c.pedido} que as propostas ainda pedem</b> (${c.cobre} o livre cobre · ${c.aguardando} aguardando · ${c.acomprar?`<b class="text-danger">${c.acomprar} a comprar</b>`:'0 a comprar'})`}catch(e){}}}
- if(k==='obrascompras'){const card=[...m.querySelectorAll('.card')].find(c=>/^TODAS AS OBRAS E PROPOSTAS/i.test(txt(c)));if(card){
+ if(k==='epainel'){const cap=[...m.querySelectorAll('.card')].find(c=>tem(c,'CAPITAL PARADO')&&/^CAPITAL PARADO/i.test(txt(c)));if(cap){const row=cap.closest('.row');if(row)row.remove();else cap.remove()}
+  const dev=[...m.querySelectorAll('.card')].find(c=>tem(c,'O QUE DEVEMOS AOS CLIENTES')&&/^O QUE DEVEMOS AOS CLIENTES/i.test(txt(c)));if(dev){try{const c=CANON();const sub=[...dev.children].slice(-1)[0];if(sub)sub.innerHTML=`${c.req} vendidas · ${__H(c.cliente)} já no cliente · ${c.alocado} já separados · <b>${c.pedido} que as propostas ainda pedem</b> (${c.cobre} o livre cobre · ${c.aguardando} aguardando · ${c.acomprar?`<b class="text-danger">${c.acomprar} a comprar</b>`:'0 a comprar'})`}catch(e){}}}
+ if(k==='obrascompras'){const card=[...m.querySelectorAll('.card')].find(c=>tem(c,'TODAS AS OBRAS E PROPOSTAS')&&/^TODAS AS OBRAS E PROPOSTAS/i.test(txt(c)));if(card){
    const grp=p=>['vendida','em_obra'].includes(p.estado)?'vendidas':p.estado==='concluida'?'concluidas':['perdida','cancelada'].includes(p.estado)?'perdidas':'negociacao';
    const rows=new Map();card.querySelectorAll('a[href^="#/ocprop/"],a[href^="#/editor/"]').forEach(a=>{const id=a.getAttribute('href').split('/')[2];const only=el=>[...el.querySelectorAll('a[href^="#/ocprop/"],a[href^="#/editor/"]')].every(x=>x.getAttribute('href').split('/')[2]===id);let row=a;while(row.parentElement&&row.parentElement!==card&&only(row.parentElement))row=row.parentElement;if(!rows.has(row))rows.set(row,id)});
    const cnt={vendidas:0,negociacao:0,concluidas:0,perdidas:0};const seen=new Set();rows.forEach(id=>{const p=get('propostas',id);if(p&&!seen.has(id)){seen.add(id);cnt[grp(p)]++}});
