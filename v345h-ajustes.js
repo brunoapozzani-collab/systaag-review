@@ -22,7 +22,9 @@ s.textContent='.btn-apple[onclick^="V148."]{background:#a85000!important;border-
   /* 22/12: seletores Etapa/Chance do Pipeline cabem na própria célula (width:100% + padding passava da coluna e encostava no vizinho) */
   '.v305-cell{box-sizing:border-box!important;max-width:100%;min-width:0}'+
   /* 22/12: número-porta (v345b) com área de toque de 24px (WCAG 2.2 · 2.5.8) */
-  '.v345b-porta{display:inline-block;min-height:24px;min-width:24px}';
+  '.v345b-porta{display:inline-block;min-height:24px;min-width:24px}'+
+  /* 22/12: botões contornados cinza (Bootstrap #6c757d = 4,4:1 sobre o fundo #f6f8fb) com AA */
+  '#main .btn-outline-secondary:not(:hover):not(.active){color:#5a6169!important}';
 (document.head||document.documentElement).appendChild(s);
 const SUBS=[{id:'subPrg0',etapa:'Programação',nome:'Programação ON/OFF'},{id:'subPrg1',etapa:'Programação',nome:'Programação AV'}];
 function garante(){try{if(typeof S==='undefined'||!S.db||!Array.isArray(S.db.subetapas))return;let mudou=false;
