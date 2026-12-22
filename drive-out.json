@@ -1,6 +1,214 @@
 {
-"log": [],
-"errs": [],
-"clicks": 0,
+"log": [
+[
+"CHECK",
+"A: cartão do orçamento mostra o que foi informado",
+true,
+""
+],
+[
+"CHECK",
+"A: 1 título, vence 10/02/2027, boleto, R$ 1.000,00, origem=cotacao",
+true,
+""
+],
+[
+"CHECK",
+"B: título nasce igual a antes (hoje+28) e marcado estimado",
+true,
+""
+],
+[
+"CHECK",
+"C: vence no dia da aprovação, origem=condicao",
+true,
+""
+],
+[
+"CHECK",
+"D: diferença e soma explicadas no cartão",
+true,
+""
+],
+[
+"CHECK",
+"D: 3 títulos = 1.300,00 nas 3 datas",
+true,
+""
+],
+[
+"CHECK",
+"E: a tela avisa que sobra/falta",
+true,
+""
+],
+[
+"CHECK",
+"E: nada foi salvo",
+true,
+""
+],
+[
+"CHECK",
+"F: título segue a previsão de chegada",
+true,
+""
+],
+[
+"CHECK",
+"A pagar: 7 títulos de teste; só B diz \"estimado\"; todos mostram o produto",
+true,
+{
+"ok": true,
+"n": 8
+}
+],
+[
+"CHECK",
+"painel B: diz que é estimado e que a cotação não informou",
+true,
+""
+],
+[
+"CHECK",
+"B: Salvar funciona em compra sem obra; Financeiro completou — deixa de ser estimado",
+true,
+""
+],
+[
+"CHECK",
+"painel A: informado na cotação por quem criou",
+true,
+""
+],
+[
+"CHECK",
+"D: pagar 1 de 3 não marca o pedido como pago",
+true,
+""
+],
+[
+"CHECK",
+"A receber: aviso \"2 pedidos já pagos que ainda não chegaram · R$ 683,33\" e cada linha mostra o pagamento",
+true,
+{
+"ok": true,
+"n": 6,
+"t": "2 pedidos já pagos que ainda não chegaram · R$ 683,33\nO Financeiro já pagou. Quem comprou confirma com o fornecedor onde está o produto.\nAUDIT-TESTE D · AAT · pago R$ 433,33 de R$ 1.300,00 em 22/12/2026 · \nproduto a caminho · previsto\n29/12/2026\nAUDIT-TESTE G · AAT · pago R$ 250,00 em 22/12/2026 · \nproduto a caminho · previsto\n29/12/2026"
+}
+],
+[
+"CHECK",
+"entrada F: vencimento diz \"quando o produto chegar\"",
+true,
+""
+],
+[
+"CHECK",
+"F: recebido → título liberado, vence hoje",
+true,
+""
+],
+[
+"CHECK",
+"A pagar: aviso \"1 compra que já chegou e espera pagamento · R$ 750,00\"",
+true,
+""
+],
+[
+"CHECK",
+"aviso abre o título: \"O produto chegou … liberado para pagar\"",
+true,
+""
+],
+[
+"CHECK",
+"F pago: aviso some",
+true,
+""
+],
+[
+"CHECK",
+"A receber: G saiu do aviso (chegou) — resta 1 · R$ 433,33",
+true,
+""
+],
+[
+"CHECK",
+"D recebido: as 3 parcelas e os R$ 1.300,00 combinados continuam (entrada não troca pelo custo 1.000,00)",
+true,
+""
+],
+[
+"CHECK",
+"cotação D: quadro Financeiro e Estoque com a ponte",
+true,
+""
+],
+[
+"CHECK",
+"Fluxo de caixa: A pagar em aberto = soma dos títulos",
+true,
+""
+],
+[
+"CHECK",
+"nenhum undefined/NaN nas telas tocadas",
+true,
+""
+]
+],
+"errs": [
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]",
+"console [FPV] GUARDA [Object]"
+],
+"clicks": 39,
 "engine": 0
 }
