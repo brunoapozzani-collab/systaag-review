@@ -52,7 +52,7 @@ function reporta(l){const c=String(l.cdc||'').trim(),f=fam(c);
   if(l.origem==='pedido'||c==='201.1'||c==='201.9')return 'comprar';
   return 'despesas'}
 /* títulos a pagar + lançamentos de saída que não vieram de um título (o título pago aparece nos Lançamentos como erp:<id>) */
-function saidas(){const tit=(S.db.lancamentos||[]).filter(l=>l&&(l.tipo==='pagar'||l.tipo==='folha_part')).map(l=>({l,id:l.id,rep:reporta(l),v:r2(l.valor),pago:!!l.pago_em,d:l.pago_em||l.vencimento||'',quem:l.quem||l.pessoa||'',oque:l.descricao||l.categoria||''}));
+function saidas(){const tit=(S.db.lancamentos||[]).filter(l=>l&&(l.tipo==='pagar'||l.tipo==='folha_part')).map(l=>({l,id:l.id,rep:reporta(l),v:r2((+l.valor||0)-(Array.isArray(l.partes)&&Math.abs((+l.valor||0)-(+l.partes_de||0))<.01?l.partes.reduce((a,x)=>a+x.valor,0):0))/* v367: a comissão dentro do salário está no relatório Comissões */,pago:!!l.pago_em,d:l.pago_em||l.vencimento||'',quem:l.quem||l.pessoa||'',oque:l.descricao||l.categoria||''}));
   const lan=(T(()=>FST.lancamentos,[])||[]).filter(l=>l&&l.tipo==='saida'&&String(l.id).indexOf('erp:')!==0).map(l=>({l,id:l.id,rep:reporta(l),v:r2(l.valor),pago:true,d:l.data||'',quem:l.favorecido||'',oque:l.descricao||''}));
   return tit.concat(lan)}
 const linhaDe=x=>({d:x.d,quem:x.quem||'—',oque:x.oque,uni:x.l.unidade||'',ob:obraN(x.l.obra_id),p:x.pago?x.v:0,a:x.pago?0:x.v,f:0,href:x.pago?'#/finlanc':'#/pagrec/pagar',lid:x.id});
@@ -122,8 +122,8 @@ const DADOS={
    return {rows}}};
 function partes(X,rt){const rows=[],usados=new Set();
   T(()=>FN.vendidas(),[]).forEach(p=>((p.fin&&p.fin.participantes)||[]).forEach(x=>{if((x.papel==='rt')!==rt)return;const n=T(()=>V123C.numeros(p,x),null);if(!n)return;
-    const rs=T(()=>V123C.recs(p,x),[]);rs.forEach(l=>usados.add(l.id));const ret=rs.some(l=>l.retido&&!l.pago_em);const tot=Math.max(n.T,n.gerado);
-    rows.push({d:p.fin.confirmada_em||p.fin.chegou_em||'',quem:x.nome,oque:'proposta '+p.numero+' · '+cliN(p.id)+' · '+(x.detalhe||N(x.pct)+'%')+(ret?' · retida: margem abaixo de 30%':''),uni:uniP(p),ob:obraN(p.obra_id),p:n.pago,a:r2(n.gerado-n.pago),f:r2(tot-n.gerado),href:'#/editor/'+p.id})}));
+    const rs=T(()=>V123C.recs(p,x),[]);rs.forEach(l=>usados.add(l.id));const ret=rs.some(l=>l.retido&&!l.pago_em);const cob=r2(rs.reduce((a,l)=>a+(+l.coberta_salario||0),0));/* v367: comissão coberta pelo salário não saiu do caixa */const tot=Math.max(n.T,n.gerado);
+    rows.push({d:p.fin.confirmada_em||p.fin.chegou_em||'',quem:x.nome,oque:'proposta '+p.numero+' · '+cliN(p.id)+' · '+(x.detalhe||N(x.pct)+'%')+(ret?' · retida: margem abaixo de 30%':'')+(cob?' · '+R(cob)+' coberta pelo salário fixo':''),uni:uniP(p),ob:obraN(p.obra_id),p:r2(n.pago-cob),a:r2(n.gerado-n.pago),f:r2(tot-n.gerado),href:'#/editor/'+p.id})}));
   X.filter(x=>x.rep===(rt?'rt':'comissao')&&!usados.has(x.id)).forEach(x=>rows.push(linhaDe(x)));
   let falta=[];
   if(!rt)falta=semComissao().map(m=>({d:T(()=>m.p.fin.confirmada_em,''),quem:m.nome,oque:'proposta '+m.p.numero+' · '+cliN(m.p.id)+' · '+m.txt,uni:uniP(m.p),falta:'sem comissão',acao:m.tipo==='calcular'?`<button type="button" class="btn-apple" onclick="run(()=>A.v334comissao('${E(m.p.id)}'),'Comissão calculada')">Calcular comissão</button>`:m.tipo==='regra'?`<button type="button" class="btn-soft" onclick="V334.regra('${E(m.f.id)}')">Definir a regra</button>`:m.tipo==='pessoa'?'<a class="btn-soft" href="#/dbpessoas">Abrir Pessoas</a>':`<a class="btn-soft" href="#/editor/${E(m.p.id)}">Abrir a proposta</a>`}));
