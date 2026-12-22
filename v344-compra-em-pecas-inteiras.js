@@ -67,5 +67,14 @@ try{if(typeof auditReal==='function'&&!auditReal.__v344){const _a=auditReal;audi
       const dif=(d.cobre+d.aguardando+d.acomprar)-d.pedido;return dif>-1e-6&&dif<frac+1e-6&&d.livre===d.cobre+d.sem_proposito});
     a.contas_fecham=idOk&&idOk2;if(idOk&&idOk2&&arv&&!(a.bad||[]).length){a.ok=true;a.arredondamento=true}}}catch(e){console.error('v344 auditReal',e)}return a};
   auditReal.__v344=true;try{window.auditReal=auditReal}catch(e){}}}catch(e){console.error('v344 auditReal wrap',e)}
-window.V344CI={up,ponte,ponteInv};
+
+/* 21/12: com as peças inteiras o "a comprar" ficou inteiro e aparecia cru (3778, 4011, Sem fornecedor 3315) — regra do Bruno:
+   todo número com separador pt-BR. No Painel Geral, um texto que é só um inteiro de 4+ dígitos ganha o ponto de milhar. */
+function milhar(){try{if(!/^#\/epainel/.test(location.hash||''))return;const m=document.getElementById('main');if(!m)return;
+  const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))L.push(n);
+  L.forEach(t=>{const v=t.nodeValue;const mm=v&&v.match(/^(\s*)(\d{4,})(\s*)$/);if(!mm)return;const x=+mm[2];if(x>=1900&&x<=2100&&/ano|20\d\d/.test((t.parentElement&&t.parentElement.className)||''))return;
+    t.nodeValue=mm[1]+x.toLocaleString('pt-BR')+mm[3]});
+  m.querySelectorAll('[title]').forEach(e=>{const v=e.getAttribute('title');if(/^\d{4,}$/.test(v||''))e.setAttribute('title',(+v).toLocaleString('pt-BR'))})}catch(e){console.error('v344 milhar',e)}}
+try{let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(milhar,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+window.V344CI={up,ponte,ponteInv,milhar};
 })();
