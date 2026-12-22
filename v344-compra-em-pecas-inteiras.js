@@ -9,14 +9,19 @@
 'use strict';
 if(window.__v344compraInteira)return;window.__v344compraInteira=true;
 const up=x=>{const n=+x||0;return n>0?Math.ceil(n-1e-9):n};
+/* 22/12/2026 (auditoria, camada 5): material de Acústica vendido em m² / ml (v366) compra-se na própria medida — 24,03 m² não
+   sobe para "25 peças". Antes o motor por produto (prodInv) e a lista por obra (FI.faltaRows) subiam os m² para o inteiro e o
+   motor das linhas (Q.compute) não: o mesmo "a comprar" dava 3.532 num lugar e 3.530,04 no outro. Peça e bobina continuam inteiras. */
+const AREA=/^(m²|m2|m³|m3|ml)$/i;
+const ehArea=pid=>{try{const p=get('produtos',pid);return !!(p&&p.rastreio==='medido'&&AREA.test(String(p.tipo||'').trim()))}catch(e){return false}};
 try{if(typeof FI!=='undefined'&&FI&&typeof FI.faltaRows==='function'&&!FI.faltaRows.__v344){const _f=FI.faltaRows;
-  FI.faltaRows=function(){const rows=_f.apply(this,arguments);try{return (rows||[]).map(r=>(r&&typeof r.falta==='number'&&r.falta!==up(r.falta))?Object.assign({},r,{falta:up(r.falta),falta_vendida:r.falta}):r)}catch(e){return rows}};
+  FI.faltaRows=function(){const rows=_f.apply(this,arguments);try{return (rows||[]).map(r=>(r&&typeof r.falta==='number'&&r.falta!==up(r.falta)&&!r.medidaArea&&!ehArea(r.pid))?Object.assign({},r,{falta:up(r.falta),falta_vendida:r.falta}):r)}catch(e){return rows}};
   FI.faltaRows.__v344=true}}catch(e){console.error('v344 faltaRows',e)}
 try{if(typeof prodInv==='function'&&!prodInv.__v344){const _p=prodInv;
-  const g=function(){const r=_p.apply(this,arguments);try{if(r&&typeof r.acomprar==='number'&&r.acomprar!==up(r.acomprar))return Object.assign({},r,{acomprar:up(r.acomprar)})}catch(e){}return r};
+  const g=function(pid){const r=_p.apply(this,arguments);try{if(r&&typeof r.acomprar==='number'&&r.acomprar!==up(r.acomprar)&&!ehArea(pid))return Object.assign({},r,{acomprar:up(r.acomprar)})}catch(e){}return r};
   g.__v344=true;try{prodInv=g}catch(e){}window.prodInv=g}}catch(e){console.error('v344 prodInv',e)}
 try{if(typeof Q!=='undefined'&&Q&&typeof Q.compute==='function'&&!Q.compute.__v344){const _c=Q.compute;
-  const g=function(){const r=_c.apply(this,arguments);try{(r&&r.rows||[]).forEach(x=>{if(x&&typeof x.falta==='number'){const u=up(x.falta);if(u!==x.falta){if(x.falta_vendida===undefined)x.falta_vendida=x.falta;x.falta=u}}})}catch(e){}return r};
+  const g=function(){const r=_c.apply(this,arguments);try{(r&&r.rows||[]).forEach(x=>{if(x&&typeof x.falta==='number'&&!x.medidaArea&&!ehArea(x.pid)){const u=up(x.falta);if(u!==x.falta){if(x.falta_vendida===undefined)x.falta_vendida=x.falta;x.falta=u}}})}catch(e){}return r};
   Object.keys(_c).forEach(k=>{try{g[k]=_c[k]}catch(e){}});g.__v344=true;Q.compute=g}}catch(e){console.error('v344 Q.compute',e)}
 
 /* Ponte no Painel Geral (auditoria 21/12): "3.721,7 vendidas = 0 já no cliente + 3.724 que as propostas ainda pedem" não fechava

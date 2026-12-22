@@ -14,6 +14,10 @@ function mine(st){var o=[],n=lg.call(st);for(var i=0;i<n;i++){var kk=k.call(st,i
 sp.getItem=function(x){return g.call(this,m(x))};sp.setItem=function(x,v){return s.call(this,m(x),v)};sp.removeItem=function(x){return r.call(this,m(x))};
 sp.key=function(i){var a=mine(this);return i<a.length?a[i]:null};sp.clear=function(){var st=this;mine(st).forEach(function(kk){r.call(st,P+kk)})};
 Object.defineProperty(sp,'length',{get:function(){return mine(this).length},configurable:true});
+/* v367 · o calendário do treino (faixa laranja): só aqui dentro do treino o "hoje" pode ser outro dia */
+var dd=0;try{dd=parseInt(g.call(localStorage,P+'systaag_treino_dia')||'0',10)||0}catch(e){}window.__TREINO_DIAS=dd;
+if(dd){var D0=Date,of=dd*864e5;var D1=function(){if(!new.target)return new D0(D0.now()+of).toString();return Reflect.construct(D0,arguments.length?arguments:[D0.now()+of],new.target)};
+Object.setPrototypeOf(D1,D0);D1.prototype=D0.prototype;D1.now=function(){return D0.now()+of};D0.prototype.constructor=D1;window.Date=D1}
 })();</script>
 <script>/* v135: a base como estava gravada, antes de qualquer camada mexer nela */try{window.__v135_raw=localStorage.getItem("systaag_erp1z")||localStorage.getItem("systaag_erp1")||null;window.__v135_zero=localStorage.getItem("systaag_zero")}catch(e){}</script>
 <meta charset="utf-8">
@@ -11584,12 +11588,16 @@ function descOf(l) {
 const FIXED = new Set(['data', 'valor', 'favorecido', 'descricao', 'tipo', 'contaDestino']);
 function derived() {
   const pad = ES.db.fin.params.endereco_padrao || 'Mazzini';
-  return ES.db.lancamentos.filter(l => l.pago_em && (l.tipo === 'pagar' || l.tipo === 'receber')).map(l => {
+  return ES.db.lancamentos.filter(l => l.pago_em && (l.tipo === 'pagar' || l.tipo === 'receber')).flatMap(l => {
+    /* v367: o título de salários leva comissão dentro — nos Lançamentos ela aparece separada, com o código e o nome de quem recebeu */
+    const partes = Array.isArray(l.partes) && Math.abs((+l.valor || 0) - (+l.partes_de || 0)) < 0.01 ? l.partes : [];
     const conta = (typeof contaDoLanc === 'function' ? contaDoLanc(l) : null) || ES.db.contas[0] || {};
-    const base = { id: 'erp:' + l.id, fonte: 'erp', data: l.pago_em, tipo: l.tipo === 'receber' ? 'entrada' : 'saida', valor: +l.valor, favorecido: favOf(l), descricao: descOf(l), cdc: mapCdc(l), projeto: l.fin_projeto || pad, conta: conta.nome || '', contaDestino: '', ov: l.fin_ov || null, erp: l.id,
+    const base = { id: 'erp:' + l.id, fonte: 'erp', data: l.pago_em, tipo: l.tipo === 'receber' ? 'entrada' : 'saida', valor: partes.length ? Math.round((+l.valor - partes.reduce((a, x) => a + x.valor, 0)) * 100) / 100 : +l.valor, favorecido: favOf(l), descricao: descOf(l), cdc: mapCdc(l), projeto: l.fin_projeto || pad, conta: conta.nome || '', contaDestino: '', ov: l.fin_ov || null, erp: l.id,
       /* FIN-DATA-01: as novas dimensões vivem no título do ERP e aparecem aqui */
       unidade: l.unidade || '', centro_custo: l.centro_custo || '', obra_id: (l.obra_id && l.obra_id !== 'empresa') ? l.obra_id : null, sem_obra: !!l.sem_obra, revisao: !!l.revisao };
-    return new Proxy(base, { set(t, k, v) {
+    const extras = partes.map((x, i) => new Proxy(Object.assign({}, base, { id: base.id + '~' + (i + 1), valor: +x.valor, favorecido: x.quem, descricao: x.descricao, cdc: x.cdc, unidade: x.unidade || base.unidade, obra_id: null }), { set(t, k, v) {
+      if (FIXED.has(k)) throw new RuleError(ERP_NOTE); if (k === 'cdc' || k === 'unidade') x[k] = v; t[k] = v; return true; } }));
+    return [new Proxy(base, { set(t, k, v) {
       if (k === 'cdc') { l.cdc = v; t.cdc = v; return true; }
       if (['unidade', 'centro_custo', 'obra_id', 'sem_obra', 'revisao'].includes(k)) { l[k] = v; t[k] = v; return true; }
       if (k === 'ov') { l.fin_ov = v; t.ov = v; return true; }
@@ -11597,7 +11605,7 @@ function derived() {
       if (k === 'conta') { const c = ES.db.contas.find(x => x.nome === v); if (c) { l.conta_id = c.id; t.conta = v; } return true; }
       if (FIXED.has(k)) throw new RuleError(ERP_NOTE);
       t[k] = v; return true;
-    } });
+    } })].concat(extras);
   });
 }
 /* the state object the Financeiro UI reads as "S" */
@@ -21170,7 +21178,10 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
        tabela de salários de verdade. Esse número não é meu — é do host. */
     var custoReal = null;
     try { custoReal = r2(FN.folhaTot().custo); } catch (e) { custoReal = null; }
-    if (custoReal != null && custoReal > 0 && b.fixoFolha > custoReal + 0.005) {
+    /* v367: com comissão na folha cada mês custa um valor; o teto é o maior entre hoje e os meses fechados (o motor de cada um) */
+    if (custoReal != null) { try { var FF = st().fech || {}; Object.keys(FF).forEach(function (k) { custoReal = Math.max(custoReal, +FF[k].motor || 0); }); } catch (e) { } }
+    /* o fixo é gravado em reais inteiros (folga de R$ 0,50). O retrato do PRIMEIRO fechamento traz o orçamento inicial, digitado, que não vem de folha nenhuma: não tem teto, e devolvê-lo é devolver exatamente o que havia */
+    if (b.proprio && custoReal != null && custoReal > 0 && b.fixoFolha > custoReal + 0.505) {
       return { ok: false, motivo: 'o fixo “Folha” do retrato (' + brl(b.fixoFolha) + ') é maior que o custo total da folha que o próprio motor calcula hoje a partir dos salários reais (' + brl(custoReal) + ') — impossível, porque esse fixo é só a parte adm. + comercial' };
     }
     /* as pessoas do retrato têm de ser as pessoas de hoje, com os salários de
@@ -21221,7 +21232,7 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
        inteiro (título e fixo inclusive) num store só de cliente. */
     if (fRestante) {
       var conta = null, contaErro = null;
-      try { conta = contaDoRetrato(b.hefa); } catch (e) { contaErro = e && e.message; }
+      try { conta = window.__folhaDoMes ? window.__folhaDoMes(fRestante.ym, function () { return contaDoRetrato(b.hefa); }) : contaDoRetrato(b.hefa); } catch (e) { contaErro = e && e.message; }
       if (!conta) return { ok: false, motivo: 'não foi possível recalcular a folha do retrato com a fórmula do host (FN.folhaLinha): ' + contaErro };
       if ((fRestante.sem_titulo || []).indexOf('salarios') < 0) {
         var tit = null;
@@ -22584,7 +22595,8 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
     var motor = 0, liq = 0, fora = [];
     f.hefa.forEach(function (x) {
       var p = pessoaDe(x.nome); if (!p) { fora.push(x.nome); return; }
-      var l = FN.folhaLinha(Object.assign({}, p, { he: +x.he || 0, falta: +x.falta || 0 }));
+      var q = Object.assign({}, p, { he: +x.he || 0, falta: +x.falta || 0 });
+      var l = window.__folhaDoMes ? window.__folhaDoMes(k, function () { return FN.folhaLinha(q); }) : FN.folhaLinha(q);   /* v367: cada mês fechado com a comissão DELE */
       motor += +l.custo || 0; liq += +l.liquido || 0;
     });
     o.motorHoje = r2(motor); o.liquidoHoje = r2(liq); o.total = +f.total || 0; o.esperado = r2((+f.total || 0) - (+f.dif || 0));
@@ -31100,6 +31112,9 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v364-venda-concluida-mostra-o-que-saiu.js"></script>
 <script src="v365-os-le-o-atendimento-do-chamado.js"></script>
 <script src="v366-acustica-medida-nao-e-bobina.js"></script>
+<script src="v367-dia-do-pagamento.js"></script>
+<script src="v360-pagamento-na-cotacao.js"></script>
+<script src="v367-m2-nao-soma-com-pecas.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <!-- v300-datas-interacoes-0712.js retirado em 21/12/2026: rodou só em 11/12 (12h–22h); depois ficou morto atrás do window.V300 de v300-auditoria-1012.js. A troca de datas já tinha sido feita. -->

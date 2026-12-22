@@ -15,12 +15,17 @@
 if(window.__v353oc)return;window.__v353oc=true;
 const N=x=>(Math.round((+x||0)*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1});
 function totais(){const rows=(Q.compute().rows||[]);const med=r=>{try{return !!isMedido(r.pid)}catch(e){return false}};
-  const t={qtd:0,qtdM:0,ent:0,falta:0,faltaM:0};rows.forEach(r=>{const m=med(r);t.qtd+=+r.qtd||0;t.ent+=+r.ent||0;t.falta+=+r.falta||0;if(m){t.qtdM+=+r.qtd||0;t.faltaM+=+r.falta||0}});return t}
+  /* 22/12/2026 (v367): o que é vendido em m² / ml (Acústica) NÃO entra na contagem em unidades — m² não se soma com peças.
+     Fica à parte, com a unidade de medida ao lado (t.area = {'m²':{qtd,falta,…}}), a mesma conta de T8().area. */
+  const area=r=>{try{return !!(window.V367M2&&V367M2.ehArea(r))}catch(e){return false}};
+  const t={qtd:0,qtdM:0,ent:0,falta:0,faltaM:0,area:null};const ar=[];rows.forEach(r=>{if(area(r)){ar.push(r);return}const m=med(r);t.qtd+=+r.qtd||0;t.ent+=+r.ent||0;t.falta+=+r.falta||0;if(m){t.qtdM+=+r.qtd||0;t.faltaM+=+r.falta||0}});
+  if(ar.length&&window.V367M2)t.area=V367M2.soma(ar);return t}
+function aparte(t,k,fim){try{const x=t.area&&window.V367M2?V367M2.texto(t.area,k):'';return x?'<br><span data-v353="area-'+k+'">à parte, por medida: '+x+' '+fim+' (não se soma com unidades)</span>':''}catch(e){return ''}}
 function patch(h){if(typeof h!=='string'||h.includes('data-v353'))return h;let t;try{t=totais()}catch(e){return h}
   h=h.replace(/(<div class="sub" style="font-size:11px;letter-spacing:\.06em">A COMPRAR<\/div><div style="font-size:30px;font-weight:800[^"]*"[^>]*>)[\d.,]+(<\/div><div class="sub" style="font-size:12\.5px">)([^<]*)(<\/div>)/,
-    (a,b,c,d,e)=>b+N(t.falta)+c+'<span data-v353="acomprar">= '+N(t.falta-t.faltaM)+' em peças + '+N(t.faltaM)+' por medida (bobina/m²)</span><br>'+d+(t.faltaM?' (peças)':'')+e);
+    (a,b,c,d,e)=>b+N(t.falta)+c+'<span data-v353="acomprar">= '+N(t.falta-t.faltaM)+' em peças + '+N(t.faltaM)+' por medida (bobina)</span>'+aparte(t,'falta','para comprar')+'<br>'+d+(t.faltaM?' (peças)':'')+e);
   h=h.replace(/(<div class="sub" style="font-size:11px;letter-spacing:\.06em">NO CLIENTE<\/div><div style="font-size:30px;font-weight:800[^"]*"[^>]*>)([\d.,]+)(<\/div><div class="sub" style="font-size:12\.5px">)de [\d.,]+ vendidas · ([\d.,]+)% entregue/,
-    (a,b,c,d)=>{const pct=t.qtd?Math.round(t.ent/t.qtd*100):0;return b+N(t.ent)+d+'de '+N(t.qtd)+' vendidas <span data-v353="vendidas">('+N(t.qtd-t.qtdM)+' peças + '+N(t.qtdM)+' por medida)</span> · '+pct+'% entregue'});
+    (a,b,c,d)=>{const pct=t.qtd?Math.round(t.ent/t.qtd*100):0;return b+N(t.ent)+d+'de '+N(t.qtd)+' vendidas <span data-v353="vendidas">('+N(t.qtd-t.qtdM)+' peças + '+N(t.qtdM)+' por medida)</span> · '+pct+'% entregue'+aparte(t,'qtd','vendidos')});
   return h}
 function liga(){if(typeof SCREENS==='undefined'||typeof SCREENS.obrascompras!=='function'||typeof Q==='undefined')return false;
   if(SCREENS.obrascompras.__v353)return true;const antes=SCREENS.obrascompras;
