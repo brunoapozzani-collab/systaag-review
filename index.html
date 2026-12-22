@@ -1122,10 +1122,27 @@ function load(){try{const j=localStorage.getItem('systaag_erp1');if(j){S.db=JSON
 function reset(){localStorage.removeItem('systaag_erp1');S.db=seed();S.eventos=[];S.changed.clear();save();toast('Dados reiniciados para o cenário inicial.')}
 
 /* ============ DERIVED (never typed) ============ */
+/* v372 · ÍNDICE DE UM INSTANTE (auditoria de velocidade, 22/12/2026). "As unidades desta proposta" / "as propostas desta obra"
+   eram procuradas varrendo a tabela INTEIRA a cada pergunta, e a pergunta é feita uma vez por proposta / por obra em quase todo
+   desenho (só o menu: 1.382 propostas × 905 unidades por contagem). Agora a tabela é agrupada UMA vez e as perguntas seguintes
+   do MESMO desenho leem o grupo. Não é cache: o índice morre quando o desenho termina (fim da tarefa síncrona), em qualquer
+   gravação (put/save/reset — carimbo da v153), se a base ou a tabela for trocada, se a tabela mudar de tamanho, ou se alguma
+   linha do grupo pedido já não tiver o valor pedido. O resultado é o mesmo do filter: mesmas linhas, mesma ordem, lista nova. */
+const __IDX=(()=>{let M=new Map(),db=null,st=null,vivo=false;
+ const morre=()=>{vivo=false;M=new Map()};
+ return (tab,campo,val)=>{const arr=S.db[tab];const c=window.__v153_stamp?window.__v153_stamp():null;
+  if(c===null||!Array.isArray(arr))return arr.filter(r=>r[campo]===val);
+  if(!vivo||db!==S.db||st!==c){M=new Map();db=S.db;st=c;if(!vivo){vivo=true;Promise.resolve().then(morre)}}
+  const k=tab+'\u0001'+campo;let ix=M.get(k);
+  if(!ix||ix.arr!==arr||ix.n!==arr.length){const g=new Map();for(let i=0;i<arr.length;i++){const r=arr[i];const v=r[campo];let l=g.get(v);if(!l){l=[];g.set(v,l)}l.push(r)}ix={arr,n:arr.length,g};M.set(k,ix)}
+  const l=ix.g.get(val);if(!l)return [];
+  for(let i=0;i<l.length;i++)if(l[i][campo]!==val){M.delete(k);return arr.filter(r=>r[campo]===val)}
+  return l.slice()}})();
+window.__IDX=__IDX;
 const D={
  propTotal:pr=>S.db.itens.filter(i=>i.proposta_id===pr).reduce((a,i)=>a+i.qtd*i.preco_unit,0),
  propCusto:pr=>S.db.itens.filter(i=>i.proposta_id===pr).reduce((a,i)=>a+i.qtd*(get('produtos',i.produto_id)?.custo||0),0),
- unidadesDe:pr=>S.db.unidades.filter(u=>u.proposta_id===pr),
+ unidadesDe:pr=>__IDX('unidades','proposta_id',pr),
  livres:pid=>S.db.unidades.filter(u=>u.estado==='livre'&&(!pid||u.produto_id===pid)),
  emInventario:()=>S.db.unidades.filter(u=>['livre','designado','insumo','separado'].includes(u.estado)),
  capitalParado:()=>D.emInventario().reduce((a,u)=>a+(get('produtos',u.produto_id)?.custo||0),0),
@@ -1922,7 +1939,7 @@ const _resetCom=reset;reset=function(){_resetCom();migrateCom();save()};
 /* --- nav: the live hub's six tabs + Focal --- */
 {const com=NAV.find(s=>s.id==='com');com.items=[['hoje','Hoje'],['pipeline','Pipeline'],['pessoas','Pessoas'],['propostas','Propostas'],['posvenda','TAAG Care'],['gestao','Gestão'],['focal','Focal (loja)']];com.items.forEach(([k,l])=>{SEC_OF[k]='com';LABEL[k]=l});SEC_OF.prevendas='com';LABEL.prevendas='Pré-vendas';
  Object.assign(SCREEN_DEPS,{hoje:['negociacoes','os','propostas'],pipeline:['negociacoes','propostas'],pessoas:['parceiros'],gestao:['propostas','negociacoes','lancamentos'],posvenda:['os','propostas','negociacoes'],propostas:['propostas','meta']});}
-const _countsCom=counts;counts=function(){const c=_countsCom();c.hoje=tarefasHoje().length;c.pipeline=KPI().em_jogo;c.gestao=KPI().aguardando;c.posvenda=KPI().os_abertas;c.pessoas=S.db.parceiros.length+S.db.clientes.length;delete c.prevendas;return c};
+const _countsCom=counts;counts=function(){const c=_countsCom();c.hoje=tarefasHoje().length;const k=KPI();/* v372: uma conta só, três leituras */c.pipeline=k.em_jogo;c.gestao=k.aguardando;c.posvenda=k.os_abertas;c.pessoas=S.db.parceiros.length+S.db.clientes.length;delete c.prevendas;return c};
 
 /* --- derived: what "Hoje" shows. Nobody types a task. --- */
 function tarefasHoje(){const t=[];const f=S.comF||{};const ok=(fr,cons)=>(!f.frente||f.frente===fr)&&(!f.cons||negCons(cons).includes(f.cons));
@@ -31112,6 +31129,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v367-m2-nao-soma-com-pecas.js"></script>
 <script src="v368-taag-care-chave-da-unidade.js"></script>
 <script src="v369-dias-de-projeto.js"></script>
+<script src="v372-menu-conta-uma-vez.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <!-- v300-datas-interacoes-0712.js retirado em 21/12/2026: rodou só em 11/12 (12h–22h); depois ficou morto atrás do window.V300 de v300-auditoria-1012.js. A troca de datas já tinha sido feita. -->
