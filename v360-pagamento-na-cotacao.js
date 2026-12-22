@@ -34,6 +34,44 @@ const maisMeses=(d,n)=>{const x=new Date(d+'T12:00:00'),dia=x.getDate();x.setDat
 const totOrc=o=>r2((o.itens||[]).reduce((a,i)=>a+(o.moeda==='USD'?r2((+i.preco||0)*(+o.taxa||0)):(+i.preco||0))*(+i.qtd||0),0));
 const V=window.V360PAG={FORMAS};
 
+/* ── o visual: mesma linguagem da tela da obra aprovada em 21/12 (cartões de 12px, cápsulas, um só destaque índigo, sem sombra) ── */
+if(!document.getElementById('v360-css'))document.head.insertAdjacentHTML('beforeend',`<style id="v360-css">
+.p6{--p-card:var(--card,#fff);--p-ink:var(--tx,#28253b);--p-ink2:var(--mut,#554e7b);--p-pri:#5266eb;--p-prit:#3b4bc8;--p-good:#12784f;--p-bad:#c0304a;--p-warn:#8a5a0a;
+ --p-lav:color-mix(in srgb,#5266eb 8%,var(--p-card));--p-good2:color-mix(in srgb,#16895c 13%,var(--p-card));--p-bad2:color-mix(in srgb,#cf3f58 11%,var(--p-card));--p-warn2:color-mix(in srgb,#d99a1f 18%,var(--p-card));--p-nt:color-mix(in srgb,var(--p-ink2) 12%,var(--p-card));font-variant-numeric:tabular-nums}
+[data-theme=dark] .p6{--p-good:#5fd3a6;--p-bad:#ff9aad;--p-warn:#f0c36a;--p-prit:#b3bcff}
+.p6-st{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:500;line-height:1.4;border-radius:40px;padding:3px 10px;white-space:nowrap;background:var(--p-nt);color:var(--p-ink)}
+.p6-st *{white-space:nowrap}
+.p6-st.ok{background:var(--p-good2);color:var(--p-good)}.p6-st.no{background:var(--p-bad2);color:var(--p-bad)}.p6-st.at{background:var(--p-warn2);color:var(--p-warn)}.p6-st.wt{background:var(--p-lav);color:var(--p-prit)}
+.p6-eye{display:block;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--p-ink2);margin:0}
+.p6-h{font-size:18px;font-weight:600;letter-spacing:-.005em;line-height:1.25;color:var(--p-ink)}
+.p6-m{color:var(--p-ink2)}b.p6-m{font-weight:500}
+.p6-lk{background:none;border:0;padding:0;font-size:13px;color:var(--p-prit);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.p6-box{background:var(--p-lav);border-radius:12px;padding:18px 20px;margin-top:14px;color:var(--p-ink)}
+.p6-box.at{background:var(--p-warn2)}
+.p6-seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.p6-seg button{border:0;border-radius:40px;min-height:38px;padding:0 16px;font-size:13.5px;font-weight:500;background:var(--p-card);color:var(--p-ink);cursor:pointer}
+.p6-seg button.on{background:var(--p-pri);color:#fff}
+.p6-seg button:focus-visible,.p6-lk:focus-visible{outline:2px solid var(--p-pri);outline-offset:2px}
+.p6-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}
+.p6-grid .p6-eye{margin-bottom:5px}
+.p6-bridge{font-size:13px;color:var(--p-ink);margin-top:12px;line-height:1.5}
+.card .p6-bridge{background:var(--p-lav);border-radius:12px;padding:11px 14px}
+.p6-parc{margin-top:14px;display:flex;flex-direction:column;gap:8px}.p6-parc>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p6-sum{font-size:13px;color:var(--p-ink2)}.p6-sum.no{color:var(--p-bad);font-weight:500}
+.p6-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin-top:10px}
+.p6-fact b{display:block;font-size:18px;font-weight:600;line-height:1.25;margin-top:3px}.p6-fact small,.p6-tl small{display:block;font-size:12.5px;color:var(--p-ink2)}
+.p6-tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--p-ink2) 16%,transparent)}
+.p6-tl b{display:block;font-size:15px;font-weight:600;margin-top:5px}
+.p6-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 32px;align-items:center;border-radius:12px;padding:20px 22px;margin-bottom:14px;color:var(--p-ink)}
+.p6-note.no{background:var(--p-bad2)}.p6-note.ok{background:var(--p-good2)}
+.p6-stat{font-size:30px;font-weight:600;letter-spacing:-.015em;line-height:1.15;white-space:nowrap;margin-top:2px}
+.p6-rows{grid-column:1/-1;margin-top:8px}.p6-rows>div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--p-ink2) 16%,transparent);font-size:13.5px}
+.p6-rows a{color:var(--p-ink);text-decoration:underline;text-underline-offset:3px}
+.p6-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 40px;margin-top:12px}
+.p6-bar{position:relative;height:10px;border-radius:9px;background:var(--p-nt);overflow:hidden;margin-top:8px;max-width:340px}.p6-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5266eb,#9cb4e8)}
+@media(max-width:560px){.p6-note{grid-template-columns:1fr}.p6-stat{font-size:26px}.p6-rows .p6-st,.p6-rows .p6-st *{white-space:normal}}
+</style>`);
+
 /* ── o plano do orçamento: UMA função (formulário, cartão, aprovação) ── */
 V.plano=function(o){const g=(o&&o.pag)||{};const n=Math.max(1,Math.min(24,parseInt(g.n)||1));const total=totOrc(o||{});
   const alvo=g.valor!==''&&g.valor!=null&&+g.valor>0?r2(g.valor):total;const cada=Math.floor(alvo/n*100+1e-6)/100;const P=[];
@@ -52,25 +90,27 @@ V.ed=(k,v)=>{const o=rasc();if(!o)return;const g=o.pag=Object.assign({},o.pag||{
   if(k==='n'||k==='valor')delete g.valores;if(k==='n'||k==='venc')delete g.datas;renderMain()};
 V.edP=(i,k,v)=>{const o=rasc();if(!o)return;const g=o.pag=Object.assign({},o.pag||{});g[k]=Object.assign({},g[k]||{},{[i]:k==='valores'?lerNum(v):v});if(g[k][i]==='')delete g[k][i];renderMain()};
 V.limpa=()=>{const o=rasc();if(o){delete o.pag;renderMain()}};
-function form(o){const g=o.pag||{},p=V.plano(o);const lb=(id,t)=>`<label class="sub" for="${id}" style="font-size:11px">${t}</label>`;
-  const dif=r2(p.alvo-p.total),falta=r2(p.alvo-p.soma);
-  return `<div class="mt-3 p-3" id="v360form" style="border:1px solid rgba(127,127,127,.3);border-radius:12px"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b style="font-size:13px"><i class="bi bi-cash-coin me-1"></i>Para o Financeiro <span class="sub" style="font-weight:400">(opcional)</span></b>${p.vazio?'':'<button type="button" class="btn-soft" style="font-size:12px;padding:2px 10px" onclick="V360PAG.limpa()">Limpar</button>'}</div>
-  <div class="sub mb-2" style="font-size:12px">Se já combinou com o fornecedor, informe. Se não, deixe em branco.</div>
-  <div class="row g-2"><div class="col-12 col-md-4">${lb('v360_quando','Quando pagar')}<select id="v360_quando" class="form-select form-select-sm" onchange="V360PAG.ed('quando',this.value)">${[['','Não informado']].concat(Object.entries(QUANDO)).map(([k,t])=>`<option value="${k}" ${(g.quando||'')===k?'selected':''}>${t}</option>`).join('')}</select></div>
-  ${g.quando==='chegada'?'':`<div class="col-6 col-md-2">${lb('v360_venc',p.n>1?'Data (1ª parcela)':'Data')}<input type="date" id="v360_venc" class="form-control form-control-sm" value="${E(g.venc||'')}" onchange="V360PAG.ed('venc',this.value)"></div>`}
-  <div class="col-6 col-md-2">${lb('v360_forma','Como vai ser pago')}<select id="v360_forma" class="form-select form-select-sm" onchange="V360PAG.ed('forma',this.value)"><option value="">Não informado</option>${FORMAS.map(f=>`<option ${g.forma===f?'selected':''}>${f}</option>`).join('')}</select></div>
-  <div class="col-6 col-md-2">${lb('v360_n','Quantas vezes')}<select id="v360_n" class="form-select form-select-sm" onchange="V360PAG.ed('n',this.value)">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${p.n===i+1?'selected':''}>${i?(i+1)+' vezes':'1 vez'}</option>`).join('')}</select></div>
-  <div class="col-6 col-md-2">${lb('v360_valor','Quanto (R$)')}<input id="v360_valor" inputmode="decimal" class="form-control form-control-sm" placeholder="${num(p.total)} (total)" value="${g.valor!==''&&g.valor!=null?num(g.valor):''}" onchange="V360PAG.ed('valor',this.value)"></div></div>
-  ${dif?`<div class="sub mt-1" style="font-size:12px">${brl(p.alvo)} a pagar = ${brl(p.total)} do orçamento ${dif>0?'+':'−'} ${brl(Math.abs(dif))} de diferença</div>`:''}
-  ${p.n>1?`<div class="mt-2">${p.parcelas.map((x,i)=>`<div class="d-flex gap-2 align-items-center mt-1"><span class="sub" style="font-size:12px;width:44px">${x.i} de ${x.n}</span>${g.quando==='chegada'?`<span class="sub" style="font-size:12px;width:170px">${i?i+(i>1?' meses':' mês')+' depois de chegar':'quando chegar'}</span>`:''}<input type="date" ${g.quando==='chegada'?'hidden ':''}aria-label="Data da parcela ${x.i}" class="form-control form-control-sm" style="max-width:170px" value="${E(x.venc)}" onchange="V360PAG.edP(${i},'datas',this.value)"><input inputmode="decimal" aria-label="Valor da parcela ${x.i}" class="form-control form-control-sm" style="max-width:150px" value="${num(x.valor)}" onchange="V360PAG.edP(${i},'valores',this.value)"></div>`).join('')}
-   <div class="mt-1" style="font-size:12px${falta?';color:#b42318':''}">${falta?`As parcelas somam ${brl(p.soma)} — ${falta>0?'faltam':'sobram'} ${brl(Math.abs(falta))}`:`Soma das parcelas: <b>${brl(p.soma)}</b>`}</div></div>`:''}</div>`}
+function form(o){const g=o.pag||{},p=V.plano(o);const lb=(id,t)=>`<label class="p6-eye" for="${id}">${t}</label>`;
+  const dif=r2(p.alvo-p.total),falta=r2(p.alvo-p.soma),ch=g.quando==='chegada';
+  const seg=[['','Não informado']].concat(Object.entries(QUANDO)).map(([k,t])=>`<button type="button" class="${(g.quando||'')===k?'on':''}" aria-pressed="${(g.quando||'')===k}" onclick="V360PAG.ed('quando','${k}')">${t}</button>`).join('');
+  return `<div class="p6 p6-box" id="v360form"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><div class="p6-eye"><i class="bi bi-cash-coin me-1"></i>Para o Financeiro · opcional</div><div class="p6-h">Quando pagar?</div></div>${p.vazio?'':'<button type="button" class="p6-lk" onclick="V360PAG.limpa()">Limpar</button>'}</div>
+  <div class="p6-seg" role="group" aria-label="Quando pagar">${seg}</div>
+  <div class="p6-grid">${ch?'':`<div>${lb('v360_venc',p.n>1?'Data da 1ª parcela':'Data')}<input type="date" id="v360_venc" class="form-control form-control-sm" value="${E(g.venc||'')}" onchange="V360PAG.ed('venc',this.value)"></div>`}
+  <div>${lb('v360_forma','Como')}<select id="v360_forma" class="form-select form-select-sm" onchange="V360PAG.ed('forma',this.value)"><option value="">Não informado</option>${FORMAS.map(f=>`<option ${g.forma===f?'selected':''}>${f}</option>`).join('')}</select></div>
+  <div>${lb('v360_n','Quantas vezes')}<select id="v360_n" class="form-select form-select-sm" onchange="V360PAG.ed('n',this.value)">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${p.n===i+1?'selected':''}>${i?(i+1)+' vezes':'1 vez'}</option>`).join('')}</select></div>
+  <div>${lb('v360_valor','Quanto (R$)')}<input id="v360_valor" inputmode="decimal" class="form-control form-control-sm" placeholder="${num(p.total)}" value="${g.valor!==''&&g.valor!=null?num(g.valor):''}" onchange="V360PAG.ed('valor',this.value)"></div></div>
+  ${dif?`<div class="p6-bridge">${brl(p.alvo)} a pagar = ${brl(p.total)} do orçamento ${dif>0?'+':'−'} ${brl(Math.abs(dif))} de diferença</div>`:''}
+  ${p.n>1?`<div class="p6-parc">${p.parcelas.map((x,i)=>`<div><span class="p6-st nt">${x.i} de ${x.n}</span>${ch?`<span class="p6-m" style="width:170px">${i?i+(i>1?' meses':' mês')+' depois de chegar':'quando chegar'}</span>`:''}<input type="date" ${ch?'hidden ':''}aria-label="Data da parcela ${x.i}" class="form-control form-control-sm" style="max-width:170px" value="${E(x.venc)}" onchange="V360PAG.edP(${i},'datas',this.value)"><input inputmode="decimal" aria-label="Valor da parcela ${x.i}" class="form-control form-control-sm" style="max-width:150px" value="${num(x.valor)}" onchange="V360PAG.edP(${i},'valores',this.value)"></div>`).join('')}
+   <div class="p6-sum${falta?' no':''}">${falta?`As parcelas somam ${brl(p.soma)} — ${falta>0?'faltam':'sobram'} ${brl(Math.abs(falta))}`:`Soma das parcelas: <b>${brl(p.soma)}</b>`}</div></div>`:''}</div>`}
 /* ── cartão do orçamento (quem aprova lê aqui) ── */
 function resumo(o){const p=V.plano(o),f=formaDe(o);
   const cond=!p.temVenc&&V.daCondicao(o.pagamento,'2000-01-01')?String(o.pagamento).trim():'';
-  if(p.vazio&&!f&&!cond)return `<div class="mt-2" data-v360-resumo="vazio" style="font-size:13px"><b>Para o Financeiro:</b> <span class="sub">quando e como pagar não informado</span></div>`;
+  const nao='<b class="p6-m">não informado</b>';const fato=(k,v)=>`<div class="p6-fact"><span class="p6-eye">${k}</span>${v}</div>`;
+  if(p.vazio&&!f&&!cond)return `<div class="p6 p6-box" data-v360-resumo="vazio"><div class="p6-eye"><i class="bi bi-cash-coin me-1"></i>Para o Financeiro</div><div class="p6-m" style="font-size:14px;margin-top:4px">Quando e como pagar não informado</div></div>`;
   const ch=p.quando==='chegada',an=p.quando==='antes';
-  const quando=ch?'pagar quando o produto chegar'+(p.n>1?' · '+p.n+' vezes':''):(an?'pagar antes de o produto chegar · ':'')+(p.n===1?(p.temVenc?'vence '+dBR(p.parcelas[0].venc):cond?'vence conforme “'+E(cond)+'”, a partir da aprovação':an?'<span class="sub">sem data</span>':'<span class="sub">vencimento não informado</span>'):p.n+' vezes');
-  return `<div class="mt-2" data-v360-resumo="1" style="font-size:13px"><b>Para o Financeiro:</b> ${quando} · ${f?E(f):'<span class="sub">forma não informada</span>'} · <b>${brl(p.alvo)}</b>${p.alvo!==p.total?` <span class="sub">(${brl(Math.abs(r2(p.alvo-p.total)))} ${p.alvo>p.total?'a mais':'a menos'} que o orçamento)</span>`:''}${p.n>1?`<div class="sub" style="font-size:12.5px">${p.parcelas.map(x=>x.i+'ª '+(ch?'':(x.venc?dBR(x.venc):'sem data')+' ')+brl(x.valor)).join(' · ')}</div>`:''}</div>`}
+  const quando=ch?'<b>Quando o produto chegar</b>':p.n>1?`<b>${an?'Antes de chegar · ':''}${p.n} vezes</b>`:p.temVenc?`<b>${an?'Antes de chegar · ':''}${dBR(p.parcelas[0].venc)}</b>`:cond?`<b>“${E(cond)}”</b><small>a partir da aprovação</small>`:an?'<b>Antes de o produto chegar</b><small>sem data</small>':nao;
+  const dif=r2(p.alvo-p.total);
+  return `<div class="p6 p6-box" data-v360-resumo="1"><div class="p6-eye"><i class="bi bi-cash-coin me-1"></i>Para o Financeiro</div><div class="p6-facts">${fato('Quando',quando)}${fato('Como',f?`<b>${E(f)}</b>`:nao)}${fato('Quanto',`<b>${brl(p.alvo)}</b>${dif?`<small>${brl(Math.abs(dif))} ${dif>0?'a mais':'a menos'} que o orçamento</small>`:''}`)}</div>${p.n>1?`<div class="p6-tl">${p.parcelas.map(x=>`<div><span class="p6-st nt">${x.i}ª</span><b>${brl(x.valor)}</b><small>${ch?(x.i>1?(x.i-1)+(x.i>2?' meses':' mês')+' depois':'na chegada'):(x.venc?dBR(x.venc):'sem data')}</small></div>`).join('')}</div>`:''}</div>`}
 const _cot=SCREENS.cotacao;
 SCREENS.cotacao=function(){const h=_cot.apply(this,arguments);if(typeof h!=='string')return h;
   return T(()=>{const id=location.hash.split('/')[2],pd=get('pedidos',id);if(!pd)return h;
@@ -157,7 +197,7 @@ V.origem=function(l){if(!l||l.tipo!=='pagar'||l.origem!=='pedido')return null;co
     chegada:['quando o produto chegar','Pagar quando o produto chegar — informado na cotação'+(q?' por '+q:'')+'. A data abaixo é a previsão de chegada.'],chegou:['o produto chegou','O produto chegou'+(i.chegou_em?' em '+dBR(i.chegou_em):'')+' — liberado para pagar (combinado na cotação: pagar na chegada)'],
     financeiro:['definido pelo Financeiro','Definido pelo Financeiro'],nota:['da nota fiscal','Definido na entrada da nota']}[i.venc]||['',''];
   return {i,pd,curto:tx[0],longo:tx[1],estimado:i.venc==='estimado'}};
-const chip='<span class="chip warn" data-v360-est style="font-size:10px" title="A cotação não informou quando pagar">estimado</span>';
+const chip='<span class="p6 p6-st at" data-v360-est title="A cotação não informou quando pagar">estimado</span>';
 const _pr=SCREENS.pagrec;
 if(typeof _pr==='function'){SCREENS.pagrec=function(){const h=_pr.apply(this,arguments);if(typeof h!=='string'||T(()=>V907.dir,'')!=='pagar'||T(()=>V907.passo,'')!=='aberto')return h;
   return T(()=>{const t=document.createElement('template');t.innerHTML=h;const M=new Map(S.db.lancamentos.map(l=>[l.id,l]));
@@ -170,7 +210,7 @@ if(window.V907&&V907.abrir){const _a=V907.abrir;
     const h5=dr.querySelector('h5');const venc=[...dr.querySelectorAll('.sub')].find(e=>/^vence /.test(e.textContent));if(!h5||!venc)return;
     const kv=(k,v)=>`<div class="d-flex justify-content-between gap-3" style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:13.5px"><span class="sub">${k}</span><span style="text-align:right">${v}</span></div>`;
     const nao='<span class="sub">não informado</span>';
-    venc.insertAdjacentHTML('afterend',`<div id="v360info">${o.estimado&&!l.pago_em?`<div class="mb-2" style="background:rgba(245,166,35,.14);border-radius:10px;padding:8px 12px;font-size:13px">${E(o.longo)}</div>`:kv('Vencimento',E(o.longo))}${kv('Como pagar',o.i.forma?E(l.pagamento):nao)}${o.i.de>1?kv('Parcela',o.i.parcela+' de '+o.i.de):''}${o.i.condicao&&o.i.venc!=='condicao'?kv('Condição do fornecedor',E(o.i.condicao)):''}${kv('Cotação',`<a href="#/cotacao/${E(o.pd.id)}" onclick="V907.fechar()">${E(o.pd.nome||o.pd.id)}</a>`)}</div>`);
+    venc.insertAdjacentHTML('afterend',`<div id="v360info">${o.estimado&&!l.pago_em?`<div class="p6 p6-box at" style="margin:0 0 10px"><div class="p6-eye"><i class="bi bi-exclamation-circle me-1"></i>Vencimento estimado</div><div style="font-size:13.5px;margin-top:4px">${E(o.longo)}</div></div>`:kv('Vencimento',E(o.longo))}${kv('Como pagar',o.i.forma?E(l.pagamento):nao)}${o.i.de>1?kv('Parcela',o.i.parcela+' de '+o.i.de):''}${o.i.condicao&&o.i.venc!=='condicao'?kv('Condição do fornecedor',E(o.i.condicao)):''}${kv('Cotação',`<a href="#/cotacao/${E(o.pd.id)}" onclick="V907.fechar()">${E(o.pd.nome||o.pd.id)}</a>`)}</div>`);
     const v=document.getElementById('v907venc');const row=v&&v.closest('.row');
     if(row)row.insertAdjacentHTML('afterend',`<div class="mt-2"><label class="sub" for="v360fin" style="font-size:12px">Como pagar</label><select id="v360fin" class="form-select form-select-sm"><option value="">Não informado</option>${FORMAS.map(f=>`<option ${o.i.forma&&l.pagamento===f?'selected':''}>${f}</option>`).join('')}</select></div>`)});
     return r};
@@ -198,7 +238,7 @@ V.sinc=function(pd){pd=typeof pd==='string'?get('pedidos',pd):pd;if(!pd)return n
   return {pd,ts,chegou,parcial:!chegou&&rec>0,chegouEm:pd.recebido_em||T(()=>(S.db.entradas||[]).filter(e=>e.pedido_id===pd.id).slice(-1)[0].data,''),previsao:pd.previsao||'',
     atraso:!chegou&&pd.previsao&&pd.previsao<h?dias(pd.previsao,h):0,nPago:pg.length,nTit:ts.length,pago:som(pg),aberto:som(ab),total:som(ts),quitado:ts.length>0&&!ab.length,prox:ab[0]||null,ultPago:pg.map(t=>t.pago_em).sort().pop()||'',
     modo:(ts.map(t=>t.pag_info&&t.pag_info.modo).find(Boolean))||T(()=>orcAprov(pd).pag.quando,'')||''}};
-const ch_=(c,t,tt)=>`<span class="chip ${c}" style="font-size:10.5px;white-space:nowrap"${tt?` title="${E(tt)}"`:''}>${t}</span>`;
+const ch_=(c,t,tt)=>`<span class="p6 p6-st ${({ok:'ok',bad:'no',warn:'at',info:'wt'})[c]||'nt'}"${tt?` title="${E(tt)}"`:''}>${t}</span>`;
 V.chipProduto=s=>s.chegou?ch_('ok','<i class="bi bi-box-seam me-1"></i>produto chegou'+(s.chegouEm?' '+dBR(s.chegouEm):'')):s.atraso?ch_('bad','<i class="bi bi-truck me-1"></i>produto atrasado '+s.atraso+(s.atraso===1?' dia':' dias'),'previsto para '+dBR(s.previsao)):
   s.parcial?ch_('info','<i class="bi bi-truck me-1"></i>chegou em parte'):ch_('','<i class="bi bi-truck me-1"></i>produto a caminho'+(s.previsao?' · previsto '+dBR(s.previsao):' · sem previsão'));
 V.chipPag=s=>!s.nTit?'':s.quitado?ch_(s.chegou?'ok':'bad','<i class="bi bi-cash-coin me-1"></i>pago '+dBR(s.ultPago)+(s.chegou?'':' · não chegou')):
@@ -230,13 +270,14 @@ CQ.tabelaReceber=function(){const h=_tr.apply(this,arguments);if(typeof h!=='str
 const _ar=SCREENS.areceber;
 if(typeof _ar==='function'){SCREENS.areceber=function(){const h=_ar.apply(this,arguments);if(typeof h!=='string')return h;
   return T(()=>{const ps=V.pagosSemChegar();if(!ps.length)return h;const tot=r2(ps.reduce((a,s)=>a+s.pago,0));
-    const card=`<div class="card p-3 mb-2" id="v360-pago-sem-chegar" data-n="${ps.length}" data-total="${tot}" style="border-left:4px solid #dc3545"><b>${ps.length} pedido${ps.length===1?'':'s'} já pago${ps.length===1?'':'s'} que ainda não ${ps.length===1?'chegou':'chegaram'} · ${brl(tot)}</b><div class="sub mb-1" style="font-size:12.5px">O Financeiro já pagou. Quem comprou confirma com o fornecedor onde está o produto.</div>${ps.map(s=>`<div style="font-size:13px;padding:2px 0"><a href="#/cotacao/${E(s.pd.id)}"><b>${E(s.pd.nome||s.pd.id)}</b></a> · ${E(s.pd.fornecedor||'—')} · pago <b>${brl(s.pago)}</b>${s.aberto?' de '+brl(s.total):''} em ${dBR(s.ultPago)} · ${V.chipProduto(s)}</div>`).join('')}</div>`;
+    const card=`<div class="p6 p6-note no" id="v360-pago-sem-chegar" data-n="${ps.length}" data-total="${tot}"><div><div class="p6-eye"><i class="bi bi-truck me-1"></i>Pago e não chegou</div><div class="p6-stat">${brl(tot)}</div></div><div><div class="p6-h">${ps.length} pedido${ps.length===1?'':'s'} já pago${ps.length===1?'':'s'} que ainda não ${ps.length===1?'chegou':'chegaram'}</div><div class="p6-m" style="font-size:13.5px">O Financeiro já pagou. Quem comprou confirma com o fornecedor onde está o produto.</div></div><div class="p6-rows">${ps.map(s=>`<div><a href="#/cotacao/${E(s.pd.id)}"><b>${E(s.pd.nome||s.pd.id)}</b></a><span class="p6-m">${E(s.pd.fornecedor||'—')}</span><span>pago <b>${brl(s.pago)}</b>${s.aberto?' de '+brl(s.total):''} em ${dBR(s.ultPago)}</span>${V.chipProduto(s)}</div>`).join('')}</div></div>`;
     const i=h.indexOf('<div class="sub mb-2" style="font-size:13px">O que já foi comprado');return i>0?h.slice(0,i)+card+h.slice(i):h+card},h)};Object.keys(_ar).forEach(k=>{try{SCREENS.areceber[k]=_ar[k]}catch(e){}})}
 const _cot2=SCREENS.cotacao;
 SCREENS.cotacao=function(){const h=_cot2.apply(this,arguments);if(typeof h!=='string')return h;
   return T(()=>{const s=V.sinc(location.hash.split('/')[2]);if(!s||s.pd.estado==='cotacao'||!s.nTit)return h;
     const a='<i class="bi bi-box-arrow-in-down me-1"></i>RECEBIMENTO';const i=h.indexOf(a);if(i<0)return h;const j=h.lastIndexOf('<div class="card p-3 mb-3">',i);
-    const linha=`<div class="card p-3 mb-3" id="v360-sinc"><div class="sub mb-2" style="font-size:11px;letter-spacing:.06em;font-weight:700"><i class="bi bi-arrow-left-right me-1"></i>FINANCEIRO E ESTOQUE</div><div class="d-flex flex-wrap gap-2 align-items-center" style="font-size:13px">${V.chipPag(s)} ${V.chipProduto(s)} <span class="sub">${brl(s.total)} = ${brl(s.pago)} pago + ${brl(s.aberto)} a pagar</span> <a href="#/pagrec/pagar">ver em A pagar</a></div></div>`;
+    const pct=s.total?Math.round(s.pago/s.total*100):0;
+    const linha=`<div class="card p-3 mb-3 p6" id="v360-sinc"><div class="p6-eye"><i class="bi bi-arrow-left-right me-1"></i>Financeiro e Estoque</div><div class="p6-two"><div><div class="p6-m" style="font-size:12.5px">Pagamento</div><div class="p6-h">${pct}% pago</div><div class="p6-bar" role="img" aria-label="${pct}% pago"><i style="width:${pct}%"></i></div><div style="margin-top:8px">${V.chipPag(s)}</div></div><div><div class="p6-m" style="font-size:12.5px">Produto</div><div class="p6-h">${s.chegou?'Chegou':s.parcial?'Chegou em parte':s.atraso?'Atrasado':'A caminho'}</div><div style="margin-top:8px">${V.chipProduto(s)}</div></div></div><div class="p6-bridge">${brl(s.total)} = ${brl(s.pago)} pago + ${brl(s.aberto)} a pagar · <a href="#/pagrec/pagar">ver em A pagar</a></div></div>`;
     return h.slice(0,j)+linha+h.slice(j)},h)};
 Object.keys(_cot2).forEach(k=>{try{SCREENS.cotacao[k]=_cot2[k]}catch(e){}});
 
@@ -248,7 +289,7 @@ if(typeof _pr2==='function'){SCREENS.pagrec=function(){const h=_pr2.apply(this,a
       tr.cells[2].insertAdjacentHTML('beforeend','<div class="mt-1" data-v360-prod>'+V.chipProduto(s)+(l.pag_info&&l.pag_info.venc==='chegada'?' '+ch_('','paga quando chegar'):l.pag_info&&l.pag_info.modo==='antes'?' '+ch_('warn','pagar antes de chegar'):'')+'</div>')});
     const cs=V.chegouSemPagar();
     if(cs.length){const tot=r2(cs.reduce((a,s)=>a+s.aberto,0));const root=t.content.querySelector('.v907root');const alvo=root&&[...root.children].find(e=>e.classList&&e.classList.contains('card'));
-      const box=document.createElement('template');box.innerHTML=`<div class="card p-3 mb-2" id="v360-chegou-pagar" data-n="${cs.length}" data-total="${tot}" style="border-left:4px solid #1a7f37"><b>${cs.length} compra${cs.length===1?'':'s'} que já ${cs.length===1?'chegou':'chegaram'} e espera${cs.length===1?'':'m'} pagamento · ${brl(tot)}</b><div class="sub mb-1" style="font-size:12.5px">O combinado na cotação foi pagar quando o produto chegasse. O Estoque já deu entrada.</div>${cs.map(s=>`<div style="font-size:13px;padding:2px 0"><a href="#" onclick="event.preventDefault();V907.abrir('${E(s.prox.id)}')"><b>${E(s.pd.fornecedor||'—')}</b> · ${E(s.pd.nome||s.pd.id)}</a> · <b>${brl(s.aberto)}</b> · chegou ${dBR(s.chegouEm)}</div>`).join('')}</div>`;
+      const box=document.createElement('template');box.innerHTML=`<div class="p6 p6-note ok" id="v360-chegou-pagar" data-n="${cs.length}" data-total="${tot}"><div><div class="p6-eye"><i class="bi bi-box-seam me-1"></i>Chegou · falta pagar</div><div class="p6-stat">${brl(tot)}</div></div><div><div class="p6-h">${cs.length} compra${cs.length===1?'':'s'} que já ${cs.length===1?'chegou':'chegaram'} e espera${cs.length===1?'':'m'} pagamento</div><div class="p6-m" style="font-size:13.5px">O combinado na cotação foi pagar quando o produto chegasse. O Estoque já deu entrada.</div></div><div class="p6-rows">${cs.map(s=>`<div><a href="#" onclick="event.preventDefault();V907.abrir('${E(s.prox.id)}')"><b>${E(s.pd.fornecedor||'—')}</b> · ${E(s.pd.nome||s.pd.id)}</a><b>${brl(s.aberto)}</b><span class="p6-m">chegou ${dBR(s.chegouEm)}</span></div>`).join('')}</div></div>`;
       if(alvo)alvo.before(box.content);else if(root)root.appendChild(box.content)}
     return t.innerHTML},h)};Object.keys(_pr2).forEach(k=>{try{SCREENS.pagrec[k]=_pr2[k]}catch(e){}})}
 if(window.V907&&V907.abrir){const _a2=V907.abrir;V907.abrir=function(id){const r=_a2.apply(this,arguments);T(()=>{const l=S.db.lancamentos.find(x=>x.id===id);const s=l&&l.origem==='pedido'&&V.sinc(l.origem_id);const alvo=document.getElementById('v360info')||[...document.querySelectorAll('#v907dr .sub')].find(e=>/^vence /.test(e.textContent));
