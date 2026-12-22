@@ -9,12 +9,20 @@
    Painel de Controle pelo v161 — ET_MAP), mas a lista de subetapas da Base (17) não tinha nenhuma de Programação.
    Uma etapa fora do cadastro não liga categoria → subetapa no Estoque nem aparece na Base. Agora as duas entram na
    Base › subetapas (etapa "Programação"), uma vez, se faltarem — mesma forma das outras ({id, etapa, nome}).
+   22/12/2026 (rodada e): números-porta com 24px de área de toque (camada 27), seletores do Pipeline dentro da
+   célula (camada 15) e número em dinheiro nunca quebrado em duas linhas no celular (camada 15).
    ===================================================================================================== */
 (function(){
 'use strict';
 if(window.__v345hAjustes)return;window.__v345hAjustes=true;
 const s=document.createElement('style');s.id='v345h-css';
-s.textContent='.btn-apple[onclick^="V148."]{background:#a85000!important;border-color:#a85000!important;color:#fff!important}#main .btn-soft.danger{color:#a3192a!important}';
+s.textContent='.btn-apple[onclick^="V148."]{background:#a85000!important;border-color:#a85000!important;color:#fff!important}#main .btn-soft.danger{color:#a3192a!important}'+
+  /* 22/12: número inteiro numa linha mesmo quando a tela pede quebra (vx-tile b, ponte do Início no celular) */
+  '.v345n{white-space:nowrap!important}'+
+  /* 22/12: seletores Etapa/Chance do Pipeline cabem na própria célula (width:100% + padding passava da coluna e encostava no vizinho) */
+  '.v305-cell{box-sizing:border-box!important;max-width:100%;min-width:0}'+
+  /* 22/12: número-porta (v345b) com área de toque de 24px (WCAG 2.2 · 2.5.8) */
+  '.v345b-porta{display:inline-block;min-height:24px;min-width:24px}';
 (document.head||document.documentElement).appendChild(s);
 const SUBS=[{id:'subPrg0',etapa:'Programação',nome:'Programação ON/OFF'},{id:'subPrg1',etapa:'Programação',nome:'Programação AV'}];
 function garante(){try{if(typeof S==='undefined'||!S.db||!Array.isArray(S.db.subetapas))return;let mudou=false;
