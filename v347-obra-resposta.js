@@ -252,7 +252,7 @@ V.calc=oid=>T(()=>V923.dados(oid).v347,null);
 #v347 .o7-quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 #v347 .o7-quad button{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 #v347 .o7-quad b{display:block;font-size:19px;font-weight:600;white-space:nowrap}
-@media(max-width:860px){#v347 .o7-hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1240px){#v347 .o7-hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
  #v347 details.o7-row>summary{grid-template-columns:minmax(0,1fr) 20px}#v347 .o7-row .viz{grid-column:1;grid-row:2}#v347 .o7-row .num{grid-column:1;grid-row:3;text-align:left}#v347 .o7-chev{grid-row:1;grid-column:2}
  #v347 .o7-wfr{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}#v347 .o7-wfr .tr{grid-column:1/-1;grid-row:2;height:20px}
@@ -478,7 +478,10 @@ function grafico(d,c){
   if(!s.ent.length&&!s.cu.length&&!ab.length)return '';
   const entg=T(()=>String(d.o.entrega.realizada||d.o.entrega.prevista||'').slice(0,10),'');const entFut=entg&&entg>H?entg:'';
   const datas=[...s.ent,...s.cu,...ab].map(x=>x[0]).concat([H,vend||H]).concat(entFut?[entFut]:[]).sort();
-  const d0=dia(datas[0]),d1=Math.max(dia(datas[datas.length-1]),dia(H))+86400000;if(d1-d0<86400000*2)return '';
+  const custoFim0=c.estado==='ok'?r2(c.tot-c.fim):0;
+  let d0=dia(datas[0]),d1=Math.max(dia(datas[datas.length-1]),dia(H))+86400000;if(d1-d0<86400000*2)return '';
+  /* sem data futura (entrega ou parcela) e com custo ainda por vir: o gráfico reserva um trecho "até o fim da obra" */
+  const semFim=dia(datas[datas.length-1])<=dia(H)&&custoFim0>c.jaCustou+0.004&&!c.concl;if(semFim)d1+=Math.max(86400000*30,(d1-d0)*0.4);
   const custoFim=c.estado==='ok'?r2(c.tot-c.fim):0;
   const top=Math.max(d.vendido,c.jaCustou,custoFim,d.din.recebido+soma(ab,x=>x[1]))||1;
   const X=t=>(dia(t)-d0)/(d1-d0)*100,Y=v=>100-v/top*100;
@@ -494,13 +497,15 @@ function grafico(d,c){
   /* para onde o custo vai: de hoje até o fim, no custo total da previsão */
   const proj=custoFim>C1.a+0.004&&tx<99?`<line x1="${tx.toFixed(2)}" y1="${Y(C1.a).toFixed(2)}" x2="100" y2="${Y(custoFim).toFixed(2)}" stroke="#cf3f58" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity=".6"/>`:'';
   const aRec=r2(E1.a+soma(ab,x=>x[1]));
+  const semRec=Math.abs(aRec-d.vendido)>0.01&&d.vendido>0.004;   /* as parcelas não chegam ao vendido: o vendido aparece como linha de referência */
+  const ref=semRec?`<line x1="0" x2="100" y1="${Y(d.vendido).toFixed(2)}" y2="${Y(d.vendido).toFixed(2)}" stroke="#16895c" stroke-width="1.5" stroke-dasharray="2 5" vector-effect="non-scaling-stroke" opacity=".7"/>`:'';
   return `<div class="o7-chart" role="img" aria-label="Dinheiro que entrou contra o que a obra já custou, de ${dBR(datas[0])} até hoje">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${tx}" x2="${tx}" y1="0" y2="100" stroke="#a3a3b3" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${faixa}${fut}${proj}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${tx}" x2="${tx}" y1="0" y2="100" stroke="#a3a3b3" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${ref}${faixa}${fut}${proj}
      <path d="${path(E1.p)}" fill="none" stroke="#16895c" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="${path(C1.p)}" fill="none" stroke="#cf3f58" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
     <span class="lb o7-g" style="left:0;top:${Math.max(0,Y(E1.a))}%;transform:translateY(-120%)">entrou</span>
     <span class="lb o7-r" style="right:${Math.max(0,100-tx)+1}%;top:${Math.max(0,Y(C1.a))}%;transform:translateY(${Y(C1.a)<Y(E1.a)?'-120%':'20%'})">já custou</span>
-    <span class="lb o7-m" style="left:${tx}%;top:0;transform:translate(-50%,-115%)">hoje</span>${ab.length&&tx<90?`<span class="lb o7-m" style="right:0;top:${Math.max(0,Y(aRec))}%;transform:translateY(-120%)">${Math.abs(aRec-d.vendido)<0.01?'vendido':'a receber'}</span>`:''}
-   </div><div class="o7-xax"><span>${dBR(datas[0])}</span>${ab.length?`<span>parcela ${dBR(ab[0][0])}</span>`:''}<span>${entFut&&dia(entFut)+86400000>=d1?'entrega ':''}${dBR(new Date(d1-86400000).toISOString().slice(0,10))}</span></div>`;
+    <span class="lb o7-m" style="left:${tx}%;top:0;transform:translate(-50%,-115%)">hoje</span>${ab.length&&tx<90?`<span class="lb o7-m" style="right:0;top:${Math.max(0,Y(aRec))}%;transform:translateY(-120%)">${Math.abs(aRec-d.vendido)<0.01?'vendido':'a receber'}</span>`:''}${semRec?`<span class="lb o7-g" style="left:0;top:${Math.max(0,Y(d.vendido))}%;transform:translateY(20%)">vendido ${brl(d.vendido)}</span>`:''}${proj?`<span class="lb o7-r" style="right:0;top:${Math.max(0,Y(custoFim))}%;transform:translateY(-120%);opacity:.8">custo previsto ${brl(custoFim)}</span>`:''}
+   </div><div class="o7-xax"><span>${dBR(datas[0])}</span>${ab.length?`<span>parcela ${dBR(ab[0][0])}</span>`:''}${semFim?`<span>fim da obra</span>`:`<span>${entFut&&dia(entFut)+86400000>=d1?'entrega ':''}${dBR(new Date(d1-86400000).toISOString().slice(0,10))}</span>`}</div>`;
 }
 function custoDia(d,c){const k=T(()=>V345OBRA.calc(d.o.id),null)||{};const dz=T(()=>d.o.fin_real.dias,{})||{},rt=T(()=>S.db.rates,{})||{};
   const feitos=k.diasFeitos||0;if(feitos>0&&c.moReal>0)return {v:c.moReal/feitos,k};
