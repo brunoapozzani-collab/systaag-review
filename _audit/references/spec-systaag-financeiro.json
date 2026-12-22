@@ -1,0 +1,223 @@
+{
+ "main_selector": "#main",
+ "reset": "(async()=>{try{localStorage.clear()}catch(e){}for(const n of ['systaag_cache','systaag_arquivo']){await new Promise(r=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r();setTimeout(r,3000)}catch(e){r()}})}location.reload()})()",
+ "reload_wait_ms": 26000,
+ "stub_patterns": [
+  "(fake)",
+  "próxima sessão",
+  "em breve",
+  "mantida como no SysTAAG",
+  "abra um chamado"
+ ],
+ "_comment": "21/12/2026: rotas de outubro remapeadas para as telas de hoje (fin→fhoje, fincontas→fcontas/contas, caixa→fluxo, pagar/receber→pagrec/*, fiscal→nf; fineixos hoje abre Lançamentos). A base de hoje não tem nenhuma conta a pagar aberta, então o propagate cria uma (R$ 1.234,56) e a paga.",
+ "routes": [
+  "fhoje",
+  "finlanc",
+  "finlanc/erp",
+  "finrevisao",
+  "finplano",
+  "finregras",
+  "fcontas/contas",
+  "finaudit",
+  "fluxo",
+  "dre",
+  "balanco",
+  "comissoes",
+  "nf",
+  "rh",
+  "robra",
+  "parametros",
+  "home",
+  "pagrec/pagar",
+  "pagrec/receber"
+ ],
+ "banned_words": [
+  "\\(fake\\)",
+  "versão anterior",
+  "legado(?! \\(card)",
+  "em breve",
+  "sem Excel\\?",
+  "planilha_mestra"
+ ],
+ "canon": {
+  "expr": "(async()=>{for(let i=0;i<200&&!(document.readyState==='complete'&&window.FST&&S.db.fin&&S.db.fin.v===95);i++){await new Promise(r=>setTimeout(r,300))}const C=FinCore;const P=C.expandAll(FST);const rev=P.filter(p=>p.placement===C.PARA_REVISAO).length;const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);const py=m===1?y-1:y,pm=m===1?12:m-1;const [a,b]=C.monthRange(py,pm);const ent=P.filter(p=>p.tipo==='entrada'&&p.data>=a&&p.data<=b).length,sai=P.filter(p=>p.tipo==='saida'&&p.data>=a&&p.data<=b).length;return {revisao:rev,contas:S.db.contas.length,entradasMes:ent,saidasMes:sai,regras:S.db.fin.regras.length,planoN:S.db.fin.plano.length}})()",
+  "scopes": "({})",
+  "route_scopes": {},
+  "labels": [
+   [
+    "(\\d+) recebimentos",
+    "entradasMes"
+   ],
+   [
+    "(\\d+) pagamentos",
+    "saidasMes"
+   ],
+   [
+    "(\\d+) peças aguardando",
+    "revisao"
+   ]
+  ]
+ },
+ "tree": null,
+ "entities": [
+  {
+   "kind": "conta bancária",
+   "ids": "S.db.contas.map(c=>c.nome)",
+   "presence": [
+    {
+     "route": "fcontas/contas"
+    }
+   ],
+   "integrity": [
+    {
+     "name": "caixa do ERP ≠ soma das contas (centavos)",
+     "expr": "(Math.abs(S.db.caixa.saldo-S.db.contas.reduce((a,c)=>a+c.saldo,0))>0.005?[S.db.caixa.saldo,S.db.contas.reduce((a,c)=>a+c.saldo,0)]:[])"
+    },
+    {
+     "name": "saldo de conta ≠ saldo inicial + lançamentos (motor)",
+     "expr": "(()=>{const P=FinCore.expandAll(FST);return S.db.contas.filter(c=>Math.abs(c.saldo-FinCore.saldoConta(FST,P,c.nome,today()))>0.005).map(c=>c.nome)})()"
+    },
+    {
+     "name": "conta sem saldo inicial/data/categoria",
+     "expr": "S.db.contas.filter(c=>c.saldoInicial==null||!c.dataInicial||!c.categoria).map(c=>c.nome)"
+    },
+    {
+     "name": "lançamento do ERP numa conta que não existe",
+     "expr": "S.db.lancamentos.filter(l=>l.pago_em&&!S.db.contas.some(c=>c.id===l.conta_id)).map(l=>l.id)"
+    }
+   ]
+  },
+  {
+   "kind": "lançamento pago/recebido no ERP",
+   "ids": "S.db.lancamentos.filter(l=>l.pago_em&&(l.tipo==='pagar'||l.tipo==='receber')).map(l=>'erp:'+l.id)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "pago no ERP e ausente do Financeiro TAAG",
+     "expr": "(()=>{const ids=new Set(FST.lancamentos.map(l=>l.id));return S.db.lancamentos.filter(l=>l.pago_em&&(l.tipo==='pagar'||l.tipo==='receber')&&!ids.has('erp:'+l.id)).map(l=>l.id)})()"
+    },
+    {
+     "name": "lançamento do Financeiro com valor/data divergente do ERP",
+     "expr": "FST.lancamentos.filter(l=>l.fonte==='erp').filter(l=>{const e=get('lancamentos',l.erp);return !e||Math.abs(e.valor-l.valor)>0.005||e.pago_em!==l.data||(e.tipo==='receber')!==(l.tipo==='entrada')}).map(l=>l.id)"
+    },
+    {
+     "name": "conservação dos eixos (Σ eixos + Para Revisão + fora = saídas) — mês passado",
+     "expr": "(()=>{const C=FinCore,P=C.expandAll(FST);const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);const [a,b]=C.monthRange(m===1?y-1:y,m===1?12:m-1);const E=C.eixosSummary(P,a,b);return E.ok?[]:[E.total,E.eixos,E.paraRevisao,E.fora]})()"
+    },
+    {
+     "name": "conservação da DRE — mês passado",
+     "expr": "(()=>{const C=FinCore,P=C.expandAll(FST);const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);const [a,b]=C.monthRange(m===1?y-1:y,m===1?12:m-1);const D=C.dre(P,a,b);return D.conserved?[]:[D.raw]})()"
+    },
+    {
+     "name": "identidade do DFC (saldo inicial + variação = saldo final = Σ contas) — mês passado",
+     "expr": "(()=>{const C=FinCore,P=C.expandAll(FST);const t=today();const y=+t.slice(0,4),m=+t.slice(5,7);const [a,b]=C.monthRange(m===1?y-1:y,m===1?12:m-1);const F=C.dfc(FST,P,a,b,t);return F.identidade?[]:[F.sfCalc,F.sfT]})()"
+    },
+    {
+     "name": "rateio não soma o pai (centavo)",
+     "expr": "(()=>{const C=FinCore,pm=C.planoMap(FST);return FST.lancamentos.filter(l=>{const ps=C.expand(FST,l,pm);return ps.length>1&&Math.abs(ps.reduce((s,p)=>s+p.valor,0)-l.valor)>0.005}).map(l=>l.id)})()"
+    },
+    {
+     "name": "código usado que não existe no plano (nem a família) sem estar em Para Revisão",
+     "expr": "(()=>{const C=FinCore,pm=C.planoMap(FST);return C.expandAll(FST).filter(p=>p.cdc&&!['x','nan','none','-'].includes(p.cdc.toLowerCase())&&!pm[p.cdc]&&!pm[p.cdc.split('.')[0]]&&p.placement!==C.PARA_REVISAO).map(p=>p.id)})()"
+    },
+    {
+     "name": "lançamento do ERP pago sem código mapeado (cai em Para Revisão — ok) mas com categoria conhecida do mapa",
+     "expr": "FST.lancamentos.filter(l=>l.fonte==='erp'&&!l.cdc&&/comiss|folha|aluguel|energia|software|contab|marketing|fornecedor/i.test(get('lancamentos',l.erp)?.categoria||'')).map(l=>l.id)"
+    }
+   ]
+  }
+ ],
+ "forms": [],
+ "loops": [],
+ "propagate": {
+  "reads": [
+   {
+    "name": "caixaHoje",
+    "route": "fhoje",
+    "regex": "CAIXA\\n([^\\n]+)"
+   },
+   {
+    "name": "contasTotal",
+    "route": "fcontas/contas",
+    "regex": "Total em caixa hoje\\n([^\\n]+)"
+   },
+   {
+    "name": "pago",
+    "route": "pagrec/pagar",
+    "regex": "② Pago\\nR\\$ (-?[\\d.,]+)"
+   }
+  ],
+  "reads_must_change": [
+   "caixaHoje",
+   "contasTotal",
+   "pago"
+  ],
+  "mutations": [
+   {
+    "name": "uma conta a pagar (R$ 1.234,56) é paga no ERP → Financeiro, caixa e contas caem pelo valor",
+    "must_change_all": true,
+    "js": "(()=>{const n0=S.db.lancamentos.length;A.lancarFixo('Aluguel',1234.56);const l=S.db.lancamentos.find(x=>x.tipo==='pagar'&&!x.pago_em&&x.valor===1234.56);const before={caixa:S.db.caixa.saldo,n:FST.lancamentos.filter(x=>x.fonte==='erp').length};run(()=>A.pagar(l.id),'Pago');const after={caixa:S.db.caixa.saldo,n:FST.lancamentos.filter(x=>x.fonte==='erp').length};const row=FST.lancamentos.find(x=>x.id==='erp:'+l.id);if(after.n!==before.n+1)throw new Error('não entrou no Financeiro');if(Math.abs((before.caixa-after.caixa)-l.valor)>0.005)throw new Error('caixa não caiu pelo valor');if(!row||row.tipo!=='saida'||row.data!==today())throw new Error('lançamento derivado errado');return 'ok'})()",
+    "expect": {
+     "pago": [
+      "1.234,56"
+     ]
+    }
+   }
+  ]
+ },
+ "shots": [
+  "fhoje",
+  "finlanc",
+  "finrevisao",
+  "finplano",
+  "fcontas/contas",
+  "finaudit",
+  "dre",
+  "fluxo",
+  "pagrec/pagar"
+ ],
+ "capabilities": {
+  "invariant": "(Math.abs(S.db.caixa.saldo-S.db.contas.reduce((a,c)=>a+c.saldo,0))<0.005)",
+  "crud": [
+   {
+    "table": "fin.lancamentos",
+    "route": "finlanc",
+    "affordances": [
+     "Novo lançamento",
+     "Importar"
+    ]
+   },
+   {
+    "table": "fin.regras",
+    "route": "finregras",
+    "affordances": [
+     "Nova regra"
+    ]
+   },
+   {
+    "table": "fin.plano",
+    "route": "finplano",
+    "affordances": [
+     "Novo código"
+    ]
+   },
+   {
+    "table": "contas",
+    "route": "fcontas/contas",
+    "affordances": [
+     "Nova conta",
+     "Conferir"
+    ]
+   }
+  ],
+  "growth": [],
+  "literals": [
+   {
+    "name": "contas bancárias (vêm do store, nunca literal)",
+    "values": "S.db.contas.map(c=>c.nome)",
+    "allow": 0
+   }
+  ]
+ },
+ "settle": "(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));await W(4000);let last='',same=0;for(let i=0;i<40&&same<3;i++){const k=['obras','produtos','propostas','unidades','lancamentos'].map(t=>(S.db[t]||[]).length).join('/');same=k===last?same+1:0;last=k;await W(1000)}return last})()"
+}
