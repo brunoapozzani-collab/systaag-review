@@ -6575,7 +6575,7 @@ SCREENS.opedados=function(arg){if(arg==='tecnicos'||arg==='programadores'){locat
 /* old grab-bag routes → the entity screens */
 const BD_TO={kits:'#/dbprodutos/kits',servicos:'#/dbservicos',pessoas:'#/dbparceiros',equipe:'#/dbpessoas/papeis',listas:'#/dblistas/comercial',regras:'#/dblistas/regras'};
 SCREENS.basedados=function(arg){const t=arg||S.bdTab||'kits';location.hash=BD_TO[t]||'#/dbprodutos';return ''};
-const DD_TO={locais:'#/dblocais',marcas:'#/dbprodutos/marcas',categorias:'#/dbprodutos/categorias',rastreio:'#/dbprodutos/rastreio',naturezas:'#/dblistas/estoque',listas:'#/dblistas/estoque',usuarios:'#/dbpessoas/papeis'};
+const DD_TO={locais:'#/dblocais',marcas:'#/dbprodutos/marcas',categorias:'#/dbprodutos/categorias',rastreio:'#/dbprodutos/rastreio',naturezas:'#/dblistas/estoque',listas:'#/dblistas/estoque',usuarios:'#/dbpessoas/papeis',produtos:'#/bprodutos',clientes:'#/bclientes',parceiros:'#/bparceiros'};/* 21/12: link antigo de Produtos/Clientes caía em Locais */
 SCREENS.dados=function(arg){if(arg==='fornecedores')return O.dados.apply(this,arguments);location.hash=DD_TO[arg||'locais']||'#/dblocais';return ''};
 /* ---------- the sidebar, by entity ---------- */
 try{const bd=NAV.find(s=>s.id==='bd');bd.items.length=0;[['dbmapa','Mapa de entidades'],['dbprodutos','Produtos'],['dbclientes','Clientes · Obras · Propostas'],['fornecedores','Fornecedores'],['dbpessoas','Pessoas'],['dbparceiros','Parceiros'],['dbservicos','Serviços & diárias'],['dblocais','Locais'],['dblistas','Listas & regras'],['parametros','Parâmetros financeiros']].forEach(x=>bd.items.push(x));
