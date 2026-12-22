@@ -1,0 +1,63 @@
+[
+ {
+  "q": "Onde está a série X agora, e por onde ela passou (SP, RJ, prateleira, cliente)?",
+  "route_js": "'unidade/'+S.db.unidades.find(u=>(u.hist||[]).length>1).id",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /HIST[ÓO]RICO/.test(t)&&/Onde está/i.test(t)})()",
+  "note": "21/12: Base reorg moved dbhistorico to the client history; the unit history lives on #/unidade/<id> (history last, layer 23)."
+ },
+ {
+  "q": "Qual compra trouxe esta peça (pedido, NF, fornecedor)?",
+  "route_js": "'unidade/'+S.db.unidades.find(u=>(u.hist||[])[0]&&u.hist[0].ref&&u.hist[0].ref.fornecedor).id",
+  "expect": "/Entrada no estoque/.test(document.getElementById('main').innerText)&&/AUDIOGENE|Audiogene|Furukawa|Absolute|Samatec|Sony|STAR|Roehn|AAT/i.test(document.getElementById('main').innerText)"
+ },
+ {
+  "q": "O que já foi comprado e aprovado e ainda não chegou — e há quanto tempo?",
+  "route": "areceber",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return t.includes(CQ.aReceber().length+' pedido(s)')&&/Idade/i.test(t)&&/Previsão/i.test(t)})()"
+ },
+ {
+  "q": "Aprovadas, A receber e Pedidos dizem o mesmo número?",
+  "route": "compras",
+  "expect": "new RegExp('AGUARDANDO RECEBIMENTO\\\\s*'+CQ.aReceber().length).test(document.getElementById('main').innerText)"
+ },
+ {
+  "q": "Quanto gastamos em compras este ano, com quem, e o que já chegou?",
+  "route": "compras",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /GASTO NO ANO/i.test(t)&&/Fornecedor/i.test(t)&&/Recebimento/i.test(t)})()"
+ },
+ {
+  "q": "Para quem foi comprado cada item (proposta, empresa ou insumo)?",
+  "route_js": "(S.db.pedidos.length?'cotacao/'+(S.db.pedidos.find(p=>p.estado!=='cotacao')||S.db.pedidos[0]).id:'compras')",
+  "expect": "/Para quem/i.test(document.getElementById('main').innerText)||!S.db.pedidos.length",
+  "note": "21/12: the seed has no pedido; on the live base the pedido page shows \"Para quem\" (checked in Chrome)."
+ },
+ {
+  "q": "O que a proposta ainda deve, e o inventário tem para separar?",
+  "route_js": "'ocprop/'+S.db.propostas.find(p=>['vendida','em_obra'].includes(p.estado)).id",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /Pendente/.test(t)&&/No inventário/i.test(t)})()"
+ },
+ {
+  "q": "Quanto vale o que está em SP, e o que está em cada lugar?",
+  "route": "lugar/SP",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;return /Custo (de compra )?\\(?total/i.test(t)&&/Estoque Principal SP/.test(t)})()"
+ },
+ {
+  "q": "Abrir qualquer número de série mostra a história dele (em qualquer tela)?",
+  "expect": "(()=>{const ser=new Set(S.db.unidades.map(u=>String(u.serie||'').toUpperCase()).filter(x=>x&&x!=='—'&&x!=='-'));const hits=[...document.querySelectorAll('#main *')].filter(e=>!e.children.length&&ser.has((e.innerText||'').trim().toUpperCase()));return hits.length>0&&hits.every(e=>e.closest('a[href^=\"#/unidade/\"]'))})()",
+  "route_js": "'produto/'+S.db.unidades.find(u=>u.serie&&u.serie!=='—'&&u.estado!=='baixado').produto_id",
+  "note": " 21/12: \"—\" (série a confirmar) is not a serial."
+ },
+ {
+  "q": "A página da série mostra a história (onde está agora + por onde passou), por último na ordem do operador?",
+  "route_js": "'unidade/'+S.db.unidades.find(u=>(u.hist||[]).length>1).id",
+  "expect": "(()=>{const t=document.getElementById('main').innerText;const i=t.search(/HIST[ÓO]RICO/);return i>0&&/Onde está/i.test(t)&&i>t.search(/STATUS/)})()",
+  "note": "21/12: layer 23 (operator order: identity → where → actions → details → history LAST) wins over the old \"starts with history\"."
+ },
+ {
+  "q": "As peças de showroom (TAAG Showroom, Focal) aparecem à venda, e a tela de showroom diz onde estão?",
+  "route": "travado",
+  "setup": "S.trTab='showroom'",
+  "expect": "S.db.unidades.filter(u=>u.estado==='showroom').every(u=>__isShowroomLoc(u.loc_id))&&/ONDE ESTÃO AS PEÇAS DE SHOWROOM/.test(document.getElementById('main').innerText)",
+  "note": "22/12 ruling (Bruno): pieces in TAAG Showroom / Focal stay \"à venda\" — they are NOT to be locked as não à venda."
+ }
+]

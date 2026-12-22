@@ -1,0 +1,120 @@
+name: prototype-audit
+on:
+  push:
+    branches: [ 'audit-run-*' ]
+permissions:
+  contents: write
+jobs:
+  layer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          - name: audit-erp
+            cmd: "python audit.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-erp.json --layer all --out /tmp/out"
+          - name: audit-estoque
+            cmd: "python audit.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-estoque.json --layer all --out /tmp/out"
+          - name: audit-financeiro
+            cmd: "python audit.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-financeiro.json --layer all --out /tmp/out"
+          - name: audit-posvenda
+            cmd: "python audit.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-posvenda.json --layer all --out /tmp/out"
+          - name: click-00
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 0/16 --port 8900 --out /tmp/out/click_0.json"
+          - name: click-01
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 1/16 --port 8901 --out /tmp/out/click_1.json"
+          - name: click-02
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 2/16 --port 8902 --out /tmp/out/click_2.json"
+          - name: click-03
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 3/16 --port 8903 --out /tmp/out/click_3.json"
+          - name: click-04
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 4/16 --port 8904 --out /tmp/out/click_4.json"
+          - name: click-05
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 5/16 --port 8905 --out /tmp/out/click_5.json"
+          - name: click-06
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 6/16 --port 8906 --out /tmp/out/click_6.json"
+          - name: click-07
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 7/16 --port 8907 --out /tmp/out/click_7.json"
+          - name: click-08
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 8/16 --port 8908 --out /tmp/out/click_8.json"
+          - name: click-09
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 9/16 --port 8909 --out /tmp/out/click_9.json"
+          - name: click-10
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 10/16 --port 8910 --out /tmp/out/click_10.json"
+          - name: click-11
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 11/16 --port 8911 --out /tmp/out/click_11.json"
+          - name: click-12
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 12/16 --port 8912 --out /tmp/out/click_12.json"
+          - name: click-13
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 13/16 --port 8913 --out /tmp/out/click_13.json"
+          - name: click-14
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 14/16 --port 8914 --out /tmp/out/click_14.json"
+          - name: click-15
+            cmd: "python clickaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --slice 15/16 --port 8915 --out /tmp/out/click_15.json"
+          - name: ui
+            cmd: "python uiaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --spec /tmp/kit/references/spec-systaag-ui-pickers.json --out /tmp/out/ui.json"
+          - name: oneidea
+            cmd: "python oneidea.py --html $GITHUB_WORKSPACE/index.html"
+          - name: doors
+            cmd: "python doors.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json"
+          - name: filters
+            cmd: "python filters.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json"
+          - name: nav
+            cmd: "python navaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --port 8975 --out /tmp/out/nav.json"
+          - name: questions
+            cmd: "python questions.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-questions.json"
+          - name: opeyes
+            cmd: "python opeyes.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/spec-systaag-operator.json"
+          - name: sec
+            cmd: "python secaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --out /tmp/out/sec.json"
+          - name: perf
+            cmd: "python perfaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --out /tmp/out/perf.json --baseline /tmp/out/nobaseline.json"
+          - name: a11y
+            cmd: "python a11yaudit.py --html $GITHUB_WORKSPACE/index.html --routes /tmp/kit/routes.json --out /tmp/out/a11y.json"
+          - name: clash
+            cmd: "python layerclash.py --html $GITHUB_WORKSPACE/index.html --out /tmp/out/clash.json"
+          - name: rulings
+            cmd: "python rulings.py --html $GITHUB_WORKSPACE/index.html --spec /tmp/kit/references/rulings-systaag.json --routes /tmp/kit/routes.json --out /tmp/out/rulings.json"
+          - name: mirror
+            cmd: "python mirror.py --html $GITHUB_WORKSPACE/index.html --out /tmp/out/mirror.json"
+          - name: coherence
+            cmd: "python coherence.py --html $GITHUB_WORKSPACE/index.html --live-like --out /tmp/out/coherence"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: setup
+        run: |
+          mv _audit /tmp/kit && mkdir -p /tmp/out
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+      - name: run
+        working-directory: /tmp/kit/scripts
+        run: |
+          set +e
+          { echo "## ${{ matrix.name }}"; ${{ matrix.cmd }}; echo "EXIT=$?"; } 2>&1 | tee /tmp/out/${{ matrix.name }}.log
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.name }}
+          path: /tmp/out
+  collect:
+    needs: layer
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+      - name: push results to a results branch
+        run: |
+          cd res
+          git init -q -b audit-results-${GITHUB_REF_NAME#audit-run-}
+          git config user.name "audit-bot"; git config user.email "noreply@github.com"
+          git add -A && git commit -qm "audit results ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:audit-results-${GITHUB_REF_NAME#audit-run-}

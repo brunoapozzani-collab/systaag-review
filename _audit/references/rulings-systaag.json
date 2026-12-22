@@ -1,0 +1,404 @@
+{
+ "_comment": "Bruno's rulings about what must NOT be on a SYSTAAG screen (or must be). One entry per ruling, added the day he says it. Read by scripts/rulings.py (layer 29).",
+ "rulings": [
+  {
+   "id": "faixa-propostas-enviadas",
+   "date": "09/11/2026 · repetido 15/12/2026",
+   "ruling": "A faixa '✉ N propostas enviadas já estão no sistema, lidas do Excel do Drive' não aparece em tela nenhuma",
+   "routes": [
+    "pipeline",
+    "gestao",
+    "negociacoes",
+    "hoje",
+    "propostas"
+   ],
+   "must_not_text": "propostas enviadas\\s*já estão no sistema"
+  },
+  {
+   "id": "pipeline-sem-conta-209",
+   "date": "15/12/2026",
+   "ruling": "Pipeline não mostra a linha 'N de hoje e do futuro = … em jogo + … no futuro · fechadas e perdidas são o passado'",
+   "routes": [
+    "pipeline"
+   ],
+   "must_not_text": "de hoje e do futuro\\s*=|fechadas e perdidas são o passado"
+  },
+  {
+   "id": "pipeline-e-tabela",
+   "date": "14/12/2026",
+   "ruling": "Pipeline é uma tabela editável como os Lançamentos — o quadro de cartões não aparece",
+   "routes": [
+    "pipeline"
+   ],
+   "must_not_css": "#main > div.d-flex[style*='overflow-x'] .rowlink",
+   "must_text": "Chance de fechar"
+  },
+  {
+   "id": "rt-sem-confirmar",
+   "date": "14/12 e 15/12/2026",
+   "ruling": "A RT não pede confirmação: nenhuma negociação aberta mostra 'Sugerido pela origem do negócio … [Confirmar]'",
+   "routes": [
+    "pipeline"
+   ],
+   "open_each": "S.db.negociacoes.filter(n=>!n.resultado).map(n=>n.id)",
+   "open_one": "(()=>{S.deal=ID;S.dealTab='comercial';render()})()",
+   "close": "(()=>{S.deal=null;render()})()",
+   "each_wait_ms": 350,
+   "must_not_css": "button[onclick*='Recebedor da RT confirmado']:not([data-v306])",
+   "must_not_text": "Sugerido pela origem do negócio:[^.]{0,60}\\bConfirmar\\b"
+  },
+  {
+   "id": "rastro-o-que-mudou",
+   "date": "02/11/2026",
+   "ruling": "O painel 'Rastro — o que mudou' foi apagado de vez",
+   "routes": [
+    "home"
+   ],
+   "must_not_text": "Rastro\\s*[—-]\\s*o que mudou"
+  },
+  {
+   "id": "estoque-livre-nao-vendavel",
+   "date": "07/12/2026",
+   "ruling": "O cartão chama 'Estoque livre', nunca 'Estoque vendável'",
+   "routes": [
+    "home",
+    "epainel"
+   ],
+   "must_not_text": "Estoque vendável"
+  },
+  {
+   "id": "sem-base-compartilhada-verde",
+   "date": "18/11/2026",
+   "ruling": "A etiqueta verde 'Base compartilhada · todos veem o mesmo' não aparece",
+   "routes": [
+    "home",
+    "pipeline"
+   ],
+   "must_not_text": "Base compartilhada\\s*·\\s*todos veem o mesmo"
+  },
+  {
+   "id": "planta-sem-alinhar",
+   "date": "14/12/2026",
+   "ruling": "O passo Plantas não tem os botões de alinhar (Esquerda/Centro/Direita/Topo/Meio/Base/Espaços iguais)",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){};setTimeout(()=>{try{const P=get('propostas',ID).planta;const ids=(P.itens||[]).filter(i=>i.f===((P.pavs||[])[0]||{}).id).map(i=>i.id);S.p277.sels=ids.slice(0,3);S.p277.sel=ids[0];render()}catch(e){}},700)})()",
+   "each_wait_ms": 1800,
+   "must_not_text": "Espaços iguais|⇤\\s*Esquerda|⤒\\s*Topo",
+   "note": "Seleciona produtos antes de ler a tela: os botões de alinhar só apareciam com seleção."
+  },
+  {
+   "id": "planta-sem-recortar",
+   "date": "14/12/2026",
+   "ruling": "Não existe 'Recortar da planta' — cada pavimento é colado inteiro",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_not_text": "Recortar da planta"
+  },
+  {
+   "id": "planta-sem-linha-imagens",
+   "date": "14/12/2026",
+   "ruling": "Não existe a linha 'Imagens · … Planta inteira · ✂ Recortar · 🖼 Colar ou escolher imagem'",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_not_text": "Imagens\\s*·|Colar ou escolher imagem"
+  },
+  {
+   "id": "planta-so-quantidade",
+   "date": "14/12/2026",
+   "ruling": "Na planta só conta a quantidade — o modelo do produto é escolhido em Sistemas, não na planta",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_not_css": ".p7 select:not([onchange*='PLANTANP.doc']), .p7 [onchange*='produto_id'], .p7 [onclick*='modelo']",
+   "note": "O seletor 'Para o documento · ar-condicionado' é opção do documento, não modelo de produto — não conta."
+  },
+  {
+   "id": "planta-adicionar-pavimento",
+   "date": "14/12/2026",
+   "ruling": "Todo pavimento pode ser colado: há o botão '＋ Adicionar pavimento' no passo Plantas",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_text": "Adicionar pavimento"
+  },
+  {
+   "id": "planta-pinta-antes",
+   "date": "14/12/2026",
+   "ruling": "Primeiro pinta a área, depois coloca o produto (a ordem das ferramentas é Pintar → Colocar produtos → Marcar)",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_text": "Pintar a área[\\s\\S]{0,4000}Colocar produtos[\\s\\S]{0,6000}Marcar"
+  },
+  {
+   "id": "planta-zoom",
+   "date": "15/12/2026",
+   "ruling": "A planta tem zoom (− / ＋ / Inteira) para colocar produto pequeno em planta pequena",
+   "routes": [
+    "np"
+   ],
+   "open_each": "(()=>{if(!get('propostas','audit_teste_planta')){const c=document.createElement('canvas');c.width=1600;c.height=1000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1000);g.strokeRect(40,40,1520,920);S.db.propostas.push({id:'audit_teste_planta',numero:'AUDIT-TESTE',sigla:'AUDIT-TESTE',estado:'rascunho',tipo_np:'sistema',blocos:[],versoes:[],consultores:[],criado_em:Date.now(),planta:{pavs:[{id:'f1',nome:'Térreo',img:c.toDataURL('image/jpeg',.7),w:1600,h:1000,ambientes:[]}],itens:[{id:'ai1',t:'kp44',f:'f1',x:30,y:30,z:1},{id:'ai2',t:'kp44',f:'f1',x:40,y:30,z:1},{id:'ai3',t:'kp44',f:'f1',x:50,y:30,z:1}],des:[{id:'ad1',k:'area',cor:'social',f:'f1',s:'luz',pts:[[2,2],[49,2],[49,53],[2,53]]}],extras:{ar:'',energia:false},prioridades:''}})}return ['audit_teste_planta']})()",
+   "open_one": "(()=>{location.hash='#/np/'+ID;try{NP.go(ID,'plan')}catch(e){};try{PLANTANP.sis('luz')}catch(e){}})()",
+   "each_wait_ms": 1800,
+   "must_text": "Planta\\s*−\\s*\\d+%\\s*＋\\s*Inteira"
+  },
+  {
+   "id": "pipeline-futuro-atras-de-um-clique",
+   "date": "15/12/2026",
+   "ruling": "Pipeline abre só no que está sendo trabalhado agora; as negociações 'no futuro' existem atrás de um clique (botão No futuro)",
+   "routes": [
+    "pipeline"
+   ],
+   "must_not_css": "#v305-pipe[data-visao='futuro']",
+   "must_text": "Agora\\s*\\d+\\s*No futuro\\s*\\d+"
+  },
+  {
+   "id": "gestao-abre-em-metas-e-pipeline",
+   "date": "15/12/2026",
+   "ruling": "Comercial › Gestão › Visão Geral abre em Metas (propostas vendidas × meta) e, logo depois, no bloco 'Pipeline de Vendas e Relacionamento · TAAG'; o que ficava acima do Pipeline 'feels like fluff' e sai desta aba",
+   "routes": [
+    "gestao"
+   ],
+   "must_not_css": "#main > #v191-hist, #main > #v146-obras, #main > #v161e-pvg, #main > #v305-foco",
+   "must_not_text": "Onde paramos com cada cliente|OBRAS EM TRABALHO ·|PRÉ-VENDAS · diagramas|QUEM ESTÁ MAIS PERTO DE FECHAR|O QUE JÁ ACONTECEU",
+   "must_text": "PROPOSTAS VENDIDAS 2026[\\s\\S]{0,2500}Pipeline de Vendas e Relacionamento"
+  },
+  {
+   "id": "prevendas-papel-nao-pessoa",
+   "date": "16/12/2026",
+   "ruling": "Pré-vendas é um papel, não uma pessoa (Guilherme saiu): nenhuma tela de Pré-vendas ou Projetos cita o nome dele, e a explicação 'Antes esta tela dizia 559' saiu",
+   "routes": [
+    "prevendas",
+    "prjpainel",
+    "prjobras/OBR-0007"
+   ],
+   "must_not_text": "Guilherme (valida|validou|foi avisado)|aguardando Guilherme|Pré-vendas · Guilherme|Antes esta tela dizia"
+  },
+  {
+   "id": "projetos-sem-prancheta",
+   "date": "16/12/2026",
+   "ruling": "A Prancheta (tela antiga de Projetos) saiu do menu",
+   "routes": [
+    "prjpainel"
+   ],
+   "must_not_css": "#subnav a[href='#/projetos']",
+   "must_not_text": "\\bPrancheta\\b"
+  },
+  {
+   "id": "obras-em-andamento-um-numero",
+   "date": "16/12/2026",
+   "ruling": "'Obras em andamento' é um número só em Projetos e Pré-vendas: a prospecção fica de fora até o Vendido (aparece só como ponte)",
+   "routes": [
+    "prjarquivos",
+    "prjcrono"
+   ],
+   "must_not_text": "prospecção \\(proposta ainda não vendida\\)\\.\\s*Esconder"
+  },
+  {
+   "id": "painel-projetos-sem-lista",
+   "date": "08/11/2026 · aplicado a Projetos em 16/12/2026",
+   "ruling": "Painel de projetos é visão geral: mostra números, não a lista 'Últimas notas de projeto' nem o cartão de texto 'Cadeia de Projetos'",
+   "routes": [
+    "prjpainel"
+   ],
+   "must_not_text": "Últimas notas de projeto|Cadeia de Projetos \\(reunião"
+  },
+  {
+   "id": "cadeia-aprovacao-por-papel",
+   "date": "16/12/2026",
+   "ruling": "A proposta é aprovada por Pré-venda → Gerente → Financeiro (que libera para todos os departamentos). Sem nomes, sem 'O cliente aceitou? Sim'",
+   "routes": [
+    "propostas"
+   ],
+   "open": "(()=>{const p=S.db.propostas.find(x=>x.estado==='enviada'&&x.linha==='taag');if(p)location.hash='#/editor/'+p.id})()",
+   "wait_ms": 3000,
+   "must_not_css": "#main [onclick*='A.clienteAprovou('], #main [onclick*='A.assinar('], #main [onclick*='A.enviarAprovacao(']",
+   "must_not_text": "O cliente aceitou\\?|aguardando Rodolfo|Rodolfo \\+ Tha[ií]s",
+   "must_text": "Pré-venda[\\s\\S]{0,80}Gerente[\\s\\S]{0,80}Financeiro[\\s\\S]{0,40}Todos os departamentos"
+  },
+  {
+   "id": "datas-dd-mm-aaaa-projetos",
+   "date": "29/11/2026 · conferido em Projetos em 16/12/2026",
+   "ruling": "Datas à brasileira com o ano inteiro: nada de 15/04/26 nem de filtro AAAA-MM",
+   "routes": [
+    "prjobras/OBR-0007",
+    "prjcrono"
+   ],
+   "must_not_css": "#main input[placeholder='AAAA-MM']",
+   "must_not_text": "(?<![\\d/])\\d{2}/\\d{2}/\\d{2}(?![\\d/])"
+  },
+  {
+   "id": "margem-uma-regua-30",
+   "date": "16/12/2026",
+   "ruling": "Uma régua de margem só: 30% depois do desconto. A linha 'Margem mínima para pagar participações' (15%) e a 'Comissão padrão do vendedor' não aparecem nas regras; a bonificação é despesa da proposta, não comissão.",
+   "routes": [
+    "dblistas/regras"
+   ],
+   "must_not_text": "Margem mínima para pagar participações|Comissão padrão do vendedor",
+   "must_text": "Margem alvo — final, após a negociação"
+  },
+  {
+   "id": "trava-pela-margem-alvo",
+   "date": "16/12/2026",
+   "ruling": "A trava da comissão/RT usa a margem alvo (30% depois do desconto), só para vendas a partir de 16/12/2026 — o que foi vendido antes abaixo disso foi aceito pela gestão.",
+   "routes": [
+    "parametros"
+   ],
+   "must_not_text": "reter participações abaixo da margem mínima",
+   "must_text": "reter comissão e RT de venda abaixo da margem alvo"
+  },
+  {
+   "id": "rh-pessoas-atras-da-senha",
+   "date": "16/12/2026 · 17/12/2026: Bruno decidiu que RH › Pessoas fica atrás da senha (v333)",
+   "ruling": "RH › Pessoas fica atrás da senha do RH. Sem a senha, a tela mostra só o pedido de senha — nenhuma pessoa, ficha ou a ponte 'N ativas = A com ficha + B sem ficha' aparece. A ponte em si (16/12) é conferida à mão por quem tem a senha; a auditoria nunca digita senha.",
+   "routes": [
+    "rh/pessoas"
+   ],
+   "must_text": "Digite a senha",
+   "must_not_text": "ativas = \\d+ com ficha|Admitir pessoa|Mostrando \\d+ de \\d+"
+  },
+  {
+   "id": "aviso-venda-sem-comissao",
+   "date": "16/12/2026",
+   "ruling": "Venda confirmada cujo consultor não tem regra de comissão aparece em Financeiro › O que falta ('Vendas sem comissão do consultor') — nunca some sem aviso.",
+   "routes": [
+    "ffalta"
+   ],
+   "must_text": "Vendas sem comissão do consultor"
+  },
+  {
+   "id": "base-menu-em-grupos",
+   "date": "17/12/2026",
+   "ruling": "O menu da Base é o da maquete 'a Base ideal': grupos Pessoas e empresas · Produtos e serviços · Estoque · Empresa e regras · Cuidar · Como a Base alimenta. Negociações e Lançamentos financeiros saíram do menu da Base (são movimento: moram no Comercial e no Financeiro).",
+   "routes": [
+    "base"
+   ],
+   "open": "(()=>{const s=document.getElementById('subnav');const d=document.createElement('div');d.id='__r_sub';d.style.cssText='position:fixed;left:0;top:0;opacity:.01;pointer-events:none';d.textContent='MENU['+[...s.querySelectorAll('h6,a')].map(e=>e.textContent.trim()).join(' | ')+']';document.body.appendChild(d)})()",
+   "must_text": "MENU\\[Base de dados \\| Visão geral \\| Pessoas e empresas \\| Clientes[^\\]]*Cuidar \\| O que falta[^\\]]*Como a Base alimenta",
+   "must_not_text": "MENU\\[[^\\]]*(Negociações|Lançamentos financeiros|Mapa de entidades \\|)"
+  },
+  {
+   "id": "base-excluir-so-pela-lixeira",
+   "date": "05/11/2026 · aplicado à Base nova em 17/12/2026",
+   "ruling": "Excluir só existe na Base e sempre vai para a Lixeira, de onde pode ser restaurado.",
+   "routes": [
+    "blixeira"
+   ],
+   "must_text": "excluir só existe na Base; tudo o que sai fica aqui e pode voltar"
+  },
+  {
+   "id": "base-salario-fora",
+   "date": "21/11/2026 · aplicado à Base nova em 17/12/2026",
+   "ruling": "Na ficha da pessoa não aparece salário nem dado bancário: ficam na folha de pagamento, fora do SYSTAAG.",
+   "routes": [
+    "bequipe"
+   ],
+   "open_each": "S.db.pessoas.slice(0,400).map(p=>p.id)",
+   "open_one": "(()=>{BN.ST.exp.pes2='Pagamento';location.hash='#/bpessoa/'+encodeURIComponent(ID);renderMain()})()",
+   "must_not_text": "sal[áa]rio:? ?R\\$|R\\$ ?[\\d.]+,\\d\\d ?(de sal|por m[êe]s)|ag[êe]ncia \\d|conta corrente \\d|pix:",
+   "must_text": "não entram no SYSTAAG"
+  },
+  {
+   "id": "base-livre-nunca-consignado",
+   "date": "01/12/2026 · aplicado à Base nova em 17/12/2026",
+   "ruling": "Consignado e patrimônio nunca aparecem como livres: o número de livres da Base nova é o mesmo do classificador do sistema.",
+   "routes": [
+    "bnaturezas"
+   ],
+   "open": "(()=>{const liv=S.db.unidades.filter(u=>bucketOf(u)==='livre').length;const ruim=S.db.unidades.filter(u=>(u.natureza==='consignado'||u.natureza==='patrimonio')&&BN.D.estU(u)==='livre').length;const d=document.createElement('div');d.id='__r_liv';d.style.cssText='position:fixed;left:0;top:0;opacity:.01;pointer-events:none';d.textContent='CONF[livres '+liv.toLocaleString('pt-BR')+' · indevidos '+ruim+' · tela '+((document.querySelector('#main h1')||{}).textContent||'')+']';document.body.appendChild(d)})()",
+   "must_text": "CONF\\[livres ([\\d.]+) · indevidos 0 · tela Só \\1 unidades"
+  },
+  {
+   "id": "base-datas-brasileiras",
+   "date": "29/11/2026 · aplicado à Base nova em 17/12/2026",
+   "ruling": "Datas na Base nova sempre dd/mm/aaaa.",
+   "routes": [
+    "balteracoes",
+    "blixeira",
+    "bequipe",
+    "bcaminho",
+    "bfalta",
+    "bfluxos"
+   ],
+   "must_not_text": "\\b20\\d\\d-\\d\\d-\\d\\d\\b|\\b\\d\\d/\\d\\d/\\d\\d\\b(?!\\d)"
+  },
+  {
+   "id": "proposta-passo-projeto",
+   "date": "17/12/2026",
+   "ruling": "Na proposta o passo 'Plantas' se chama 'Projeto' — em toda proposta (passada, atual, futura).",
+   "routes": [
+    "propostas"
+   ],
+   "open_each": "(S.db.propostas||[]).filter(p=>p&&!p._apagado).map(p=>p.id)",
+   "open_one": "(()=>{location.hash='#/editor/'+ID;if(window.NP&&NP.go)NP.go(ID,'cad');const ps=[...document.querySelectorAll('.np .step')].map(e=>(e.innerText||'').split('\\n').map(x=>x.trim()).filter(x=>x&&!/^\\d+$/.test(x)&&x!=='✓')[0]).filter(Boolean).join('|');const TXT='CONF[passos '+ps+']';const old=document.getElementById('__r_np');if(old)old.remove();const d=document.createElement('div');d.id='__r_np';d.style.cssText='position:fixed;left:0;top:0;opacity:.01;pointer-events:none';d.textContent=TXT;document.body.appendChild(d)})()",
+   "each_wait_ms": 350,
+   "must_not_text": "CONF\\[passos [^\\]]*\\bPlantas\\b"
+  },
+  {
+   "id": "proposta-de-projeto-desenha-na-planta",
+   "date": "17/12/2026",
+   "ruling": "Na proposta de projeto o Comercial desenha o projeto na planta (passo Projeto, antes do Escopo do projeto); nenhum símbolo da planta vira equipamento nem preço nesse tipo.",
+   "routes": [
+    "propostas"
+   ],
+   "open_each": "(S.db.propostas||[]).filter(p=>p&&!p._apagado&&window.NP&&NP.tipoDe(p)==='projeto').map(p=>p.id)",
+   "open_one": "(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));location.hash='#/editor/'+ID;await W(700);NP.go(ID,'plan');await W(700);const p=get('propostas',ID);const t=(document.getElementById('main')||{}).innerText||'';const ferr=/Sistema deste desenho/i.test(t)?'sim':'nao';const lin=(p.blocos||[]).reduce((a,b)=>a+(b.itens||[]).filter(l=>l.planta_tipo).length,0);const ord=NP.TIPOS.projeto.passos.slice(0,3).join('>');const TXT='CONF[ferramenta '+ferr+' · linhas-da-planta '+lin+' · ordem '+ord+']';const old=document.getElementById('__r_np');if(old)old.remove();const d=document.createElement('div');d.id='__r_np';d.style.cssText='position:fixed;left:0;top:0;opacity:.01;pointer-events:none';d.textContent=TXT;document.body.appendChild(d)})()",
+   "each_wait_ms": 300,
+   "must_text": "CONF\\[ferramenta sim · linhas-da-planta 0 · ordem cad>plan>esc\\]"
+  },
+  {
+   "id": "briefing-antes-de-arquivos",
+   "date": "17/12/2026",
+   "ruling": "O Questionário Briefing é um passo da proposta, logo antes de Arquivos gerados; as respostas vão para a Proposta comercial (modelo TAAG 2026).",
+   "routes": [
+    "propostas"
+   ],
+   "open": "(()=>{const p=S.db.propostas.find(x=>x&&!x._apagado&&NP._h.tipoDe(x)==='sistema');if(p){location.hash='#/editor/'+p.id;setTimeout(()=>{try{NP.go(p.id,'brf')}catch(e){}},1500)}})()",
+   "wait_ms": 4000,
+   "must_text": "Pagamento e NF[\\s\\S]{0,120}Briefing[\\s\\S]{0,80}Arquivos gerados[\\s\\S]*perguntas[\\s\\S]{0,40}respondidas[\\s\\S]{0,40}em branco[\\s\\S]{0,40}fora deste projeto"
+  },
+  {
+   "id": "proposta-passos-sem-nome-cortado",
+   "date": "17/12/2026",
+   "ruling": "Os passos da proposta nunca ficam espremidos com o nome cortado (\"Cada\", \"Proje\"): se não cabem numa linha, quebram em duas.",
+   "routes": [
+    "propostas"
+   ],
+   "open_each": "(S.db.propostas||[]).filter(p=>p&&!p._apagado).map(p=>p.id)",
+   "open_one": "(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));location.hash='#/editor/'+ID;await W(450);if(window.NP&&NP.go)NP.go(ID,'cad');await W(200);const row=document.querySelector('.np .np-steps');let n=0;if(row){const rr=row.getBoundingClientRect();row.querySelectorAll('.step').forEach(s=>{const b=s.querySelector('b');if(!b)return;const sr=s.getBoundingClientRect(),br=b.getBoundingClientRect();if(s.scrollWidth>s.clientWidth+1||b.scrollWidth>b.clientWidth+1||br.right>sr.right-2||br.left<sr.left||sr.right>rr.right+1)n++})}const TXT='CONF[cortados '+n+(row?'':' sem-passos')+']';const old=document.getElementById('__r_np');if(old)old.remove();const d=document.createElement('div');d.id='__r_np';d.style.cssText='position:fixed;left:0;top:0;opacity:.01;pointer-events:none';d.textContent=TXT;document.body.appendChild(d)})()",
+   "each_wait_ms": 150,
+   "must_text": "CONF\\[cortados 0\\]"
+  },
+  {
+   "id": "showroom-a-venda",
+   "date": "22/12/2026",
+   "routes": [
+    "travado"
+   ],
+   "must_text": "Livre \\(à venda, em exposição\\)",
+   "must_not_text": "toda peça à venda num showroom está travada",
+   "open": "S.trTab='showroom';renderMain()",
+   "ruling": "peças no TAAG Showroom / Focal: \"à venda\" — peça exposta no showroom/Focal continua livre (à venda); só fica travada quem alguém travar de propósito"
+  }
+ ]
+}

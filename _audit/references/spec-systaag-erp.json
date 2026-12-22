@@ -1,0 +1,875 @@
+{
+ "_comment": "SYSTAAG ERP (merged: Comercial + Adm. e Financeiro + Estoque & Obras + Operação Técnica on ONE store). Estoque's own 11-layer spec (spec-est-merged.json) runs on the same file; this spec audits what only exists when the departments share the store. | 15-Oct-2026 refresh: legacy routes not in the live NAV dropped from routes (dashboard, agenda, gerencial, auditoria, cep, colaboradores, basedados, dados, opedados, vendas, notas, extrato, saude, norte, colaboradores/Izaque%20Ventura, dre, balanco, caixa, basedados/kits, basedados/pessoas, basedados/clientes, basedados/listas, basedados/regras, basedados/equipe, dados/categorias, dados/listas, dados/usuarios, dados/clientes, dados/locais, dados/produtos, opedados/subetapas, opedados/programadores, opedados/veiculos, lugar/SP); presence/crud pointed at the current Base de dados screens.",
+ "main_selector": "#main",
+ "reset": "localStorage.clear();location.reload()",
+ "reload_wait_ms": 26000,
+ "routes": [
+  "home",
+  "hoje",
+  "pipeline",
+  "propostas",
+  "posvenda",
+  "gestao",
+  "focal",
+  "obras",
+  "programacao",
+  "projetos",
+  "epainel",
+  "estoque",
+  "obrascompras",
+  "cotacoes",
+  "reposicao",
+  "areceber",
+  "entradas",
+  "separacao",
+  "saidas",
+  "conferencia",
+  "travado",
+  "rma",
+  "baixas",
+  "cortarrolo",
+  "manutencao",
+  "fhoje",
+  "pagar",
+  "despesas",
+  "receber",
+  "produtos",
+  "fcontas/comissoes",
+  "fhoje",
+  "dbmapa",
+  "dbprodutos",
+  "dbpessoas",
+  "parametros",
+  "editor/pr1",
+  "editor/pr4",
+  "editor/pr13235",
+  "obras/o1",
+  "obras/o4",
+  "programacao/rp1",
+  "projetos/o1",
+  "cep/pr1",
+  "cep/pr2",
+  "ocprop/pr1",
+  "produto/p1",
+  "produto/p13",
+  "unidade/u1",
+  "montagem/m1",
+  "robra/o1",
+  "fcontas/comissoes/indicadores",
+  "fcontas/comissoes/liberar",
+  "produtos/ncm",
+  "dbprodutos/p1",
+  "dbprodutos/p15",
+  "dbmapa/produtos",
+  "dbmapa/parceiros",
+  "dbmapa/obras"
+ ],
+ "stub_patterns": [
+  "fake",
+  "próxima sessão",
+  "em breve",
+  "(fake)",
+  "Esta tela entra na"
+ ],
+ "banned_words": [
+  "TAAG System",
+  "Sistema TAAG",
+  "TaagSystem",
+  "Erro ao desenhar"
+ ],
+ "canon": {
+  "expr": "(()=>{const c=CANON(),k=KPI();return {inv:c.inv,livre:c.livre,alocado:c.alocado,acomprar:c.acomprar,em_jogo:k.em_jogo,aguardando:k.aguardando,vendidas:S.db.propostas.filter(p=>['vendida','em_obra','concluida'].includes(p.estado)).length,aconfirmar:FN.aConfirmar().length,obras:S.db.obras.length,relatorios:S.db.relatorios.length,tecnicos:S.db.tecnicos.length,clientes:S.db.clientes.length,propostas:S.db.propostas.length,produtos:S.db.produtos.length,parceiros:S.db.parceiros.length,pessoas:ASM.pessoas().lista.length,subetapas:S.db.subetapas.length}})()",
+  "scopes": "({})",
+  "route_scopes": {},
+  "labels": [
+   [
+    "Negociações em jogo\\s+(\\d+)",
+    "em_jogo"
+   ],
+   [
+    "Propostas aguardando aprovação\\s+(\\d+)",
+    "aguardando"
+   ],
+   [
+    "Propostas vendidas\\s+(\\d+)",
+    "vendidas"
+   ],
+   [
+    "Técnicos de campo\\s+(\\d+)",
+    "tecnicos"
+   ],
+   [
+    "Unidades no inventário\\s+(\\d+)",
+    "inv"
+   ],
+   [
+    "(\\d+) a confirmar\\b",
+    "aconfirmar"
+   ],
+   [
+    "Vendas a confirmar\\s+(\\d+)",
+    "aconfirmar"
+   ],
+   [
+    "Clientes / obras\\n(\\d+)",
+    "obras"
+   ],
+   [
+    "\\nObras\\n(\\d+)\\nRelatórios",
+    "obras"
+   ],
+   [
+    "Clientes\\n(\\d+)\\nObras",
+    "clientes"
+   ],
+   [
+    "Propostas\\n(\\d+)\\nProdutos",
+    "propostas"
+   ],
+   [
+    "Produtos\\n(\\d+)\\nUnidades",
+    "produtos"
+   ],
+   [
+    "Parceiros\\n(\\d+)\\nPessoas",
+    "parceiros"
+   ],
+   [
+    "Pessoas\\n(\\d+)\\n",
+    "pessoas"
+   ],
+   [
+    "(\\d+) pessoas distintas",
+    "pessoas"
+   ],
+   [
+    "\\nclientes\\t(\\d+)\\t",
+    "clientes"
+   ],
+   [
+    "\\npropostas\\t(\\d+)\\t",
+    "propostas"
+   ],
+   [
+    "\\nprodutos\\t(\\d+)\\t",
+    "produtos"
+   ],
+   [
+    "\\nobras\\t(\\d+)\\t",
+    "obras"
+   ],
+   [
+    "\\nparceiros\\t(\\d+)\\t",
+    "parceiros"
+   ],
+   [
+    "\\nsubetapas\\t(\\d+)\\t",
+    "subetapas"
+   ],
+   [
+    "\\ntecnicos\\t(\\d+)\\t",
+    "tecnicos"
+   ],
+   [
+    "Uma lista só: as (\\d+) subetapas",
+    "subetapas"
+   ],
+   [
+    "Um registro por parceiro: (\\d+)",
+    "parceiros"
+   ],
+   [
+    "Unidades no inventário\\s+\\d+\\s+Livre\\s+(\\d+)",
+    "livre"
+   ],
+   [
+    "Livre\\s+\\d+\\s+Alocado\\s+(\\d+)\\s+A comprar",
+    "alocado"
+   ],
+   [
+    "Alocado\\s+\\d+\\s+A comprar\\s+(\\d+)",
+    "acomprar"
+   ],
+   [
+    "Relatórios de programação\\n(\\d+)\\nTécnicos",
+    "relatorios"
+   ],
+   [
+    "\\nRelatórios\\n(\\d+)\\n\\d+ atualizados",
+    "relatorios"
+   ]
+  ]
+ },
+ "entities": [
+  {
+   "kind": "proposta",
+   "ids": "S.db.propostas.map(p=>p.numero)",
+   "presence": [
+    {
+     "route": "propostas",
+     "setup": "window.__v283todos=window.__v283todos||{};window.__v283todos['propostas']=1"
+    }
+   ],
+   "integrity": [
+    {
+     "name": "proposta sem cliente",
+     "expr": "S.db.propostas.filter(p=>p.sigla&&!S.db.clientes.some(c=>c.sigla===p.sigla)).map(p=>p.numero)"
+    },
+    {
+     "name": "proposta aponta obra inexistente",
+     "expr": "S.db.propostas.filter(p=>p.obra_id&&!get('obras',p.obra_id)).map(p=>p.numero)"
+    },
+    {
+     "name": "indicador da proposta não é parceiro",
+     "expr": "S.db.propostas.flatMap(p=>(p.fin?.indicadores||[]).filter(x=>!S.db.parceiros.some(q=>q.id===x.id)).map(x=>p.numero+':'+x.id))"
+    },
+    {
+     "name": "vendida incoerente entre Comercial e Financeiro",
+     "expr": "S.db.propostas.filter(p=>['vendida','em_obra','concluida'].includes(p.estado)&&p.fin&&p.fin.confirmada&&Math.abs(S.db.lancamentos.filter(l=>l.origem_id===p.id&&l.tipo==='receber').reduce((a,l)=>a+l.valor,0)-M.total(p))>2).map(p=>p.numero)"
+    }
+   ]
+  },
+  {
+   "kind": "obra",
+   "ids": "S.db.obras.map(o=>o.nome)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "obra sem cliente",
+     "expr": "S.db.obras.filter(o=>o.cliente_id&&!get('clientes',o.cliente_id)).map(o=>o.nome)"
+    },
+    {
+     "name": "etapa da obra fora da lista de subetapas",
+     "expr": "S.db.obras.flatMap(o=>o.etapas.filter(e=>!S.db.subetapas.some(s=>s.nome===e.subetapa)).map(e=>o.nome+': '+e.subetapa))"
+    }
+   ]
+  },
+  {
+   "kind": "cliente",
+   "ids": "S.db.clientes.map(c=>c.nome)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "cliente que a busca de Pessoas › Clientes não encontra",
+     "expr": "(()=>{const out=[];const q0=S.pesQ;const n=t=>t.replace(/\\s+/g,' ');for(const c of S.db.clientes){S.pesQ=c.nome.slice(0,20);location.hash='#/pessoas/cliente';renderMain();if(!n(document.getElementById('main').innerText).includes(n(c.nome)))out.push(c.nome)}S.pesQ=q0;return out.slice(0,20)})()"
+    },
+    {
+     "name": "dois clientes com a mesma sigla",
+     "expr": "S.db.clientes.filter((c,i,a)=>a.findIndex(x=>x.sigla===c.sigla)!==i).map(c=>c.sigla)"
+    }
+   ]
+  },
+  {
+   "kind": "produto",
+   "ids": "S.db.produtos.map(p=>p.nome)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "produto que a busca do catálogo (Base de dados › Produtos) não encontra",
+     "expr": "(()=>{const out=[];const q0=S.bdQ;const n=t=>t.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/\\s+/g,' ');for(const p of S.db.produtos){S.bdQ=(p.nome||'').slice(0,20);location.hash='#/dbprodutos';renderMain();if(!n(document.getElementById('main').innerHTML).includes(n(p.nome||'')))out.push(p.nome)}S.bdQ=q0;return out.slice(0,20)})()"
+    },
+    {
+     "name": "item de proposta com produto inexistente",
+     "expr": "S.db.itens.filter(i=>!get('produtos',i.produto_id)).map(i=>i.id)"
+    },
+    {
+     "name": "unidade com produto inexistente",
+     "expr": "S.db.unidades.filter(u=>!get('produtos',u.produto_id)).map(u=>u.serie)"
+    },
+    {
+     "name": "categoria aponta subetapa inexistente",
+     "expr": "S.db.categorias.filter(c=>c.subetapa&&!c.inativo&&!S.db.subetapas.some(s=>s.nome===c.subetapa)).map(c=>c.nome)"
+    }
+   ]
+  },
+  {
+   "kind": "parceiro",
+   "ids": "S.db.parceiros.map(p=>p.nome)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "parceiro ausente de Base de dados › Parceiros",
+     "expr": "(()=>{location.hash='#/dbparceiros';renderMain();const h=document.getElementById('main').innerHTML.replace(/&amp;/g,'&');return S.db.parceiros.filter(p=>!h.includes(p.nome)).map(p=>p.nome)})()"
+    },
+    {
+     "name": "parceiro sem os campos do Financeiro (fora os da lista 2024 marcados \"A confirmar\")",
+     "expr": "S.db.parceiros.filter(p=>p.status!=='A confirmar'&&p.rt_pct===undefined).map(p=>p.nome)"
+    },
+    {
+     "name": "campo RT duplicado",
+     "expr": "S.db.parceiros.filter(p=>'rt_padrao' in p).map(p=>p.nome)"
+    }
+   ]
+  },
+  {
+   "kind": "tecnico",
+   "ids": "S.db.tecnicos.map(t=>t.nome)",
+   "presence": [
+    {
+     "route": "dbpessoas/papeis"
+    }
+   ],
+   "integrity": [
+    {
+     "name": "'equipe' voltou a ser técnicos",
+     "expr": "(S.db.equipe||[]).filter(e=>!('papel' in e)).map(e=>e.nome)"
+    }
+   ]
+  },
+  {
+   "kind": "subetapa",
+   "ids": "S.db.subetapas.map(s=>s.nome)",
+   "presence": [
+    {
+     "setup": "S.opeTab='subetapas'",
+     "route": "dblistas/operacao"
+    }
+   ],
+   "integrity": [
+    {
+     "name": "lista de etapas do Estoque diferente da Operação",
+     "expr": "JSON.stringify(S.db.listas.etapas)===JSON.stringify(S.db.subetapas.map(s=>[s.etapa,s.nome]))?[]:['divergente']"
+    }
+   ]
+  },
+  {
+   "kind": "cadastro comercial (ASM)",
+   "ids": "[]",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "ASM: problemas de dados do Comercial",
+     "expr": "(ASM.invariants().com||{}).problems||[]"
+    },
+    {
+     "name": "ASM: problemas do Estoque",
+     "expr": "(()=>{const e=(ASM.invariants().est||{});return [...(e.bad||[]),...((e.tree||{}).obrasSemCliente||[]),...((e.tree||{}).orfas||[])]})()"
+    }
+   ]
+  }
+ ],
+ "forms": [],
+ "loops": [
+  {
+   "name": "venda atravessa os quatro departamentos (13228)",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(ASM.invariants());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "Comercial: pré-vendas valida, cliente aprova, aprovação interna",
+     "js": "window.AU_PR4=window.AU_PR4||(S.db.propostas.find(p=>p.numero==='13228')||{}).id;window.AU_NUM=get('propostas',AU_PR4).numero;window.AU_O4=get('propostas',AU_PR4).obra_id;window.AU_PR3=S.db.propostas.find(p=>p.estado==='enviada'&&p.id!==AU_PR4&&blocosDe(p).some(b=>(b.itens||[]).length)).id;window.AU_PD1=(S.db.pedidos.find(p=>p.estado==='a_receber')||{}).id;{const p=get('propostas',AU_PR4);if(p.estado!=='em_prevendas'){p.estado='rascunho';delete p.aprov;syncItens(p);put('propostas',p,'audit: volta a rascunho na cópia offline');A.enviarPrevendas(AU_PR4)}}window.AU_B0=(JSON.stringify(ASM.invariants()).match(/\"[^\"]{6,}\"/g)||[]);A.validar(AU_PR4,'Guilherme');A.clienteAprovou(AU_PR4);A.enviarAprovacao(AU_PR4);A.aprovarInterno(AU_PR4)",
+     "expect": "get('propostas',AU_PR4).aprov.status==='aprovada'"
+    },
+    {
+     "name": "recusa: Vendido sem aprovação interna (outra proposta enviada)",
+     "js": "A.vendido(AU_PR3)",
+     "expect_error": "aprovação"
+    },
+    {
+     "name": "Comercial: VENDIDO",
+     "js": "window.AU_PLAN=planoPagamento(get('propostas',AU_PR4),M.total(get('propostas',AU_PR4)));A.vendido(AU_PR4)",
+     "expect": "['vendida','em_obra'].includes(get('propostas',AU_PR4).estado)&&S.db.negociacoes.some(n=>n.proposta_ids.includes(AU_PR4)&&n.resultado==='fechada')"
+    },
+    {
+     "name": "Financeiro: cai em Vendas a confirmar, sem dinheiro ainda",
+     "js": "",
+     "expect": "FN.aConfirmar().some(p=>p.id===AU_PR4)&&!S.db.lancamentos.some(l=>l.origem_id===AU_PR4&&l.tipo==='receber'&&!l.pago_em)"
+    },
+    {
+     "name": "Financeiro recebe o plano do Fechamento (fecha 100%)",
+     "js": "",
+     "expect": "(()=>{const r=get('propostas',AU_PR4).fin.plano_pag;return r.length===AU_PLAN.length&&Math.abs(r.reduce((a,x)=>a+x.pct,0)-100)<1e-6})()"
+    },
+    {
+     "name": "Estoque: a proposta passa a pedir",
+     "js": "",
+     "expect": "CANON().pedido>26&&Q.porProposta(AU_PR4).rows.length>0"
+    },
+    {
+     "name": "Operação → Estoque: data da subetapa = data de necessidade",
+     "js": "const o=get('obras',AU_O4);const i=o.etapas.findIndex(e=>e.subetapa==='Cabeamento');o.etapas[i]={...o.etapas[i],ini:'2026-10-15'};put('obras',o,'audit')",
+     "expect": "Q.needDate(AU_PR4,S.db.itens.find(i=>i.proposta_id===AU_PR4).produto_id)==='2026-10-15'"
+    },
+    {
+     "name": "recusa: perfil operador não confirma venda",
+     "js": "S.perfil='operador';try{A.confirmarVenda(AU_PR4)}finally{S.perfil='gestor'}",
+     "expect_error": "permissão"
+    },
+    {
+     "name": "Financeiro confirma: títulos = valor da proposta",
+     "js": "A.confirmarVenda(AU_PR4)",
+     "expect": "Math.abs(S.db.lancamentos.filter(l=>l.origem_id===AU_PR4&&l.tipo==='receber').reduce((a,l)=>a+l.valor,0)-M.total(get('propostas',AU_PR4)))<1"
+    },
+    {
+     "name": "Financeiro recebe a 1ª parcela → participações viram contas a pagar",
+     "js": "window.AU_P0=S.db.lancamentos.filter(l=>l.tipo==='pagar').length;const l=S.db.lancamentos.filter(l=>l.origem_id===AU_PR4&&l.tipo==='receber'&&!l.pago_em).sort((a,b)=>a.vencimento.localeCompare(b.vencimento))[0];A.receber(l.id)",
+     "expect": "S.db.lancamentos.filter(l=>l.tipo==='pagar').length>AU_P0"
+    },
+    {
+     "name": "a mesma venda nas telas dos 4 departamentos",
+     "js": "",
+     "expect": "(()=>{const rd=r=>{location.hash='#/'+r;renderMain();return document.getElementById('main').innerText};const v=BRL(M.total(get('propostas',AU_PR4)));return rd('editor/'+AU_PR4).includes(AU_NUM)&&rd('obras/'+AU_O4).includes(AU_NUM)&&rd('receber').includes(AU_NUM)&&rd('resultado').length>50&&rd('editor/'+AU_PR4).includes(v.replace('R$ ',''))})()"
+    }
+   ]
+  },
+  {
+   "name": "compra → entrada → Financeiro → separação → obra",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(ASM.invariants());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "venda 13228 (Comercial)",
+     "js": "window.AU_PR4=window.AU_PR4||(S.db.propostas.find(p=>p.numero==='13228')||{}).id;window.AU_NUM=get('propostas',AU_PR4).numero;window.AU_O4=get('propostas',AU_PR4).obra_id;window.AU_PR3=S.db.propostas.find(p=>p.estado==='enviada'&&p.id!==AU_PR4&&blocosDe(p).some(b=>(b.itens||[]).length)).id;window.AU_PD1=(S.db.pedidos.find(p=>p.estado==='a_receber')||{}).id;{const p=get('propostas',AU_PR4);if(p.estado!=='em_prevendas'){p.estado='rascunho';delete p.aprov;syncItens(p);put('propostas',p,'audit: volta a rascunho na cópia offline');A.enviarPrevendas(AU_PR4)}}window.AU_B0=(JSON.stringify(ASM.invariants()).match(/\"[^\"]{6,}\"/g)||[]);A.validar(AU_PR4,'Guilherme');A.clienteAprovou(AU_PR4);A.enviarAprovacao(AU_PR4);A.aprovarInterno(AU_PR4);A.vendido(AU_PR4)",
+     "expect": "get('propostas',AU_PR4).estado==='vendida'"
+    },
+    {
+     "name": "Estoque dá entrada no pedido pd1 → Notas a lançar do Financeiro",
+     "js": "window.AU_N0=FN.notasPend().length;window.AU_L0=CANON().livre;A.darEntrada(AU_PD1,'NF 777')",
+     "expect": "FN.notasPend().length===AU_N0+1&&CANON().livre>AU_L0"
+    },
+    {
+     "name": "Estoque separa 4 caixas para a 13228",
+     "js": "window.AU_A0=CANON().alocado;A.separar(AU_PR4,'p1',4);window.AU_B=S.db.bateladas.filter(b=>b.proposta_id===AU_PR4).slice(-1)[0].id",
+     "expect": "CANON().alocado===AU_A0+4"
+    },
+    {
+     "name": "Estoque despacha → a obra vê o entregue na subetapa",
+     "js": "window.AU_S=SUBETAPA_DE(get('produtos','p1'));window.AU_E0=Q.porEtapa(AU_O4,AU_S).ent;A.despachar(AU_B)",
+     "expect": "Q.porEtapa(AU_O4,AU_S).ent===AU_E0+4"
+    },
+    {
+     "name": "Operação conclui a subetapa",
+     "js": "const o=get('obras',AU_O4);A.concluirEtapa(AU_O4,o.etapas.findIndex(e=>e.subetapa===AU_S))",
+     "expect": "get('obras',AU_O4).etapas.find(e=>e.subetapa===AU_S).status==='Finalizado'"
+    }
+   ]
+  },
+  {
+   "name": "um cadastro, todas as lentes",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(ASM.invariants());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "Comercial cria cliente",
+     "js": "window.AU_PR4=window.AU_PR4||(S.db.propostas.find(p=>p.numero==='13228')||{}).id;window.AU_NUM=get('propostas',AU_PR4).numero;window.AU_O4=get('propostas',AU_PR4).obra_id;window.AU_PR3=S.db.propostas.find(p=>p.estado==='enviada'&&p.id!==AU_PR4&&blocosDe(p).some(b=>(b.itens||[]).length)).id;window.AU_PD1=(S.db.pedidos.find(p=>p.estado==='a_receber')||{}).id;{const p=get('propostas',AU_PR4);if(p.estado!=='em_prevendas'){p.estado='rascunho';delete p.aprov;syncItens(p);put('propostas',p,'audit: volta a rascunho na cópia offline');A.enviarPrevendas(AU_PR4)}}window.AU_B0=(JSON.stringify(ASM.invariants()).match(/\"[^\"]{6,}\"/g)||[]);window.AU_C=A.novoCliente({nome:'Cliente Auditoria',sigla:'AUD'})",
+     "expect": "(()=>{S.pesQ='Auditoria';location.hash='#/pessoas/cliente';renderMain();const ok=document.getElementById('main').innerText.includes('Cliente Auditoria');S.pesQ='';return ok})()"
+    },
+    {
+     "name": "recusa: cliente sem sigla",
+     "js": "A.novoCliente({nome:'X'})",
+     "expect_error": "sigla"
+    },
+    {
+     "name": "Operação cria a obra desse cliente",
+     "js": "window.AU_O=A.novaObra90('Obra Auditoria',AU_C)",
+     "expect": "get('obras',AU_O).cliente_id===AU_C&&(()=>{location.hash='#/obras';renderMain();return document.getElementById('main').innerText.includes('Obra Auditoria')})()&&(()=>{S.pesQ='Auditoria';location.hash='#/pessoas/cliente';renderMain();const ok=/1 obras/.test(document.getElementById('main').innerText);S.pesQ='';return ok})()"
+    },
+    {
+     "name": "recusa: obra sem nome (Operação) e sem cliente (Comercial)",
+     "js": "let n=0;try{A.novaObra90('')}catch(e){n++}try{A.novaObra(null,'X')}catch(e){n++}if(n===2)throw new Error('ambas recusadas')",
+     "expect_error": "ambas recusadas"
+    },
+    {
+     "name": "Comercial abre proposta na obra",
+     "js": "window.AU_P=A.novaProposta({cliente_id:AU_C,obra_id:AU_O,linha:'taag',produto:'sistema',consultores:['André'],nome:'Proposta Auditoria'})",
+     "expect": "get('propostas',AU_P).obra_id===AU_O&&(()=>{location.hash='#/obras/'+AU_O;renderMain();return document.getElementById('main').innerText.includes(get('propostas',AU_P).numero)})()"
+    },
+    {
+     "name": "Financeiro cadastra indicador → é o mesmo parceiro do Comercial",
+     "js": "A.addIndicador('Parceiro Auditoria','engenheiro','',3)",
+     "expect": "S.db.parceiros.some(p=>p.nome==='Parceiro Auditoria')&&(()=>{location.hash='#/dbparceiros';renderMain();return document.getElementById('main').innerHTML.includes('Parceiro Auditoria')})()"
+    },
+    {
+     "name": "Comercial cadastra produto → Estoque, Financeiro e Base de dados veem o mesmo registro",
+     "js": "A.novoProduto({nome:'Produto Auditoria',marca:'Roehn',categoria:'Controle',custo:100,preco:220});window.AU_PD=S.db.produtos.find(p=>p.nome==='Produto Auditoria').id",
+     "expect": "(()=>{S.bdQ='Produto Auditoria';location.hash='#/dbprodutos';renderMain();const a=document.getElementById('main').innerHTML.replace(/&nbsp;/g,' ').includes('Produto Auditoria');S.bdQ='';location.hash='#/produto/'+AU_PD;renderMain();const b=document.getElementById('main').innerText.includes('Produto Auditoria');location.hash='#/estoque';renderMain();return a&&b})()&&SUBETAPA_DE(get('produtos',AU_PD))===CAT('Controle').subetapa"
+    },
+    {
+     "name": "Operação cria subetapa → Estoque pode apontar categoria para ela",
+     "js": "A.opeAdd('subetapas',{etapa:'Estrutural',nome:'Subetapa Auditoria'});__syncCanon();L.catAdd('Categoria Auditoria',false,'Subetapa Auditoria');syncMaster()",
+     "expect": "SUBETAPAS.includes('Subetapa Auditoria')&&FASE_PRODUTO['Categoria Auditoria']==='estrutural'&&(()=>{S.opeTab='subetapas';location.hash='#/dblistas/operacao';renderMain();const a=document.getElementById('main').innerText.includes('Subetapa Auditoria');location.hash='#/dbprodutos/categorias';renderMain();const h=document.getElementById('main').innerHTML;return a&&h.includes('Subetapa Auditoria')&&h.includes('Categoria Auditoria')})()"
+    },
+    {
+     "name": "nova obra do Comercial já nasce com a subetapa nova",
+     "js": "window.AU_O2=A.novaObra(AU_C,'Obra Auditoria 2','')",
+     "expect": "get('obras',AU_O2).etapas.some(e=>e.subetapa==='Subetapa Auditoria')"
+    },
+    {
+     "name": "recusa: apagar subetapa usada por uma categoria",
+     "js": "A.opeDel('subetapas',S.db.subetapas.find(s=>s.nome==='Subetapa Auditoria').id)",
+     "expect_error": "."
+    }
+   ]
+  },
+  {
+   "name": "a empresa cresce no Financeiro",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(ASM.invariants());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "nova empresa (CNPJ) emissora",
+     "js": "window.AU_PR4=window.AU_PR4||(S.db.propostas.find(p=>p.numero==='13228')||{}).id;window.AU_NUM=get('propostas',AU_PR4).numero;window.AU_O4=get('propostas',AU_PR4).obra_id;window.AU_PR3=S.db.propostas.find(p=>p.estado==='enviada'&&p.id!==AU_PR4&&blocosDe(p).some(b=>(b.itens||[]).length)).id;window.AU_PD1=(S.db.pedidos.find(p=>p.estado==='a_receber')||{}).id;{const p=get('propostas',AU_PR4);if(p.estado!=='em_prevendas'){p.estado='rascunho';delete p.aprov;syncItens(p);put('propostas',p,'audit: volta a rascunho na cópia offline');A.enviarPrevendas(AU_PR4)}}window.AU_B0=(JSON.stringify(ASM.invariants()).match(/\"[^\"]{6,}\"/g)||[]);S.perfil='gestor';A.addEmpresa('TAAG Minas','00.000.000/0001-00','Simples',true,true)",
+     "expect": "EMP().some(e=>e.nome==='TAAG Minas')"
+    },
+    {
+     "name": "novo colaborador nessa empresa",
+     "js": "A.novoColaborador({nome:'Colaborador Auditoria',cargo:'Técnico',dep:'Operação Técnica',salario:2500,empresa:EMP().find(e=>e.nome==='TAAG Minas').id,regime:'CLT'})",
+     "expect": "S.db.folha.some(p=>p.nome==='Colaborador Auditoria')&&(()=>{location.hash='#/dbpessoas';renderMain();return document.getElementById('main').innerText.includes('Colaborador Auditoria')})()"
+    },
+    {
+     "name": "recusa: colaborador sem salário",
+     "js": "A.novoColaborador({nome:'Sem Salário',empresa:EMP()[0].id})",
+     "expect_error": "[Ss]alário"
+    },
+    {
+     "name": "nova conta bancária",
+     "js": "A.addBanco('Banco Auditoria',1000)",
+     "expect": "S.db.contas.some(c=>c.nome==='Banco Auditoria')"
+    },
+    {
+     "name": "recusa: operador não cadastra",
+     "js": "S.perfil='operador';try{A.addBanco('Outro Banco',0)}finally{S.perfil='gestor'}",
+     "expect_error": "permissão"
+    }
+   ]
+  }
+ ],
+ "propagate": {
+  "reads": [
+   {
+    "name": "home_vendidas",
+    "route": "home",
+    "regex": "Propostas vendidas\\s+(\\d+)"
+   },
+   {
+    "name": "home_aconfirmar",
+    "route": "home",
+    "regex": "Vendas a confirmar\\s+(\\d+)"
+   },
+   {
+    "name": "fin_vendas",
+    "route": "vendas",
+    "regex": "(\\d+) a confirmar"
+   },
+   {
+    "name": "com_propostas",
+    "route": "propostas",
+    "regex": "13228[\\s\\S]{0,160}?(Vendida|Em pré-vendas|Enviada|Cliente aprovou)"
+   },
+   {
+    "name": "est_cep",
+    "route": "cep",
+    "regex": "13228 - [^\\t]*\\t(\\d+)"
+   },
+   {
+    "name": "home_pedido",
+    "route": "epainel",
+    "regex": "O QUE DEVEMOS AOS CLIENTES\\n(\\d+) un\\."
+   }
+  ],
+  "reads_must_change": [
+   "home_vendidas",
+   "home_aconfirmar",
+   "fin_vendas",
+   "com_propostas"
+  ],
+  "mutations": [
+   {
+    "name": "Comercial vende a 13228",
+    "must_change_all": true,
+    "js": "window.AU_PR4=window.AU_PR4||(S.db.propostas.find(p=>p.numero==='13228')||{}).id;window.AU_NUM=get('propostas',AU_PR4).numero;window.AU_O4=get('propostas',AU_PR4).obra_id;window.AU_PR3=S.db.propostas.find(p=>p.estado==='enviada'&&p.id!==AU_PR4&&blocosDe(p).some(b=>(b.itens||[]).length)).id;window.AU_PD1=(S.db.pedidos.find(p=>p.estado==='a_receber')||{}).id;{const p=get('propostas',AU_PR4);if(p.estado!=='em_prevendas'){p.estado='rascunho';delete p.aprov;syncItens(p);put('propostas',p,'audit: volta a rascunho na cópia offline');A.enviarPrevendas(AU_PR4)}}A.validar(AU_PR4,'Guilherme');A.clienteAprovou(AU_PR4);A.enviarAprovacao(AU_PR4);A.aprovarInterno(AU_PR4);A.vendido(AU_PR4);save()",
+    "expect": {
+     "home_vendidas": [
+      "4"
+     ],
+     "home_aconfirmar": [
+      "2"
+     ],
+     "fin_vendas": [
+      "2"
+     ],
+     "com_propostas": [
+      "Vendida"
+     ]
+    }
+   }
+  ]
+ },
+ "capabilities": {
+  "invariant": "ASM.ok()",
+  "crud": [
+   {
+    "table": "subetapas",
+    "route": "dblistas",
+    "affordances": [
+     "Adicionar"
+    ]
+   },
+   {
+    "table": "tecnicos",
+    "route": "dbpessoas",
+    "affordances": [
+     "Novo colaborador"
+    ]
+   },
+   {
+    "table": "categorias",
+    "route": "dblistas",
+    "affordances": [
+     "Adicionar"
+    ]
+   },
+   {
+    "table": "parceiros",
+    "route": "basedados/pessoas",
+    "affordances": [
+     "Adicionar"
+    ]
+   },
+   {
+    "table": "clientes",
+    "route": "pessoas",
+    "affordances": [
+     "Novo cliente"
+    ]
+   },
+   {
+    "table": "produtos",
+    "route": "dbprodutos",
+    "affordances": [
+     "Novo produto"
+    ]
+   },
+   {
+    "table": "usuarios",
+    "route": "dbpessoas",
+    "affordances": [
+     "Novo colaborador"
+    ]
+   }
+  ],
+  "growth": [
+   {
+    "name": "nova subetapa (Operação) → checklist da obra + Categorias do Estoque",
+    "route": "dblistas/operacao",
+    "affordance": "Nova subetapa",
+    "fields": {
+     "etapa": "Estrutural",
+     "nome": "Subetapa Nova UI"
+    },
+    "assert": "S.db.subetapas.some(s=>s.nome==='Subetapa Nova UI')",
+    "visible_on": [
+     {
+      "setup": "S.opeTab='subetapas'",
+      "route": "dblistas/operacao",
+      "regex": "Subetapa Nova UI"
+     }
+    ],
+    "usable": [
+     {
+      "name": "Base de dados › Produtos › Categorias oferece a subetapa nova como destino",
+      "js": "",
+      "expect": "(()=>{location.hash='#/dbprodutos/categorias';renderMain();return document.getElementById('main').innerHTML.includes('Subetapa Nova UI')})()"
+     },
+     {
+      "name": "uma categoria do Estoque aponta para ela e a fase da proposta segue",
+      "js": "L.catAdd('Categoria UI',false,'Subetapa Nova UI');syncMaster()",
+      "expect": "CAT('Categoria UI').subetapa==='Subetapa Nova UI'&&FASE_PRODUTO['Categoria UI']==='estrutural'"
+     },
+     {
+      "name": "obra nova nasce com ela",
+      "js": "__syncCanon();window.AU_OX=A.novaObra(S.db.clientes[0].id,'Obra UI','')",
+      "expect": "get('obras',AU_OX).etapas.some(e=>e.subetapa==='Subetapa Nova UI')"
+     }
+    ],
+    "setup": "S.opeTab='subetapas'"
+   },
+   {
+    "name": "nova pessoa (RH) → papel de técnico de campo → agenda da obra",
+    "route": "dbpessoas",
+    "affordance": "Novo colaborador",
+    "prefix": "nc",
+    "fields": {
+     "nome": "Técnico UI",
+     "cargo": "Técnico instalador",
+     "dep": "Operação Técnica",
+     "sal": "2500"
+    },
+    "save": "Salvar",
+    "assert": "S.db.folha.some(f=>f.nome==='Técnico UI')",
+    "visible_on": [
+     {
+      "route": "dbpessoas",
+      "regex": "Técnico UI"
+     },
+     {
+      "route": "dbpessoas/papeis",
+      "regex": "Técnico UI"
+     }
+    ],
+    "usable": [
+     {
+      "name": "Papéis no sistema: marcar como técnico de campo (SP) cria o técnico da Operação",
+      "js": "const e=ASM.pessoas().lista.find(x=>x.nomes.includes('Técnico UI'));__pes(e.key,'tec','São Paulo')",
+      "expect": "S.db.tecnicos.some(t=>t.nome==='Técnico UI'&&t.base==='São Paulo')"
+     },
+     {
+      "name": "pode ser escalado na agenda de uma obra",
+      "js": "A.addAgenda('o2',{programador:'Danilo',tecnicos:['Técnico UI'],veiculos:[],ini:'2026-11-03',fim:'2026-11-03',periodo:'Manhã'})",
+      "expect": "get('obras','o2').agenda.some(a=>(a.tecnicos||[]).includes('Técnico UI'))"
+     }
+    ]
+   }
+  ],
+  "literals": [
+   {
+    "name": "subetapas",
+    "values": "S.db.subetapas.map(s=>s.nome)",
+    "allow": 1
+   },
+   {
+    "name": "parceiro tipos",
+    "values": "Object.keys(IND_TIPOS)",
+    "allow": 0
+   },
+   {
+    "name": "inventários",
+    "values": "INVS()",
+    "allow": 0
+   },
+   {
+    "name": "empresas",
+    "values": "EMP().map(e=>e.nome)",
+    "allow": 0
+   }
+  ]
+ },
+ "shots": [
+  "home",
+  "dbmapa",
+  "dbprodutos/p1",
+  "dbpessoas",
+  "hoje",
+  "editor/pr1",
+  "fhoje",
+  "epainel",
+  "obras/o1"
+ ],
+ "controls_routes": [
+  "home",
+  "hoje",
+  "pipeline",
+  "propostas",
+  "posvenda",
+  "gestao",
+  "focal",
+  "dashboard",
+  "obras",
+  "programacao",
+  "agenda",
+  "gerencial",
+  "auditoria",
+  "projetos",
+  "epainel",
+  "estoque",
+  "obrascompras",
+  "cotacoes",
+  "reposicao",
+  "areceber",
+  "entradas",
+  "separacao",
+  "saidas",
+  "conferencia",
+  "travado",
+  "cep",
+  "rma",
+  "baixas",
+  "cortarrolo",
+  "manutencao",
+  "fhoje",
+  "pagar",
+  "despesas",
+  "receber",
+  "colaboradores",
+  "produtos",
+  "remuneracao",
+  "resultado",
+  "dbmapa",
+  "dbprodutos",
+  "dbpessoas",
+  "basedados",
+  "dados",
+  "opedados",
+  "parametros",
+  "editor/pr3",
+  "obras/o1",
+  "ocprop/pr1",
+  "basedados/pessoas"
+ ],
+ "controls_max_per_route": 30,
+ "controls_skip": "Resetar|reset\\(|imprimir|print\\(|btnTheme|Sair|logout",
+ "registries": {
+  "parceiros": "S.db.parceiros.map(x=>x.nome)",
+  "parceiro_tipos": "Object.values(IND_TIPOS)",
+  "obras": "S.db.obras.map(o=>o.nome)",
+  "clientes": "S.db.clientes.map(c=>c.nome)",
+  "fornecedores": "(S.db.fornecedores||[]).map(f=>f.nome)"
+ },
+ "entity_words": [
+  "obra",
+  "cliente",
+  "parceiro",
+  "fornecedor",
+  "arquitet",
+  "indicador",
+  "gerenciadora",
+  "luminot",
+  "técnico",
+  "escritório"
+ ],
+ "pickers_routes": [
+  "pipeline",
+  "posvenda",
+  "basedados/pessoas",
+  "editor/pr3",
+  "obras/o1"
+ ],
+ "pickers": [
+  {
+   "name": "Nova oportunidade · quem trouxe: todos os parceiros",
+   "route": "pipeline",
+   "open": "S.wiz={step:1,modo:'novo'};render()",
+   "selector": "#wz_arq",
+   "expect": "S.db.parceiros.filter(x=>['escritorio','arquiteto','luminotecnico'].includes(x.tipo)).map(x=>x.nome)"
+  },
+  {
+   "name": "Nova oportunidade · indicador escolhe de Parceiros",
+   "route": "pipeline",
+   "open": "S.wiz={step:1,modo:'novo'};render()",
+   "selector": "#wz_ind",
+   "expect": "S.db.parceiros.map(x=>x.nome)"
+  },
+  {
+   "name": "Cadastros comerciais › Pessoas · tipo oferece todos os tipos",
+   "route": "basedados/pessoas",
+   "selector": "#main select[onchange*=\"'tipo'\"]",
+   "expect": "Object.keys(IND_TIPOS)"
+  }
+ ],
+ "fit_routes": [
+  "basedados/pessoas",
+  "basedados/produtos",
+  "epainel",
+  "robra/o1",
+  "home",
+  "resultado",
+  "editor/pr3",
+  "obras/o1",
+  "dbprodutos",
+  "vendas",
+  "receber"
+ ],
+ "_changes": [
+  {
+   "data": "22/12/2026",
+   "por": "Claude (auditoria, rodada e)",
+   "o_que": "A proposta de demonstração pr4 (13404), a pr3, a obra o4 e o pedido pd1 saíram da semente (regra 'só números reais', 03/11): os loops e a propagação usam a proposta real enviada 13228 (e outra enviada para a recusa), a obra dela e um pedido a receber — sempre na cópia offline do kit, nunca na base real. O invariante dos loops passa a ser 'o loop não cria NENHUM problema novo em ASM.invariants()': os problemas de dados que já existem (deals sem próxima ação, propostas sem cliente) continuam vermelhos na camada 6 (integridade), não escondidos."
+  }
+ ]
+}

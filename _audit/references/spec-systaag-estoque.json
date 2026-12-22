@@ -1,0 +1,826 @@
+{
+ "tree": {
+  "nodes": "S.db.locais.filter(l=>!l.inativo)",
+  "stats": "(id)=>String(id).startsWith('__direto:')?L.diretosStats(String(id).slice(9)):nodeStats(id)",
+  "children": "(id)=>[...L.kids(id),...(L.diretos(id).length?[{id:'__direto:'+id}]:[])]",
+  "cols": [
+   "total",
+   "livre",
+   "alocado",
+   "nao_venda"
+  ],
+  "root_check": "const c=CANON();if(c.inv!==c.sp.total+c.rj.total)bad.push(['root','inv',c.inv,c.sp.total+c.rj.total]);"
+ },
+ "propagate": {
+  "reads": [
+   {
+    "name": "saidas",
+    "route": "saidas",
+    "nl": " ",
+    "regex": "Saídas de Estoque\\s+(\\d+) registros\\s+(\\d+) unidades"
+   },
+   {
+    "name": "painel_devemos",
+    "route": "epainel",
+    "regex": "O QUE DEVEMOS AOS CLIENTES\\nR\\$ [\\d.]+\\n([\\d.]+) un\\."
+   },
+   {
+    "name": "ocprop",
+    "route": "ocprop/mt_S2",
+    "nl": " ",
+    "regex": "(\\d+) itens vendidos = (\\d+) no cliente \\+ (\\d+) separado[^+]*\\+ (\\d+) pendente"
+   },
+   {
+    "name": "obras_bar",
+    "route": "obrascompras",
+    "regex": "(?:^|\\n)13164 [^\\n]*\\n[^\\n]*\\n\\t\\t(\\d+)\\t([\\d—]+)\\t([\\d—]+)\\t([\\d—]+)"
+   },
+   {
+    "name": "lugar_SP_transito",
+    "route": "lugar",
+    "regex": "Em trânsito \\(saindo\\) (\\d+)"
+   },
+   {
+    "name": "painel_transito",
+    "route": "epainel",
+    "regex": "(\\d+) em trânsito"
+   }
+  ],
+  "reads_must_change": [
+   "painel_devemos",
+   "obras_bar",
+   "ocprop"
+  ],
+  "mutations": [
+   {
+    "name": "editor: +3 de um produto com série na 13164",
+    "must_change_all": true,
+    "js": "window.AU_PR=S.db.propostas.find(p=>p.numero==='13164').id;window.AU_PID=S.db.produtos.find(p=>p.rastreio==='serial'&&!p.lixeira&&p.preco>0&&prodInv(p.id,'SP').livre>=3).id;const p=get('propostas',AU_PR);A.addLinha(AU_PR,blocosDe(p)[0].id,AU_PID,3,0);syncItens(p);put('propostas',p,'+3')"
+   },
+   {
+    "name": "separar 2 + despachar",
+    "must_change_all": true,
+    "js": "const b=A.separar(AU_PR,AU_PID,2,'marcos');A.despachar(b)"
+   },
+   {
+    "name": "editor: qtd 3→2",
+    "must_change_all": true,
+    "js": "const p=get('propostas',AU_PR);const l=blocosDe(p).flatMap(b=>b.itens).find(l=>l.produto_id===AU_PID&&l.qtd===3);A.setLinha(AU_PR,l.id,'qtd',2);syncItens(p);put('propostas',p,'3→2')"
+   },
+   {
+    "name": "transfer 2 livre SP→RJ (count for RJ, still in SP)",
+    "js": "const pid=S.db.produtos.find(x=>x.rastreio==='serial'&&prodInv(x.id,'SP').livre>=2).id;const ids=S.db.unidades.filter(u=>u.produto_id===pid&&bucketOf(u)==='livre'&&!naoVenda(u)).slice(0,2).map(u=>u.id);A.transferir(ids,'RJ','teste')",
+    "must_change_all": false,
+    "expect_change": [
+     "lugar_SP_transito",
+     "painel_transito"
+    ],
+    "expect": {
+     "lugar_SP_transito": [
+      "2"
+     ],
+     "painel_transito": [
+      "2"
+     ]
+    }
+   }
+  ]
+ },
+ "shots": [
+  "epainel",
+  "estoque",
+  "obrascompras",
+  "lugar/SP",
+  "cep",
+  "dados/locais",
+  "dados/produtos"
+ ],
+ "forms": [
+  {
+   "name": "marca.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());marcaForm()",
+   "fields": {
+    "nome": "MarcaTeste",
+    "garantia_meses": "24"
+   },
+   "assert": "!!MARCA('MarcaTeste')"
+  },
+  {
+   "name": "marca.required",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());marcaForm()",
+   "fields": {
+    "nome": ""
+   },
+   "assert": "true",
+   "expect_refused": true
+  },
+  {
+   "name": "cat.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());catForm()",
+   "fields": {
+    "nome": "CatTeste",
+    "insumo": true
+   },
+   "assert": "CAT('CatTeste')?.insumo===true"
+  },
+  {
+   "name": "forn.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());fornForm()",
+   "fields": {
+    "nome": "forn teste",
+    "prazo": "9"
+   },
+   "assert": "FORN('FORN TESTE')?.prazo===9"
+  },
+  {
+   "name": "cliente.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());clienteForm()",
+   "fields": {
+    "nome": "Cliente Teste",
+    "sigla": "ctt"
+   },
+   "assert": "!!S.db.clientes.find(x=>x.sigla==='CTT')"
+  },
+  {
+   "name": "obra.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());obraForm(S.db.clientes.find(x=>x.sigla==='CTT').id)",
+   "fields": {
+    "nome": "Obra Teste",
+    "inventario": "RJ",
+    "cidade": "Rio",
+    "uf": "RJ"
+   },
+   "assert": "(()=>{const o=S.db.obras.find(x=>x.nome==='Obra Teste');return !!o&&o.inventario==='RJ'&&o.uf==='RJ'})()"
+  },
+  {
+   "name": "usuario.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());usuarioForm()",
+   "fields": {
+    "login": "teste.user",
+    "nome": "Teste",
+    "papel": "aprovador"
+   },
+   "assert": "S.db.usuarios.find(x=>x.login==='teste.user')?.papel==='aprovador'"
+  },
+  {
+   "name": "local.area",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());locForm(3,L.byPath('Inventário SP','Estoque Principal SP').id)",
+   "fields": {
+    "nome": "Área Teste"
+   },
+   "assert": "!!L.byPath('Inventário SP','Estoque Principal SP','Área Teste')"
+  },
+  {
+   "name": "local.prateleira.normaliza",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());locForm(4,L.byPath('Inventário SP','Estoque Principal SP','Área Teste').id)",
+   "fields": {
+    "nome": "ce-e1-p1"
+   },
+   "assert": "!!L.byPath('Inventário SP','Estoque Principal SP','Área Teste','CE.E1.P1')"
+  },
+  {
+   "name": "local.showroom.refuses.child",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());locForm(3,L.byPath('Inventário SP','Focal').id)",
+   "fields": {
+    "nome": "X"
+   },
+   "assert": "!L.byPath('Inventário SP','Focal','X')",
+   "expect_refused": true
+  },
+  {
+   "name": "produto.add",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());produtoForm()",
+   "fields": {
+    "nome": "Produto Teste",
+    "custo": "10",
+    "preco": "20",
+    "rastreio": "quantidade"
+   },
+   "assert": "!!S.db.produtos.find(p=>p.nome==='Produto Teste'&&p.rastreio==='quantidade')",
+   "save": "Salvar"
+  },
+  {
+   "name": "produto.duplicate.refused",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());produtoForm()",
+   "fields": {
+    "nome": "Produto Teste"
+   },
+   "assert": "S.db.produtos.filter(p=>p.nome==='Produto Teste').length===1",
+   "save": "Salvar",
+   "expect_refused": true
+  },
+  {
+   "name": "operador.cannot.edit.base",
+   "user": "izaque.ventura",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());marcaForm()",
+   "fields": {
+    "nome": "Nope"
+   },
+   "assert": "!MARCA('Nope')",
+   "expect_refused": true
+  },
+  {
+   "name": "operador.product.pending",
+   "user": "izaque.ventura",
+   "open": "(window.QUEM&&QUEM.fechar&&QUEM.fechar());produtoForm()",
+   "fields": {
+    "nome": "Prod Op",
+    "custo": "5",
+    "preco": "9"
+   },
+   "assert": "S.db.produtos.find(x=>x.nome==='Prod Op')?.aprovado===false",
+   "save": "Salvar"
+  }
+ ],
+ "banned_words": [
+  "[Rr]eservad",
+  "[Dd]esignad",
+  "Indispon",
+  "Disponível"
+ ],
+ "canon": {
+  "expr": "(async()=>{for(let i=0;i<240&&!window.__v172pronto;i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,4000));return (()=>{const c=CANON();return {inv:c.inv,livre:c.livre,alocado:c.alocado,nao_venda:c.nao_venda,cliente:c.cliente,acomprar:c.acomprar,pedido:c.pedido,cobre:c.cobre,sobra:c.sobra,aguardando:c.aguardando,obras:S.db.obras.length,propostas:treeCounts().propostas,vendidas:treeCounts().vendidas}})()})()",
+  "scopes": "(()=>{const c=CANON();const m=d=>({inv:d.total,livre:d.livre,alocado:d.alocado,nao_venda:d.nao_venda,pedido:d.pedido,cobre:d.cobre,aguardando:d.aguardando,acomprar:d.acomprar,sobra:d.sem_proposito});return {SP:m(c.sp),RJ:m(c.rj),BUSCA:{}}})()",
+  "route_scopes": {
+   "lugar/SP": "SP",
+   "lugar/RJ": "RJ",
+   "busca/P1": "BUSCA"
+  },
+  "labels": [
+   [
+    "(\\d+)\\s*no inventário",
+    "inv"
+   ],
+   [
+    "(\\d+)\\s*livre\\b",
+    "livre"
+   ],
+   [
+    "Livre\\s*[\\n\\t ]+(\\d+)\\b",
+    "livre"
+   ],
+   [
+    "(\\d+)\\s*alocado",
+    "alocado"
+   ],
+   [
+    "Alocado\\s*[\\n\\t ]+(\\d+)\\b",
+    "alocado"
+   ],
+   [
+    "(\\d+)\\s*não à venda",
+    "nao_venda"
+   ],
+   [
+    "Não à venda\\s*[\\n\\t ]+(\\d+)\\b",
+    "nao_venda"
+   ],
+   [
+    "(\\d+)\\s*no cliente\\b",
+    "cliente"
+   ],
+   [
+    "No cliente\\s*[\\n\\t ]+(\\d+)\\b",
+    "cliente"
+   ],
+   [
+    "(?<![\\d.,])(\\d+)(?![\\d.,])\\s*a comprar(?! por fornecedor)",
+    "acomprar"
+   ],
+   [
+    "A comprar\\s*[\\n\\t ]+(\\d+)(?![\\d.,])",
+    "acomprar"
+   ],
+   [
+    "(\\d+)\\s*pendente",
+    "pedido"
+   ],
+   [
+    "[Pp]edem\\s*[\\n\\t ]*(\\d+)\\b",
+    "pedido"
+   ],
+   [
+    "(\\d+)\\s*o livre cobre",
+    "cobre"
+   ],
+   [
+    "(\\d+)\\s*sobra",
+    "sobra"
+   ],
+   [
+    "Sem propósito\\s*[\\n\\t ]+(\\d+)\\b",
+    "sobra"
+   ],
+   [
+    "(\\d+)\\s*aguardando",
+    "aguardando"
+   ],
+   [
+    "em (\\d+) obras",
+    "obras"
+   ],
+   [
+    "(\\d+) propostas vendidas",
+    "vendidas"
+   ],
+   [
+    "de (\\d+) no cadastro",
+    "propostas"
+   ],
+   [
+    "Total\\s+(\\d+)\\s+=\\s+Livre",
+    "inv"
+   ]
+  ]
+ },
+ "stub_patterns": [
+  "fake",
+  "próxima sessão",
+  "em breve",
+  "(fake)"
+ ],
+ "reset": "localStorage.clear();location.reload()",
+ "main_selector": "#main",
+ "_comment": "Audit spec for SYSTAAG Estoque & Obras prototype (systaag-est.html). Copy and adapt for another prototype.",
+ "entities": [
+  {
+   "kind": "proposta",
+   "ids": "S.db.propostas.map(p=>p.numero)",
+   "presence": [
+    {
+     "route": "propostas",
+     "setup": "window.__v283todos=window.__v283todos||{};window.__v283todos.propostas=1"
+    }
+   ],
+   "agreement": {
+    "tuple": "Object.fromEntries(S.db.propostas.filter(p=>['vendida','em_obra'].includes(p.estado)).map(p=>{const x=tPropostaB(p.id);return [p.numero,[p.id,x.req,x.cliente,x.alocado,x.pendente]]}))",
+    "screens": [
+     {
+      "route": "cep/{id}",
+      "regex": "Vendidos (\\d+)[\\s\\S]*?No cliente (\\d+)[\\s\\S]*?Alocado (\\d+)[\\s\\S]*?Pendente (\\d+)"
+     },
+     {
+      "route": "ocprop/{id}",
+      "nl": " ",
+      "regex": "(\\d+) itens vendidos\\s*=\\s*(\\d+) no cliente\\s*\\+\\s*(\\d+) alocado[^+]*\\+\\s*(\\d+) pendente"
+     },
+     {
+      "route": "rest",
+      "regex": "{id} [^\\t]*\\t(\\d+)\\t(\\d+)\\t(\\d+)\\t(\\d+)"
+     }
+    ]
+   },
+   "integrity": [
+    {
+     "name": "proposta sem cliente",
+     "expr": "S.db.propostas.filter(p=>p.sigla&&!S.db.clientes.some(c=>c.sigla===p.sigla)).map(p=>p.numero)"
+    },
+    {
+     "name": "obra sem cliente",
+     "expr": "S.db.obras.filter(o=>!get('clientes',o.cliente_id)).map(o=>o.nome)"
+    },
+    {
+     "name": "unidade sem loc_id no inventário",
+     "expr": "S.db.unidades.filter(u=>u.estado!=='baixado'&&bucketOf(u)!=='cliente'&&!u.loc_id&&!isMedido(u.produto_id)).map(u=>u.serie)"
+    },
+    {
+     "name": "proposta não fecha",
+     "expr": "S.db.propostas.filter(p=>['vendida','em_obra','concluida'].includes(p.estado)&&!tPropostaB(p.id).fecha).map(p=>p.numero)"
+    }
+   ]
+  },
+  {
+   "kind": "proposta em andamento com produtos",
+   "ids": "S.db.propostas.filter(p=>['vendida','em_obra'].includes(p.estado)&&Q.porProposta(p.id).rows.length>0).map(p=>p.numero)",
+   "presence": [
+    {
+     "route": "obrascompras"
+    }
+   ],
+   "integrity": []
+  },
+  {
+   "kind": "obra",
+   "ids": "S.db.obras.map(o=>obraNum(o.id)+' · '+o.nome)",
+   "presence": [],
+   "agreement": {
+    "tuple": "Object.fromEntries(S.db.obras.map(o=>{const ps=S.db.propostas.filter(p=>p.obra_id===o.id&&['vendida','em_obra'].includes(p.estado));const t=ps.map(p=>tPropostaB(p.id));const sum=k=>t.reduce((a,x)=>a+x[k],0);return [obraNum(o.id)+' · '+o.nome,[sum('req'),sum('cliente'),sum('alocado'),sum('pendente')]]}).filter(([k,v])=>v[0]>0))",
+    "screens": [
+     {
+      "route": "obrasboard",
+      "regex": "{id}[^\\t]*\\t(\\d+)\\t([\\d—]+)\\t([\\d—]+)\\t([\\d—]+)"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "produto",
+   "ids": "S.db.produtos.filter(p=>p.aprovado!==false).map(p=>p.nome)",
+   "presence": [],
+   "integrity": [
+    {
+     "name": "produto: entradas row ≠ prodInv",
+     "expr": "S.db.produtos.filter(p=>p.rastreio!=='medido').filter(p=>{const t=tProduto(p.id);return t.livre!==prodInv(p.id,'SP').livre+prodInv(p.id,'RJ').livre}).map(p=>p.nome)"
+    }
+   ]
+  }
+ ],
+ "loops": [
+  {
+   "name": "full circle (sell→buy→receive→separate→dispatch→return→conferência→RMA→baixa)",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(auditReal());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "sell +2 of a product with no livre",
+     "js": "window.AU_B0=(JSON.stringify(auditReal()).match(/\"[^\"]{6,}\"/g)||[]);window.AU_PR=S.db.propostas.find(p=>p.estado==='vendida'&&blocosDe(p).length&&blocosDe(p)[0].itens).id;const pid=S.db.produtos.find(x=>x.rastreio==='serial'&&prodInv(x.id,'SP').livre===0&&prodInv(x.id,'SP').aguardando===0).id;window.AU_PID=pid;const p=get('propostas',AU_PR);blocosDe(p)[0].itens.push({id:uid('l'),produto_id:pid,qtd:2,preco_unit:get('produtos',pid).preco,custo_unit:0,misc:0});syncItens(p);put('propostas',p,'x')",
+     "expect": "prodInv(AU_PID,'SP').acomprar===2"
+    },
+    {
+     "name": "cotar faltantes → inventory-level cotação",
+     "js": "cotarFaltantes(AU_PR);window.AU_PD=S.db.pedidos.filter(p=>p.inventario==='SP'&&p.estado==='cotacao').pop().id",
+     "expect": "get('pedidos',AU_PD).proposta_id===null"
+    },
+    {
+     "name": "approve as operator must be refused",
+     "js": "S.user='izaque.ventura';A.aprovarCotacao(AU_PD,S.db.fornecedores[0].nome)",
+     "expect_error": "exige papel"
+    },
+    {
+     "name": "approve as gestor → pedido → financeiro → a receber",
+     "js": "S.user='bruno.pozzani';const pd=get('pedidos',AU_PD);if(pd.fornecedor==='a cotar')pd.fornecedor=S.db.fornecedores[0].nome;A.aprovarCotacao(AU_PD,pd.fornecedor);A.avancarPedido(AU_PD);A.marcarFin(AU_PD,'email_enviado');A.marcarFin(AU_PD,'pdf_baixado');A.avancarPedido(AU_PD)",
+     "expect": "get('pedidos',AU_PD).estado==='a_receber'&&prodInv(AU_PID,'SP').acomprar===0&&prodInv(AU_PID,'SP').aguardando===2"
+    },
+    {
+     "name": "dar entrada → units born LIVRE",
+     "js": "A.darEntrada(AU_PD,'NF 1')",
+     "expect": "prodInv(AU_PID,'SP').livre===2&&prodInv(AU_PID,'SP').cobre===2"
+    },
+    {
+     "name": "separar 2 → alocado",
+     "js": "window.AU_B=A.separar(AU_PR,AU_PID,2,'marcos')",
+     "expect": "tPropostaB(AU_PR).alocado>=2"
+    },
+    {
+     "name": "despachar → no cliente",
+     "js": "window.AU_C0=tPropostaB(AU_PR).cliente;A.despachar(AU_B)",
+     "expect": "tPropostaB(AU_PR).cliente>=AU_C0+2"
+    },
+    {
+     "name": "retornar → conferência, proposta owes again",
+     "js": "const s=S.db.saidas.filter(x=>x.batelada===AU_B).pop();window.AU_N=s.unidade_ids.length;A.retornar(s.id)",
+     "expect": "S.db.unidades.filter(u=>u.estado==='conferencia').length===AU_N"
+    },
+    {
+     "name": "conferência: ok → livre, assistência → RMA",
+     "js": "const us=S.db.unidades.filter(u=>u.estado==='conferencia');A.triagem(us[0].id,'ok');A.triagem(us[1].id,'assistencia')",
+     "expect": "S.db.unidades.filter(u=>u.estado==='assistencia'&&u.rma).length>=1"
+    },
+    {
+     "name": "RMA reparada → conferência → livre",
+     "js": "const u=S.db.unidades.find(x=>x.estado==='assistencia'&&x.rma);A.rmaReparada(u.id);A.triagem(u.id,'ok')",
+     "expect": "(()=>{const u=get('unidades',S.db.unidades.find(x=>x.rma&&x.rma.decisao==='Reparada').id);return u.estado==='livre'})()"
+    },
+    {
+     "name": "baixa without authorizer refused",
+     "js": "A.baixa(D.livres()[0].id,'x',null)",
+     "expect_error": "quem autorizou"
+    },
+    {
+     "name": "baixa authorized by operator refused",
+     "js": "A.baixa(D.livres()[0].id,'x','izaque.ventura')",
+     "expect_error": "não é aprovador"
+    },
+    {
+     "name": "baixa authorized by gestor ok",
+     "js": "window.AU_LV=CANON().livre;A.baixa(D.livres()[0].id,'teste','rodolfo.liviero')",
+     "expect": "CANON().livre===AU_LV-1"
+    }
+   ]
+  },
+  {
+   "name": "kit out and back",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(auditReal());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "open kit with 2 livre",
+     "js": "window.AU_B0=(JSON.stringify(auditReal()).match(/\"[^\"]{6,}\"/g)||[]);window.AU_PR=S.db.propostas.find(p=>p.numero==='13401').id;const ids=S.db.unidades.filter(u=>u.estado==='livre'&&!naoVenda(u)&&!isMedido(u.produto_id)&&invDeUnit(u)==='SP').slice(0,2).map(u=>u.id);window.AU_IDS=ids;window.AU_K=A.abrirKit(AU_PR,'Kit teste',ids)",
+     "expect": "S.db.kits.find(k=>k.id===AU_K).unidades.length===2"
+    },
+    {
+     "name": "kit sai",
+     "js": "A.kitSair(AU_K,'marcos')",
+     "expect": "S.db.kits.find(k=>k.id===AU_K).estado==='em_viagem'"
+    },
+    {
+     "name": "kit volta: 1 ficou (saída), 1 voltou (conferência)",
+     "js": "A.kitVoltar(AU_K,{[AU_IDS[0]]:'ficou',[AU_IDS[1]]:'voltou'})",
+     "expect": "get('unidades',AU_IDS[0]).estado==='entregue'&&get('unidades',AU_IDS[1]).estado==='conferencia'"
+    }
+   ]
+  },
+  {
+   "name": "cross-inventory transfer",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(auditReal());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "RJ obra sells a product only SP has",
+     "js": "window.AU_B0=(JSON.stringify(auditReal()).match(/\"[^\"]{6,}\"/g)||[]);const o=S.db.obras.find(x=>x.inventario==='RJ');const p=S.db.propostas.find(p=>['vendida','em_obra'].includes(p.estado)&&tPropostaB(p.id).cliente===0&&tPropostaB(p.id).alocado===0);L.propostaMover(p.id,o.id);window.AU_PR=p.id;const pid=S.db.produtos.find(x=>x.rastreio==='serial'&&prodInv(x.id,'SP').livre>=2&&prodInv(x.id,'RJ').livre===0).id;window.AU_PID=pid;const pp=get('propostas',AU_PR);blocosDe(pp)[0].itens.push({id:uid('l'),produto_id:pid,qtd:2,preco_unit:1,custo_unit:0,misc:0});syncItens(pp);put('propostas',pp,'x')",
+     "expect": "prodInv(AU_PID,'RJ').acomprar===2"
+    },
+    {
+     "name": "separar in RJ refused (units count for SP)",
+     "js": "A.separar(AU_PR,AU_PID,2,'marcos')",
+     "expect_error": "contam para RJ"
+    },
+    {
+     "name": "transfer 2 → count for RJ, physically SP",
+     "js": "const ids=S.db.unidades.filter(u=>u.produto_id===AU_PID&&bucketOf(u)==='livre').slice(0,2).map(u=>u.id);A.transferir(ids,'RJ','teste')",
+     "expect": "prodInv(AU_PID,'RJ').cobre===2&&emTransito().length===2"
+    },
+    {
+     "name": "separar in RJ now works",
+     "js": "A.separar(AU_PR,AU_PID,2,'marcos')",
+     "expect": "tPropostaB(AU_PR).alocado===2"
+    }
+   ]
+  },
+  {
+   "name": "montagem like SysTAAG",
+   "invariant": "(()=>{const L=o=>(JSON.stringify(o).match(/\"[^\"]{6,}\"/g)||[]);const now=L(auditReal());if(!window.AU_B0)window.AU_B0=now;return now.filter(x=>!AU_B0.includes(x)).length===0})()",
+   "steps": [
+    {
+     "name": "nova montagem + add 2",
+     "js": "window.AU_B0=(JSON.stringify(auditReal()).match(/\"[^\"]{6,}\"/g)||[]);const pr=S.db.propostas.find(p=>p.numero==='13401').id;window.AU_M=A.montagemNova(pr,'RACK',[]);const livres=S.db.unidades.filter(u=>u.estado==='livre'&&!naoVenda(u)&&!isMedido(u.produto_id)&&invDeUnit(u)==='SP').slice(0,2).map(u=>u.id);window.AU_L2=livres;A.montagemAdd(AU_M,livres)",
+     "expect": "S.db.montagens.find(x=>x.id===AU_M).unidades.length===2"
+    },
+    {
+     "name": "remover 1 → livre",
+     "js": "A.montagemRemover(AU_M,AU_L2[0])",
+     "expect": "get('unidades',AU_L2[0]).estado==='livre'"
+    },
+    {
+     "name": "trocar cliente keeps proposals honest",
+     "js": "const other=S.db.propostas.find(p=>p.estado==='vendida'&&blocosDe(p).length&&blocosDe(p)[0].itens).id;A.montagemTrocar(AU_M,other)",
+     "expect": "tPropostaB(S.db.montagens.find(x=>x.id===AU_M).proposta_id).fecha"
+    },
+    {
+     "name": "enviar ao cliente",
+     "js": "A.enviarMontagem(AU_M)",
+     "expect": "get('unidades',AU_L2[1]).estado==='entregue'"
+    }
+   ]
+  }
+ ],
+ "_changes": [
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "routes: 'dados/naturezas' → 'dblistas/estoque'. SCREENS.dados é um redirect deliberado (DD_TO em index.html: naturezas → #/dblistas/estoque, Base nova v322). O handler devolve '' e troca o hash; o kit lia 250 ms depois → 'empty screen'. Com a base pronta a tela de destino tem 1.759 caracteres já aos 250 ms."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "canon.expr: o número canônico agora é lido DEPOIS de a base compartilhada responder (window.__v172pronto + 4 s). Antes era lido 0,4 s após o boot, quando S.db ainda é a semente embutida: as migrações de abertura que esperam o evento v172-pronta (v340 de 21/12/2026 manda 10 produtos de demonstração p2–p16 para a Lixeira; v332 cria 2 obras do cronograma de Projetos sem obra) mudavam a Base depois da leitura — produtos 2112→2102, obras 486→488. A v283 F01 (07/12/2026) já esconde os números da semente até a base chegar. Nenhum rótulo ou tolerância mudou."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "canon.labels 'a comprar': o número de verdade é fracionário e sai em pt-BR ('3.684,7 a comprar' — regra do Bruno de 15/09 para separadores). O regex antigo pegava pedaços dele ('7' depois da vírgula, '3' antes do ponto) e o '5' de 'SONOS 5 / a comprar por fornecedor' (rótulo de um gráfico por fornecedor). Agora só casa um inteiro inteiro (sem . ou , colados) e ignora 'a comprar por fornecedor'. Conferido na tela: epainel, entradas e obrasboard mostram 3.684,7 = CANON().acomprar."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "canon.route_scopes['busca/P1'] = BUSCA (vazio): é o resultado de uma busca por produto — os números são DAQUELE produto (livre 2, pedem 12/18/45/198 por linha), não totais do inventário; nenhum rótulo canônico se aplica. A rota continua nas camadas 1–3."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "tree: um nó = soma dos filhos + as unidades guardadas DIRETO nele (L.diretos / L.diretosStats, v345d). Regra de 21/09/2026 (mapa de locais): showrooms param no nível de lugar, e a carga 'Estoque RJ.pdf' de 02/11 pôs 128 unidades direto em Estoque Principal RJ, cuja única área (Coworking) tem 0. A tela agora mostra a linha 'Sem área definida — direto em Estoque Principal RJ' e soma o Total; o kit passa a conferir a MESMA conta. L.diretosStats classifica unidade por unidade com situacao(), independente do nodeStats do pai."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "entities: a presença em 'obrascompras' passa a valer para as propostas EM ANDAMENTO (vendida/em obra) que TÊM produtos. A tela é o quadro de compras/entregas e diz na ponte do topo quem fica de fora: '271 propostas em andamento = 63 com produtos (abaixo) + 208 sem nenhum produto (Pós-venda AT e linhas do Painel sem itens), que não aparecem aqui'; concluídas ficam na aba Concluídas e enviadas/perdidas não são obra. As demais telas de presença (cep, obrasboard, dados/clientes) continuam exigindo TODAS as propostas."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "entities.presence: as telas antigas viraram redirects e não listam mais registros — cep → #/obrascompras, obrasboard → #/epainel (visão geral: só números, regra de 08/11/2026), dados/clientes e dados/produtos → Base nova (DD_TO/v322). Propostas: presença em #/propostas com 'Mostrar todas' (v283 F14) — 1.382 de 1.382 presentes. Obras (#/obras mostra as em andamento; 17 em prospecção aparecem só em 'Mostrar prospecção') e produtos (#/dbprodutos é uma grade por busca, 60 linhas) não são listas completas de propósito: a presença delas sai daqui e fica coberta pelas verificações de BUSCA do spec ERP ('cliente que a busca não encontra', 'produto que a busca do catálogo não encontra'), que procuram registro por registro."
+  },
+  {
+   "data": "21/12/2026",
+   "por": "agente fix-d (auditoria completa)",
+   "o_que": "forms[*].open começa com QUEM.fechar(): depois do localStorage.clear() do reset, a v166 abre o diálogo 'Quem é você?' (#qv) por cima da tela, e o Playwright não conseguia marcar a caixa do formulário ('<div id=qv-list> intercepts pointer events') → Traceback no fim do log. É o kit sem pessoa escolhida, não defeito do formulário; QUEM.fechar() é a mesma função do botão de fechar do diálogo."
+  },
+  {
+   "data": "22/12/2026",
+   "por": "Claude (auditoria, rodada e)",
+   "o_que": "forms: o botão do Novo produto agora se chama 'Salvar' (era 'Finalizar e salvar'); o kit procurava o texto antigo e deixava o formulário aberto ('modal still open'). entities.proposta: a lista #/cep virou redirect para #/obrascompras, que mostra só as 63 propostas com produtos e diz na ponte do topo quem fica de fora — a concordância por proposta continua em cep/{id}, ocprop/{id} e rest. loops: a proposta de demonstração 13402 foi removida da semente (regra 'só números reais', 03/11); o loop usa a primeira proposta vendida que tem bloco de itens."
+  },
+  {
+   "data": "22/12/2026",
+   "por": "Claude (auditoria, rodada e)",
+   "o_que": "Proposta de demonstração 13402 saiu da semente (regra 'só números reais', 03/11): loops e propagação usam propostas reais (a primeira vendida com itens; 13164/mt_S2 na propagação). Telas antigas viraram redirect (cep, dados/clientes) ou não listam por proposta (rest): a propagação lê epainel (unidades devidas), obrascompras (linha da 13164), ocprop/mt_S2 (conta que fecha) e o trânsito em #/lugar e no Painel. A lista #/cep saiu da concordância por proposta (redirect para obrascompras, que mostra só as com produtos e diz na ponte quem fica fora)."
+  }
+ ],
+ "routes": [
+  "epainel",
+  "estoque",
+  "obrascompras",
+  "cotacoes",
+  "reposicao",
+  "areceber",
+  "entradas",
+  "separacao",
+  "saidas",
+  "conferencia",
+  "travado",
+  "cep",
+  "rma",
+  "baixas",
+  "cortarrolo",
+  "manutencao",
+  "gequip",
+  "compras",
+  "legado",
+  "obrasboard",
+  "montagens",
+  "kits",
+  "stats",
+  "rest",
+  "dados/locais",
+  "dados/produtos",
+  "dados/marcas",
+  "dados/categorias",
+  "dados/fornecedores",
+  "dados/clientes",
+  "dados/usuarios",
+  "dblistas/estoque",
+  "dados/rastreio",
+  "semproposito",
+  "lugar/SP",
+  "lugar/RJ",
+  "busca/P1"
+ ],
+ "reload_wait_ms": 1500,
+ "capabilities": {
+  "_comment": "Growth axes of TAAG: territory (inventário per state/filial), catalog (categoria, marca, produto, fornecedor), people (usuário/papel), tree levels. Each must be addable FROM THE UI and then appear everywhere.",
+  "invariant": "auditReal().ok",
+  "crud": [
+   {
+    "table": "locais",
+    "route": "dados/locais",
+    "levels": {
+     "expr": "[...new Set(S.db.locais.filter(l=>!l.inativo).map(l=>l.nivel))]",
+     "affordance": {
+      "1": "+ Inventário",
+      "2": "+ Lugar",
+      "3": "+ Área",
+      "4": "+ Prateleira"
+     }
+    }
+   },
+   {
+    "table": "produtos",
+    "route": "bprodutos",
+    "affordances": [
+     "Novo"
+    ]
+   },
+   {
+    "table": "marcas",
+    "route": "dados/marcas",
+    "affordances": [
+     "Nova marca"
+    ]
+   },
+   {
+    "table": "categorias",
+    "route": "dados/categorias",
+    "affordances": [
+     "Nova categoria"
+    ]
+   },
+   {
+    "table": "fornecedores",
+    "route": "dados/fornecedores",
+    "affordances": [
+     "Novo fornecedor"
+    ]
+   },
+   {
+    "table": "clientes",
+    "route": "bclientes",
+    "affordances": [
+     "Novo"
+    ]
+   },
+   {
+    "table": "usuarios",
+    "route": "dbpessoas/papeis",
+    "affordances": [
+     "Novo colaborador"
+    ]
+   }
+  ],
+  "growth": [
+   {
+    "name": "open a new inventário (new state / filial)",
+    "route": "dados/locais",
+    "affordance": "+ Inventário",
+    "fields": {
+     "nome": "Inventário MG",
+     "sigla": "MG"
+    },
+    "assert": "INVS().includes('MG')&&!!invNode('MG')",
+    "visible_on": [
+     {
+      "route": "epainel",
+      "regex": "(?i)Inventário MG"
+     },
+     {
+      "route": "estoque",
+      "regex": "(?i)Inventário MG"
+     },
+     {
+      "route": "lugar/MG",
+      "regex": "(?i)Inventário MG"
+     },
+     {
+      "route": "dados/locais",
+      "regex": "(?i)Inventário MG"
+     },
+     {
+      "route": "semproposito",
+      "regex": "(?i)Inventário MG"
+     }
+    ],
+    "usable": [
+     {
+      "name": "an obra can be served by it",
+      "js": "obraForm(S.db.clientes[0].id)",
+      "expect": "[...document.querySelectorAll('.card select')].some(s=>[...s.options].some(o=>o.value==='MG'))"
+     },
+     {
+      "name": "close the obra form",
+      "js": "document.querySelectorAll('.card [id^=f_]').forEach(e=>e.closest('.card')?.remove())",
+      "expect": "true"
+     },
+     {
+      "name": "a transfer can target it",
+      "js": "transferirDialog([S.db.unidades.find(u=>u.estado==='livre'&&!naoVenda(u)&&!isMedido(u.produto_id)&&fisico(u)==='SP').id])",
+      "expect": "!!document.getElementById('tr_para')&&[...tr_para.options].some(o=>o.value==='MG')"
+     },
+     {
+      "name": "transfer 1 unit to it → counts for MG, physically SP, both sides say so",
+      "js": "tr_para.value='MG';tr_mo.value='abertura MG';[...document.querySelectorAll('.card button.btn-apple')].filter(b=>b.textContent.trim()==='Transferir').pop().click()",
+      "expect": "CANON().por.MG.total===1&&emTransito().every(u=>u.transito.para==='MG')&&CANON().inv===INVS().reduce((a,i)=>a+CANON().por[i].total,0)"
+     },
+     {
+      "name": "it gets its own lugar / área / prateleira",
+      "js": "const inv=L.add(2,invNode('MG').id,'Estoque Principal MG','estoque');const ar=L.add(3,inv.id,'Galpão');L.add(4,ar.id,'CA.E1.P1')",
+      "expect": "!!L.byPath('Inventário MG','Estoque Principal MG','Galpão','CA.E1.P1')"
+     }
+    ]
+   },
+   {
+    "name": "new categoria with its own obra subetapa",
+    "route": "dados/categorias",
+    "affordance": "Nova categoria",
+    "fields": {
+     "nome": "Categoria Nova"
+    },
+    "assert": "!!CAT('Categoria Nova')",
+    "visible_on": [
+     {
+      "route": "dados/categorias",
+      "regex": "(?i)Categoria Nova"
+     }
+    ]
+   },
+   {
+    "name": "new fornecedor",
+    "route": "dados/fornecedores",
+    "affordance": "Novo fornecedor",
+    "fields": {
+     "nome": "Fornecedor Novo",
+     "prazo": "7"
+    },
+    "assert": "!!FORN('FORNECEDOR NOVO')",
+    "visible_on": [
+     {
+      "route": "dados/fornecedores",
+      "regex": "(?i)FORNECEDOR NOVO"
+     }
+    ]
+   }
+  ],
+  "literals": [
+   {
+    "name": "inventários",
+    "values": "INVS()",
+    "allow": 0
+   }
+  ]
+ }
+}
