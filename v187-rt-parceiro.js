@@ -11,7 +11,7 @@
          · travada no parceiro — na proposta ninguém muda o %; para mudar, muda o tipo no parceiro;
          · cada parceiro da proposta (indicador, gerenciadora, arquitetura…) recebe o % do SEU tipo; a RT da proposta é a soma;
          · vale só para propostas novas / em rascunho / em pré-vendas — enviadas e vendidas ficam com a RT que já têm;
-         · parceiro sem tipo → a proposta não pode ser enviada até alguém definir o tipo no cadastro.
+         · parceiro sem tipo → usa o tipo PADRÃO (Indica a TAAG e outros, 10% — Base › regras.rt_tipo_padrao) e a proposta segue (Bruno, 22/12; antes a proposta ficava travada).
    3 · A Classificação (Platinum / Ouro / Prata / Bronze) passa a ser CALCULADA pelos 5 critérios da anotação, sem escolha manual:
          entrada de projeto ............ oportunidades da Pipeline em que o parceiro aparece (indicador, arquitetura, gerenciadora)
          fechamento de projeto ......... dessas, quantas estão FECHADO
@@ -44,13 +44,17 @@ function regras(){const r=S.db.regras=S.db.regras&&typeof S.db.regras==='object'
   if(!r.rt_tipos||typeof r.rt_tipos!=='object')r.rt_tipos=Object.assign({},DEF_PCT);
   if(!r.classif_faixas||typeof r.classif_faixas!=='object')r.classif_faixas=Object.assign({},DEF_FX);return r}
 const pctDe=t=>{const v=regras().rt_tipos[t];return v==null||v===''?DEF_PCT[t]:+v};
-const tipoDe=p=>p&&TIPOS.some(x=>x[0]===p.rt_tipo)?p.rt_tipo:'';
+const tipoReal=p=>p&&TIPOS.some(x=>x[0]===p.rt_tipo)?p.rt_tipo:'';
+/* 22/12 (Bruno): parceiro sem tipo não trava mais a proposta — usa o TIPO PADRÃO (Base › regras.rt_tipo_padrao;
+   sem nada escolhido = "Indica a TAAG e outros"). O cadastro não é regravado: o padrão vale até alguém escolher o tipo. */
+const PADRAO=()=>{const v=T(()=>S.db.regras.rt_tipo_padrao,'');return TIPOS.some(x=>x[0]===v)?v:'indica'};
+const tipoDe=p=>tipoReal(p)||(p?PADRAO():'');
 const nomeTipo=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'';
 const parcById=id=>(S.db.parceiros||[]).find(p=>p.id===id);
 const parcByCrm=cid=>cid==null||cid===''?null:(S.db.parceiros||[]).find(p=>p.crm_id!=null&&+p.crm_id===+cid);
 
 /* o parceiro com tipo tem sempre o % do tipo (e "exclusivo" segue o tipo) */
-function amarra(p){const t=tipoDe(p);if(!t)return false;let ch=false;const v=pctDe(t);
+function amarra(p){const t=tipoReal(p);if(!t)return false;let ch=false;const v=pctDe(t);
   if(+p.rt_pct!==v||p.rt_pct===null){p.rt_pct=v;ch=true}
   if(!!p.exclusivo!==(t==='exclusivo')){p.exclusivo=(t==='exclusivo');ch=true}
   if(p.rt_pendente){delete p.rt_pendente;ch=true}return ch}
@@ -58,7 +62,7 @@ function amarraTodos(){let n=0;(S.db.parceiros||[]).forEach(p=>{if(amarra(p))n++
 
 function setTipo(pid,t){const p=parcById(pid)||parcByCrm(pid);if(!p)throw Err('Parceiro não encontrado.');
   if(t&&!TIPOS.some(x=>x[0]===t))throw Err('Tipo de parceria inválido.');
-  const de=tipoDe(p);if(de===t)return;p.rt_tipo=t||'';
+  const de=tipoReal(p);if(de===t)return;p.rt_tipo=t||'';
   if(t)amarra(p);
   T(()=>carimbo(p,'rt_tipo'));T(()=>log('parceiros',p.id,'tipo de parceria (RT)',de||'—',t?nomeTipo(t)+' · '+pctDe(t)+'%':'—'));
   sincronizaRascunhos();invalida();T(()=>save())}
@@ -160,12 +164,12 @@ function ligaCRM(){if(typeof CRM_SERVER!=='object'||typeof CRM_SERVER.api!=='fun
     const out=f.apply(this,arguments);if(!req)return out;
     try{
       if(req.action==='loadAll'){const r=JSON.parse(out);if(r&&r.ok&&r.tables&&Array.isArray(r.tables.parceiros)){
-          r.tables.parceiros.forEach(row=>{const p=parcByCrm(row.id);if(!p)return;row.rt_tipo=tipoDe(p);if(row.rt_tipo)row.rt=pctDe(row.rt_tipo)});return JSON.stringify(r)}}
+          r.tables.parceiros.forEach(row=>{const p=parcByCrm(row.id);if(!p)return;row.rt_tipo=tipoReal(p);row.rt=pctDe(tipoDe(p))});return JSON.stringify(r)}}
       const mexe=(req.table==='parceiros'&&(req.action==='insert'||req.action==='update'))||(req.action==='batch'&&(req.ops||[]).some(o=>o.table==='parceiros'))||req.action==='renameValues';
       if(mexe){const r=JSON.parse(out);
         const pend=PEND&&Date.now()-PEND.quando<15000&&(req.action==='insert'?PEND.crm==null:+PEND.crm===+(req.row&&req.row.id))?PEND:null;if(pend)PEND=null;
         if(r&&r.ok&&req.row&&(req.row.rt_tipo!==undefined||pend)){if(req.row.rt_tipo===undefined)req.row.rt_tipo=pend.tipo;const p=parcByCrm(req.action==='insert'?r.id:(req.row.id||r.id));
-          if(p){const t=TIPOS.some(x=>x[0]===req.row.rt_tipo)?req.row.rt_tipo:'';const de=tipoDe(p);p.rt_tipo=t;if(de!==t)T(()=>log('parceiros',p.id,'tipo de parceria (RT)',de||'—',t?nomeTipo(t)+' · '+pctDe(t)+'%':'—'))}}
+          if(p){const t=TIPOS.some(x=>x[0]===req.row.rt_tipo)?req.row.rt_tipo:'';const de=tipoReal(p);p.rt_tipo=t;if(de!==t)T(()=>log('parceiros',p.id,'tipo de parceria (RT)',de||'—',t?nomeTipo(t)+' · '+pctDe(t)+'%':'—'))}}
         /* nada que o formulário mande desfaz o tipo nem a classificação calculada */
         amarraTodos();sincronizaRascunhos();invalida();const c=calcula();
         if(c)(S.db.parceiros||[]).forEach(p=>{if(p.crm_id==null||p.inativo)return;const x=c.D.get(+p.crm_id);const cl=x?x.classe:'Bronze';if(p.classif_auto&&p.classificacao!==cl)p.classificacao=cl});
@@ -214,10 +218,11 @@ window.V187={
   tipos:()=>TIPOS.map(([k,l,d])=>({k,l,d,pct:pctDe(k)})),pct:pctDe,tipoDe:pid=>tipoDe(parcById(pid)||parcByCrm(pid)),
   rtVal(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);return t?pctDe(t):''},
   formDica(){return TIPOS.map(([k,l])=>pctDe(k)+'% = '+l).join(' · ')},
-  formSel(crmId){const p=crmId!=null?parcByCrm(crmId):null;const t=tipoDe(p);const m=JSON.stringify(Object.fromEntries(TIPOS.map(([k])=>[k,pctDe(k)]))).replace(/"/g,"'");
-    const on=`var m=${m},t=this.value;document.getElementById('f_rt').value=t?m[t]:'';document.getElementById('f_excl').value=t==='exclusivo'?'Sim':'Não';document.getElementById('f_rtshow').textContent=t?('RT '+m[t]+'%'):'escolha o tipo'`;
-    return `<div style="display:flex;gap:10px;align-items:center"><select id="f_rttipo" onchange="${on}" style="flex:1"><option value="">Escolher…</option>${TIPOS.map(([k,l,d])=>`<option value="${__H(k)}" ${t===k?'selected':''} title="${E(d)}">${E(l)} — ${pctDe(k)}%</option>`).join('')}</select><b id="f_rtshow" style="white-space:nowrap">${t?'RT '+pctDe(t)+'%':'escolha o tipo'}</b></div>`},
+  formSel(crmId){const p=crmId!=null?parcByCrm(crmId):null;const t=tipoReal(p);const m=JSON.stringify(Object.fromEntries(TIPOS.map(([k])=>[k,pctDe(k)]))).replace(/"/g,"'");
+    const on=`var m=${m},t=this.value;document.getElementById('f_rt').value=t?m[t]:'';document.getElementById('f_excl').value=t==='exclusivo'?'Sim':'Não';document.getElementById('f_rtshow').textContent=t?('RT '+m[t]+'%'):'RT padrão'`;
+    return `<div style="display:flex;gap:10px;align-items:center"><select id="f_rttipo" onchange="${on}" style="flex:1"><option value="">Padrão — ${E(nomeTipo(PADRAO()))} · ${pctDe(PADRAO())}%</option>${TIPOS.map(([k,l,d])=>`<option value="${__H(k)}" ${t===k?'selected':''} title="${E(d)}">${E(l)} — ${pctDe(k)}%</option>`).join('')}</select><b id="f_rtshow" style="white-space:nowrap">${t?'RT '+pctDe(t)+'%':'RT '+pctDe(PADRAO())+'% (padrão)'}</b></div>`},
   rtHtml(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);
+    if(p&&!tipoReal(p))return `<b>${pctDe(t)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="Tipo padrão: este parceiro ainda não teve o tipo escolhido. Escolha em Editar quando souber.">${E(nomeTipo(t))} · padrão</span>`;
     return t?`<b>${pctDe(t)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="${E((TIPOS.find(x=>x[0]===t)||[])[2])}">${E(nomeTipo(t))}</span>`
       :`<span class="tag" style="background:#fde2e1;color:#b42318" title="Sem o tipo, proposta com este parceiro não pode ser enviada. Defina em Editar.">Tipo de parceria a definir</span>`},
   nota(crmId){const x=dadoDe(crmId);return x?x.nota:0},
@@ -240,7 +245,7 @@ function abreDetalhe(crmId){fecha();const p=parcByCrm(crmId);const x=dadoDe(crmI
   ov.innerHTML=`<div style="background:var(--card,#fff);color:inherit;border-radius:16px;max-width:720px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:12px;letter-spacing:.06em;color:#6b7280">CLASSIFICAÇÃO AUTOMÁTICA</div><h4 style="margin:2px 0 0">${E(p.nome)}</h4></div><button onclick="V187.fecha()" style="border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer" title="Fechar">×</button></div>
    <div style="display:flex;gap:18px;align-items:center;margin:14px 0 6px;flex-wrap:wrap"><div style="font-size:40px;font-weight:800;line-height:1">${x.nota}<span style="font-size:15px;font-weight:600;color:#6b7280"> / 100</span></div><div><div style="font-size:20px;font-weight:700">${E(x.classe)}</div><div style="font-size:12px;color:#6b7280">nota = média dos 5 critérios · Platinum ≥ ${fx.platinum} · Ouro ≥ ${fx.ouro} · Prata ≥ ${fx.prata} · Bronze abaixo</div></div>
-   <div style="margin-left:auto;text-align:right"><div style="font-size:12px;color:#6b7280">Tipo de parceria</div>${t?`<b>${E(nomeTipo(t))} · RT ${pctDe(t)}%</b>`:'<b style="color:#b42318">a definir</b>'}</div></div>
+   <div style="margin-left:auto;text-align:right"><div style="font-size:12px;color:#6b7280">Tipo de parceria</div>${t?`<b>${E(nomeTipo(t))} · RT ${pctDe(t)}%${tipoReal(p)?'':' (padrão)'}</b>`:'<b style="color:#b42318">a definir</b>'}</div></div>
    ${x.entradas?'':'<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);font-size:13px;margin:6px 0">Este parceiro ainda não aparece em nenhuma oportunidade da Pipeline — fica Bronze até trazer o primeiro projeto.</div>'}
    <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px">${linhas}</table>
    <div style="font-size:11.5px;color:#6b7280;margin-top:6px">Os pontos de cada critério (0–100) mostram a posição do parceiro entre os ${c?c.N:0} parceiros que já trouxeram projeto: 100 = o melhor, 50 = no meio, 0 = não tem.</div>
@@ -249,10 +254,10 @@ function abreDetalhe(crmId){fecha();const p=parcByCrm(crmId);const x=dadoDe(crmI
   document.body.appendChild(ov)}
 
 /* ───────────── 7 · Base › Parceiros: coluna "Tipo de parceria" no lugar de "RT padrão %" + o cartão das regras ───────────── */
-const SEL_TIPOS=()=>[['','— a definir —'],...TIPOS.map(([k,l])=>[k,l+' · '+pctDe(k)+'%'])];
+const SEL_TIPOS=()=>[['','Padrão — '+nomeTipo(PADRAO())+' · '+pctDe(PADRAO())+'%'],...TIPOS.map(([k,l])=>[k,l+' · '+pctDe(k)+'%'])];
 function ligaGrid(){if(typeof window.bdGrid!=='function'||typeof window.bdSet!=='function')return false;
   if(!window.bdGrid.__v187){const g=window.bdGrid;window.bdGrid=function(o){if(o&&o.tabela==='parceiros'&&Array.isArray(o.cols)){
-      o=Object.assign({},o);o.cols=[].concat(...o.cols.map(c=>c&&c.k==='rt_pct'?[{k:'rt_tipo',l:'Tipo de parceria',t:'select',w:'220px',opts:SEL_TIPOS},{k:'_rt187',l:'RT %',t:'ro',f:r=>tipoDe(r)?`<b>${pctDe(tipoDe(r))}%</b>`:'<span class="chip bad" style="font-size:10.5px;white-space:nowrap">definir tipo</span>'}]:[c]));
+      o=Object.assign({},o);o.cols=[].concat(...o.cols.map(c=>c&&c.k==='rt_pct'?[{k:'rt_tipo',l:'Tipo de parceria',t:'select',w:'220px',opts:SEL_TIPOS},{k:'_rt187',l:'RT %',t:'ro',f:r=>`<b>${pctDe(tipoDe(r))}%</b>`+(tipoReal(r)?'':' <span class="chip" style="font-size:10.5px;white-space:nowrap">padrão</span>')}]:[c]));
       if(o.tpl){o.tpl=Object.assign({},o.tpl,{rt_tipo:'',rt_pct:null})}}
     return g.apply(this,[o].concat([].slice.call(arguments,1)))};window.bdGrid.__v187=true}
   if(!window.bdSet.__v187){const s=window.bdSet;window.bdSet=function(tabela,id,k,v){
@@ -261,12 +266,12 @@ function ligaGrid(){if(typeof window.bdGrid!=='function'||typeof window.bdSet!==
       return s.apply(this,arguments)};window.bdSet.__v187=true}
   return true}
 
-function cartaoRegras(naTela){const r=regras();const P=(S.db.parceiros||[]).filter(p=>!p.inativo);const com=P.filter(p=>tipoDe(p));const sem=P.length-com.length;
-  const por=TIPOS.map(([k,l])=>({k,l,n:P.filter(p=>tipoDe(p)===k).length}));
+function cartaoRegras(naTela){const r=regras();const P=(S.db.parceiros||[]).filter(p=>!p.inativo);const com=P.filter(p=>tipoReal(p));const sem=P.length-com.length;
+  const por=TIPOS.map(([k,l])=>({k,l,n:P.filter(p=>tipoReal(p)===k).length}));
   const inp=(onch,v,w)=>`<input type="number" step="0.5" min="0" max="100" class="form-control form-control-sm text-end" style="width:${w||70}px;display:inline-block" value="${v}" onchange="${onch}">`;
   return `<div class="card p-3 mb-3" data-v187="regras" style="border-left:4px solid #0b6bcb;display:block"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>Tipo de parceria → RT</b><div class="sub" style="font-size:12px">O tipo, escolhido no cadastro do parceiro, define a RT. A proposta busca o % daqui — ninguém digita o % na proposta.</div></div>${naTela?'':'<a href="#/rtclassif" class="btn-soft" style="text-decoration:none;align-self:flex-start">Classificação dos parceiros ›</a>'}</div>
    <div class="row g-2 mt-1">${TIPOS.map(([k,l,d])=>`<div class="col-md-3"><div class="p-2" style="border-radius:10px;background:rgba(127,127,127,.06)"><div class="d-flex justify-content-between align-items-center gap-2"><b style="font-size:13px">${E(l)}</b><span>${inp(`run(()=>V187._setPct('${k}',this.value),'RT do tipo salva — vale para todos os parceiros deste tipo e para as propostas em rascunho')`,pctDe(k))} %</span></div><div class="sub" style="font-size:11.5px">${E(d)}</div></div></div>`).join('')}</div>
-   <div class="mt-2" style="font-size:13px"><b>${nBR(P.length)}</b> parceiros = ${por.map(x=>`<a href="#/rtclassif/${x.k}">${nBR(x.n)} ${E(x.l)}</a>`).join(' + ')} + <a href="#/rtclassif/semtipo" style="color:#b42318"><b>${nBR(sem)}</b> sem tipo</a> <span class="sub">(proposta com parceiro sem tipo não pode ser enviada)</span></div>
+   <div class="mt-2" style="font-size:13px"><b>${nBR(P.length)}</b> parceiros = ${por.map(x=>`<a href="#/rtclassif/${x.k}">${nBR(x.n)} ${E(x.l)}</a>`).join(' + ')} + <a href="#/rtclassif/semtipo" style="color:#b42318"><b>${nBR(sem)}</b> sem tipo escolhido</a> <span class="sub">(usam o padrão: ${E(nomeTipo(PADRAO()))} · ${pctDe(PADRAO())}% — escolha o tipo quando souber)</span></div>
    <div class="mt-2 sub" style="font-size:12px">Classificação automática — faixas da nota (0–100): Platinum ≥ ${inp(`run(()=>V187._setFx('platinum',this.value),'Faixa salva')`,r.classif_faixas.platinum,64)} · Ouro ≥ ${inp(`run(()=>V187._setFx('ouro',this.value),'Faixa salva')`,r.classif_faixas.ouro,64)} · Prata ≥ ${inp(`run(()=>V187._setFx('prata',this.value),'Faixa salva')`,r.classif_faixas.prata,64)} · Bronze abaixo</div></div>`}
 window.V187._setPct=(k,v)=>{if(!TIPOS.some(x=>x[0]===k))throw Err('Tipo inválido.');const n=+String(v).replace(',','.');if(!(n>=0&&n<=100))throw Err('Informe um % de 0 a 100.');
   regras().rt_tipos[k]=n;T(()=>log('regras','rt_tipos',k+' = '+n+'%'));amarraTodos();sincronizaRascunhos();invalida();T(()=>save())};
@@ -274,11 +279,11 @@ window.V187._setFx=(k,v)=>{const n=+v;if(!(n>=0&&n<=100))throw Err('Informe uma 
 
 /* a tela "Classificação dos parceiros" — todos os parceiros, os 5 critérios, a nota e o tipo */
 function telaClassif(arg){const c=calcula();const P=(S.db.parceiros||[]).filter(p=>!p.inativo&&p.crm_id!=null);
-  const f=arg||'';const rows=P.map(p=>({p,x:dadoDe(p.crm_id)||{},t:tipoDe(p)})).filter(r=>!f||(f==='semtipo'?!r.t:TIPOS.some(x=>x[0]===f)?r.t===f:['Platinum','Ouro','Prata','Bronze'].includes(f)?r.x.classe===f:true))
+  const f=arg||'';const rows=P.map(p=>({p,x:dadoDe(p.crm_id)||{},t:tipoReal(p)})).filter(r=>!f||(f==='semtipo'?!r.t:TIPOS.some(x=>x[0]===f)?r.t===f:['Platinum','Ouro','Prata','Bronze'].includes(f)?r.x.classe===f:true))
     .sort((a,b)=>(b.x.nota||0)-(a.x.nota||0)||String(a.p.nome).localeCompare(String(b.p.nome),'pt-BR'));
   const cnt=k=>P.filter(p=>(dadoDe(p.crm_id)||{}).classe===k).length;
   const chip=(k,l,n)=>`<a href="#/rtclassif/${k}" class="chip ${f===k?'info':''}" style="text-decoration:none">${l} · ${nBR(n)}</a>`;
-  const filtros=`<div class="d-flex flex-wrap gap-2 mb-2"><a href="#/rtclassif" class="chip ${!f?'info':''}" style="text-decoration:none">Todos · ${nBR(P.length)}</a>${['Platinum','Ouro','Prata','Bronze'].map(k=>chip(k,k,cnt(k))).join('')}<span class="sub">|</span>${TIPOS.map(([k,l])=>chip(k,l,P.filter(p=>tipoDe(p)===k).length)).join('')}${chip('semtipo','Sem tipo',P.filter(p=>!tipoDe(p)).length)}</div>`;
+  const filtros=`<div class="d-flex flex-wrap gap-2 mb-2"><a href="#/rtclassif" class="chip ${!f?'info':''}" style="text-decoration:none">Todos · ${nBR(P.length)}</a>${['Platinum','Ouro','Prata','Bronze'].map(k=>chip(k,k,cnt(k))).join('')}<span class="sub">|</span>${TIPOS.map(([k,l])=>chip(k,l,P.filter(p=>tipoDe(p)===k).length)).join('')}${chip('semtipo','Sem tipo',P.filter(p=>!tipoReal(p)).length)}</div>`;
   const bridge=`<div class="sub mb-2" style="font-size:12.5px">${nBR(P.length)} parceiros = ${['Platinum','Ouro','Prata','Bronze'].map(k=>nBR(cnt(k))+' '+k).join(' + ')} · ${c?nBR(c.N):0} já trouxeram projeto (os demais ficam Bronze)</div>`;
   const tb=`<div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Parceiro</th><th>Classificação</th><th class="text-end">Nota</th>${CRITERIOS.map(([,l])=>`<th class="text-end">${E(l)}</th>`).join('')}<th>Tipo de parceria · RT</th></tr></thead><tbody>${rows.slice(0,600).map(({p,x,t})=>`<tr class="rowlink" onclick="V187.detalhe(${+p.crm_id})"><td><b>${E(p.nome)}</b></td><td><span class="chip">${E(x.classe||'Bronze')}</span></td><td class="text-end"><b>${x.nota||0}</b></td><td class="text-end">${nBR(x.entradas)}</td><td class="text-end">${nBR(x.fechados)}</td><td class="text-end">${x.valor?R$(x.valor):'—'}</td><td class="text-end">${(x.fechados+x.perdidos)?nBR((x.fidelidade||0)*100)+'%':'—'}</td><td class="text-end">${nBR(x.participacao)}</td><td>${t?E(nomeTipo(t))+' · <b>'+pctDe(t)+'%</b>':'<span class="chip bad">definir tipo</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="place">Nenhum parceiro neste filtro.</td></tr>'}</tbody></table></div></div>`;
   return (typeof head==='function'?head('Classificação dos parceiros','Calculada pelos 5 critérios: entrada de projeto, fechamento, valor total fechado, fidelidade e participação no projeto com o cliente. Clique num parceiro para ver o porquê.'):'<h1>Classificação dos parceiros</h1>')+cartaoRegras(true)+filtros+bridge+tb}
@@ -289,7 +294,7 @@ const barra=h=>{if(typeof h!=='string'||h.indexOf(BAR_DE)<0)return h;h=h.replace
   return i>=0?h.slice(0,i)+'parceiro(s) com <span class="af-chip af-def">tipo de parceria a definir</span>'+h.slice(i+'parceiro(s) com <span class="af-chip af-def">RT a definir</span>'.length):h};
 function ligaTelas(){if(typeof SCREENS!=='object')return false;
   if(!SCREENS.rtclassif){SCREENS.rtclassif=telaClassif;T(()=>{LABEL.rtclassif='Classificação dos parceiros'});T(()=>{SEC_OF.rtclassif=SEC_OF.dbparceiros||'bd'})}
-  window.parceirosSemRT=function(){return (S.db.parceiros||[]).filter(p=>!p.inativo&&!tipoDe(p))};
+  window.parceirosSemRT=function(){return (S.db.parceiros||[]).filter(p=>!p.inativo&&!tipoReal(p))};
   if(typeof SCREENS.crmparceiros==='function'&&!SCREENS.crmparceiros.__v187){const g=SCREENS.crmparceiros;SCREENS.crmparceiros=function(){return barra(g.apply(this,arguments))};Object.keys(g).forEach(k=>{try{SCREENS.crmparceiros[k]=g[k]}catch(e){}});SCREENS.crmparceiros.__v187=true}
   if(typeof SCREENS.dbparceiros==='function'&&!SCREENS.dbparceiros.__v187){const g=SCREENS.dbparceiros;
     SCREENS.dbparceiros=function(){let h=barra(g.apply(this,arguments));if(typeof h!=='string'||h.indexOf('data-v187="regras"')>=0)return h;
@@ -306,13 +311,13 @@ function trata(root){
     else if((m=oc.match(/RTF2\.pct\('([^']+)',(?:decodeURIComponent\('([^']+)'\)|'([^']+)')/))){const p=T(()=>get('propostas',m[1]),null);pid=m[2]?decodeURIComponent(m[2]):m[3];trava=p&&propTravada(p)}
     else if((m=oc.match(/A\.setIndicador\('([^']+)','rt_pct'/))){pid=m[1];
       const pa=parcById(pid);el.__v187=true;const s=document.createElement('select');s.className='form-select form-select-sm';s.style.cssText='width:200px;display:inline-block';
-      s.innerHTML=SEL_TIPOS().map(([v,l])=>`<option value="${__H(v)}" ${tipoDe(pa)===v?'selected':''}>${E(l)}</option>`).join('');
+      s.innerHTML=SEL_TIPOS().map(([v,l])=>`<option value="${__H(v)}" ${tipoReal(pa)===v?'selected':''}>${E(l)}</option>`).join('');
       s.onchange=function(){try{setTipo(pid,this.value);T(()=>toast('Tipo de parceria salvo — a RT vem dele'))}catch(e){T(()=>toast(e.message,true))}T(()=>renderMain())};
       s.title='A RT vem do tipo de parceria';el.replaceWith(s);return}
     el.__v187=true;if(!trava)return;const pa=parcById(pid);const t=tipoDe(pa);
     el.disabled=true;el.removeAttribute('onchange');el.value=t?pctDe(t):(el.value||0);el.title=travadoMsg(pa);
     const tag=document.createElement('span');tag.className='chip '+(t?'':'bad');tag.style.cssText='font-size:10.5px;white-space:nowrap;margin-left:4px';tag.title=travadoMsg(pa);
-    tag.textContent=t?'do cadastro · '+nomeTipo(t):'parceiro sem tipo';el.insertAdjacentElement('afterend',tag)});
+    tag.textContent=t?(tipoReal(pa)?'do cadastro · ':'padrão · ')+nomeTipo(t):'parceiro sem tipo';el.insertAdjacentElement('afterend',tag)});
   /* aviso no cartão de RT da proposta em rascunho */
   (root.querySelectorAll?root:document).querySelectorAll('[data-rtcard2]').forEach(card=>{if(card.__v187)return;card.__v187=true;
     const m=(card.innerHTML.match(/RTF2\.(?:pct|add|del)\('([^']+)'/)||[]);const p=m[1]&&T(()=>get('propostas',m[1]),null);if(!p||!propTravada(p))return;
