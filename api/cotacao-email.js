@@ -31,6 +31,13 @@ const BRL = v => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigi
 const N = v => (+v || 0).toLocaleString('pt-BR');
 const brlOf = (o, v) => (o.moeda === 'USD' ? (+v || 0) * (+o.taxa || 0) : (+v || 0));
 const totOrc = o => (o.itens || []).reduce((a, i) => a + brlOf(o, i.preco) * (+i.qtd || 0), 0);
+/* v360: o que o comprador informou para o Financeiro (opcional) — quando, como e quanto */
+const pagFin = o => {
+  const g = o.pag; if (!g) return '';
+  const n = Math.max(1, parseInt(g.n) || 1);
+  const t = [g.venc ? (n > 1 ? '1ª em ' : 'vence ') + fmtBR(g.venc) : '', g.forma || '', n > 1 ? n + ' vezes' : '', +g.valor > 0 ? BRL(g.valor) : ''].filter(Boolean).join(' · ');
+  return t ? '<br><span style="font-size:12px;color:#555;font-weight:400">Financeiro: ' + E(t) + '</span>' : '';
+};
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 async function ler(tabela, ids) {
@@ -64,7 +71,7 @@ function corpo(evento, ev, p, prods, prop, por) {
     return `<tr style="${destaque ? 'background:#e9f7ee;font-weight:700' : ''}"><td style="padding:8px;border-bottom:1px solid #eee">${E(o.fornecedor || '—')}${destaque ? ' ✔ aprovado' : ''}</td>` +
       `<td style="padding:8px;border-bottom:1px solid #eee;text-align:right">${N((o.itens || []).length)}</td>` +
       `<td style="padding:8px;border-bottom:1px solid #eee">${E(o.prazo ? o.prazo + (/^\d+$/.test(String(o.prazo)) ? ' dias' : '') : '—')}</td>` +
-      `<td style="padding:8px;border-bottom:1px solid #eee">${E(o.pagamento || '—')}</td>` +
+      `<td style="padding:8px;border-bottom:1px solid #eee">${E(o.pagamento || '—')}${pagFin(o)}</td>` +
       `<td style="padding:8px;border-bottom:1px solid #eee;text-align:right">${BRL(totOrc(o))}${o.moeda === 'USD' ? '<br><span style="font-size:11px;color:#777">em US$ · taxa ' + E(String(o.taxa || '').replace('.', ',')) + '</span>' : ''}</td></tr>`;
   };
   const itensDe = aprovado || orcs.slice().sort((a, b) => totOrc(a) - totOrc(b))[0];
