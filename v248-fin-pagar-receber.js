@@ -49,7 +49,10 @@ function filtra(rows){ const q=ST.q.trim().toLowerCase(); return rows.filter(l=>
 /* v378 (23/12/2026): quando vence — as quatro barras do alto. Uma conta está em uma só; clicar na barra deixa na lista exatamente aquelas contas */
 ST.bkDe=l=>{ const v=String(l.vencimento||''),h=hoje(),a=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10); return v&&v<h?'venc':v&&v<=a(7)?'7d':v&&v<=a(30)?'30d':'dep'; };
 ST.bk='';
-ST.set=(k,v)=>{ if(k!=='bk'&&k!=='q'&&k!=='uni')ST.bk=''; else if(k==='bk'&&ST.bk===v)v=''; ST[k]=v;ST.lim=60;renderMain()};
+ST.set=(k,v)=>{ if(k!=='bk'&&k!=='q'&&k!=='uni')ST.bk=''; else if(k==='bk'&&ST.bk===v)v='';
+  /* vindo de um link com o lado no endereço (#/pagrec/pagar), o botão do outro lado não trocava: o endereço mandava de volta */
+  if(k==='dir'&&/^#\/pagrec\//.test(location.hash))history.replaceState(null,'','#/pagrec/'+v);
+  ST[k]=v;ST.lim=60;renderMain()};
 ST.mais=()=>{ST.lim+=120;renderMain()};
 ST.pagar=id=>{ const l=S.db.lancamentos.find(x=>x.id===id); if(!l)return; T_(()=>{ (l.tipo==='pagar'?A.pagar:A.receber)(id); }); T_(()=>save()); renderMain(); T_(()=>toast(l.tipo==='pagar'?'Pago — virou lançamento':'Recebido — virou lançamento')); };
 ST.confirmar=id=>{ const l=S.db.lancamentos.find(x=>x.id===id); if(!l)return; if(!l.cdc){ ST.abrir(id,true); return; } l.confirmado_fin=true; l.confirmado_em=new Date().toISOString(); T_(()=>save()); renderMain(); T_(()=>toast('Confirmado — está em Em aberto')); };
@@ -135,6 +138,7 @@ SCREENS.pagrec=function(arg){
   const selP=ST.passo==='pago'?`<select class="form-select" aria-label="Período" onchange="V907.set('perPago',this.value)">${[['mes','Este mês'],['3m','3 meses'],['ano','Este ano'],['tudo','Tudo']].map(([k,t])=>opc(ST.perPago===k,k,t)).join('')}</select>`
     :ST.passo==='aberto'?`<select class="form-select" aria-label="Período" onchange="V907.set('per',this.value)">${[['tudo','Todos os vencimentos'],['30','Próximos 30 dias'],['90','Próximos 3 meses'],['180','Próximos 6 meses']].map(([k,t])=>opc(ST.per===k,k,t)).join('')}</select>`:'';
   /* a resposta: o que já passou do dia, o que vem agora, o que pode esperar (as mesmas contas da lista, na unidade escolhida) */
+  const vazia=ST.passo==='aberto'&&ST.per==='tudo'&&!aberto.length;   /* nada em aberto: a resposta do alto basta */
   let alto='';
   if(ST.passo==='aberto'){ const L=aberto.filter(l=>passaUni(l,ST.uni)), B=[['venc',P?'Vencido':'Atrasado'],['7d','Em 7 dias'],['30d','Em 30 dias'],['dep','Depois']].map(([k,t])=>{const x=L.filter(l=>ST.bkDe(l)===k);return {k,t,n:x.length,v:soma(x)}});
     const mx=Math.max(1,...B.map(b=>b.v)), a=B[0], b7=B[1], tot=soma(L), cts=n=>N(n)+(n===1?' conta':' contas');
@@ -144,10 +148,10 @@ SCREENS.pagrec=function(arg){
   return `<div class="v907root"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><h1 class="h1 mb-0">A pagar e receber</h1><div class="d-flex gap-2 flex-wrap"><button class="btn-apple" onclick="V907.novo()"><i class="bi bi-plus-lg me-1"></i>${P?'Nova conta a pagar':'Novo a receber'}</button></div></div>
   <div class="d-flex gap-3 flex-wrap align-items-center mb-3"><div class="nvseg">${[[P,'A pagar','pagar'],[!P,'A receber','receber']].map(([on,t,d])=>`<button class="${on?'on':''}" aria-pressed="${on}" onclick="V907.set('dir','${d}')">${t}</button>`).join('')}</div><div class="nvseg leve">${passos.map(([k,t])=>`<button class="${ST.passo===k?'on':''}" aria-pressed="${ST.passo===k}" onclick="V907.set('passo','${k}')">${t}</button>`).join('')}</div></div>
   ${alto}
-  <div class="d-flex gap-2 flex-wrap align-items-center mb-2 nvfil"><input class="form-control" type="search" aria-label="Procurar" placeholder="Procurar nome, descrição ou obra" value="${E(ST.q)}" onchange="V907.set('q',this.value)">${selP}${selU}${ST.bk?`<button class="btn-soft" onclick="V907.set('bk','${ST.bk}')"><i class="bi bi-x-lg me-1"></i>${({venc:P?'Vencido':'Atrasado','7d':'Em 7 dias','30d':'Em 30 dias',dep:'Depois'})[ST.bk]}</button>`:''}</div>
-  <div class="sub mb-2">${N(rows.length)} ${rows.length===1?'conta':'contas'} · ${R(soma(rows))}</div>
+  ${vazia?'':`<div class="d-flex gap-2 flex-wrap align-items-center mb-2 nvfil"><input class="form-control" type="search" aria-label="Procurar" placeholder="Procurar nome, descrição ou obra" value="${E(ST.q)}" onchange="V907.set('q',this.value)">${selP}${selU}${ST.bk?`<button class="btn-soft" onclick="V907.set('bk','${ST.bk}')"><i class="bi bi-x-lg me-1"></i>${({venc:P?'Vencido':'Atrasado','7d':'Em 7 dias','30d':'Em 30 dias',dep:'Depois'})[ST.bk]}</button>`:''}</div>
+  <div class="sub mb-2">${N(rows.length)} ${rows.length===1?'conta':'contas'} · ${R(soma(rows))}</div>`}
   ${despHtml}
-  ${rows.length?`<div class="card"><div class="tblwrap"><table class="table table-sm mb-0" style="font-size:13.5px"><thead><tr>${th}<th>${P?'Fornecedor':'Cliente'}</th><th>Descrição · código</th><th>Unidade · conta</th><th>Obra</th><th class="text-end">Valor</th><th></th></tr></thead><tbody>${rows.slice(0,ST.lim).map(linha).join('')}</tbody></table></div>${rows.length>ST.lim?`<div class="p-2 text-center"><button class="btn-soft" onclick="V907.mais()">Mostrar mais (${N(rows.length-ST.lim)} restantes)</button></div>`:''}</div>`:`<div class="card p-4 sub">${vazio}</div>`}${rows.length?`<div class="sub mt-1" style="font-size:12px">Mostrando ${N(Math.min(rows.length,ST.lim))} de ${N(rows.length)}</div>`:''}</div>`;
+  ${rows.length?`<div class="card"><div class="tblwrap"><table class="table table-sm mb-0" style="font-size:13.5px"><thead><tr>${th}<th>${P?'Fornecedor':'Cliente'}</th><th>Descrição · código</th><th>Unidade · conta</th><th>Obra</th><th class="text-end">Valor</th><th></th></tr></thead><tbody>${rows.slice(0,ST.lim).map(linha).join('')}</tbody></table></div>${rows.length>ST.lim?`<div class="p-2 text-center"><button class="btn-soft" onclick="V907.mais()">Mostrar mais (${N(rows.length-ST.lim)} restantes)</button></div>`:''}</div>`:vazia?'':`<div class="card p-4 sub">${vazio}</div>`}${rows.length?`<div class="sub mt-1" style="font-size:12px">Mostrando ${N(Math.min(rows.length,ST.lim))} de ${N(rows.length)}</div>`:''}</div>`;
 };
 T_(()=>{ LABEL.pagrec='A pagar e receber'; SEC_OF.pagrec='fin'; if(typeof OWNER==='object')OWNER.pagrec=OWNER.fhoje||'fin'; });
 T_(()=>{ if(typeof SCREEN_DEPS==='object')SCREEN_DEPS.pagrec=['lancamentos','fin']; });
