@@ -9,8 +9,9 @@
      2. "Caixa saudável" só era verdade se todos os clientes pagassem no dia. Sem eles o caixa fica negativo em 19/01.
      3. O que foi pago HOJE sumia: o saldo caía de R$ 50.000,00 (semana passada) para R$ 25.136,76 (hoje) sem nenhuma linha no meio.
      4. A conta com vencimento estimado pelo sistema (v360) aparecia igual a uma conta com data combinada.
-   Agora, de cima para baixo: a resposta · a conta passo a passo (com a certeza de cada parte) · os dois caminhos no gráfico ·
-   semana a semana, com cada título · e a tabela completa + a conferência, fechadas até alguém pedir.
+   Agora, de cima para baixo: a resposta · AS 13 SEMANAS, todas à vista, cada uma com a sua saúde e as contas dela
+   (Bruno, 22/12 22:38: "the manager needs to see the 13 weeks … that's how he measures if the company will survive or not") ·
+   o certo e a promessa · o que já aconteceu · e a tabela completa + a conferência, fechadas até alguém pedir.
    NENHUMA CONTA MUDA: tudo sai de FS.fluxo13() (o motor de sempre) e dos títulos em aberto. Aqui só se separa e se mostra.
    Visual: a linguagem da tela da obra aprovada em 21/12 (Mercury, do awesome-design-md).
    ===================================================================================================== */
@@ -29,7 +30,7 @@ const dias=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/8
 const estimado=l=>!!T(()=>V360PAG.origem(l).estimado,false);
 const quem=l=>l.quem||l.favorecido||l.pessoa||l.fornecedor||l.categoria||'—';
 const nb=(js,v)=>`<button type="button" class="nb" onclick="${js}">${v}</button>`;      /* número dentro de frase: porta para os registros dele */
-const V=window.FLUXOR={aberta:false};
+const V=window.FLUXOR={aberta:false,sel:null};
 
 /* ───────── UMA leitura: tudo o que a tela mostra sai daqui ───────── */
 V.calc=function(F){
@@ -89,7 +90,7 @@ if(!document.getElementById('fluxor-css'))document.head.insertAdjacentHTML('befo
 #fluxor .hs button{background:none;border:0;border-top:1px solid rgba(195,195,204,.18);padding:14px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;width:100%;cursor:pointer;color:#ededf3}
 #fluxor .hs button:first-child{border-top:0;padding-top:0;display:block}
 #fluxor .hs button>span{font-size:14.5px;color:var(--fog)}
-#fluxor .hs button>b{font-size:20px;font-weight:600;white-space:nowrap}
+#fluxor .hs button>b{font-size:19px;font-weight:600}
 #fluxor .hs button:first-child>b{display:block;font-size:clamp(32px,4vw,50px);letter-spacing:-.02em;line-height:1.1;margin-top:4px}
 #fluxor .hs button>b.r{color:#ff9aad}
 #fluxor .steps{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));border:1px solid var(--l);border-radius:12px;background:var(--c);overflow:hidden}
@@ -104,16 +105,30 @@ if(!document.getElementById('fluxor-css'))document.head.insertAdjacentHTML('befo
 #fluxor .note{background:var(--lav);border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.55;margin-top:12px}
 #fluxor .cardc{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:24px 24px 18px}
 #fluxor .leg{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px}
-#fluxor .leg span::before{content:"";display:inline-block;width:18px;height:0;border-top:3px solid var(--k);vertical-align:middle;margin-right:8px}#fluxor .leg .dash::before{border-top-style:dashed}
-#fluxor .ch{position:relative;height:250px;margin:34px 0 0}
-#fluxor .ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#fluxor .ch .lb{position:absolute;font-size:13px;font-weight:600;white-space:nowrap;z-index:2}
-#fluxor .ch .hit{position:absolute;top:0;bottom:0;border:0;background:none;padding:0;cursor:pointer;border-radius:6px}
-#fluxor .ch .hit:hover,#fluxor .ch .hit:focus-visible{background:color-mix(in srgb,#5266eb 9%,transparent)}
-#fluxor .ch .tip{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;background:#171721;color:#ededf3;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;white-space:nowrap;text-align:left}
-#fluxor .ch .hit:hover .tip,#fluxor .ch .hit:focus-visible .tip{display:block}
-#fluxor .ch .hit.e .tip{left:0;transform:none}#fluxor .ch .hit.d .tip{left:auto;right:0;transform:none}
-#fluxor .xa{position:relative;height:20px;margin-top:10px;font-size:12.5px;color:var(--i2)}#fluxor .xa span{position:absolute;transform:translateX(-50%);white-space:nowrap}#fluxor .xa span:first-child{transform:none}#fluxor .xa span:last-child{transform:translateX(-100%)}
+#fluxor .leg span::before{content:"";display:inline-block;width:18px;height:0;border-top:3px solid var(--k);vertical-align:middle;margin-right:8px}
+#fluxor .leg .nk{margin-left:auto;color:var(--i2);font-size:13px}#fluxor .leg .nk::before{display:none}
+#fluxor .w13b{container-type:inline-size;padding:20px 18px}
+#fluxor .w13{display:grid;grid-template-columns:78px repeat(13,minmax(0,1fr));margin-top:16px}
+#fluxor .wl,#fluxor .wc{display:grid;grid-template-rows:44px 30px 170px repeat(5,30px);align-items:center;border:0;background:none;padding:6px 0;font-size:12px}
+#fluxor .wl{color:var(--i2);font-size:12.5px;line-height:1.15}
+#fluxor .wc{cursor:pointer;text-align:center;border-radius:10px;justify-items:stretch}
+#fluxor .wc:hover{background:color-mix(in srgb,#5266eb 6%,transparent)}#fluxor .wc[aria-pressed=true]{background:var(--lav);box-shadow:inset 0 0 0 1.5px #5266eb}
+#fluxor .wc .h b{display:block;font-size:15px;font-weight:600;line-height:1.2}#fluxor .wc .h small{font-size:12px;color:var(--i2)}
+#fluxor .wc .st{justify-self:center;font-size:11.5px;padding:2px 7px}
+#fluxor .wc .c{white-space:nowrap;letter-spacing:-.02em}#fluxor .w13 .c.f{font-weight:700}#fluxor .wc .c i{display:none;font-style:normal}
+#fluxor .bx{position:relative;display:block;height:150px;align-self:center}
+#fluxor .bx u{position:absolute;left:16%;right:16%;border-radius:4px;text-decoration:none}#fluxor .bx .bom{background:#5266eb}#fluxor .bx .ruim{background:#cf3f58}
+#fluxor .bx em{position:absolute;left:4%;right:4%;height:0;border-top:3px solid #cf3f58;box-shadow:0 0 0 1.5px var(--c);transform:translateY(-1.5px)}
+#fluxor .bx s{position:absolute;left:0;right:0;border-top:1px solid #a3a3b3;text-decoration:none}
+#fluxor #fluxor_semana{border-top:1px solid var(--l);margin-top:14px;padding-top:18px}
+#fluxor .ph{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#fluxor .ph h3{font-size:18px;font-weight:600;margin:0;color:var(--i)}#fluxor #fluxor_semana .s{margin:4px 0 10px}#fluxor .vaz{margin:0;font-size:14.5px}
+#fluxor .wt{display:none}
+@container (max-width:989px){#fluxor .w13{grid-template-columns:repeat(13,minmax(0,1fr))}#fluxor .wl,#fluxor .wc .c{display:none}#fluxor .wc{grid-template-rows:44px 16px 170px}
+ #fluxor .wc .st{width:12px;height:12px;padding:0;border-radius:50%;font-size:0;background:var(--g)}#fluxor .wc .st.at{background:#d99a1f}#fluxor .wc .st.no{background:#cf3f58}
+ #fluxor .wt{display:block;margin-top:18px;border-top:1px solid var(--l)}
+ #fluxor .wt .wr{display:grid;grid-template-columns:92px 84px repeat(4,minmax(0,1fr));gap:0 10px;align-items:center;width:100%;border:0;border-top:1px solid var(--l);background:none;padding:8px 6px;font-size:14px;cursor:pointer}
+ #fluxor .wt .wr:first-child{border-top:0;cursor:default;font-size:12.5px;color:var(--i2)}#fluxor .wt .wr>span:nth-child(n+3){text-align:right;white-space:nowrap}#fluxor .wt .wr .st{justify-self:start;font-size:12px;padding:2px 8px}#fluxor .wt b{font-weight:600}}
+@container (max-width:600px){#fluxor .wc .h small{display:none}#fluxor .wc{grid-template-rows:30px 16px 150px}#fluxor .bx{height:130px}#fluxor .wt .wr{grid-template-columns:62px 76px repeat(2,minmax(0,1fr));gap:0 6px;font-size:13px}#fluxor .wt .es{display:none}#fluxor .wt .wr:first-child>span{white-space:normal;line-height:1.2}}
 #fluxor .wks{border:1px solid var(--l);border-radius:12px;background:var(--c);overflow:hidden}
 #fluxor .gr{display:grid;grid-template-columns:minmax(170px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) minmax(130px,1fr) 18px;gap:6px 18px;align-items:center;padding:14px 20px}
 #fluxor .gr.hd{padding:11px 20px;border-bottom:1px solid var(--l)}
@@ -141,7 +156,7 @@ if(!document.getElementById('fluxor-css'))document.head.insertAdjacentHTML('befo
  #fluxor .wk .gr>.en{grid-column:1;text-align:left;font-size:13.5px}#fluxor .wk .gr>.sa{grid-column:2;font-size:13.5px}#fluxor .wk .n i{display:inline}
  #fluxor .fc small{white-space:normal;max-width:130px}#fluxor .vz .gr{padding:9px 14px}#fluxor .vz .en,#fluxor .vz .sa{display:none}
  #fluxor .its{padding:0 14px 12px}#fluxor .it{grid-template-columns:minmax(0,1fr) auto}#fluxor .it .dt{grid-column:1;font-size:12.5px;color:var(--i2)}#fluxor .it .q{grid-column:1/-1}#fluxor .it .v{grid-column:2;grid-row:1}#fluxor .it .pp{grid-column:1/-1}
- #fluxor .cardc{padding:18px 14px 14px}#fluxor .ch{height:210px}#fluxor .ch .tip{display:none!important}#fluxor .xa .md{display:none}#fluxor .cf .in{padding:0 12px 14px}}
+ #fluxor .cardc{padding:18px 14px 14px}#fluxor .cf .in{padding:0 12px 14px}}
 </style>`);
 
 /* ───────── as portas: cada número abre os registros dele ───────── */
@@ -149,6 +164,8 @@ let U=null;                                                              /* a ú
 V.lista=function(k){if(!U)return;const M={atr:['Atrasado: devia ter entrado até hoje',U.atr,1],prazo:['Clientes que ainda vão pagar, no prazo',U.prazo,1],rec:['Tudo o que os clientes ainda vão pagar',U.rec,1],pag:['Contas a pagar em aberto',U.pag,0]}[k];if(!M)return;
   V921.gaveta(M[0]+' · 13 semanas',M[1],['Vencimento',M[2]?'Cliente':'Fornecedor','Descrição','Valor'],
     l=>`<tr style="cursor:pointer" onclick="V921.fechar();try{V907.abrir('${E(l.id)}')}catch(e){}"><td style="white-space:nowrap">${dBR(l.vencimento)}${estimado(l)?'<div class="sub">estimado</div>':''}</td><td>${E(quem(l))}</td><td>${E(l.descricao||l.categoria||'')}</td><td class="text-end" style="white-space:nowrap">${brl(l.valor)}</td></tr>`)};
+const saude=(u,w)=>w.fica<u.min-0.004?['no','Falta']:w.pior<u.min-0.004?['at','Depende']:['ok','Saudável'];
+V.semana=(i,vai)=>{V.sel=i;if(!U)return;document.querySelectorAll('#fluxor .w13 .wc').forEach((e,k)=>e.setAttribute('aria-pressed',k===i));const p=document.getElementById('fluxor_semana');if(p){p.innerHTML=painel(U,i);if(vai)p.scrollIntoView({behavior:'smooth',block:'center'})}};
 V.abre=id=>{const e=document.getElementById(id);if(!e)return;if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({behavior:'smooth',block:'center'})};
 V.conf=e=>{V.aberta=e.open};
 
@@ -156,15 +173,16 @@ V.conf=e=>{V.aberta=e.open};
 function hero(u){
   const alvo=u.min>0?`o caixa mínimo de <b>${brl(u.min)}</b>`:'zero';const mn=u.min>0?` e o mínimo é <b>${brl(u.min)}</b>`:'';
   const R={
-   ja:['Já está faltando.','r',`Hoje a conta tem ${nb("location.hash='#/fsaldos'",brl(u.c0))}, abaixo de ${alvo}.`],
-   sim:['Sim, mesmo se todos pagarem.','r',T(()=>{const w=u.W[u.faltaTodos];return `Na semana de <b>${dBR(w.ini)}</b> o caixa cai para ${nb("FLUXOR.abre('fluxor_w"+u.faltaTodos+"')",brl(w.fica))}, abaixo de ${alvo}. Sem os clientes, falta já em <b>${dBR(u.dia)}</b>.`},'')],
-   depende:['Só se os clientes não pagarem.','w',`Até <b>${dBR(u.dia)}</b> há ${nb("FLUXOR.lista('pag')",brl(u.somaAte))} de contas a pagar. Na conta há ${nb("location.hash='#/fsaldos'",brl(u.c0))}${mn}. Faltam ${nb("FLUXOR.abre('fluxor_w"+u.falta+"')",brl(u.valor))}, que precisam vir dos clientes até lá.`],
-   nao:['Não. O que há na conta paga tudo.','g',u.sai?`As contas das 13 semanas somam ${nb("FLUXOR.lista('pag')",brl(u.sai))} e a conta já tem ${nb("location.hash='#/fsaldos'",brl(u.c0))}. Não depende de nenhum cliente.`:`Não há nenhuma conta a pagar marcada nas 13 semanas.`],
+   ja:['Não. Já está faltando dinheiro.','r',`Hoje a conta tem ${nb("location.hash='#/fsaldos'",brl(u.c0))}, abaixo de ${alvo}.`],
+   sim:[`Não. Falta dinheiro na semana ${u.faltaTodos+1}.`,'r',T(()=>{const w=u.W[u.faltaTodos];return `Na semana de <b>${dBR(w.ini)}</b> o caixa cai para ${nb("FLUXOR.semana("+u.faltaTodos+",1)",brl(w.fica))}, abaixo de ${alvo}. Sem os clientes, falta já em <b>${dBR(u.dia)}</b>.`},'')],
+   depende:['Sim, se os clientes pagarem.','w',`Até <b>${dBR(u.dia)}</b> há ${nb("FLUXOR.lista('pag')",brl(u.somaAte))} de contas a pagar. Na conta há ${nb("location.hash='#/fsaldos'",brl(u.c0))}${mn}. Faltam ${nb("FLUXOR.semana("+u.falta+",1)",brl(u.valor))}, que precisam vir dos clientes até lá.`],
+   nao:['Sim. Nas 13 semanas o caixa paga tudo.','g',u.sai?`As contas das 13 semanas somam ${nb("FLUXOR.lista('pag')",brl(u.sai))} e a conta já tem ${nb("location.hash='#/fsaldos'",brl(u.c0))}. Não depende de nenhum cliente.`:`Não há nenhuma conta a pagar marcada nas 13 semanas.`],
    vazio:['Nada marcado ainda.','',`Nenhum cliente a receber e nenhuma conta a pagar nas próximas 13 semanas.`]}[u.estado];
-  return `<div class="hero" id="fluxor_resposta" data-estado="${u.estado}" data-falta="${u.valor}" data-dia="${u.dia}"><div><div class="eye">Vai faltar dinheiro?</div><div class="ans"><em class="${R[1]}">${R[0]}</em></div><p class="why">${R[2]}</p></div>
+  const nT=u.W.filter(w=>w.fica>=u.min-0.004).length,nN=u.W.filter(w=>w.pior>=u.min-0.004).length;
+  return `<div class="hero" id="fluxor_resposta" data-estado="${u.estado}" data-falta="${u.valor}" data-dia="${u.dia}"><div><div class="eye">A empresa está saudável nas próximas 13 semanas?</div><div class="ans"><em class="${R[1]}">${R[0]}</em></div><p class="why">${R[2]}</p></div>
    <div class="hs"><button type="button" onclick="location.hash='#/fsaldos'" title="abrir Saldos das contas"><span>Na conta hoje</span><b class="${u.c0<0?'r':''}">${brl(u.c0)}</b></button>
-   <button type="button" onclick="FLUXOR.abre('fluxor_conta')" title="ver a conta passo a passo"><span>Em ${dBR(u.fim)}, se todos pagarem</span><b class="${u.fimTodos<0?'r':''}">${brl(u.fimTodos)}</b></button>
-   <button type="button" onclick="FLUXOR.lista('pag')" title="ver as contas a pagar"><span>Em ${dBR(u.fim)}, se ninguém pagar</span><b class="${u.fimNada<0?'r':''}">${brl(u.fimNada)}</b></button></div></div>`}
+   <button type="button" onclick="FLUXOR.abre('fluxor_caminhos')" title="ver as 13 semanas"><span>Se todos pagarem</span><b class="${nT<13?'r':''}">${nT} de 13 semanas ${u.min>0?'acima do mínimo':'no positivo'}</b></button>
+   <button type="button" onclick="FLUXOR.abre('fluxor_caminhos')" title="ver as 13 semanas"><span>Se ninguém pagar</span><b class="${nN<13?'r':''}">${nN} de 13 semanas ${u.min>0?'acima do mínimo':'no positivo'}</b></button></div></div>`}
 
 /* ───────── 2 · a conta, com a certeza de cada parte ───────── */
 function passos(u){
@@ -179,33 +197,34 @@ function passos(u){
    <div class="steps" style="--n:${P.length}">${P.join('')}</div>
    <div class="note">Só entra aqui a proposta que o Comercial marcou como <b>Vendida</b>. Proposta em negociação fica de fora. Conta a pagar só sai do saldo quando alguém aperta <b>Pagar</b>.</div></section>`}
 
-/* ───────── 3 · os dois caminhos ───────── */
+/* ───────── 2 · AS 13 SEMANAS: nenhuma escondida, nenhuma juntada, sem rolar para o lado ───────── */
 function grafico(u){
-  const A=[u.c0].concat(u.W.map(w=>w.fica)),B=[u.c0].concat(u.W.map(w=>w.pior));
-  const hi=Math.max(...A,...B,u.min,0),lo=Math.min(...A,...B,0),sp=(hi-lo)||1;const X=i=>i/13*100,Y=v=>(hi-v)/sp*100;
-  const deg=a=>a.map((v,i)=>i?`H${X(i).toFixed(2)}V${Y(v).toFixed(2)}`:`M0,${Y(v).toFixed(2)}`).join('');
-  const z=Y(0).toFixed(2);const iguais=A.every((v,i)=>Math.abs(v-B[i])<0.01);
-  const ln=(d,c,x)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${x||''}/>`;
-  const tit=iguais?'Nenhum cliente a receber: há um caminho só':u.fimNada<u.min-0.004?`A distância entre as linhas é o que depende dos clientes: ${nb("FLUXOR.lista('rec')",brl(u.ent))}`:`Mesmo sem os clientes, sobra ${nb("FLUXOR.lista('pag')",brl(u.fimNada))}`;
-  const hits=u.W.map((w,i)=>`<button type="button" class="hit ${i<2?'e':i>10?'d':''}" style="left:${X(i)}%;width:${100/13}%" onclick="FLUXOR.abre('fluxor_w${i}')" aria-label="Semana de ${dBR(w.ini)}: ${brl(w.fica)} se todos pagarem, ${brl(w.pior)} se ninguém pagar"><span class="tip"><b>${dBR(w.ini)} a ${dBR(w.fim)}</b><br>Entra ${brl(w.ent)}<br>Sai ${brl(w.sai)}<br>Se todos pagarem ${brl(w.fica)}<br>Se ninguém pagar ${brl(w.pior)}</span></button>`).join('');
-  const yB=Y(u.fimNada),yA=Y(u.fimTodos);
-  return `<section id="fluxor_caminhos"><h2>Os dois caminhos do caixa</h2><p class="s">${tit}</p><div class="cardc">
-   <div class="leg"><span style="--k:#5266eb">Se todos pagarem no dia</span>${iguais?'':'<span class="dash" style="--k:#cf3f58">Se nenhum cliente pagar</span>'}</div>
-   <div class="ch"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fluxorg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5266eb" stop-opacity=".22"/><stop offset="1" stop-color="#5266eb" stop-opacity=".02"/></linearGradient><clipPath id="fluxorn"><rect x="0" y="${z}" width="100" height="${Math.max(0,100-z)}"/></clipPath></defs>
-    <path d="${deg(A)}V${z}H0Z" fill="url(#fluxorg)"/>${lo<0?`<path d="${deg(B)}V${z}H0Z" fill="#cf3f58" opacity=".16" clip-path="url(#fluxorn)"/>`:''}
-    <line x1="0" x2="100" y1="${z}" y2="${z}" stroke="#a3a3b3" stroke-width="1" vector-effect="non-scaling-stroke"/>${u.min>0?`<line x1="0" x2="100" y1="${Y(u.min)}" y2="${Y(u.min)}" stroke="#d99a1f" stroke-width="1.5" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`:''}
-    ${iguais?'':ln(deg(B),'#cf3f58','stroke-dasharray="6 5"')}${ln(deg(A),'#5266eb')}</svg>
-    <span class="lb" style="left:0;top:${Y(u.c0)}%;transform:translateY(${Y(A[1])<Y(u.c0)-1?'25%':'-125%'})">${nb("location.hash='#/fsaldos'",'hoje '+brl(u.c0))}</span>
-    <span class="lb" style="right:0;top:${yA}%;transform:translateY(-125%);color:var(--prt)">${nb("FLUXOR.abre('fluxor_conta')",brl(u.fimTodos))}</span>
-    ${iguais||Math.abs(yA-yB)<9?'':`<span class="lb neg" style="right:0;top:${yB}%;transform:translateY(15%)">${nb("FLUXOR.lista('pag')",brl(u.fimNada))}</span>`}
-    ${lo<0?`<span class="lb m" style="left:0;top:${z}%;transform:translateY(20%);font-weight:500">zero</span>`:''}${hits}</div>
-   <div class="xa" style="margin-top:${yB>88?28:10}px"><span style="left:0">${dBR(u.H)}</span><span class="md" style="left:${X(4)}%">${dC(u.W[4].ini)}</span><span style="left:${X(7)}%">${dC(u.W[7].ini)}</span><span class="md" style="left:${X(10)}%">${dC(u.W[10].ini)}</span><span style="left:100%">${dBR(u.fim)}</span></div></div></section>`}
+  const hi=Math.max(...u.W.map(w=>Math.max(w.fica,w.pior)),u.min,0),lo=Math.min(...u.W.map(w=>Math.min(w.fica,w.pior)),0),sp=(hi-lo)||1,Y=v=>(hi-v)/sp*100,z=Y(0);
+  const grande=u.W.some(w=>[w.fica,w.pior,w.ent,w.sai].some(v=>v>=1e6||v<=-1e5));          /* número comprido demais: os centavos saem da coluna (ficam no painel) */
+  const n=v=>(r2(v)<0?'−':'')+Math.abs(r2(v)).toLocaleString('pt-BR',grande?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
+  const barra=(v,c)=>`<u class="${c}" style="top:${Math.min(Y(v),z)}%;height:${Math.max(Math.abs(Y(v)-z),.6)}%"></u>`;
+  if(V.sel==null||V.sel>12)V.sel=u.falta>=0?u.falta:0;
+  const col=(w,i)=>{const st=saude(u,w),ini=r2(w.fica-w.ent+w.sai);
+    return `<button type="button" class="wc" id="fluxor_w${i}" aria-pressed="${V.sel===i}" onclick="FLUXOR.semana(${i})" aria-label="Semana ${i+1}, ${dBR(w.ini)} a ${dBR(w.fim)}: ${st[1]}. Fica com ${brl(w.fica)}; sem os clientes ${brl(w.pior)}">
+     <span class="h"><b>${i+1}</b><small>${dC(w.ini)}</small></span><span class="st ${st[0]}">${st[1]}</span>
+     <span class="bx" aria-hidden="true">${barra(w.fica,w.fica<u.min-0.004?'ruim':'bom')}<em style="top:${Y(w.pior)}%"></em><s style="top:${z}%"></s></span>
+     <span class="c m"><i>Começa com</i>${n(ini)}</span><span class="c ${w.ent?'pos':'m'}"><i>Entra</i>${w.ent?n(w.ent):'—'}</span><span class="c ${w.sai?'neg':'m'}"><i>Sai</i>${w.sai?n(w.sai):'—'}</span>
+     <span class="c f ${w.fica<0?'neg':''}"><i>Fica com</i>${n(w.fica)}</span><span class="c ${w.pior<u.min-0.004?'neg':'m'}"><i>Sem os clientes</i>${n(w.pior)}</span></button>`};
+  const q=k=>u.W.filter(w=>saude(u,w)[0]===k).length,res=[[q('ok'),'ok','saudável','saudáveis'],[q('at'),'at','depende dos clientes','dependem dos clientes'],[q('no'),'no','sem dinheiro','sem dinheiro']].filter(x=>x[0]).map(x=>`<span class="st ${x[1]}">${x[0]} ${x[0]===1?x[2]:x[3]}</span>`).join(' ');
+  return `<section id="fluxor_caminhos"><h2>As 13 semanas</h2><p class="s">${res}</p><div class="cardc w13b">
+   <div class="leg"><span style="--k:#5266eb">Caixa se todos pagarem</span><span style="--k:#cf3f58">Caixa se nenhum cliente pagar</span><span class="nk">Valores em R$${grande?', sem centavos':''}</span></div>
+   <div class="w13"><div class="wl" aria-hidden="true"><span class="h">Semana</span><span class="sx">Saúde</span><span class="bx"></span><span class="c">Começa com</span><span class="c">Entra</span><span class="c">Sai</span><span class="c f">Fica com</span><span class="c">Sem os clientes</span></div>${u.W.map(col).join('')}</div>
+   <div id="fluxor_semana" aria-live="polite">${painel(u,V.sel)}</div>
+   <div class="wt"><div class="wr"><span>Semana</span><span>Saúde</span><span class="es">Entra</span><span class="es">Sai</span><span>Fica com</span><span>Sem os clientes</span></div>${u.W.map((w,i)=>{const st=saude(u,w);return `<button type="button" class="wr" onclick="FLUXOR.semana(${i},1)"><span><b>${i+1}</b> <span class="m">${dC(w.ini)}</span></span><span class="st ${st[0]}">${st[1]}</span><span class="es ${w.ent?'pos':'m'}">${w.ent?n(w.ent):'—'}</span><span class="es ${w.sai?'neg':'m'}">${w.sai?n(w.sai):'—'}</span><span class="${w.fica<0?'neg':''}"><b>${n(w.fica)}</b></span><span class="${w.pior<u.min-0.004?'neg':'m'}">${n(w.pior)}</span></button>`}).join('')}</div></div></section>`}
 
 /* ───────── 4 · semana a semana ───────── */
 const linha=(u,l,ent)=>{const v=String(l.vencimento||''),at=v<u.H;
   const st=at?['no',`atrasado há ${pl(dias(v,u.H),'dia','dias')}`]:!ent&&estimado(l)?['at','data estimada']:ent?['wt','falta receber']:['wt','falta pagar'];
   return `<button type="button" class="it" onclick="V907.abrir('${E(l.id)}')"><span class="dt">${dBR(v)}</span><span class="q">${E(quem(l))}<small>${E(l.descricao||l.categoria||'')}</small></span><span class="pp"><span class="st ${st[0]}">${st[1]}</span></span><span class="v ${ent?'pos':'neg'}">${ent?'+':'−'} ${brl(l.valor)}</span></button>`};
 const LIM=10;
+function painel(u,i){const w=u.W[i],st=saude(u,w),its=w.rec.map(l=>[l,1]).concat(w.pag.map(l=>[l,0])).sort((a,b)=>String(a[0].vencimento).localeCompare(String(b[0].vencimento)));
+  const fr=st[0]==='no'?`Falta dinheiro: o caixa fecha em <b class="neg">${brl(w.fica)}</b>, mesmo com os clientes pagando.`:st[0]==='at'?`Fecha em <b>${brl(w.fica)}</b> se os clientes pagarem. Sem eles, fecha em <b class="neg">${brl(w.pior)}</b>.`:`Fecha em <b>${brl(w.fica)}</b>. Mesmo sem nenhum cliente, fecha em <b>${brl(w.pior)}</b>.`;
+  return `<div class="ph"><h3>Semana ${i+1}, ${dBR(w.ini)} a ${dBR(w.fim)}</h3><span class="st ${st[0]}">${st[1]}</span></div><p class="s">${fr}</p>${its.length?its.slice(0,LIM).map(([l,e])=>linha(u,l,e)).join(''):'<p class="m vaz">Nada marcado para entrar ou sair nesta semana.</p>'}${its.length>LIM?`<button type="button" class="lk" onclick="V921.verSemana(${i},'ent')">Ver tudo o que entra (${w.rec.length})</button>&emsp;<button type="button" class="lk" onclick="V921.verSemana(${i},'sai')">Ver tudo o que sai (${w.pag.length})</button>`:''}`}
 function semanas(u){
   const v=x=>x?brl(x):'<span class="m">—</span>';
   const cab=(w1,sub,e,s,f,fx,c)=>`<div class="w1">${w1}${sub?`<small>${sub}</small>`:''}</div><div class="n en ${e?'pos':''}"><i>${e?'entra ':''}</i>${v(e)}</div><div class="n sa ${s?'neg':''}"><i>${s?'sai ':''}</i>${v(s)}</div><div class="n fc">${f}${fx||''}</div>${c===false?'<span></span>':'<i class="bi bi-chevron-right cv" aria-hidden="true"></i>'}`;
@@ -219,15 +238,8 @@ function semanas(u){
   const hj=u.hojeE.map(l=>[l,1]).concat(u.hojeS.map(l=>[l,0]));
   h+=hj.length?`<details class="wk hj" id="fluxor_hoje" data-ent="${u.hojeEnt}" data-sai="${u.hojeSai}"><summary class="gr">${cab('Hoje, '+dC(u.H),'já entrou ou já saiu da conta',u.hojeEnt,u.hojeSai,brl(u.c0))}</summary><div class="its">${hj.slice(0,LIM).map(([l,e])=>`<button type="button" class="it" onclick="V921.verPassado(0,'${e?'entrada':'saida'}')"><span class="dt">${dBR(l.data)}</span><span class="q">${E(l.favorecido||'—')}<small>${E(l.descricao||'')}${l.conta?' · '+E(l.conta):''}</small></span><span class="pp"><span class="st ok">${e?'recebido':'pago'}</span></span><span class="v ${e?'pos':'neg'}">${e?'+':'−'} ${brl(l.valor)}</span></button>`).join('')}${hj.length>LIM?`<button type="button" class="lk" onclick="V921.verPassado(0,'${u.hojeS.length?'saida':'entrada'}')">Ver ${hj.length} em Lançamentos</button>`:''}</div></details>`
     :`<div class="vz hj"><div class="gr"><div class="w1" style="font-weight:600;color:var(--i)">Hoje, ${dC(u.H)}</div><div class="n en">—</div><div class="n sa">—</div><div class="n fc" style="color:var(--i)">${nb("location.hash='#/fsaldos'",brl(u.c0))}</div><span></span></div></div>`;
-  /* daqui para a frente: semanas sem nada viram uma linha só */
-  for(let i=0;i<13;i++){const w=u.W[i];
-    if(!w.ent&&!w.sai&&!w.rec.length&&!w.pag.length){let j=i;while(j<12&&!u.W[j+1].ent&&!u.W[j+1].sai&&!u.W[j+1].rec.length&&!u.W[j+1].pag.length)j++;
-      h+=`<div id="fluxor_w${i}">${vz(w.ini,u.W[j].fim,w.fica,'nada marcado')}</div>`;for(let k=i+1;k<=j;k++)h+=`<span id="fluxor_w${k}"></span>`;i=j;continue}
-    const at=soma(w.rec.filter(l=>String(l.vencimento||'')<u.H),l=>l.valor);
-    const its=w.rec.map(l=>[l,1]).concat(w.pag.map(l=>[l,0])).sort((a,b)=>String(a[0].vencimento).localeCompare(String(b[0].vencimento)));
-    h+=`<details class="wk" id="fluxor_w${i}"><summary class="gr">${cab((i?dC(w.ini):'De hoje')+' a '+dC(w.fim),at?`inclui ${brl(at)} atrasado`:pl(its.length,'conta','contas'),w.ent,w.sai,brl(w.fica),w.pior<u.min-0.004?`<small class="neg">${brl(w.pior)} sem os clientes</small>`:'')}</summary><div class="its">${its.slice(0,LIM).map(([l,e])=>linha(u,l,e)).join('')}${its.length>LIM?`<button type="button" class="lk" onclick="V921.verSemana(${i},'ent')">Ver tudo o que entra (${w.rec.length})</button>&emsp;<button type="button" class="lk" onclick="V921.verSemana(${i},'sai')">Ver tudo o que sai (${w.pag.length})</button>`:''}</div></details>`}
-  return `<section id="fluxor_semanas"><h2>Semana a semana</h2><p class="s">Abra uma semana para ver quem paga e o que vence. A última coluna é o caixa se tudo acontecer no dia.</p>
-   <div class="wks"><div class="gr hd"><span class="eye">Quando</span><span class="eye n">Entra</span><span class="eye n">Sai</span><span class="eye n">Fica com</span><span></span></div>${h}</div></section>`}
+  return `<section id="fluxor_semanas"><h2>O que já aconteceu</h2><p class="s">As duas últimas semanas e hoje: é daqui que sai o saldo da conta.</p>
+   <div class="wks"><div class="gr hd"><span class="eye">Quando</span><span class="eye n">Entrou</span><span class="eye n">Saiu</span><span class="eye n">Ficou com</span><span></span></div>${h}</div></section>`}
 
 /* ───────── 5 · monta: a tela antiga vira a conferência, fechada ───────── */
 V.html=function(h){
@@ -241,7 +253,7 @@ V.html=function(h){
   const dentro=document.createElement('div');[ponte,tb.closest('.card')||tb,conf,prova,q('#v921_info'),q('#fs_fluxo_info'),q('#v921_nota')||q('#fs_fluxo_nota')].forEach(e=>{if(e&&!dentro.contains(e))dentro.appendChild(e)});
   const topo=document.createElement('div');topo.appendChild(c);          /* o que sobrou são avisos de outras partes (folha, instalação): continuam em cima */
   const hd=`<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h4 class="mb-1">Fluxo de caixa</h4><div class="sub">O dinheiro das próximas 13 semanas, de ${dBR(u.H)} a ${dBR(u.fim)}.</div></div><a class="btn-soft" href="#/parametros">Caixa mínimo ${brl(u.min)}</a></div>`;
-  return `${topo.innerHTML}<div id="fluxor">${hd}${hero(u)}${passos(u)}${grafico(u)}${semanas(u)}
+  return `${topo.innerHTML}<div id="fluxor">${hd}${hero(u)}${grafico(u)}${passos(u)}${semanas(u)}
    <details class="cf" id="fluxor_conf" ${V.aberta||erro?'open':''} ontoggle="FLUXOR.conf(this)"><summary><span>Conferir cada número <span class="st ${erro?'no':'ok'}" style="margin-left:8px">${erro?'há uma diferença':'✓ tudo confere'}</span></span><i class="bi bi-chevron-right cv" aria-hidden="true"></i></summary><div class="in">${dentro.innerHTML}</div></details></div>`};
 function liga(){const f=SCREENS.fluxo;if(typeof f!=='function'||f.__fluxor)return;
   const g=function(){const h=f.apply(this,arguments);if(typeof h!=='string'||h.indexOf('id="fs_fluxo"')<0)return h;
