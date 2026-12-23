@@ -213,7 +213,10 @@ const REL=[
  {k:'pag',curto:'A pagar',nome:'A pagar',tela:'#/pagrec/pagar',v:()=>soma(S.db.lancamentos.filter(l=>l.tipo==='pagar'&&!l.pago_em&&conf(l)))},
  {k:'cx',curto:'Caixa 13 s.',nome:'Caixa na semana 13',tela:'#/fluxo',v:()=>{const s=FS.fluxo13().sem;return r2(s[s.length-1].saldoFinal)}},
  {k:'dre',curto:'DRE do mês',nome:'DRE · resultado do mês',tela:'#/dre',v:()=>{const w=window.__DRE_REAL;window.__DRE_REAL=true;try{return r2(FS.dre(mes(),'').res)}finally{window.__DRE_REAL=w}}},
- {k:'obra',curto:'Por obra',nome:'Resultado por obra · lucro real',tela:'#/fobras',v:()=>r2(FS.obras().map(FS.obraRow).reduce((a,x)=>a+(+x.lucroReal||0),0))}
+ /* 23/12: a faixa lê o MESMO número do rodapé de Resultado por obra — o lucro real soma só as obras concluídas (regra v342, "o sistema
+    nunca mente": obra que ainda anda mostra "aguardando custos"). Antes somava todas: a faixa dizia R$ 99.349,90 e a tela, "aguardando custos". */
+ {k:'obra',curto:'Por obra',nome:'Resultado por obra · lucro real',tela:'#/fobras',v:()=>r2(FS.obras().map(FS.obraRow).filter(x=>x.v342Concluida!==false).reduce((a,x)=>a+(+x.lucroReal||0),0)),
+  espera:()=>{const xs=FS.obras().map(FS.obraRow);return !xs.some(x=>x.v342Concluida!==false)}}
 ];
 /* o que cada departamento manda ao Financeiro: os 8 relatórios de Financeiro › Relatórios (v334-relatorios-financeiro) */
 const MANDA={folha:'folha',comissao:'comissão',rt:'RT',parcelas:'parcelas',impostos:'impostos',comprar:'a comprar',diarias:'diárias',despesas:'despesas'};
@@ -235,7 +238,7 @@ const GR=window.GUIAREL={
   sig(s){const c=capDe(s);if(!mostra(c))return '';inicio(s);const a=le();return a?REL.map(r=>a[r.k]).join('/'):''},
   faixa(s){const c=capDe(s);if(!mostra(c))return '';const b=inicio(s)||{},a=le()||{};
     return '<div class="rel" role="group" aria-label="Os cinco relatórios agora">'+REL.map(r=>{const d=a[r.k]!=null&&b[r.k]!=null?r2(a[r.k]-b[r.k]):0;
-      return '<button type="button" class="'+(d?'mx':'')+'" title="'+E(r.nome+': '+R(a[r.k])+(d?' · neste capítulo: '+(d>0?'+':'')+R(d):''))+'" onclick="GUIAREL.abre(\''+r.k+'\')"><span>'+E(r.curto)+'</span><b>'+C(a[r.k])+'</b><i>'+(d?(d>0?'▲ ':'▼ ')+C(Math.abs(d)):'·')+'</i></button>'}).join('')+'</div>'},
+      return '<button type="button" class="'+(d?'mx':'')+'" title="'+E(r.nome+': '+(r.espera&&T(r.espera,false)?'aguardando custos — nenhuma obra concluída ainda':R(a[r.k]))+(d?' · neste capítulo: '+(d>0?'+':'')+R(d):''))+'" onclick="GUIAREL.abre(\''+r.k+'\')"><span>'+E(r.curto)+'</span><b>'+(r.espera&&T(r.espera,false)?'aguarda':C(a[r.k]))+'</b><i>'+(d?(d>0?'▲ ':'▼ ')+C(Math.abs(d)):'·')+'</i></button>'}).join('')+'</div>'},
   fim(s){const c=capDe(s);if(!c||!c.v337)return s.cap===0?GR.mapa():'';if(!mostra(c))return '';const b=inicio(s)||{},a=le(true)||{};const mx=REL.filter(r=>a[r.k]!=null&&r2(a[r.k]-(b[r.k]||0))!==0);
     return '<div class="relfim"><div class="n">O que mudou nos relatórios</div>'+(c.manda?'<div class="manda">'+E(c.depto)+' → Financeiro: '+c.manda.split(' ').map(k=>'<a href="#/frelat/'+k+'">'+E(MANDA[k]||k)+'</a>').join(' + ')+'</div>':'')+
       (mx.length?mx.map(r=>'<button type="button" onclick="GUIAREL.abre(\''+r.k+'\')"><span>'+E(r.nome)+'</span><em>'+R(b[r.k])+' → <b>'+R(a[r.k])+'</b></em></button>').join('')+(mx.length<5?'<div class="pq" style="margin:6px 0 0">Sem mudança: '+REL.filter(r=>!mx.includes(r)).map(r=>E(r.nome)).join(' · ')+'.</div>':'')
