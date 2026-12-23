@@ -147,7 +147,7 @@ function ir(D,spec){
     limpa(){devolve(antes);if(spec.limpa)try{spec.limpa()}catch(e){}if(cur()===base)try{renderMain()}catch(e){}}})}
 
 /* ───────── A · a porta única nas telas-resumo ───────── */
-const FONTES=new Set(['home','copainel','prjpainel','posvisao','epainel','fhoje']);
+const FONTES=new Set(['home','copainel','prjpainel','posvisao','epainel']);
 const NAVRE=/COP\.(?:ope|prj|pos)\.go\(|V130_go\(|V130_metaGo\(|location\.hash\s*=|V161P\.filtro\(/;
 const NAO=/V130_open|V161_open|VD_open|V157|V156\.|semValor|\.form|formObra|put\(|save\(|scrollIntoView|crm\(|listaAtv|V161P\.filtro\(null\)/;
 /* clique que vai a UM registro (#/obras/OBR-0007, #/pospropostas/mt_F1) não é número: é a linha */

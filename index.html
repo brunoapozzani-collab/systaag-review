@@ -5669,7 +5669,7 @@ SCREENS.home=()=>{const K=ASM.kpis();const F=ASM.findings();const n=x=>x==null?'
  card('bi-briefcase','Comercial','Recebe o indicador e a planta → negociação → proposta com aprovação interna → Vendido. Entrega a venda ao Financeiro, a obra à Operação Técnica e a demanda ao Estoque.',[['Negociações em jogo',n(c.em_jogo)],['Propostas aguardando aprovação',n(c.aguardando)],['Propostas vendidas',n(c.vendidas)]],'hoje')+
  card('bi-tools','Operação Técnica','Recebe a obra vendida: checklist por subetapa, agenda de técnicos e veículos, relatórios de programação, entrega técnica. As datas das subetapas dizem ao Estoque quando o produto tem que estar no galpão.',[['Obras',n(o.obras)],['Relatórios de programação',n(o.relatorios)],['Técnicos de campo',n(o.tecnicos)]],'dashboard')+
  card('bi-box-seam','Estoque & Obras','Uma régua para cada unidade. Ninguém é dono de unidade dentro do galpão: a proposta deve, o inventário cobre por quantidade, o dono nasce na separação.',[['Unidades no inventário',n(e.inventario)],['Livre',n(e.livre)],['Alocado',n(e.alocado)],['A comprar',n(e.a_comprar)]],'epainel')+
- card('bi-wallet2','Adm. e Financeiro','O dia a dia primeiro: quem pagar, quem cobrar, os documentos das pessoas. Os títulos a receber nascem no Vendido; a venda só vira dinheiro quando o Financeiro registra o recebimento; comissões e RT seguem cada parcela recebida.',[['Caixa',f.caixa==null?'—':BRL(f.caixa)],['A receber (em aberto)',f.a_receber==null?'—':BRL(f.a_receber)],['A pagar (em aberto)',f.a_pagar==null?'—':BRL(f.a_pagar)]],'fhoje')+
+ card('bi-wallet2','Adm. e Financeiro','O dia a dia primeiro: quem pagar, quem cobrar, os documentos das pessoas. Os títulos a receber nascem no Vendido; a venda só vira dinheiro quando o Financeiro registra o recebimento; comissões e RT seguem cada parcela recebida.',[['Caixa',f.caixa==null?'—':BRL(f.caixa)],['A receber (em aberto)',f.a_receber==null?'—':BRL(f.a_receber)],['A pagar (em aberto)',f.a_pagar==null?'—':BRL(f.a_pagar)]],'fluxo')+
  `</div>`+
  `<div class="card p-3 rowlink" style="cursor:pointer;border-left:4px solid ${pend.length?'#fd7e14':'#198754'}" onclick="location.hash='#/dbmapa'"><div class="d-flex justify-content-between"><h6 class="mb-1"><i class="bi bi-diagram-3 me-1"></i>Base de dados — o que ainda precisa da sua decisão</h6><i class="bi bi-arrow-right sub"></i></div><div class="sub" style="font-size:13px">${pend.length?pend.map(x=>`<b>${x.tema}</b>`).join(' · '):'Tudo que é compartilhado já é um registro só.'}</div></div>`};
 
@@ -12849,7 +12849,7 @@ function unidadesDoUsuario() {
   return set.size ? [...set] : null;
 }
 FS.unidadesDoUsuario = unidadesDoUsuario;
-const restrito = (t) => head(t, 'Acesso restrito.') + `<div class="card p-3"><b>Esta tela é só para ${FOLHA_ALLOW.join(', ')} e para o perfil Financeiro.</b><div class="sub">Você está como ${esc(me().nome)}. O que é das obras continua em <a href="#/fobras">Obras</a> e <a href="#/fhoje">Hoje</a>.</div></div>`;
+const restrito = (t) => head(t, 'Acesso restrito.') + `<div class="card p-3"><b>Esta tela é só para ${FOLHA_ALLOW.join(', ')} e para o perfil Financeiro.</b><div class="sub">Você está como ${esc(me().nome)}. O que é das obras continua em <a href="#/fobras">Obras</a> e <a href="#/fluxo">Fluxo de caixa</a>.</div></div>`;
 
 /* ---------- dívidas / empréstimos: um cadastro; as parcelas viram títulos reais em A pagar (é assim que entram nos 30 dias e nas 13 semanas) ---------- */
 S.db.fin.dividas = S.db.fin.dividas || [];
@@ -13186,7 +13186,7 @@ SCREENS.fcontas = function (arg) {
   // dívidas
   const ds = S.db.fin.dividas; const tot = FS.dividasTotal();
   const aberto = d => S.db.lancamentos.filter(l => l.origem === 'divida' && l.origem_id === d.id && !l.pago_em);
-  return head('Contas & Pessoas', 'Dívidas e empréstimos: cada cadastro vira parcelas em A pagar — por isso entram no "A pagar 30 dias" do Hoje e nas 13 semanas.') + tabs +
+  return head('Contas & Pessoas', 'Dívidas e empréstimos: cada cadastro vira parcelas em A pagar — por isso entram no Fluxo de caixa.') + tabs +
   `<div class="card p-3 mb-3" id="fs_dividas" data-n="${ds.length}" data-total="${tot}"><div class="d-flex justify-content-between"><h6 class="mb-0">Dívidas em aberto</h6><b>${fmt(tot)}</b></div>${table(['Credor', 'Saldo devedor', 'Parcela mensal', 'Próximo vencimento', 'Parcelas em A pagar', ''], ds.map(d => { const ab = aberto(d); const prox = ab.length ? ab.slice().sort((x, y) => x.vencimento.localeCompare(y.vencimento))[0].vencimento : d.vencimento; return `<tr><td><b>${esc(d.credor)}</b></td><td class="text-end">${fmt(FS.dividaSaldo(d))}</td><td class="text-end">${fmt(d.parcela)}</td><td>${dBR(prox)}</td><td><a href="#/pagar/todos">${nBR(ab.length)} · ${fmt(sum(ab, l => +l.valor))}</a></td><td><button class="btn-soft" onclick="run(()=>A.delDivida('${d.id}'),'Dívida removida')">Remover</button></td></tr>`; }), { empty: 'nenhuma dívida cadastrada' })}
   <div class="row g-2 align-items-end mt-2"><div class="col-md-3"><label class="sub">Credor</label><input id="dv_credor" class="form-control form-control-sm" placeholder="ex.: Banco Itaú — capital de giro"></div><div class="col-md-2"><label class="sub">Saldo devedor (R$)</label><input id="dv_saldo" class="form-control form-control-sm text-end" placeholder="120.000,00"></div><div class="col-md-2"><label class="sub">Parcela mensal (R$)</label><input id="dv_parcela" class="form-control form-control-sm text-end" placeholder="10.000,00"></div><div class="col-md-2"><label class="sub">Próximo vencimento</label><input id="dv_venc" type="date" class="form-control form-control-sm" value="${addDays(today(), 10)}"></div><div class="col-md-2"><button class="btn-apple w-100" onclick="run(()=>A.addDivida(dv_credor.value,dv_saldo.value,dv_parcela.value,dv_venc.value),'Dívida cadastrada: parcelas em A pagar')">Adicionar</button></div></div>
   <div class="sub mt-2" style="font-size:12px">Patrimônio no Hoje = caixa + estoque a custo − este total.</div></div>`;
@@ -13204,7 +13204,7 @@ const MENU = [['fhoje', 'Hoje', 'bi-sun'], ['fobras', 'Obras', 'bi-building'], [
 FS.MENU = MENU;
 /* rota antiga → nova tela (com filtro). O valor é uma função que devolve o hash de destino. */
 const REDIR = {
-  saude: () => '#/fhoje', resultado: () => '#/fhoje', fin: () => '#/fhoje', norte: null, fontes: null,
+  saude: () => '#/fluxo', resultado: () => '#/fluxo', fin: () => '#/fluxo', fhoje: () => '#/fluxo', norte: null, fontes: null,
   robra: a => a ? '#/fobras/' + a : '#/fobras', robras: () => '#/fobras', obraDetalheLegacy: null,
   cpagar: () => '#/pagar/todos', notas: () => '#/pagar/todos', creceber: () => '#/receber/todos', vendas: () => '#/receber/todos',
   caixa: () => '#/fluxo', balanco: () => '#/fcontas/dividas', fincontas: () => '#/fcontas/contas',
@@ -27941,7 +27941,7 @@ function tabGeral(m){var H='';
   return H}
 
 function tabCaixa(m){var H=hd('Fluxo de caixa — diário e futuro','#/fluxo','Financeiro › Fluxo de caixa');
-  H+='<div class="dir-grid">'+K('Caixa hoje',R$(m.cx),'bancos somados'+(m.cxMin?' · mínimo '+Rk(m.cxMin):''),'#/fluxo',m.cx<m.cxMin?'bad':'ok')+K('Autonomia',m.fo==null?'—':m.fo.toFixed(1).replace('.',',')+' meses','caixa ÷ saídas fixas ('+Rk(m.fixos)+'/mês)','#/fhoje',m.fo==null?'mute':m.fo<3?'bad':m.fo<6?'warn':'ok')+K('A receber',R$(m.rec),'títulos em aberto','#/receber','mute')+K('A pagar',R$(m.pag),'títulos em aberto','#/pagar','mute')+'</div>';
+  H+='<div class="dir-grid">'+K('Caixa hoje',R$(m.cx),'bancos somados'+(m.cxMin?' · mínimo '+Rk(m.cxMin):''),'#/fluxo',m.cx<m.cxMin?'bad':'ok')+K('Autonomia',m.fo==null?'—':m.fo.toFixed(1).replace('.',',')+' meses','caixa ÷ saídas fixas ('+Rk(m.fixos)+'/mês)','#/fluxo',m.fo==null?'mute':m.fo<3?'bad':m.fo<6?'warn':'ok')+K('A receber',R$(m.rec),'títulos em aberto','#/receber','mute')+K('A pagar',R$(m.pag),'títulos em aberto','#/pagar','mute')+'</div>';
   H+='<div class="dir-formula">entradas = títulos a <b>receber</b> por vencimento · saídas = títulos a <b>pagar</b> + fixos e folha rateados · o que já venceu cai no dia 1 · mesmo cálculo da tela de 13 semanas, em período diário</div>';
   H+='<div class="dir-sub"><button class="'+(DIR.cx==='dia'?'on':'')+'" onclick="DIRX.go(\'cx\',\'dia\')">Próximos 30 dias</button><button class="'+(DIR.cx==='sem'?'on':'')+'" onclick="DIRX.go(\'cx\',\'sem\')">13 semanas</button></div>';
   var dias=m.dias,sem=m.sem;
@@ -28549,7 +28549,7 @@ AF107.apagarCliente=function(id){var c=get('clientes',id);if(!c)return;var go=fu
   window.addEventListener('hashchange',function(){var h=location.hash;if(hist[idx-1]===h)idx--;else if(hist[idx+1]===h)idx++;else{hist=hist.slice(0,idx+1);hist.push(h);idx=hist.length-1}paint()});paint()})();
 
 /* 6. Visão CEO: every figure opens the screen where the SAME figure lives (its home); derived figures carry their bridge */
-var HOME={'Estoque ao custo':'#/fhoje','Capital parado':'#/semproposito','Devemos aos clientes':'#/epainel','Estoque livre':'#/epainel','Sem propósito':'#/semproposito','Não está à venda':'#/epainel',
+var HOME={'Estoque ao custo':'#/epainel','Capital parado':'#/semproposito','Devemos aos clientes':'#/epainel','Estoque livre':'#/epainel','Sem propósito':'#/semproposito','Não está à venda':'#/epainel',
   'Em andamento':'#/copainel','Em espera':'#/copainel','Concluídas':'#/copainel','Pendências abertas':'#/copainel','Atividades atrasadas':'#/copainel','Próximos 7 dias':'#/copainel',
   'Vendido no ano':'#/gestao','Equipe no mês':'#/ffolha','Interações em':'#/crminteracoes','Vendas com parceiro na origem':'#/gestao'};
 function fixDoors(h){var doc=new DOMParser().parseFromString('<div id="x">'+h+'</div>','text/html');var x=doc.getElementById('x');
@@ -28562,7 +28562,7 @@ function fixDoors(h){var doc=new DOMParser().parseFromString('<div id="x">'+h+'<
       if(lb.indexOf('Sem contato')===0&&sEl)sEl.textContent=(a.querySelector('.v').textContent.trim())+' de '+P.length+' parceiros sem interação nos últimos 60 dias';
       if(lb.indexOf('Interações em')===0&&sEl)sEl.textContent=(a.querySelector('.v').textContent.trim())+' de '+I.length+' interações registradas · '+sEl.textContent}catch(e){}});
   return x.innerHTML}
-function bridgeCaixa(m){try{var rec=m.rec,pag=m.pag;return '<div class="card p-2 mb-3 af-bar"><b>Ponte:</b> a receber '+brl(rec)+' − a pagar '+brl(pag)+' = <b>'+(rec-pag>=0?'+':'−')+brl(Math.abs(rec-pag))+'</b> <span class="sub">— o mesmo número do cartão "Caixa" da Visão geral · <a href="#/fhoje">Financeiro › Hoje</a></span></div>'}catch(e){return ''}}
+function bridgeCaixa(m){try{var rec=m.rec,pag=m.pag;return '<div class="card p-2 mb-3 af-bar"><b>Ponte:</b> a receber '+brl(rec)+' − a pagar '+brl(pag)+' = <b>'+(rec-pag>=0?'+':'−')+brl(Math.abs(rec-pag))+'</b> <span class="sub">— o mesmo número do cartão "Caixa" da Visão geral · <a href="#/pagrec">Financeiro › A pagar e receber</a></span></div>'}catch(e){return ''}}
 function bridgeVendasMes(ym){try{var ps=(S.db.propostas||[]).filter(function(p){return ['vendida','em_obra','concluida'].indexOf(p.estado)>=0&&!p.demo&&String(p.vendida_em||'').slice(0,7)===ym});if(!ps.length)return '';var tot=ps.reduce(function(a,p){return a+(+M.total(p)||0)},0);
   return '<div class="card p-2 mb-3 af-bar"><b>Vendido em '+E(ym)+' = '+brl(tot)+'</b> = '+ps.map(function(p){return '<a href="#/editor/'+E(p.id)+'">'+E(p.numero)+'</a> '+brl(+M.total(p)||0)}).join(' + ')+' <span class="sub">· cada número abre a proposta</span></div>'}catch(e){return ''}}
 function bridgePessoasAdm(){return '<div class="sub mb-2" style="font-size:12px"><b>Administrativo + fixos</b> é a soma mostrada no próprio cartão (folha administrativa + gastos fixos + marketing); os gastos fixos abrem em <a href="#/fcontas/contas">Financeiro › Contas</a> e a folha em <a href="#/ffolha">Financeiro › Folha</a>.</div>'}
@@ -28574,7 +28574,7 @@ var _dir=SCREENS.diretoria;if(typeof _dir==='function')SCREENS.diretoria=functio
   return h};
 /* the Estoque painel: one bridge between "inventário ao custo" (88 un.) and the Financeiro's "estoque a custo" (Patrimônio) */
 var _ep=SCREENS.epainel;if(typeof _ep==='function')SCREENS.epainel=function(){var h=_ep.apply(this,arguments);if(typeof h!=='string')return h;try{var t=T8();var c=CANON();var tot=+t.custoTotal||0;var nossas=(window.FS&&FS.estoqueCusto)?+FS.estoqueCusto():null;if(nossas==null)return h;var dif=Math.round((tot-nossas)*100)/100;var nT=+c.terceiro||0;
-  var card='<div class="card p-2 mb-3 af-bar af-epk" style="display:block"><b>Inventário ao custo '+brl(tot)+' ('+(+c.inv||0)+' un.)</b> = <a href="#/fhoje">Patrimônio '+brl(nossas)+' ('+((+c.inv||0)-nT)+' un. nossas · Financeiro › Hoje)</a> + <a href="#/travado">'+brl(dif)+' ('+nT+' un. de terceiro — não é patrimônio)</a></div>';
+  var card='<div class="card p-2 mb-3 af-bar af-epk" style="display:block"><b>Inventário ao custo '+brl(tot)+' ('+(+c.inv||0)+' un.)</b> = <a href="#/estoque">Patrimônio '+brl(nossas)+' ('+((+c.inv||0)-nT)+' un. nossas)</a> + <a href="#/travado">'+brl(dif)+' ('+nT+' un. de terceiro — não é patrimônio)</a></div>';
   var i=h.indexOf('<div class="row');if(i<0)return h+card;return h.slice(0,i)+card+h.slice(i)}catch(e){return h}};
 /* Visão CEO › Estoque: "Capital parado" is the department's own figure (unidades que nenhuma proposta pede), not the whole inventário */
 function fixCapital(h){try{var t=T8();var doc=new DOMParser().parseFromString('<div id="x">'+h+'</div>','text/html');var x=doc.getElementById('x');var a=[].slice.call(x.querySelectorAll('a.dir-k')).find(function(c){return ((c.querySelector('.lb')||{}).textContent||'').trim().indexOf('Capital parado')===0});if(!a)return h;a.querySelector('.v').textContent=brl(+t.custoParado||0);a.querySelector('.s').textContent=(+t.sobra||0)+' un. livres que nenhuma proposta pede · o mesmo número do Painel do Estoque';return x.innerHTML}catch(e){return h}}
@@ -31040,7 +31040,6 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v248-fin-dre-realizado.js"></script>
 <script src="v248-fin-rapido.js"></script>
 <script src="v248-fin-saldos.js"></script>
-<script src="v248-fin-geral.js"></script>
 <script src="v248-fin-pagar-receber.js"></script>
 <script src="v248-fin-lancamentos.js"></script>
 <script src="v248-fin-familias.js"></script>
@@ -31170,6 +31169,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v370-fluxo-responde.js"></script>
 <script src="v376-utopia-consignado.js"></script>
 <script src="v377-novo-visual.js"></script>
+<script src="v378-financeiro-visual.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>
 <!-- v300-datas-interacoes-0712.js retirado em 21/12/2026: rodou só em 11/12 (12h–22h); depois ficou morto atrás do window.V300 de v300-auditoria-1012.js. A troca de datas já tinha sido feita. -->

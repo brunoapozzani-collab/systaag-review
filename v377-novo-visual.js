@@ -16,9 +16,12 @@ if(typeof SCREENS!=='object'||typeof S==='undefined')return;
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=n=>(+n||0).toLocaleString('pt-BR');
-const TELAS={pes:['pchome','pcentrada','pctreinos','pcmetas','pccultura','fcmanut','rh']};
+const TELAS={pes:['pchome','pcentrada','pctreinos','pcmetas','pccultura','fcmanut','rh'],
+  fin:['frelat','pagrec','finlanc','nf','impostos','ffolha','fcontas','fsaldos','dre','fobras','fcativos','ffalta','finconfig']};
+/* telas que são lista no endereço simples e ficha com um id: a ficha tem o desenho dela (a obra, aprovada em 21/12) */
+const SO_LISTA=['fobras'];
 const rota=()=>T(()=>route().k,'')||'';
-const depto=()=>Object.keys(TELAS).find(d=>TELAS[d].includes(rota()))||'';
+const depto=()=>SO_LISTA.includes(rota())&&T(()=>route().arg,'')?'':Object.keys(TELAS).find(d=>TELAS[d].includes(rota()))||'';
 
 /* ═════════ §1 o kit ═════════ */
 const M='html[data-nv] #main';
@@ -59,6 +62,31 @@ ${M} .avd-tabs{border-radius:24px;background:var(--nvl);padding:4px}${M} .avd-ta
 ${M} .avd-q,${M} .avd-ring{border-radius:14px}${M} .avd-q.on{box-shadow:0 0 0 2px var(--nv);border-color:transparent}
 @media(max-width:1500px){html[data-nv] #main .nv-largo>[class*=col-lg]{width:100%}}
 @media(max-width:700px){${M} .pc-k .v{font-size:25px}${M} .pc-cal .d{min-height:50px;padding:5px 6px}${M} .pc-cal{gap:3px}${M} .tbl th,${M} .tbl td{padding:10px 12px}}
+/* a resposta no alto (escura) com as barras, usada nas telas que abrem com uma pergunta */
+${M} .nvh{background:#171721;color:#ededf3;border-radius:16px;padding:clamp(20px,2.6vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:end;position:relative;overflow:hidden;margin-bottom:20px}
+${M} .nvh::before{content:"";position:absolute;right:-120px;top:-180px;width:480px;height:480px;border-radius:50%;background:radial-gradient(closest-side,rgba(82,102,235,.4),transparent);pointer-events:none}
+${M} .nvh>*{position:relative;min-width:0}${M} .nvh h2{font-size:clamp(26px,3vw,40px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0;color:#ededf3;text-wrap:balance}
+${M} .nvh p{color:#c3c3cc;font-size:15px;margin:10px 0 0}${M} .nvh p b{color:#ededf3;font-weight:600}${M} .nvh .tt{margin-top:18px}
+${M} .nvb{display:flex;gap:10px;align-items:flex-end}${M} .nvb button{flex:1;min-width:0;border:0;background:none;color:#ededf3;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;text-align:left;padding:8px;border-radius:12px;font:inherit;font-size:13px;line-height:1.35}
+${M} .nvb button:not(:disabled):hover,${M} .nvb .on{background:rgba(255,255,255,.09)}${M} .nvb b{font-size:14.5px;font-weight:600;white-space:nowrap}${M} .nvb i{display:block;background:#7f90ff;border-radius:6px 6px 0 0;margin:8px 0}${M} .nvb .hot i{background:#ff7d93}${M} .nvb :disabled i{background:#4a4a63}${M} .nvb small{color:#c3c3cc;font-size:12.5px}
+${M} .nvseg{display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--nvl);border-radius:24px;padding:4px}${M} .nvseg button{border:0;background:none;color:var(--nvt);border-radius:20px;min-height:38px;padding:0 20px;font:inherit;font-size:14.5px;font-weight:600}${M} .nvseg .on{background:var(--nv);color:#fff}
+${M} .nvseg.leve{background:none;padding:0}${M} .nvseg.leve button{color:var(--nvm);font-weight:500}${M} .nvseg.leve .on{background:var(--nvl);color:var(--nvt)}
+${M} .nvfil>*{width:auto}${M} .nvfil input{flex:1 1 240px;max-width:360px}${M} .nvfil select{max-width:320px}
+${M} details.nvd{border:1px solid var(--nvb);border-radius:14px;background:var(--card,#fff);margin-top:20px}${M} details.nvd>summary{cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;list-style-position:inside}${M} details.nvd>div{padding:0 22px 22px}
+@media(max-width:900px){${M} .nvh{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){${M} .nvb{gap:2px}${M} .nvb button{padding:6px 4px}${M} .nvb b{font-size:12px;letter-spacing:-.02em}${M} .nvb span,${M} .nvb small{font-size:12px}${M} .nvfil input,${M} .nvfil select{flex:1 1 100%;max-width:none}}
+/* cartões de número e abas das outras telas */
+${M} .tabs button{border-radius:20px;border-color:transparent;background:transparent;color:var(--nvm);font-weight:500;font-size:14px;min-height:36px;padding:0 16px}${M} .tabs button:hover{background:var(--nvl)}${M} .tabs button.on{background:var(--nvl);color:var(--nvt);font-weight:600;border-color:transparent;box-shadow:none}
+/* tabelas largas: a primeira coluna fica à vista ao correr para o lado; texto comprido quebra em vez de empurrar o valor para fora */
+${M} #fs_obras :is(td,th){padding-left:10px;padding-right:10px}${M} #fs_obras th{white-space:normal}${M} #fs_obras :is(th,td):first-child{position:sticky;left:0;background:var(--card,#fff);z-index:1;min-width:200px}
+${M} #lx_tbl .lx-cell{min-height:28px}${M} #lx_tbl td:nth-child(5){white-space:normal;min-width:240px;max-width:320px}${M} #lx_tbl td:nth-child(9){white-space:normal;min-width:150px;max-width:190px}
+${M} .table>:not(caption)>*>*{color:var(--nvi)}${M} .table>:not(caption)>*>:is(.neg,.text-danger){color:var(--nvr)}${M} .table>:not(caption)>*>.sub{color:var(--nvm)}
+${M} .table>:not(caption)>*>:is(.pos,.text-success){color:var(--nvg)}
+@media(max-width:600px){${M} #fs_dre :is(td,th){white-space:normal;padding:10px 12px}${M} #fs_dre td:nth-child(2){white-space:nowrap}${M} #fs_dre :is(td,th):nth-child(3){display:none}}
+${M} .v907root .table :is(td,th){padding-left:12px;padding-right:12px}
+${M} :is(.stat,.dir-k) .lb,${M} .card>.lb{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;opacity:1;color:var(--nvm)}
+${M} .stat .v,${M} .stat .mono,${M} .stat .num{font-family:inherit;letter-spacing:-.02em;font-weight:600}
+${M} .chip{border-radius:20px;font-weight:500}
 /* §2 */
 html[data-nv] #v192-fab{display:none!important}
 html[data-nv] :is(#taag-chat-bubble,#um-bubble){bottom:18px!important;width:44px!important;height:44px!important}html[data-nv] #um-bubble{right:74px!important}

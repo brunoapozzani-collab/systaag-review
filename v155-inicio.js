@@ -32,7 +32,7 @@ const TABS=[
   ['#/prjpainel','bi-pencil-square','Projetos','Painel','#b45309'],
   ['#/posvisao','bi-headset','Pós-venda','Visão geral','#ca8a04'],
   ['#/epainel','bi-box-seam','Estoque','Painel Geral','#008300'],
-  ['#/fhoje','bi-wallet2','Financeiro','Hoje','#0f766e'],
+  ['#/fluxo','bi-wallet2','Financeiro','Fluxo de caixa','#0f766e'],
   ['#/pchome','bi-people-fill','Pessoas','Visão','#7c3aed']
 ];
 

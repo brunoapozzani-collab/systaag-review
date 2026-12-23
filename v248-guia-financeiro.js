@@ -6,7 +6,7 @@
    · capítulo FINANCEIRO: reescrito para as telas novas, um gesto por passo —
        A receber (Receber manda para Lançamentos; a nota fiscal é opcional) → A pagar (a conta nasceu na compra) →
        Lançamentos (novo lançamento com o código por busca e Unidade → Cliente → Proposta; estorno; filtro) →
-       Análise (Geral, Saldos das contas, Fluxo de caixa, DRE e o clique no número, Resultado por obra) →
+       Análise (Saldos das contas, Fluxo de caixa, DRE e o clique no número, Resultado por obra) →
        Cadastros (Ativos) → O que falta.
      Saem os passos de telas que não existem mais: “NF” e “Parcial…” das listas antigas, Apontamento de obra no menu
      do Financeiro, Despesas a aprovar como tela própria, Empréstimos.
@@ -157,12 +157,7 @@ function financeiro(ant){
    faca:'No menu do Financeiro, clique no grupo “Análise” para abri-lo.',
    alvo:{css:'#subnav .v912h',texto:'Análise',exato:true,frame:null},
    porque:'O menu tem três grupos: Operacional (o dia a dia), Análise (o que se olha) e Cadastros (quase nunca).',
-   pronto:VISIVEL('#subnav a[href="#/fhoje"]')},
-  {id:'c5p10g',secao:'Análise',tela:'#/fhoje',menu:'Financeiro › Análise › Geral',digite:[],
-   faca:'Clique em “Geral”.',
-   alvo:MENU('#/fhoje'),
-   porque:'Geral é a visão de cima: Caixa, A pagar 30 dias, A receber 30 dias e o Total (caixa + a receber − a pagar), o caixa das 13 semanas e o saldo de cada conta.',
-   pronto:"location.hash==='#/fhoje'"},
+   pronto:VISIVEL('#subnav a[href="#/fsaldos"]')},
   {id:'c5p10s',secao:'Análise',tela:'#/fsaldos',menu:'Financeiro › Análise › Saldos das contas',digite:[],
    faca:'No menu, clique em “Saldos das contas”.',
    alvo:MENU('#/fsaldos'),
@@ -176,7 +171,7 @@ function financeiro(ant){
   {id:'c5p11v',secao:'Análise',tela:'#/fluxo',menu:'Financeiro › Análise › Fluxo de caixa',digite:[],ver:true,
    faca:'No fim da tela, abra “Conferir cada número” e veja que cada linha fecha (✓ igual): o que a tela mostra é a soma dos registros. Depois clique em “Vi ✓”.',
    alvo:{css:'#fluxor_conf > summary',texto:'',frame:null},
-   porque:'Nenhuma estimativa entra no saldo: tudo vem de um lançamento ou de uma conta em aberto. Por isso o Fluxo, o Geral e Lançamentos dizem sempre a mesma coisa.',
+   porque:'Nenhuma estimativa entra no saldo: tudo vem de um lançamento ou de uma conta em aberto. Por isso o Fluxo de caixa, os Saldos das contas e Lançamentos dizem sempre a mesma coisa.',
    pronto:VI('c5p11v')},
   {id:'c5p12',secao:'Análise',tela:'#/dre',menu:'Financeiro › Análise › DRE',digite:[],
    faca:'No menu, clique em “DRE”.',
@@ -253,11 +248,11 @@ function aplica(){const caps=window.GUIA_CAPS;if(!Array.isArray(caps))return fal
   caps.forEach(c=>{if(c.__v248||!Array.isArray(c.passos))return;c.__v248=true;
     if(c.passos.some(p=>p.id==='c5p05')&&c.passos.some(p=>p.id==='c5p13')){
       c.passos=financeiro(c.passos);
-      c.objetivo='Receber o sinal e a 1ª parcela, anotar uma nota fiscal (opcional), pagar o fornecedor, lançar e estornar uma despesa, e ler Geral, Saldos das contas, Fluxo de caixa, DRE e Resultado por obra.';
+      c.objetivo='Receber o sinal e a 1ª parcela, anotar uma nota fiscal (opcional), pagar o fornecedor, lançar e estornar uma despesa, e ler Saldos das contas, Fluxo de caixa, DRE e Resultado por obra.';
       c.aprendeu=['Vendido R$ 100.000,00 ≠ recebido R$ 65.000,00: o que falta receber fica em Em aberto.',
         'Receber e Pagar são um clique — e o dinheiro vai para Lançamentos. A nota fiscal é opcional.',
         'Erro não se apaga: estorna-se, e os dois lançamentos ficam no histórico.',
-        'Todo número da Análise (Geral, Saldos, Fluxo, DRE, Obra) vem dos mesmos registros — e abre os lançamentos que o somam.'];
+        'Todo número da Análise (Saldos, Fluxo, DRE, Obra) vem dos mesmos registros — e abre os lançamentos que o somam.'];
       return}
     c.passos.forEach(p=>{const x=OUTROS[p.id];if(x)Object.keys(x).forEach(k=>{p[k]=x[k]});
       /* as despesas de viagem não têm mais os códigos 204.x: o apontamento guarda o TIPO (uber, hotel, diárias…) e o lançamento
