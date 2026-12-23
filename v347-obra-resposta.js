@@ -181,23 +181,37 @@ V.fixo=l=>!!(l&&(l.pago_em||(l.tipo==='folha_part'&&!l.retido&&T(()=>FFO.fechada
 #v347 .o7-st{font-size:12.5px;font-weight:500;border-radius:40px;padding:3px 10px;white-space:nowrap;display:inline-block}
 #v347 .o7-st.ok{background:var(--o-good2);color:var(--o-good)}#v347 .o7-st.wt{background:var(--o-lav);color:var(--o-ink2)}#v347 .o7-st.no{background:var(--o-bad2);color:var(--o-bad)}#v347 .o7-st.at{background:var(--o-warn2);color:var(--o-warn)}
 /* 1 · a resposta */
-#v347 .o7-hero{background:var(--o-night);color:var(--o-ondark);border-radius:16px;padding:clamp(22px,3.6vw,40px);margin-top:8px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px 44px;align-items:center;position:relative;overflow:hidden}
-#v347 .o7-hero::before{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(82,102,235,.35),transparent);pointer-events:none}
+/* 23/12/2026 (Bruno): "taking too much of the page — keep all the information and style but smaller": resposta à esquerda,
+   as duas barras à direita, a ponte embaixo; cerca de um terço da tela, o dinheiro é o maior. Mede a largura do cartão, não a da janela. */
+#v347 .o7-herow{container-type:inline-size;margin-top:8px}
+#v347 .o7-hero{background:var(--o-night);color:var(--o-ondark);border-radius:16px;padding:14px 24px;display:grid;grid-template-columns:minmax(290px,.5fr) minmax(0,1fr);gap:10px 28px;align-items:center;position:relative;overflow:hidden}
+#v347 .o7-hero::before{content:"";position:absolute;right:-90px;top:-130px;width:320px;height:320px;border-radius:50%;background:radial-gradient(closest-side,rgba(82,102,235,.35),transparent);pointer-events:none}
 #v347 .o7-hero>div{position:relative;z-index:1}
-#v347 .o7-hero .o7-eye{color:var(--o-fog)}
-#v347 .o7-ans{font-size:clamp(26px,3.8vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.015em;margin:10px 0 18px;color:var(--o-ondark)}
+#v347 .o7-hero .o7-eye{color:var(--o-fog);font-size:11.5px}
+#v347 .o7-ans{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:8px 0 4px;color:var(--o-ondark)}
 #v347 .o7-ans em{font-style:normal;color:#f0c36a}#v347 .o7-ans em.g{color:#7fe0b6}#v347 .o7-ans em.r{color:#ff9aad}
-#v347 .o7-stat{display:block;font-size:clamp(34px,5vw,56px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark)}
-#v347 .o7-cap{color:var(--o-fog);font-size:14.5px;margin-top:6px}
-#v347 .o7-track{position:relative;height:18px;border-radius:9px;background:rgba(175,178,206,.2);margin:46px 0 56px}
-#v347 .o7-fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5266eb,#9cb4e8)}
-#v347 .o7-tick{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--o-ondark);border-radius:2px}
-#v347 .o7-lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12.5px;color:var(--o-fog);font-weight:500;line-height:1.25}
-#v347 .o7-lab b{display:block;font-size:18px;font-weight:600;color:var(--o-ondark)}
-#v347 .o7-lab.up{bottom:26px}#v347 .o7-lab.dn{top:28px}#v347 .o7-lab.le{transform:translateX(calc(-100% - 6px));text-align:right}#v347 .o7-lab.ri{transform:translateX(6px);text-align:left}
-#v347 .o7-hero .o7-bridge{background:var(--o-night2);color:var(--o-fog);margin-top:6px}
+#v347 .o7-stat,#v347 button.o7-nb.o7-stat{display:block;font-size:clamp(32px,4.2cqw,38px);font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark);width:auto}
+#v347 .o7-cap{color:var(--o-fog);font-size:13px;margin-top:4px}
+#v347 .o7-track{position:relative;height:12px;border-radius:6px;background:rgba(175,178,206,.2);margin:20px 0 24px}
+#v347 .o7-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#5266eb,#9cb4e8)}
+#v347 .o7-tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--o-ondark);border-radius:2px}
+#v347 .o7-lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12px;color:var(--o-fog);font-weight:500;line-height:1.25}
+#v347 .o7-lab b{font-size:14.5px;font-weight:600;color:var(--o-ondark);margin-right:5px}
+#v347 .o7-lab.up{bottom:17px}#v347 .o7-lab.dn{top:18px}#v347 .o7-lab.le{transform:translateX(calc(-100% - 6px));text-align:right}#v347 .o7-lab.ri{transform:translateX(8px);text-align:left}
+#v347 .o7-hero .o7-bridge{background:var(--o-night2);color:var(--o-fog);margin-top:0;padding:6px 14px;font-size:13px;line-height:1.5}
+#v347 .o7-hero>.o7-ponte{grid-column:1/-1}
 #v347 .o7-hero .o7-bridge b{color:var(--o-ondark)}
 #v347 .o7-hero .o7-bridge .o7-lk{color:#ffb3c0}#v347 .o7-hero .o7-bridge .o7-lk.g{color:#7fe0b6}
+#v347 .o7-hero .d7-full{padding-top:9px}
+#v347 .o7-hero .d7-stack{height:14px;border-radius:6px;margin-top:7px}
+#v347 .o7-hero .d7-legs{grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:6px;margin-top:7px}
+#v347 .o7-hero .d7-leg>span{font-size:11px;line-height:1.25;white-space:normal;overflow:visible}
+#v347 .o7-hero .d7-leg>span>i{width:7px;height:7px;margin-right:4px}
+#v347 .o7-hero .d7-leg b{font-size:12.5px;letter-spacing:-.015em}#v347 .o7-hero .d7-leg small{display:block;font-size:11px;line-height:1.25}
+@container (max-width:760px){
+ #v347 .o7-hero{grid-template-columns:minmax(0,1fr);padding:18px}
+ #v347 .o7-track{margin:40px 0 44px}#v347 .o7-lab b{display:block;margin-right:0}
+}
 /* 2 · agir hoje */
 #v347 .o7-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
 #v347 .o7-act{background:var(--o-card);border:1px solid var(--o-line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -262,13 +276,11 @@ V.fixo=l=>!!(l&&(l.pago_em||(l.tipo==='folha_part'&&!l.retido&&T(()=>FFO.fechada
 #v347 details.o7-ex .o7-body{padding:0 4px 20px}
 #v347 button.o7-nb{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;display:block;width:100%;letter-spacing:inherit}
 #v347 .o7-track,#v347 .o7-fill,#v347 .o7-tick,#v347 .o7-lab{display:block}
-#v347 button.o7-nb.o7-stat{font-size:clamp(34px,5vw,56px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark);width:auto}
 #v347 button.o7-nb.o7-big{font-size:clamp(24px,2.1vw,30px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:8px 0 2px;white-space:nowrap;width:auto}
 #v347 button.o7-nb.o7-big.o7-g{color:var(--o-good)}#v347 button.o7-nb.o7-big.o7-r{color:var(--o-bad)}#v347 button.o7-nb.o7-big.o7-w{color:var(--o-warn)}
 #v347 .o7-quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 #v347 .o7-quad button{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 #v347 .o7-quad b{display:block;font-size:19px;font-weight:600;white-space:nowrap}
-@media(max-width:1240px){#v347 .o7-hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
  #v347 details.o7-row>summary{grid-template-columns:minmax(0,1fr) 20px}#v347 .o7-row .viz{grid-column:1;grid-row:2}#v347 .o7-row .num{grid-column:1;grid-row:3;text-align:left}#v347 .o7-chev{grid-row:1;grid-column:2}
  #v347 .o7-wfr{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}#v347 .o7-wfr .tr{grid-column:1/-1;grid-row:2;height:20px}
@@ -327,31 +339,31 @@ function heroi(d,c){
   const id=E(d.o.id);
   if(c.estado!=='ok'){
     const semV=c.estado==='semvenda';
-    return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="${c.estado}"><div>
+    return `<div class="o7-herow"><div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="${c.estado}"><div>
       <div class="o7-eye">Esta obra dá dinheiro?</div>
       <div class="o7-ans">${semV?'Ainda não foi vendida.':'Ainda não dá para responder.'}</div>
       ${semV?'<div class="o7-stat">—</div>':`<button type="button" class="o7-nb o7-stat" style="width:auto" onclick="V347OBRA.ir('v347_venda')" title="ver as parcelas">${brl(d.vendido)}</button>`}
       <div class="o7-cap">${semV?'quando uma proposta desta obra for vendida no Comercial, a resposta aparece aqui':'vendidos · '+pl(d.prs.length,'proposta','propostas')}</div></div>
-     <div><div class="o7-bridge">${semV?'Nenhuma proposta vendida nesta obra.':`Falta a <b>lista de itens</b> da proposta no SYSTAAG (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">${E(y.p.numero)}</a>`).join(' · ')}). Sem ela não existe custo previsto nem margem prometida — e esta tela não inventa número.`}${d.gasto>0.004?`<br>Já custou <b>${brl(d.gasto)}</b> até hoje.`:''}</div></div></div>`;
+     <div><div class="o7-bridge">${semV?'Nenhuma proposta vendida nesta obra.':`Falta a <b>lista de itens</b> da proposta no SYSTAAG (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">${E(y.p.numero)}</a>`).join(' · ')}). Sem ela não existe custo previsto nem margem prometida — e esta tela não inventa número.`}${d.gasto>0.004?`<br>Já custou <b>${brl(d.gasto)}</b> até hoje.`:''}</div></div></div></div>`;
   }
   const lucro=c.fim>0.004,dif=r2(c.fim-c.prop),igual=Math.abs(dif)<0.005;
-  const ans=!lucro?'Não — <em class="r">a obra dá prejuízo.</em>':igual?(c.jaCustou>0.004?'Sim — como prometido.':'Sim — até aqui, como prometido.'):dif>0?'Sim — <em class="g">e melhor que o prometido.</em>':'Sim — <em>mas menos que o prometido.</em>';
+  const ans=!lucro?'Não, <em class="r">a obra dá prejuízo.</em>':igual?(c.jaCustou>0.004?'Sim, como prometido.':'Sim, até aqui como prometido.'):dif>0?'Sim, <em class="g">e melhor que o prometido.</em>':'Sim, <em>mas menos que o prometido.</em>';
   const max=Math.max(40,Math.ceil((Math.max(c.mgFim,c.mgProp,c.alvo)*100+5)/10)*10),x=v=>Math.max(0,Math.min(100,v*100/max*100));
   const pF=x(c.mgFim),pP=x(c.mgProp),pA=x(c.alvo);const perto=Math.abs(pF-pP)<9;
   const parcial=c.parcial?`<br>A conta é das propostas com lista de itens: <b>${brl(d.totLista)}</b> de ${brl(d.vendido)} vendidos. ${brl(d.semLista)} (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">proposta ${E(y.p.numero)}</a>`).join(' · ')}) não tem lista e fica fora.`:'';
   const semCom=!c.semRegra&&c.comVenda>0.004&&c.comFim<0.005?`<br><span id="v370_semcom">Já sem comissão: a margem que pagava ${E(c.pessoas.filter(q=>q.venda>0.004).map(q=>q.nome).join(' e '))} acabou.</span>`:'';
-  const metaUp=Math.abs(pA-pF)>=18,junto=!igual&&!metaUp&&Math.abs(pA-pP)<20;   /* meta e proposta lado a lado: um rótulo para cada lado do seu traço */
-  return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="ok" data-fim="${c.fim}" data-prop="${c.prop}" data-mg-fim="${r2(c.mgFim*10000)/10000}" data-mg-prop="${r2(c.mgProp*10000)/10000}">
+  const metaUp=!igual&&Math.abs(pA-pF)>=30,junto=!igual&&!metaUp&&Math.abs(pA-pP)<20;   /* meta e proposta lado a lado: um rótulo para cada lado do seu traço */
+  return `<div class="o7-herow"><div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="ok" data-fim="${c.fim}" data-prop="${c.prop}" data-mg-fim="${r2(c.mgFim*10000)/10000}" data-mg-prop="${r2(c.mgProp*10000)/10000}">
    <div><div class="o7-eye">Esta obra dá dinheiro?</div>
     <div class="o7-ans">${ans}</div>
     <button type="button" class="o7-nb o7-stat" style="width:auto" onclick="V347OBRA.ir('v347_aconteceu')" title="ver o que aconteceu, linha por linha">${brl(c.fim)}</button>
     <div class="o7-cap">${c.concl?'ficaram com a TAAG · obra concluída':'ficam com a TAAG no fim da obra · previsão em '+dBR(hoje())}</div></div>
    <div><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_porque')" aria-label="Previsão ${pc1(c.mgFim)}, proposta ${pc1(c.mgProp)}, meta ${pc1(c.alvo)} — ver por quê"><span class="o7-track">
       <span class="o7-fill" style="width:${pF}%"></span>
-      <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
+      <span class="o7-lab up" style="left:clamp(${igual?72:46}px,${pF}%,calc(100% - ${igual?72:46}px))"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
       ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
-      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
-    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${semCom}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>`;
+      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>
+   <div class="o7-bridge o7-ponte">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${semCom}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div></div>`;
 }
 
 function foraLinks(c){const a=c.foraProps||[];return (a.length===1?'proposta ':'propostas ')+a.slice(0,8).map(q=>`<a class="o7-lk" href="#/editor/${E(q.id)}" title="${brl(q.custo)} em ${pl(q.un,'unidade','unidades')}">${E(q.numero)}</a>`).join(' · ')+(a.length>8?` e mais ${n1(a.length-8)}`:'')}

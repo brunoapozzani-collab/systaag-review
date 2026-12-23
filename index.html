@@ -3877,10 +3877,10 @@ if(typeof IO!=='undefined')IO.est=(IO.est||'')+'<br><b>Sessão 15 (censo do SysT
 
 /* ===== SESSION 16 — ONE VOCABULARY. Every unit is in exactly one bucket; every screen shows the same tuple. ===== */
 const BUCKET={livre:'livre',separado:'alocado',montagem:'alocado',kit:'alocado',showroom:'travado',patrimonio:'travado',consignado:'travado',backup:'travado',assistencia:'travado',manutencao:'travado',entregue:'cliente',baixado:'baixado'};
-/* v367 (Bruno, 22/12: "if they are not for sale shouldn't be for sale"): unidade num SHOWROOM de exposição (lugar do tipo
-   showroom — ex.: TAAG Showroom) não é vendável: não entra em livre / vendável / estoque que cobre proposta. A loja Focal
-   (lugar showroom que é loja) continua vendendo; um showroom pode ser liberado na Base com vende:true no lugar. */
-const emShowroom=(()=>{let ref=null,n=-1,expo=null;const mapa=()=>{const L=(S.db&&S.db.locais)||[];if(L!==ref||L.length!==n){ref=L;n=L.length;const by={};L.forEach(l=>{if(l&&l.id)by[l.id]=l});expo={ids:new Set(),nomes:[]};L.forEach(l=>{if(l&&l.tipo==='showroom'&&!l.inativo&&l.vende!==true&&!/focal|loja/i.test(String(l.nome||''))){expo.nomes.push(String(l.nome));L.forEach(x=>{let c=x,k=0;while(c&&k++<8){if(c.id===l.id){expo.ids.add(x.id);break}c=by[c.pai]}})}})}return expo};
+/* v375 (Bruno, 03/11: "a planilha manda"; confirmado em 23/12): a natureza da planilha Inventario_Showroom_Taag_e_Focal decide.
+   Peça À VENDA conta como livre mesmo exposta no Focal ou no TAAG Showroom; consignado e patrimônio nunca. Desfaz a regra
+   de 22/12, que tirava do livre as 136 peças À VENDA do TAAG Showroom. Só um lugar marcado vende:false na Base fica fora. */
+const emShowroom=(()=>{let ref=null,n=-1,expo=null;const mapa=()=>{const L=(S.db&&S.db.locais)||[];if(L!==ref||L.length!==n){ref=L;n=L.length;const by={};L.forEach(l=>{if(l&&l.id)by[l.id]=l});expo={ids:new Set(),nomes:[]};L.forEach(l=>{if(l&&l.tipo==='showroom'&&!l.inativo&&l.vende===false){expo.nomes.push(String(l.nome));L.forEach(x=>{let c=x,k=0;while(c&&k++<8){if(c.id===l.id){expo.ids.add(x.id);break}c=by[c.pai]}})}})}return expo};
   return u=>{if(!u)return false;const m=mapa();if(u.loc_id&&m.ids.has(u.loc_id))return true;if(u.loc_id)return false;const segs=String(u.local||'').split(/\s*[›·]\s*/);return m.nomes.some(nm=>segs.includes(nm))}})();
 const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(u.natureza==='consignado'||u.natureza==='patrimonio')?'travado':(BUCKET[u.estado]==='livre'&&emShowroom(u))?'travado':(BUCKET[u.estado]||'travado'); /* v270: consignado e patrimônio NUNCA são livres para vender (Bruno, 01/12) */
 const LBL={total:'Total',livre:'Livre',reservado:'Reservado',alocado:'Alocado',travado:'Travado',cliente:'No cliente',aguardando:'Aguardando',acomprar:'A comprar'};
