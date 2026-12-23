@@ -213,7 +213,7 @@ const REL=[
  {k:'pag',curto:'A pagar',nome:'A pagar',tela:'#/pagrec/pagar',v:()=>soma(S.db.lancamentos.filter(l=>l.tipo==='pagar'&&!l.pago_em&&conf(l)))},
  {k:'cx',curto:'Caixa 13 s.',nome:'Caixa na semana 13',tela:'#/fluxo',v:()=>{const s=FS.fluxo13().sem;return r2(s[s.length-1].saldoFinal)}},
  {k:'dre',curto:'DRE do mês',nome:'DRE · resultado do mês',tela:'#/dre',v:()=>{const w=window.__DRE_REAL;window.__DRE_REAL=true;try{return r2(FS.dre(mes(),'').res)}finally{window.__DRE_REAL=w}}},
- {k:'obra',curto:'Por obra',nome:'Resultado por obra · lucro real',tela:'#/fobras',v:()=>r2(FS.obras().map(FS.obraRow).reduce((a,x)=>a+(+x.lucroReal||0),0))}
+ {k:'obra',curto:'Por obra',nome:'Resultado por obra · lucro real',tela:'#/fobras',v:()=>{/* 22/12: igual à tela (v342, regra de 06/11 "the system must never lie"): Lucro real só das obras concluídas; nenhuma concluída = "aguardando custos" (—) */const rs=FS.obras().map(FS.obraRow);const c=rs.filter(x=>x.v342Concluida===undefined||x.v342Concluida);if(!c.length)return NaN;return r2(c.reduce((a,x)=>a+(+x.lucroReal||0),0))}}
 ];
 /* o que cada departamento manda ao Financeiro: os 8 relatórios de Financeiro › Relatórios (v334-relatorios-financeiro) */
 const MANDA={folha:'folha',comissao:'comissão',rt:'RT',parcelas:'parcelas',impostos:'impostos',comprar:'a comprar',diarias:'diárias',despesas:'despesas'};
