@@ -77,7 +77,7 @@ ${M} .nvb button:not(:disabled):hover,${M} .nvb .on{background:rgba(255,255,255,
 ${M} .nvseg{display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--nvl);border-radius:24px;padding:4px}${M} .nvseg button{border:0;background:none;color:var(--nvt);border-radius:20px;min-height:38px;padding:0 20px;font:inherit;font-size:14.5px;font-weight:600}${M} .nvseg .on{background:var(--nv);color:#fff}
 ${M} .nvseg.leve{background:none;padding:0}${M} .nvseg.leve button{color:var(--nvm);font-weight:500}${M} .nvseg.leve .on{background:var(--nvl);color:var(--nvt)}
 ${M} .nvfil>*{width:auto}${M} .nvfil input{flex:1 1 240px;max-width:360px}${M} .nvfil select{max-width:320px}
-${M} details.nvd{border:1px solid var(--nvb);border-radius:14px;background:var(--card,#fff);margin-top:20px}${M} details.nvd>summary{cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;list-style-position:inside}${M} details.nvd>div{padding:0 22px 22px}
+${M} details.nvd:not([open])>div{display:none}${M} details.nvd{border:1px solid var(--nvb);border-radius:14px;background:var(--card,#fff);margin-top:20px}${M} details.nvd>summary{cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;list-style-position:inside}${M} details.nvd>div{padding:0 22px 22px}
 @media(max-width:900px){${M} .nvh{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){${M} .nvb{gap:2px}${M} .nvb button{padding:6px 4px}${M} .nvb b{font-size:12px;letter-spacing:-.02em}${M} .nvb span,${M} .nvb small{font-size:12px}${M} .nvfil input,${M} .nvfil select{flex:1 1 100%;max-width:none}}
 /* cartões de número e abas das outras telas */
