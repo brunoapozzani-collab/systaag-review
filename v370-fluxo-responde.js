@@ -122,13 +122,13 @@ if(!document.getElementById('fluxor-css'))document.head.insertAdjacentHTML('befo
 #fluxor .bx s{position:absolute;left:0;right:0;border-top:1px solid #a3a3b3;text-decoration:none}
 #fluxor #fluxor_semana{border-top:1px solid var(--l);margin-top:14px;padding-top:18px}
 #fluxor .ph{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#fluxor .ph h3{font-size:18px;font-weight:600;margin:0;color:var(--i)}#fluxor #fluxor_semana .s{margin:4px 0 10px}#fluxor .vaz{margin:0;font-size:14.5px}
-#fluxor .wt{display:none}
+#fluxor .wtab{display:none}
 @container (max-width:989px){#fluxor .w13{grid-template-columns:repeat(13,minmax(0,1fr))}#fluxor .wl,#fluxor .wc .c{display:none}#fluxor .wc{grid-template-rows:44px 16px 170px}
  #fluxor .wc .st{width:12px;height:12px;padding:0;border-radius:50%;font-size:0;background:var(--g)}#fluxor .wc .st.at{background:#d99a1f}#fluxor .wc .st.no{background:#cf3f58}
- #fluxor .wt{display:block;margin-top:18px;border-top:1px solid var(--l)}
- #fluxor .wt .wr{display:grid;grid-template-columns:92px 84px repeat(4,minmax(0,1fr));gap:0 10px;align-items:center;width:100%;border:0;border-top:1px solid var(--l);background:none;padding:8px 6px;font-size:14px;cursor:pointer}
- #fluxor .wt .wr:first-child{border-top:0;cursor:default;font-size:12.5px;color:var(--i2)}#fluxor .wt .wr>span:nth-child(n+3){text-align:right;white-space:nowrap}#fluxor .wt .wr .st{justify-self:start;font-size:12px;padding:2px 8px}#fluxor .wt b{font-weight:600}}
-@container (max-width:600px){#fluxor .wc .h small{display:none}#fluxor .wc{grid-template-rows:30px 16px 150px}#fluxor .bx{height:130px}#fluxor .wt .wr{grid-template-columns:62px 76px repeat(2,minmax(0,1fr));gap:0 6px;font-size:13px}#fluxor .wt .es{display:none}#fluxor .wt .wr:first-child>span{white-space:normal;line-height:1.2}}
+ #fluxor .wtab{display:block;margin-top:18px;border-top:1px solid var(--l)}
+ #fluxor .wtab .wr{display:grid;grid-template-columns:92px 84px repeat(4,minmax(0,1fr));gap:0 10px;align-items:center;width:100%;border:0;border-top:1px solid var(--l);background:none;padding:8px 6px;font-size:14px;cursor:pointer}
+ #fluxor .wtab .wr:first-child{border-top:0;cursor:default;font-size:12.5px;color:var(--i2)}#fluxor .wtab .wr>span:nth-child(n+3){text-align:right;white-space:nowrap}#fluxor .wtab .wr .st{justify-self:start;font-size:12px;padding:2px 8px}#fluxor .wtab b{font-weight:600}}
+@container (max-width:600px){#fluxor .wc .h small{display:none}#fluxor .wc{grid-template-rows:30px 16px 150px}#fluxor .bx{height:130px}#fluxor .wtab .wr{grid-template-columns:62px 76px repeat(2,minmax(0,1fr));gap:0 6px;font-size:13px}#fluxor .wtab .es{display:none}#fluxor .wtab .wr:first-child>span{white-space:normal;line-height:1.2}}
 #fluxor .wks{border:1px solid var(--l);border-radius:12px;background:var(--c);overflow:hidden}
 #fluxor .gr{display:grid;grid-template-columns:minmax(170px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) minmax(130px,1fr) 18px;gap:6px 18px;align-items:center;padding:14px 20px}
 #fluxor .gr.hd{padding:11px 20px;border-bottom:1px solid var(--l)}
@@ -203,9 +203,9 @@ function grafico(u){
   const grande=u.W.some(w=>[w.fica,w.pior,w.ent,w.sai].some(v=>v>=1e6||v<=-1e5));          /* número comprido demais: os centavos saem da coluna (ficam no painel) */
   const n=v=>(r2(v)<0?'−':'')+Math.abs(r2(v)).toLocaleString('pt-BR',grande?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
   const barra=(v,c)=>`<u class="${c}" style="top:${Math.min(Y(v),z)}%;height:${Math.max(Math.abs(Y(v)-z),.6)}%"></u>`;
-  if(V.sel==null||V.sel>12)V.sel=u.falta>=0?u.falta:0;
+  const sel=V.sel!=null?V.sel:u.falta>=0?u.falta:0;   /* a semana que a pessoa escolheu; sem escolha, a primeira que preocupa */
   const col=(w,i)=>{const st=saude(u,w),ini=r2(w.fica-w.ent+w.sai);
-    return `<button type="button" class="wc" id="fluxor_w${i}" aria-pressed="${V.sel===i}" onclick="FLUXOR.semana(${i})" aria-label="Semana ${i+1}, ${dBR(w.ini)} a ${dBR(w.fim)}: ${st[1]}. Fica com ${brl(w.fica)}; sem os clientes ${brl(w.pior)}">
+    return `<button type="button" class="wc" id="fluxor_w${i}" aria-pressed="${sel===i}" onclick="FLUXOR.semana(${i})" aria-label="Semana ${i+1}, ${dBR(w.ini)} a ${dBR(w.fim)}: ${st[1]}. Fica com ${brl(w.fica)}; sem os clientes ${brl(w.pior)}">
      <span class="h"><b>${i+1}</b><small>${dC(w.ini)}</small></span><span class="st ${st[0]}">${st[1]}</span>
      <span class="bx" aria-hidden="true">${barra(w.fica,w.fica<u.min-0.004?'ruim':'bom')}<em style="top:${Y(w.pior)}%"></em><s style="top:${z}%"></s></span>
      <span class="c m"><i>Começa com</i>${n(ini)}</span><span class="c ${w.ent?'pos':'m'}"><i>Entra</i>${w.ent?n(w.ent):'—'}</span><span class="c ${w.sai?'neg':'m'}"><i>Sai</i>${w.sai?n(w.sai):'—'}</span>
@@ -214,8 +214,8 @@ function grafico(u){
   return `<section id="fluxor_caminhos"><h2>As 13 semanas</h2><p class="s">${res}</p><div class="cardc w13b">
    <div class="leg"><span style="--k:#5266eb">Caixa se todos pagarem</span><span style="--k:#cf3f58">Caixa se nenhum cliente pagar</span><span class="nk">Valores em R$${grande?', sem centavos':''}</span></div>
    <div class="w13"><div class="wl" aria-hidden="true"><span class="h">Semana</span><span class="sx">Saúde</span><span class="bx"></span><span class="c">Começa com</span><span class="c">Entra</span><span class="c">Sai</span><span class="c f">Fica com</span><span class="c">Sem os clientes</span></div>${u.W.map(col).join('')}</div>
-   <div id="fluxor_semana" aria-live="polite">${painel(u,V.sel)}</div>
-   <div class="wt"><div class="wr"><span>Semana</span><span>Saúde</span><span class="es">Entra</span><span class="es">Sai</span><span>Fica com</span><span>Sem os clientes</span></div>${u.W.map((w,i)=>{const st=saude(u,w);return `<button type="button" class="wr" onclick="FLUXOR.semana(${i},1)"><span><b>${i+1}</b> <span class="m">${dC(w.ini)}</span></span><span class="st ${st[0]}">${st[1]}</span><span class="es ${w.ent?'pos':'m'}">${w.ent?n(w.ent):'—'}</span><span class="es ${w.sai?'neg':'m'}">${w.sai?n(w.sai):'—'}</span><span class="${w.fica<0?'neg':''}"><b>${n(w.fica)}</b></span><span class="${w.pior<u.min-0.004?'neg':'m'}">${n(w.pior)}</span></button>`}).join('')}</div></div></section>`}
+   <div id="fluxor_semana" aria-live="polite">${painel(u,sel)}</div>
+   <div class="wtab"><div class="wr"><span>Semana</span><span>Saúde</span><span class="es">Entra</span><span class="es">Sai</span><span>Fica com</span><span>Sem os clientes</span></div>${u.W.map((w,i)=>{const st=saude(u,w);return `<button type="button" class="wr" onclick="FLUXOR.semana(${i},1)"><span><b>${i+1}</b> <span class="m">${dC(w.ini)}</span></span><span class="st ${st[0]}">${st[1]}</span><span class="es ${w.ent?'pos':'m'}">${w.ent?n(w.ent):'—'}</span><span class="es ${w.sai?'neg':'m'}">${w.sai?n(w.sai):'—'}</span><span class="${w.fica<0?'neg':''}"><b>${n(w.fica)}</b></span><span class="${w.pior<u.min-0.004?'neg':'m'}">${n(w.pior)}</span></button>`}).join('')}</div></div></section>`}
 
 /* ───────── 4 · semana a semana ───────── */
 const linha=(u,l,ent)=>{const v=String(l.vencimento||''),at=v<u.H;
