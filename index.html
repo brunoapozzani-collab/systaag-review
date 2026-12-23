@@ -1122,10 +1122,27 @@ function load(){try{const j=localStorage.getItem('systaag_erp1');if(j){S.db=JSON
 function reset(){localStorage.removeItem('systaag_erp1');S.db=seed();S.eventos=[];S.changed.clear();save();toast('Dados reiniciados para o cenário inicial.')}
 
 /* ============ DERIVED (never typed) ============ */
+/* v372 · ÍNDICE DE UM INSTANTE (auditoria de velocidade, 22/12/2026). "As unidades desta proposta" / "as propostas desta obra"
+   eram procuradas varrendo a tabela INTEIRA a cada pergunta, e a pergunta é feita uma vez por proposta / por obra em quase todo
+   desenho (só o menu: 1.382 propostas × 905 unidades por contagem). Agora a tabela é agrupada UMA vez e as perguntas seguintes
+   do MESMO desenho leem o grupo. Não é cache: o índice morre quando o desenho termina (fim da tarefa síncrona), em qualquer
+   gravação (put/save/reset — carimbo da v153), se a base ou a tabela for trocada, se a tabela mudar de tamanho, ou se alguma
+   linha do grupo pedido já não tiver o valor pedido. O resultado é o mesmo do filter: mesmas linhas, mesma ordem, lista nova. */
+const __IDX=(()=>{let M=new Map(),db=null,st=null,vivo=false;
+ const morre=()=>{vivo=false;M=new Map()};
+ return (tab,campo,val)=>{const arr=S.db[tab];const c=window.__v153_stamp?window.__v153_stamp():null;
+  if(c===null||!Array.isArray(arr))return arr.filter(r=>r[campo]===val);
+  if(!vivo||db!==S.db||st!==c){M=new Map();db=S.db;st=c;if(!vivo){vivo=true;Promise.resolve().then(morre)}}
+  const k=tab+'\u0001'+campo;let ix=M.get(k);
+  if(!ix||ix.arr!==arr||ix.n!==arr.length){const g=new Map();for(let i=0;i<arr.length;i++){const r=arr[i];const v=r[campo];let l=g.get(v);if(!l){l=[];g.set(v,l)}l.push(r)}ix={arr,n:arr.length,g};M.set(k,ix)}
+  const l=ix.g.get(val);if(!l)return [];
+  for(let i=0;i<l.length;i++)if(l[i][campo]!==val){M.delete(k);return arr.filter(r=>r[campo]===val)}
+  return l.slice()}})();
+window.__IDX=__IDX;
 const D={
  propTotal:pr=>S.db.itens.filter(i=>i.proposta_id===pr).reduce((a,i)=>a+i.qtd*i.preco_unit,0),
  propCusto:pr=>S.db.itens.filter(i=>i.proposta_id===pr).reduce((a,i)=>a+i.qtd*(get('produtos',i.produto_id)?.custo||0),0),
- unidadesDe:pr=>S.db.unidades.filter(u=>u.proposta_id===pr),
+ unidadesDe:pr=>__IDX('unidades','proposta_id',pr),
  livres:pid=>S.db.unidades.filter(u=>u.estado==='livre'&&(!pid||u.produto_id===pid)),
  emInventario:()=>S.db.unidades.filter(u=>['livre','designado','insumo','separado'].includes(u.estado)),
  capitalParado:()=>D.emInventario().reduce((a,u)=>a+(get('produtos',u.produto_id)?.custo||0),0),
@@ -1922,7 +1939,7 @@ const _resetCom=reset;reset=function(){_resetCom();migrateCom();save()};
 /* --- nav: the live hub's six tabs + Focal --- */
 {const com=NAV.find(s=>s.id==='com');com.items=[['hoje','Hoje'],['pipeline','Pipeline'],['pessoas','Pessoas'],['propostas','Propostas'],['posvenda','TAAG Care'],['gestao','Gestão'],['focal','Focal (loja)']];com.items.forEach(([k,l])=>{SEC_OF[k]='com';LABEL[k]=l});SEC_OF.prevendas='com';LABEL.prevendas='Pré-vendas';
  Object.assign(SCREEN_DEPS,{hoje:['negociacoes','os','propostas'],pipeline:['negociacoes','propostas'],pessoas:['parceiros'],gestao:['propostas','negociacoes','lancamentos'],posvenda:['os','propostas','negociacoes'],propostas:['propostas','meta']});}
-const _countsCom=counts;counts=function(){const c=_countsCom();c.hoje=tarefasHoje().length;c.pipeline=KPI().em_jogo;c.gestao=KPI().aguardando;c.posvenda=KPI().os_abertas;c.pessoas=S.db.parceiros.length+S.db.clientes.length;delete c.prevendas;return c};
+const _countsCom=counts;counts=function(){const c=_countsCom();c.hoje=tarefasHoje().length;const k=KPI();/* v372: uma conta só, três leituras */c.pipeline=k.em_jogo;c.gestao=k.aguardando;c.posvenda=k.os_abertas;c.pessoas=S.db.parceiros.length+S.db.clientes.length;delete c.prevendas;return c};
 
 /* --- derived: what "Hoje" shows. Nobody types a task. --- */
 function tarefasHoje(){const t=[];const f=S.comF||{};const ok=(fr,cons)=>(!f.frente||f.frente===fr)&&(!f.cons||negCons(cons).includes(f.cons));
@@ -3860,7 +3877,12 @@ if(typeof IO!=='undefined')IO.est=(IO.est||'')+'<br><b>Sessão 15 (censo do SysT
 
 /* ===== SESSION 16 — ONE VOCABULARY. Every unit is in exactly one bucket; every screen shows the same tuple. ===== */
 const BUCKET={livre:'livre',separado:'alocado',montagem:'alocado',kit:'alocado',showroom:'travado',patrimonio:'travado',consignado:'travado',backup:'travado',assistencia:'travado',manutencao:'travado',entregue:'cliente',baixado:'baixado'};
-const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(u.natureza==='consignado'||u.natureza==='patrimonio')?'travado':(BUCKET[u.estado]||'travado'); /* v270: consignado e patrimônio NUNCA são livres para vender (Bruno, 01/12) */
+/* v367 (Bruno, 22/12: "if they are not for sale shouldn't be for sale"): unidade num SHOWROOM de exposição (lugar do tipo
+   showroom — ex.: TAAG Showroom) não é vendável: não entra em livre / vendável / estoque que cobre proposta. A loja Focal
+   (lugar showroom que é loja) continua vendendo; um showroom pode ser liberado na Base com vende:true no lugar. */
+const emShowroom=(()=>{let ref=null,n=-1,expo=null;const mapa=()=>{const L=(S.db&&S.db.locais)||[];if(L!==ref||L.length!==n){ref=L;n=L.length;const by={};L.forEach(l=>{if(l&&l.id)by[l.id]=l});expo={ids:new Set(),nomes:[]};L.forEach(l=>{if(l&&l.tipo==='showroom'&&!l.inativo&&l.vende!==true&&!/focal|loja/i.test(String(l.nome||''))){expo.nomes.push(String(l.nome));L.forEach(x=>{let c=x,k=0;while(c&&k++<8){if(c.id===l.id){expo.ids.add(x.id);break}c=by[c.pai]}})}})}return expo};
+  return u=>{if(!u)return false;const m=mapa();if(u.loc_id&&m.ids.has(u.loc_id))return true;if(u.loc_id)return false;const segs=String(u.local||'').split(/\s*[›·]\s*/);return m.nomes.some(nm=>segs.includes(nm))}})();
+const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(u.natureza==='consignado'||u.natureza==='patrimonio')?'travado':(BUCKET[u.estado]==='livre'&&emShowroom(u))?'travado':(BUCKET[u.estado]||'travado'); /* v270: consignado e patrimônio NUNCA são livres para vender (Bruno, 01/12) */
 const LBL={total:'Total',livre:'Livre',reservado:'Reservado',alocado:'Alocado',travado:'Travado',cliente:'No cliente',aguardando:'Aguardando',acomprar:'A comprar'};
 const CLS={livre:'ok',reservado:'warn',alocado:'info',travado:'',cliente:'pur',aguardando:'info',acomprar:'bad'};
 const DEF={livre:'no galpão, sem dono e sem promessa',reservado:'quantidade prometida a uma proposta (nenhuma unidade tem dono)',alocado:'unidade com dono: separada, em montagem ou em kit',travado:'estoque da empresa, não está à venda: showroom, patrimônio, consignado, backup, assistência, manutenção',cliente:'saiu para o cliente',aguardando:'comprado, ainda não chegou',acomprar:'demanda que nem o livre nem o comprado cobrem'};
@@ -4211,7 +4233,7 @@ const _oc24=SCREENS.obrascompras;SCREENS.obrascompras=()=>unfold(_oc24());
 (function(){let n=0;S.db.obras.forEach(o=>{if(!o.inventario){o.inventario=/rio|rj|leblon|ipanema|barra/i.test(o.endereco||o.nome||'')?'RJ':'SP';n++}});if(n)save()})();
 const invDe=pr=>{const p=get('propostas',pr);const o=p?.obra_id?get('obras',p.obra_id):null;return o?.inventario||o?.unidade||'SP'};
 var invDeUnit=u=>/RJ/.test(L.n1(u.loc_id)?.nome||'')?'RJ':'SP';
-const naoVenda=u=>(window.FX1&&FX1.vendavelNaLoja&&FX1.vendavelNaLoja(u))?false:(u.natureza==='consignado'||u.natureza==='patrimonio'||['showroom','backup','assistencia','manutencao','patrimonio'].includes(u.estado));
+const naoVenda=u=>(window.FX1&&FX1.vendavelNaLoja&&FX1.vendavelNaLoja(u))?false:(u.natureza==='consignado'||u.natureza==='patrimonio'||['showroom','backup','assistencia','manutencao','patrimonio'].includes(u.estado)||emShowroom(u));
 /* per-inventory computation: livre (vendável) of that inventory covers open demand of obras in that território */
 var porInventario=inv=>{const us=S.db.unidades.filter(u=>u.estado!=='baixado'&&!isMedido(u.produto_id)&&bucketOf(u)!=='cliente'&&(!inv||invDeUnit(u)===inv));const livreU=us.filter(u=>bucketOf(u)==='livre'&&!naoVenda(u));const alocU=us.filter(u=>bucketOf(u)==='alocado');const foraU=us.filter(u=>naoVenda(u));const c=Q.compute();const rows=c.rows.filter(r=>!isMedido(r.pid)&&(!inv||invDe(r.pr)===inv));const demByP={},agByP={};rows.forEach(r=>{demByP[r.pid]=(demByP[r.pid]||0)+Math.max(0,r.qtd-r.ent-r.alo);agByP[r.pid]=(agByP[r.pid]||0)+r.ag});const livreByP={};livreU.forEach(u=>livreByP[u.produto_id]=(livreByP[u.produto_id]||0)+1);let reservado=0,acomprar=0,semProposito=0,aguardando=0;const pids=new Set([...Object.keys(demByP),...Object.keys(livreByP)]);pids.forEach(pid=>{const d=demByP[pid]||0,l=livreByP[pid]||0,ag=agByP[pid]||0;const r=Math.min(d,l);reservado+=r;semProposito+=l-r;aguardando+=ag;acomprar+=Math.max(0,d-r-ag)});const req=rows.reduce((a,r)=>a+r.qtd,0),cli=rows.reduce((a,r)=>a+r.ent,0);return {inv,vendavel:livreU.length+alocU.length,livre:livreU.length,semProposito,reservado,alocado:alocU.length,fora:foraU.length,consignado:foraU.filter(u=>u.natureza==='consignado').length,empresa:foraU.filter(u=>u.natureza!=='consignado').length,demanda:rows.reduce((a,r)=>a+Math.max(0,r.qtd-r.ent-r.alo),0),aguardando,acomprar,req,cli,devemos:req-cli,units:us,livreU,alocU,foraU,rows,semPropositoUnits:livreU.filter(u=>{const d=demByP[u.produto_id]||0;return d===0})}};
 var semPropositoList=inv=>{const x=porInventario(inv);const by={};x.livreU.forEach(u=>{const d=x.rows.filter(r=>r.pid===u.produto_id).reduce((a,r)=>a+Math.max(0,r.qtd-r.ent-r.alo),0);const l=x.livreU.filter(v=>v.produto_id===u.produto_id).length;const sobra=Math.max(0,l-d);if(sobra>0)by[u.produto_id]={p:get('produtos',u.produto_id),livre:l,demanda:d,sobra,custo:sobra*(get('produtos',u.produto_id).custo||0),units:x.livreU.filter(v=>v.produto_id===u.produto_id)}});return Object.values(by).sort((a,b)=>b.custo-a.custo)};
@@ -12257,7 +12279,7 @@ const fmt0 = v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(+v || 0)).t
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dBR = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const propsDaObra = oid => S.db.propostas.filter(p => p.obra_id === oid);
+const propsDaObra = oid => __IDX('propostas', 'obra_id', oid); /* v372 (velocidade, 22/12/2026): era S.db.propostas.filter(...) — a tabela inteira varrida a cada obra; mesmas linhas, mesma ordem, lista nova (índice de um instante, ver __IDX) */
 const unidadeDaLinha = linha => linha === 'focal' ? 'Focal' : linha === 'acustica' ? 'Acústica' : linha === 'posvenda' ? 'Pós-venda' : 'TAAG';
 function unidadeDaObra(o) {
   if (!o) return '';
@@ -25356,7 +25378,24 @@ function citadosObra(o) {
 }
 const temNegocio = p => (S.db.negociacoes || []).some(n => (n.proposta_ids || []).includes(p.id));
 const obrasDe = c => new Set(S.db.obras.filter(o => o.cliente_id === c.id).map(o => o.id));
-function semNegocio(c) { const ob = obrasDe(c); return S.db.propostas.filter(p => Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida' && ob.has(p.obra_id) && !temNegocio(p)); }
+/* v372 (velocidade, 22/12/2026): syncTodos roda em TODO save() e perguntava, para cada cliente, a base inteira de novo
+   (negócios do cliente, obras do cliente, propostas com RT sem negócio: ~700 clientes × 4 tabelas). Durante UMA chamada de
+   syncTodos essas perguntas são respondidas por grupos montados uma vez no começo (CTX) — as mesmas linhas, na mesma ordem.
+   syncCliente não muda cliente_id, obra_id, rt_rec, estado nem proposta_ids (só c.parceiros, c.arquiteto e n.cadeia), então
+   os grupos valem até o fim da chamada; fora dela (syncCliente chamado sozinho) CTX é null e a leitura é a de sempre. */
+let CTX = null;
+function montaCTX() {
+  const grupo = (xs, k) => { const m = new Map(); (xs || []).forEach(x => { const v = x[k]; let l = m.get(v); if (!l) { l = []; m.set(v, l); } l.push(x); }); return m; };
+  const comNeg = new Set(); (S.db.negociacoes || []).forEach(n => (n.proposta_ids || []).forEach(id => comNeg.add(id)));
+  const obrasCli = grupo(S.db.obras, 'cliente_id');
+  const cliDaObraId = new Map(); S.db.obras.forEach(o => { let l = cliDaObraId.get(o.id); if (!l) { l = []; cliDaObraId.set(o.id, l); } if (!l.includes(o.cliente_id)) l.push(o.cliente_id); });
+  const semNeg = new Map();
+  S.db.propostas.forEach(p => { if (!(Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida')) return; const cs = cliDaObraId.get(p.obra_id); if (!cs || comNeg.has(p.id)) return; cs.forEach(cid => { let l = semNeg.get(cid); if (!l) { l = []; semNeg.set(cid, l); } l.push(p); }); });
+  return { negs: grupo(S.db.negociacoes, 'cliente_id'), obras: obrasCli, semNeg };
+}
+const negsDoCli = c => CTX ? (CTX.negs.get(c.id) || []) : (S.db.negociacoes || []).filter(n => n.cliente_id === c.id);
+const obrasDoCli = c => CTX ? (CTX.obras.get(c.id) || []) : S.db.obras.filter(o => o.cliente_id === c.id);
+function semNegocio(c) { if (CTX) return CTX.semNeg.get(c.id) || []; const ob = obrasDe(c); return S.db.propostas.filter(p => Array.isArray(p.rt_rec) && p.rt_rec.length && p.estado !== 'perdida' && ob.has(p.obra_id) && !temNegocio(p)); }
 function citadosProp(p) { const out = new Map(); (p.rt_rec || []).forEach(r => { const x = byId(r.pid); if (!x) return; const e = out.get(x.id) || { papeis: [], pct: 0 }; if (!e.papeis.includes('RT')) e.papeis.push('RT'); e.pct += +r.pct || 0; out.set(x.id, e); }); return out; }
 function syncCliente(c) {
   if (!Array.isArray(c.parceiros)) c.parceiros = [];
@@ -25365,12 +25404,12 @@ function syncCliente(c) {
     const w = want.get(pid) || { papeis: [], pct: 0, negs: [] };
     e.papeis.forEach(x => { if (!w.papeis.includes(x)) w.papeis.push(x); }); w.pct += e.pct; if (!w.negs.includes(origem)) w.negs.push(origem); want.set(pid, w);
   });
-  (S.db.negociacoes || []).filter(n => n.cliente_id === c.id).forEach(n => juntar(citados(n), n.codinome || n.cliente_nome || n.id));
-  S.db.obras.filter(o => o.cliente_id === c.id).forEach(o => juntar(citadosObra(o), 'obra ' + o.nome));
+  negsDoCli(c).forEach(n => juntar(citados(n), n.codinome || n.cliente_nome || n.id));
+  obrasDoCli(c).forEach(o => juntar(citadosObra(o), 'obra ' + o.nome));
   /* a proposal made without a Pipeline deal carries its own RT recipients (Nova proposta › quem indicou / Fechamento › RT) */
   semNegocio(c).forEach(p => juntar(citadosProp(p), 'proposta ' + p.numero));
   /* the client's chain on an OPEN deal shows the client's partners when the deal leaves the slot empty (Base → Pipeline) */
-  (S.db.negociacoes || []).filter(n => n.cliente_id === c.id && !n.resultado).forEach(n => {
+  negsDoCli(c).filter(n => !n.resultado).forEach(n => {
     n.cadeia = n.cadeia || {};
     [['arquiteto', ['arquiteto']], ['escritorio', ['escritorio']], ['gerenciadora', ['gerenciadora']]].forEach(([slot, tipos]) => {
       if (String(n.cadeia[slot] || '').trim()) return;
@@ -25401,9 +25440,12 @@ function syncTodos() {
   const ids = new Set((S.db.negociacoes || []).map(n => n.cliente_id).filter(Boolean));
   S.db.clientes.forEach(c => { if (Array.isArray(c.parceiros) && c.parceiros.some(x => x.auto)) ids.add(c.id); });
   S.db.obras.forEach(o => { if (o.cliente_id && (o.arquitetura || o.gerenciadora || o.engenharia || o.luminotecnico)) ids.add(o.cliente_id); });
-  S.db.propostas.forEach(p => { if (Array.isArray(p.rt_rec) && p.rt_rec.length) { const o = S.db.obras.find(o => o.id === p.obra_id); if (o && o.cliente_id) ids.add(o.cliente_id); } });
+  const obraPorId = new Map(); S.db.obras.forEach(o => { if (!obraPorId.has(o.id)) obraPorId.set(o.id, o); });
+  S.db.propostas.forEach(p => { if (Array.isArray(p.rt_rec) && p.rt_rec.length) { const o = obraPorId.get(p.obra_id); if (o && o.cliente_id) ids.add(o.cliente_id); } });
   const msgs = [];
-  ids.forEach(id => { const c = S.db.clientes.find(x => x.id === id); if (c) msgs.push(...syncCliente(c)); });
+  const cliPorId = new Map(); S.db.clientes.forEach(c => { if (!cliPorId.has(c.id)) cliPorId.set(c.id, c); });
+  CTX = montaCTX();
+  try { ids.forEach(id => { const c = cliPorId.get(id); if (c) msgs.push(...syncCliente(c)); }); } finally { CTX = null; }
   msgs.forEach(m => log('clientes', 'parceiros-do-negocio', m));
   return msgs;
 }
@@ -26304,7 +26346,14 @@ const semPrefixoSigla=n=>String(n||'').replace(/^\s*[A-Za-z0-9]{2,6}(?:\s*\([^)]
 const semParen=n=>semPrefixoSigla(n).replace(/\([^)]*\)/g,' ');
 const toks=n=>[...new Set(nz(semParen(n).replace(/\b(apto|apartamento|apt|ap|casa|cobertura|loja|sala|obra|unid|unidade|bloco|torre|andar)\.?\s*[0-9]+[a-z]?\b/gi,' ')).split(' ').filter(t=>t&&!STOP.has(t)&&!OBRA_W.has(t)))].sort();
 const prefixo=n=>{const m=String(n||'').match(/^\s*([A-Za-z0-9]{2,6})(?:\s*\([^)]*\))?\s+[-–]\s+/);return m?m[1].toUpperCase():''};
-const mesmaPessoa=(nome,c,codinome)=>{if(!c||!String(nome||'').trim())return false;if(nz(nome)===nz(c.nome))return true;if(nz(semParen(nome))===nz(semParen(c.nome)))return true;const t=toks(nome);if(!t.length)return false;const tc=toks(c.nome);const key=t.join(' ');if(tc.join(' ')===key&&(t.length>=2||nz(semParen(nome))===nz(semParen(c.nome))))return true;if((c.aliases||[]).some(a=>toks(a).join(' ')===key||nz(a)===nz(nome)))return true;const cod=UP(codinome);if(cod&&t.length>=2&&(UP(c.sigla)===cod||prefixo(c.nome)===cod)&&t.every(x=>tc.includes(x)))return true;return false};
+/* v372 (velocidade da abertura, 22/12/2026): "é a mesma pessoa?" é perguntado para cada nome × cada um dos ~1.000 clientes, e cada
+   pergunta refazia do zero as palavras do nome (toks: regex + sem acento + ordenar) dos dois lados — a 2ª tarefa mais longa da
+   abertura. As palavras de um nome não mudam: ficam guardadas por texto, como o nz logo acima já faz ("mesma função, com
+   memória"). Mesma regra, mesma resposta; toks/CRM_MATCH.toks continuam devolvendo uma lista nova a quem chama de fora. */
+const memS=f=>{const m=new Map();return s=>{if(typeof s!=='string')return f(s);let v=m.get(s);if(v===undefined){if(m.size>60000)m.clear();v=f(s);m.set(s,v)}return v}};
+const TK=memS(n=>{const t=toks(n);return {t,key:t.join(' ')}});
+const SPN=memS(n=>nz(semParen(n)));
+const mesmaPessoa=(nome,c,codinome)=>{if(!c||!String(nome||'').trim())return false;if(nz(nome)===nz(c.nome))return true;const sp=SPN(nome),spc=SPN(c.nome);if(sp===spc)return true;const T1=TK(nome),t=T1.t;if(!t.length)return false;const T2=TK(c.nome),tc=T2.t;const key=T1.key;if(T2.key===key&&(t.length>=2||sp===spc))return true;if((c.aliases||[]).some(a=>TK(a).key===key||nz(a)===nz(nome)))return true;const cod=UP(codinome);if(cod&&t.length>=2&&(UP(c.sigla)===cod||prefixo(c.nome)===cod)&&t.every(x=>tc.includes(x)))return true;return false};
 const clientesDaPessoa=(nome,codinome)=>(S.db.clientes||[]).filter(c=>mesmaPessoa(nome,c,codinome));
 const clientePreferido=(nome,codinome)=>{const h=clientesDaPessoa(nome,codinome);if(h.length===1)return h[0];const ex=h.filter(c=>nz(c.nome)===nz(nome));return ex.length===1?ex[0]:null};
 window.CRM_MATCH={toks,mesmaPessoa,clientesDaPessoa,clientePreferido};
@@ -31107,11 +31156,15 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v364-venda-concluida-mostra-o-que-saiu.js"></script>
 <script src="v365-os-le-o-atendimento-do-chamado.js"></script>
 <script src="v366-acustica-medida-nao-e-bobina.js"></script>
+<script src="v368-linha354-pedralva.js"></script>
 <script src="v367-dia-do-pagamento.js"></script>
 <script src="v360-pagamento-na-cotacao.js"></script>
 <script src="v367-m2-nao-soma-com-pecas.js"></script>
 <script src="v368-taag-care-chave-da-unidade.js"></script>
 <script src="v369-dias-de-projeto.js"></script>
+<script src="v372-menu-conta-uma-vez.js"></script>
+<script src="v371-proposta-inexistente.js"></script>
+<script src="v369-pergunta-sempre-aparece.js"></script>
 <script src="v370-fluxo-responde.js"></script>
 <script src="v171-nuvem.js"></script>
 <script src="v172-nuvem-base.js"></script>

@@ -69,13 +69,28 @@ function papel(el,oc){if(el.tagName==='TD')return 'cell';if(el.tagName==='TH')re
 function nzA(x){return String(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
 function nomeConfere(el){try{var t=(el.innerText||'').replace(/\s+/g,' ').trim();if(!t||t.length>120)return;var l=el.getAttribute('aria-label')||'';if(!l||l.indexOf(t)===0||/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||!/\p{L}{3}/u.test(t))return;/* com texto visível, o nome é o próprio texto; a explicação fica no title */if(!el.title)el.title=l;el.removeAttribute('aria-label')}catch(e){}}
 var ROLEOK=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|OPTION|DETAILS|IFRAME|VIDEO|AUDIO|FORM|BODY|HTML)$/;
-function arruma(root){
-  root=root||document;
+function arruma(root){arrumaLote([root||document])}
+/* 22/12/2026 · uma passada para MUITOS pedaços de tela de uma vez (antes: uma passada inteira por pedaço).
+   Ordem: 1) LÊ os nomes de todos os pedaços; 2) ESCREVE os atributos; 3) confere os nomes (lê todos, depois escreve).
+   Ler texto (innerText) logo depois de escrever um atributo obriga o navegador a refazer o desenho da tela inteira; com uma
+   passada por linha nova, "Mostrar todas" de Base › Clientes (2.900 linhas, 82 mil elementos) congelava a página por mais de 90 s.
+   O que cada elemento recebe é exatamente o mesmo de antes; só a ordem das leituras e escritas mudou. */
+function arrumaLote(lista){
+  var set=new Set();for(var a=0;a<lista.length;a++){var r0=lista[a];if(r0&&(r0===document||(r0.nodeType===1&&r0.isConnected)))set.add(r0)}
+  /* um pedaço que está dentro de outro da mesma lista já é coberto por ele */
+  var roots=[];set.forEach(function(r){if(r!==document){if(set.has(document))return;for(var p=r.parentElement;p;p=p.parentElement)if(set.has(p))return}roots.push(r)});
+  if(!roots.length)return;
+  var nomes=[],visto=new Set();
+  roots.forEach(function(root){
   try{root.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(function(el){
+    if(visto.has(el))return;visto.add(el);
     if(el.id&&document.querySelector('label[for="'+(window.CSS&&CSS.escape?CSS.escape(el.id):el.id)+'"]'))return;if(el.closest('label')&&txt(el.closest('label')))return;
-    el.setAttribute('aria-label',nomeDoCampo(el))})}catch(e){}
+    nomes.push([el,nomeDoCampo(el)])})}catch(e){}
   try{root.querySelectorAll('button:not([aria-label]),a[href]:not([aria-label]),[role=button]:not([aria-label])').forEach(function(el){
-    if(txt(el))return;var n=el.title||nomeDoIcone(el);if(n)el.setAttribute('aria-label',n)})}catch(e){}
+    if(visto.has(el))return;visto.add(el);
+    if(txt(el))return;var n=el.title||nomeDoIcone(el);if(n)nomes.push([el,n])})}catch(e){}});
+  for(var ni=0;ni<nomes.length;ni++){try{nomes[ni][0].setAttribute('aria-label',nomes[ni][1])}catch(e){}}
+  roots.forEach(function(root){
   try{root.querySelectorAll('[onclick]:not([tabindex])').forEach(function(el){
     if(ROLEOK.test(el.tagName))return;
     var oc=el.getAttribute('onclick')||'';if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(oc)){/* não é porta: só impede o clique de chegar à linha — o mesmo efeito, sem fingir ser um botão */el.removeAttribute('onclick');el.addEventListener('click',function(ev){ev.stopPropagation()});return}
@@ -86,14 +101,21 @@ function arruma(root){
     if(ROLEOK.test(el.tagName))return;if(/^T[DH]$/.test(el.tagName)){el.setAttribute('role',el.tagName==='TD'?'cell':'columnheader');return}if(el.tagName==='LI'){el.setAttribute('role','listitem');return}if(el.querySelector(FOCO))el.setAttribute('role',el.tagName==='TR'?'row':'group')})}catch(e){}
   /* tabela com rolagem própria: dá para chegar nela com o teclado (WCAG 2.1.1) */
   try{root.querySelectorAll('.tblwrap:not([tabindex]),.table-responsive:not([tabindex])').forEach(function(el){var cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)){el.setAttribute('tabindex','0');el.setAttribute('role','region');if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','Tabela (role para ver tudo)')}})}catch(e){}
+  });
   /* o nome lido em voz alta começa pelo texto que se vê (WCAG 2.5.3) */
-  try{root.querySelectorAll('[aria-label]').forEach(nomeConfere)}catch(e){}
+  var rot=[];roots.forEach(function(root){try{Array.prototype.push.apply(rot,Array.prototype.slice.call(root.querySelectorAll('[aria-label]')))}catch(e){}});
+  try{nomeConfereLote(rot)}catch(e){}
+  roots.forEach(function(root){
   /* as fatias da barra empilhada repetiam as portas da legenda logo abaixo, em alvos de poucos pixels: a porta fica na legenda (número + nome), a fatia só mostra o valor ao passar o mouse */
   try{root.querySelectorAll('.vx149-stack > i[onclick],.vx149-stack > i[role]').forEach(function(el){el.removeAttribute('onclick');el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label');el.style.cursor='default'})}catch(e){}
   /* todo controle (botão/link de verdade ou de papel) sem texto recebe um nome: title, ícone, ou o nome de quem o contém */
+  });
+  var sem=[];roots.forEach(function(root){
   try{root.querySelectorAll('[role=button]:not([aria-label]),[role=link]:not([aria-label])').forEach(function(el){
-    if(txt(el))return;var c=el.closest('[title],[aria-label]');var n=el.title||nomeDoIcone(el)||(c&&c!==el?(c.getAttribute('aria-label')||c.title):'');
-    el.setAttribute('aria-label',n||'Abrir')})}catch(e){}}
+    if(txt(el))return;sem.push(el)})}catch(e){}});
+  /* na ordem do documento, um de cada vez: o nome de um pode vir do aria-label que o anterior acabou de receber (como antes) */
+  for(var si=0;si<sem.length;si++){try{var el=sem[si];if(el.hasAttribute('aria-label'))continue;var c=el.closest('[title],[aria-label]');var n=el.title||nomeDoIcone(el)||(c&&c!==el?(c.getAttribute('aria-label')||c.title):'');
+    el.setAttribute('aria-label',n||'Abrir')}catch(e){}}}
 /* 15 · número nunca quebra no meio (Início no telefone: "R$ 36.020.000" partido em duas linhas). Causa: overflow-wrap:anywhere
    nos blocos de número do Início, em caixas de 88 px. Os números desses blocos não quebram por dentro, e no telefone a letra
    diminui um pouco para caber. */
@@ -129,9 +151,18 @@ function passo(lim){var t0=Date.now(),L=typeof lim==='number'?lim:25;MB=new Map(
   RIC(passo)}
 window.__V300contraste=function(){contrasteDe(document.body)};
 var fila=[],pend=false;
-var mo=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){if(muts[i].type==='attributes'){if(muts[i].attributeName==='aria-label'){nomeConfere(muts[i].target);continue}fila.push(muts[i].target.parentElement||muts[i].target);continue}var a=muts[i].addedNodes;for(var j=0;j<a.length;j++)if(a[j].nodeType===1)fila.push(a[j])}
+/* 22/12/2026: o mesmo teste de nomeConfere para MUITOS elementos — lê o texto de todos primeiro, escreve depois.
+   Um por um (ler, escrever, ler…) o navegador redesenhava a tela inteira a cada elemento: era quase metade do tempo de "Mostrar todas". */
+function nomeConfereLote(els){var vistos=new Set(),mudar=[];
+  for(var i=0;i<els.length;i++){var el=els[i];if(!el||vistos.has(el)||!el.isConnected)continue;vistos.add(el);
+    try{var t=(el.innerText||'').replace(/\s+/g,' ').trim();if(!t||t.length>120)continue;var l=el.getAttribute('aria-label')||'';if(!l||l.indexOf(t)===0||/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||!/\p{L}{3}/u.test(t))continue;mudar.push([el,l])}catch(e){}}
+  for(var j=0;j<mudar.length;j++){try{var e2=mudar[j][0];if(!e2.title)e2.title=mudar[j][1];e2.removeAttribute('aria-label')}catch(e){}}}
+var mo=new MutationObserver(function(muts){var conf=[];for(var i=0;i<muts.length;i++){if(muts[i].type==='attributes'){if(muts[i].attributeName==='aria-label'){conf.push(muts[i].target);continue}fila.push(muts[i].target.parentElement||muts[i].target);continue}var a=muts[i].addedNodes;for(var j=0;j<a.length;j++)if(a[j].nodeType===1)fila.push(a[j])}
+  if(conf.length)nomeConfereLote(conf);
   if(pend||!fila.length)return;pend=true;Promise.resolve().then(function(){pend=false;var q=fila;fila=[];
-    for(var k=0;k<q.length;k++){var n=q[k];if(!n.isConnected)continue;arruma(n);if(n.matches&&n.matches('[onclick],input,select,textarea,button,a'))arruma(n.parentElement||n);contrasteDe(n)}badge()})});
+    var rs=[];for(var k=0;k<q.length;k++){var n=q[k];if(!n.isConnected)continue;rs.push(n);if(n.matches&&n.matches('[onclick],input,select,textarea,button,a'))rs.push(n.parentElement||n)}
+    arrumaLote(rs);
+    for(var k2=0;k2<q.length;k2++){if(q[k2].isConnected)contrasteDe(q[k2])}badge()})});
 try{mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['onclick','aria-label']})}catch(e){}
 try{arruma(document);badge();contrasteDe(document.body)}catch(e){}
 })();
