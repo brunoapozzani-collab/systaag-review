@@ -23,7 +23,7 @@ const EC={livre:'#15803d',entregue:'#0d9488',consignado:'#b45309','patrimônio':
 const VEND=new Set(['vendida','em_obra','concluida','aprovada_cliente']);
 const tipoPV=n=>/^110-/.test(n)?'OS da Central':/^501-/.test(n)?'Plano de serviço':'Atendimento';
 /* estado da unidade como a pessoa lê: a natureza manda (consignado e patrimônio nunca são "livre") */
-const estU=u=>u.natureza==='consignado'?'consignado':u.natureza==='patrimonio'?'patrimônio':(T(()=>bucketOf(u),u.estado)==='livre'?'livre':(u.estado==='entregue'?'entregue':(u.estado||'—')));
+const estU=u=>u.natureza==='consignado'?'consignado':u.natureza==='patrimonio'?'patrimônio':(T(()=>bucketOf(u),u.estado)==='livre'?'livre':(u.estado==='entregue'?'entregue':(u.estado==='livre'&&T(()=>emShowroom(u),false)?'showroom':(u.estado||'—')))); /* v367: livre no showroom de exposição = showroom (não é vendável) */
 const SOBRE_COMUM=new Set(['silva','santos','oliveira','souza','sousa','lima','pereira','costa','ferreira','almeida','carvalho','gomes','martins','rocha','ribeiro','alves','rodrigues','fernandes','araujo','barbosa','cardoso','teixeira','moreira','correia','castro','andrade','machado','mendes','nunes','vieira','monteiro','moraes','freitas','campos','junior','filho','neto','casa','apto','loja','showroom','residencia','escritorio','obra','stand','instituto','hotel']);
 const sobrenome=n=>{const w=norm(String(n).replace(/\([^)]*\)/g,' ').split(/\s[-–—]\s/)[0]).replace(/[^a-z ]/g,' ').split(' ').filter(x=>x.length>=5&&!SOBRE_COMUM.has(x));return w.length>1?w[w.length-1]:''};
 
