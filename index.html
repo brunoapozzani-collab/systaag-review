@@ -23064,7 +23064,7 @@ try { if(typeof render==='function' && document.getElementById('subnav')) render
          deixam de ser verdade depois do rótulo e do fechamento, e imprime o motor
          AO VIVO ao lado da nossa ponte. Reescrevemos a frase e escrevemos a ponte. */
       try {
-        var ymN = ymHoje(), fN = fechamentoP(ymN), sN = FFO.seed();
+        var ymN = (window.DIAPAG && DIAPAG.foco && DIAPAG.foco()) || ymHoje(), fN = fechamentoP(ymN), sN = FFO.seed(); /* v367: o mês que a tela mostra */
         var sV = sN.reduce(function (a, l) { return a + (+l.valor || 0); }, 0);
         var frase = fN
           ? 'A folha de <b>' + ymLb(ymN) + '</b> está fechada: <b>' + brl(fN.total) + '</b> em ' + nInt(titulosP(ymN).length) + ' títulos em A pagar (<a href="#/ffolha/' + ymN + '">salários, INSS, FGTS e benefícios</a>), competência ' + ymLb(ymN) + '.'
@@ -31158,6 +31158,7 @@ try{if(/^#\/(dbfiliais|finlanc)/.test(location.hash))render()}catch(e){}
 <script src="v366-acustica-medida-nao-e-bobina.js"></script>
 <script src="v368-linha354-pedralva.js"></script>
 <script src="v367-dia-do-pagamento.js"></script>
+<script src="v373-chefes-ganham-no-treino.js"></script>
 <script src="v360-pagamento-na-cotacao.js"></script>
 <script src="v367-m2-nao-soma-com-pecas.js"></script>
 <script src="v368-taag-care-chave-da-unidade.js"></script>
