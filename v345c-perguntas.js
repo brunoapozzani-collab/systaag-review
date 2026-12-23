@@ -60,8 +60,8 @@ T(()=>{const f=SCREENS.fornecedores;if(typeof f!=='function'||(SCREENS.compras&&
   if(window.BN&&BN.DE&&!BN.DE.compras)BN.DE.compras='bfornecedores'});
 
 /* ───────── 2. onde estão as peças de showroom (todas, não só as travadas) ───────── */
-const SITL={livre:'Livre (à venda, em exposição)',consignado:'Consignado (de terceiro)',patrimonio:'Patrimônio (da empresa)',showroom:'Travada como showroom',separado:'Na separação',montagem:'Em montagem',kit:'Em kit',conferencia:'Em conferência',backup:'Backup',assistencia:'Em assistência',manutencao:'Em manutenção',travado:'Travado'};
-const ORD=['livre','consignado','patrimonio','showroom'];
+const SITL={livre:'Livre (à venda, em exposição)',exposto:'Em exposição (não à venda)',consignado:'Consignado (de terceiro)',patrimonio:'Patrimônio (da empresa)',showroom:'Travada como showroom',separado:'Na separação',montagem:'Em montagem',kit:'Em kit',conferencia:'Em conferência',backup:'Backup',assistencia:'Em assistência',manutencao:'Em manutenção',travado:'Travado'};
+const ORD=['livre','exposto','consignado','patrimonio','showroom'];
 function showrooms(){return (S.db.locais||[]).filter(l=>l.nivel===2&&!l.inativo&&/^(Focal|TAAG Showroom)$/.test(l.nome))}
 function pecasNo(loc){const us=T(()=>nodeUnits(loc.id),null);if(Array.isArray(us))return us;
   return (S.db.unidades||[]).filter(u=>u.estado!=='baixado'&&T(()=>bucketOf(u),'')!=='cliente'&&u.loc_id&&T(()=>L.path(u.loc_id).some(x=>x.id===loc.id),false))}
@@ -74,7 +74,7 @@ function bloco(){const ls=showrooms();if(!ls.length)return '';let tot=0;
     const partes=ks.map(k=>`<a href="#" onclick="event.preventDefault();V345C.abrir('${E(l.id)}','${E(k)}')">${E(SITL[k]||k)} <b>${N0(c[k])}</b></a>`);
     return `<div class="mb-2" style="font-size:13px"><a href="#" onclick="event.preventDefault();V345C.abrir('${E(l.id)}','')"><b>${E(l.nome)}</b></a> <span class="sub">${E(inv)}</span> · <a href="#" onclick="event.preventDefault();V345C.abrir('${E(l.id)}','')"><b>${N0(us.length)}</b> peça(s)</a>${ks.length?` <span class="sub">=</span> ${partes.join(' <span class="sub">+</span> ')}`:' <span class="sub">— vazio</span>'}</div>`}).join('');
   return `<div class="mt-3 pt-2" style="border-top:1px solid rgba(0,0,0,.08)"><div class="sub mb-2" style="font-size:11px;letter-spacing:.06em;font-weight:700">O QUE ESTÁ EXPOSTO EM CADA SHOWROOM · ${N0(tot)} PEÇA(S)</div>${linhas}
-   <div class="sub" style="font-size:12px">Peça à venda exposta no showroom conta como <b>Livre</b> (Bruno, 03/11: a planilha manda) — por isso ela não aparece como travada acima. Toque num número para abrir o lugar já filtrado.</div></div>`}
+   <div class="sub" style="font-size:12px">Na loja Focal a peça exposta está à venda e conta como <b>Livre</b>. No TAAG Showroom ela está <b>em exposição</b> e não é vendida. Toque num número para abrir o lugar já filtrado.</div></div>`}
 T(()=>{const _so=window.__showroomOnde;if(_so&&_so.__v345c)return;
   const w=function(k){const r=_so?_so.apply(this,arguments):undefined;
     T(()=>{if(k!=='travado'||S.trTab!=='showroom')return;const m=document.getElementById('main');if(!m||m.querySelector('[data-v345c-show]'))return;

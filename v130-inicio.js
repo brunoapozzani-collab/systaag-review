@@ -118,7 +118,7 @@ function est(){return C('est',()=>{
   const g={livre:[],ped:[],alo:[],fora:[],cons:[]};const usados={};
   us.forEach(u=>{
     if(u.natureza==='consignado'){g.cons.push(u);return}
-    if(u.estado==='livre'){const k=u.produto_id;usados[k]=usados[k]||0;if(usados[k]<(rsvP[k]||0)){usados[k]++;g.ped.push(u)}else g.livre.push(u);return}
+    if(u.estado==='livre'&&!emShowroom(u)){const k=u.produto_id;usados[k]=usados[k]||0;if(usados[k]<(rsvP[k]||0)){usados[k]++;g.ped.push(u)}else g.livre.push(u);return}
     if(['separado','montagem','kit','designado'].includes(u.estado)){g.alo.push(u);return}
     g.fora.push(u)});
   const vl={livre:sum(g.livre,custoU),ped:sum(g.ped,custoU),alo:sum(g.alo,custoU),fora:sum(g.fora,custoU)};
