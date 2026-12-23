@@ -77,7 +77,9 @@ ${F} .card.stat{background:none!important;border:0!important;box-shadow:none!imp
 ${F} .card.stat .lb{color:#c3c3cc!important;font-size:13px!important;font-weight:500;letter-spacing:0!important;text-transform:none}${F} .card.stat .lb::first-letter{text-transform:uppercase}
 ${F} .card.stat .v,${F} .card.stat .v *{color:#ededf3!important;font-size:clamp(20px,2vw,26px)!important;font-weight:600;letter-spacing:-.02em;font-family:inherit}${F} .card.stat .v.rd,${F} .card.stat .v[style*="#dc2626"]{color:#ff9aad!important}
 ${F} .card.stat .s,${F} .card.stat .s *{color:#c3c3cc!important;font-size:13px!important}
+@media(max-width:600px){${F}{padding:20px 6px 8px}${F}>:not(.nv-frt){flex:0 0 50%!important;width:50%!important;max-width:50%!important}${F} .nv-frt{padding:0 12px 10px}${F} .card.stat{padding:8px 12px!important}}
 ${M} .nv-meta{background:#171721!important;color:#ededf3!important;border:0!important;padding:26px 30px!important;border-radius:16px}${M} .nv-meta *{color:#ededf3!important}${M} .nv-meta .sub{color:#c3c3cc!important}${M} .nv-meta .progress,${M} .nv-meta [style*="height:8px"]{background-color:rgba(255,255,255,.16)}
+${M} .nv-meta .progress-bar,${M} .nv-meta [style*="height:8px"]>*{background:#7f90ff!important}
 ${M} .card[style*="border-top"]{border-top-width:1px!important;border-top-color:var(--nvb)!important}
 `;document.head.appendChild(css);
 })();

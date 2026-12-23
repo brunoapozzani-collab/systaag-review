@@ -25,7 +25,8 @@ NV.faixa=(titulo,total,ps)=>`<div class="nvf"><div class="t"><span>${titulo}</sp
 NV.passa=()=>{const k=T(()=>route().k,'');const f=NV.por[k];if(f)T(()=>f(document.getElementById('main'),T(()=>route().arg,'')));if(document.documentElement.dataset.nv)T(NV.cores)};
 /* botões amarelos, marrons, verdes e ciano de telas antigas: uma cor só (o principal cheio, os outros claros). Vermelho continua: é perigo */
 const VELHAS=/#ffc107|255, 193, 7|170, 78, 1\b|22, 118, 73|#0dcaf0|13, 202, 240|#198754|25, 135, 84|#fd7e14|253, 126, 20|#6f42c1|111, 66, 193/i;
-NV.cores=()=>document.querySelectorAll('#main :is(button,a):is(.btn-soft,.btn-apple):not(.danger):not(.active)').forEach(b=>{const st=b.getAttribute('style')||'';if(b.dataset.nvc?/#4056e9|64, 86, 233|--nvl/.test(st):!VELHAS.test(st))return;
+NV.cores=()=>document.querySelectorAll('#main :is(button,a):is(.btn-soft,.btn-apple):not(.danger):not(.active)').forEach(b=>{const st=b.getAttribute('style')||'';if(!b.dataset.nvc&&!VELHAS.test(st)){if(b.classList.contains('btn-soft')&&b.style.getPropertyPriority('color'))b.style.removeProperty('color');return}
+  if(b.dataset.nvc&&/#4056e9|64, 86, 233|--nvl/.test(st)&&/color: ?(var\(--nvt|rgb\(255, 255, 255|#fff)/.test(st))return;
   const pri=b.dataset.nvc?b.dataset.nvc==='1':/background/i.test(st)&&(b.classList.contains('btn-apple')||/^\+/.test(b.textContent.trim()));b.dataset.nvc=pri?'1':'0';
   b.style.setProperty('background',pri?'#4056e9':'var(--nvl)','important');b.style.setProperty('color',pri?'#fff':'var(--nvt)','important')});
 T(()=>{const f=window.renderMain;const w=function(){const r=f.apply(this,arguments);NV.passa();setTimeout(NV.passa,280);clearTimeout(NV.t);NV.t=setTimeout(NV.passa,1100);return r};Object.assign(w,f);window.renderMain=w});
@@ -42,6 +43,7 @@ ${M} .nvc>.card{padding:22px!important}${M} .nvc .sub:first-child{font-size:14px
 ${M} #fi_falta{border-left:1px solid var(--nvb)!important}${M} #fi_falta td .btn-apple{background:var(--nvl);color:var(--nvt);white-space:nowrap}${M} #fi_falta td .btn-apple:hover{background:var(--nv);color:#fff}
 ${M} .card>details.nvd{border:0;margin-top:12px;border-top:1px solid var(--nvb);border-radius:0;background:none}${M} .card>details.nvd>summary{padding:14px 4px 4px;font-size:14.5px}${M} .card>details.nvd>div{padding:12px 4px 0}${M} details.nvd+.card{margin-top:20px}
 ${M} .nv-ent th{white-space:normal}${M} .nv-ent :is(td,th){padding-left:9px;padding-right:9px}${M} .nv-ent{min-width:0!important;width:100%!important;table-layout:auto}${M} .nv-ent td:nth-child(4),${M} .nv-ent td:nth-child(4) :is(div,b,a){white-space:normal;overflow-wrap:anywhere}${M} .nv-ent td:nth-child(4){min-width:230px;max-width:340px}${M} .nv-ent td:nth-child(4)>b{display:block}
+${M} .btn-soft.danger{color:var(--nvr)!important}${M} #v160-fb{color:var(--nvt)!important}
 ${M}>.row>.col-lg-4:only-child{width:100%}
 `;document.head.appendChild(css);
 /* ═════════ §2 Painel Geral ═════════ */
