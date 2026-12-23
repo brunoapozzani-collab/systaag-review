@@ -15,7 +15,7 @@ const ltag=p=>p.linha==='posvenda'?tag('Pós-venda · '+D.tipoPV(String(p.numero
 const etag=p=>tag(D.propEst(p)[0],D.propEst(p)[1]);
 const prow=p=>{const it=D.propIt(p).length,un=D.propUn(p).length;return li(U('bproposta',p.id),null,`${E(p.numero||p.id)} · ${E(p.nome||'')}`,[p.vendida_em?dt(p.vendida_em):'',it?f(it)+' linhas de item':'',un?pl(un,'unidade entregue','unidades entregues'):''].filter(Boolean).join(' · '),`${ltag(p)} ${etag(p)} <span class="val">${money(D.propVal(p))}</span>`)};
 const pTag=p=>p.rt_pct?tag('RT '+pct(p.rt_pct),'#7c3aed'):tag('RT não definido','#b91c1c');
-const parLi=p=>li(U('bparceiro',p.id),E(ini(p.nome)),E(p.nome),E(p.tipo||'')+(D.parcTipo(p)?' · '+E(D.parcTipo(p)):' · sem tipo de parceria'),pTag(p));
+const parLi=p=>li(U('bparceiro',p.id),E(ini(p.nome)),E(p.nome),E(p.tipo||'')+(D.parcTipo(p)?' · '+E(D.parcTipo(p)):' · tipo de parceria padrão'),pTag(p));
 const ACT=BN.ACT=BN.ACT||{};
 
 /* ───────── Base · visão geral ───────── */
