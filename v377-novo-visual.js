@@ -1,5 +1,5 @@
 /* =====================================================================================================
-   v376 · O VISUAL NOVO, UM DEPARTAMENTO DE CADA VEZ (Bruno, 23/12/2026)
+   v377 · O VISUAL NOVO, UM DEPARTAMENTO DE CADA VEZ (Bruno, 23/12/2026)
    "let's start from people up because the crm i will have to take a look first before changing anything" ·
    "the same as in the fluxo de caixa".
    §1 O KIT: uma folha de estilo só, na linguagem do Fluxo de caixa (Mercury, do awesome-design-md). Vale apenas nas
@@ -154,6 +154,6 @@ ${P.length===tot?`<div class="wall">${W.map(p=>`<a href="#/pcpessoas/${encodeURI
 window.NOVOV={TELAS,veste,
   setor(s){sel=sel===s?'':s;document.querySelectorAll('#nvp .set').forEach(b=>{const o=b.dataset.s===sel;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});document.querySelectorAll('#nvp .wall a').forEach(a=>a.classList.toggle('off',!!sel&&a.dataset.s!==sel));const q=document.getElementById('nv-quem');if(q)q.innerHTML=quem()},
   certs(st){T(()=>{COP.ui.pctreinos=Object.assign({},COP.ui.pctreinos||{},{st})});location.hash='#/pctreinos'}};
-(function(){const f=SCREENS.pchome;if(typeof f!=='function')return;SCREENS.pchome=function(){const h=f.apply(this,arguments);if(typeof h!=='string')return h;try{return tela(h)}catch(e){console.error('v376 visao',e);return h}}})();
+(function(){const f=SCREENS.pchome;if(typeof f!=='function')return;SCREENS.pchome=function(){const h=f.apply(this,arguments);if(typeof h!=='string')return h;try{return tela(h)}catch(e){console.error('v377 visao',e);return h}}})();
 T(()=>{if(depto())render()});
 })();
