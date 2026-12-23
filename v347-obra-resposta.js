@@ -107,18 +107,19 @@ function compute(d){
   c.reserva=P('bon');c.bonPct=T(()=>{const s=[...new Set(d.com.map(y=>+y.p.bonificacao||0))];return s.length===1?s[0]:null},null);
   let mS=0,mE=0;const mfs=d.com.map(y=>{const m=T(()=>M.margemFrente(y.p),null);const ok=m&&m.s&&m.e;const a=ok?+m.s.margem||0:0,b=ok?+m.e.margem||0:(+y.R.margem||0);mS+=a;mE+=b;return {p:y.p,s:a,e:b}});
   c.mS=r2(mS);c.mE=r2(mE);
-  c.baseE=r2(mE+c.dEq);c.baseS=r2(mS-c.desp);if(c.baseS<0){c.baseE=r2(c.baseE+c.baseS);c.baseS=0}   /* a despesa que passa da margem de serviço sai da de equipamentos */
+  /* v370: a base da comissão para QUALQUER total de despesas — a página usa a de hoje; "se aprovar" usa a de hoje + as pendentes */
+  const bases=desp=>{let e=r2(mE+c.dEq),s=r2(mS-desp);if(s<0){e=r2(e+s);s=0}return {s,e,fS:mS>0?Math.max(0,s)/mS:0,fE:mE>0?Math.max(0,e)/mE:0}};   /* a despesa que passa da margem de serviço sai da de equipamentos */
+  const B0=bases(c.desp);c.baseE=B0.e;c.baseS=B0.s;
   c.base=r2(mS+mE+c.dEq-c.desp);
   const pes={},ord=[];
   mfs.forEach(x=>(T(()=>x.p.fin.participantes,[])||[]).forEach(q=>{if(!q||q.papel==='rt')return;const k=q.pessoa_id||q.nome||'?';
     if(!pes[k]){pes[k]={nome:q.nome||'—',papel:q.papel||'',vS:0,vE:0,pS:[],pE:[]};ord.push(k)}
     const ps=q.pct_serv!=null?+q.pct_serv:+q.pct||0,pe=q.pct_equip!=null?+q.pct_equip:+q.pct||0;pes[k].vS+=ps/100*x.s;pes[k].vE+=pe/100*x.e;pes[k].pS.push(ps);pes[k].pE.push(pe)}));
-  const fS=mS>0?Math.max(0,c.baseS)/mS:0,fE=mE>0?Math.max(0,c.baseE)/mE:0;
+  const fS=B0.fS,fE=B0.fE;c.fS=fS;c.fE=fE;c.mf={};mfs.forEach(x=>{c.mf[x.p.id]={s:x.s,e:x.e}});
   c.pessoas=ord.map(k=>{const q=pes[k];const um=a=>{const s=[...new Set(a)];return s.length===1?s[0]:null};
-    return {nome:q.nome,papel:q.papel,pS:um(q.pS),pE:um(q.pE),venda:r2(q.vS+q.vE),prev:r2(q.vS*fS+q.vE*fE)}});
+    return {nome:q.nome,papel:q.papel,pS:um(q.pS),pE:um(q.pE),venda:r2(q.vS+q.vE),vS:q.vS,vE:q.vE,prev:r2(q.vS*fS+q.vE*fE),pago:0}});
   c.semRegra=!c.pessoas.length;
   c.comVenda=c.semRegra?c.reserva:soma(c.pessoas,q=>q.venda);
-  c.comFim=c.semRegra?c.reserva:soma(c.pessoas,q=>q.prev);c.dCom=r2(c.reserva-c.comFim);
   const ids=new Set(d.prs.map(p=>p.id));
   const tit=(S.db.lancamentos||[]).filter(l=>l&&!l.estornado_por&&(l.obra_id===oid||(l.origem==='proposta'&&ids.has(l.origem_id))));
   const ehCom=l=>l.sub==='com'||/^203\.[2-5]/.test(String(l.cdc||'')),ehRt=l=>l.sub==='rt'||String(l.cdc||'')==='203.1';
@@ -127,6 +128,14 @@ function compute(d){
   c.comGerado=soma(c.titCom,l=>l.valor);c.comPago=soma(c.titCom.filter(l=>l.pago_em),l=>l.valor);c.comRetido=c.titCom.some(l=>l.retido&&!l.pago_em);
   c.rtGerado=soma(c.titRt,l=>l.valor);c.rtAberto=soma(c.titRt.filter(l=>!l.pago_em),l=>l.valor);
   c.nfTot=c.titRec.length;c.nfEmit=c.titRec.filter(l=>l.nf&&!/emitir/i.test(String(l.nf))).length;
+  /* v370: comissão já paga é custo, mesmo que a margem caia depois; e comissão lançada à mão na obra (203.2 a 203.5) também conta */
+  c.pessoas.forEach(q=>{q.pago=soma(c.titCom.filter(l=>V.fixo(l)&&l.pessoa===q.nome),l=>Math.max(0,(+(l.bruto_part!=null?l.bruto_part:l.valor)||0)-(+l.coberta_salario||0)));q.pelaMargem=q.prev;q.prev=Math.max(q.prev,q.pago)});
+  c.comLanc=T(()=>+d.linhas.find(l=>l.k==='com').real,0)||0;
+  /* o que foi lançado à mão soma com a regra de cada pessoa (o Financeiro ainda vai pagar a regra) — o mesmo total de Relatórios › Comissões */
+  c.comMao=soma((T(()=>S.db.fin.lancamentos,[])||[]).filter(l=>l&&l.obra_id===oid&&l.tipo==='saida'&&!l.estorno_de&&!l.estornado_por&&/^203(\.[2-9]\d*)?$/.test(String(l.cdc||''))),l=>l.valor);
+  const comissaoCom=desp=>{const b=bases(desp);return c.semRegra?Math.max(c.comLanc,c.reserva):r2(c.comMao+soma(c.pessoas,q=>Math.max(q.pago,r2(q.vS*b.fS+q.vE*b.fE))))};
+  c.comFim=comissaoCom(c.desp);c.dCom=r2(c.reserva-c.comFim);
+  c.fimCom=extra=>r2(c.fim-extra+c.comFim-comissaoCom(r2(c.desp+extra)));   /* a previsão se mais "extra" de despesa entrar na obra */
   /* a previsão */
   c.tot=r2(d.totLista);c.prop=r2(d.margem);
   c.fim=r2(c.prop+c.dEq+c.dMo+c.dImp+c.dRt-c.desp-c.gar+c.dCom);
@@ -144,6 +153,9 @@ T(()=>{const _d=V923.dados;if(_d.__v347)return;
     const t=tique();(t.d=t.d||new Map()).set(oid,d);return d};
   Object.keys(_d).forEach(k=>{try{w[k]=_d[k]}catch(e){}});w.__v347=1;V923.dados=w});
 V.calc=oid=>T(()=>V923.dados(oid).v347,null);
+V.esquece=()=>{TIQUE=null};
+/* comissão que não muda mais: paga, ou dentro de uma folha já fechada (a presa pela margem ainda não entrou na folha) */
+V.fixo=l=>!!(l&&(l.pago_em||(l.tipo==='folha_part'&&!l.retido&&T(()=>FFO.fechada(String(l.gerado_em||l.vencimento||'').slice(0,7)),false)===true)));
 
 /* ───────────── estilo (a linguagem da maquete aprovada; cores de dado: verde bom · vermelho ruim · âmbar atenção) ───────────── */
 (function(){if(document.getElementById('v347-css'))return;const st=document.createElement('style');st.id='v347-css';st.textContent=`
@@ -327,6 +339,7 @@ function heroi(d,c){
   const max=Math.max(40,Math.ceil((Math.max(c.mgFim,c.mgProp,c.alvo)*100+5)/10)*10),x=v=>Math.max(0,Math.min(100,v*100/max*100));
   const pF=x(c.mgFim),pP=x(c.mgProp),pA=x(c.alvo);const perto=Math.abs(pF-pP)<9;
   const parcial=c.parcial?`<br>A conta é das propostas com lista de itens: <b>${brl(d.totLista)}</b> de ${brl(d.vendido)} vendidos. ${brl(d.semLista)} (${d.sem.map(y=>`<a class="o7-lk g" href="#/editor/${E(y.p.id)}">proposta ${E(y.p.numero)}</a>`).join(' · ')}) não tem lista e fica fora.`:'';
+  const semCom=!c.semRegra&&c.comVenda>0.004&&c.comFim<0.005?`<br><span id="v370_semcom">Já sem comissão: a margem que pagava ${E(c.pessoas.filter(q=>q.venda>0.004).map(q=>q.nome).join(' e '))} acabou.</span>`:'';
   const metaUp=Math.abs(pA-pF)>=18,junto=!igual&&!metaUp&&Math.abs(pA-pP)<20;   /* meta e proposta lado a lado: um rótulo para cada lado do seu traço */
   return `<div class="o7-hero" id="v347_resposta" data-v130="v347" data-estado="ok" data-fim="${c.fim}" data-prop="${c.prop}" data-mg-fim="${r2(c.mgFim*10000)/10000}" data-mg-prop="${r2(c.mgProp*10000)/10000}">
    <div><div class="o7-eye">Esta obra dá dinheiro?</div>
@@ -338,7 +351,7 @@ function heroi(d,c){
       <span class="o7-lab up" style="left:${pF}%"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
       ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
       <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>
-    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>`;
+    <div class="o7-bridge">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${semCom}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>`;
 }
 
 function foraLinks(c){const a=c.foraProps||[];return (a.length===1?'proposta ':'propostas ')+a.slice(0,8).map(q=>`<a class="o7-lk" href="#/editor/${E(q.id)}" title="${brl(q.custo)} em ${pl(q.un,'unidade','unidades')}">${E(q.numero)}</a>`).join(' · ')+(a.length>8?` e mais ${n1(a.length-8)}`:'')}
@@ -350,7 +363,7 @@ function acoes(d,c){
   if(c.estado==='ok'&&xs.length)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Conferir ${pl(xs.length,'produto','produtos')} fora da proposta</div><div class="d">${brl(soma(xs,p=>p.real))} de equipamento saíram do Estoque para esta obra e não estão na lista de itens da proposta. Se o cliente pediu, cabe um aditivo.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
   if(c.eqFora>0.004)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Registrar a venda de ${pl(c.foraProps.length,'proposta','propostas')}</div><div class="d">${brl(c.eqFora)} de equipamento saíram do Estoque para ${foraLinks(c)}, que não têm venda registrada. Sem o valor vendido, elas ficam fora desta conta.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_eq')">Ver os produtos</button></div>`);
   const k=T(()=>V345OBRA.calc(d.o.id),null);
-  if(k&&k.pend&&k.pend.length)A.push(`<div class="o7-act"><span class="o7-st at">Lançamentos</span><div class="t">Aprovar ${pl(k.pend.length,'despesa','despesas')}</div><div class="d">${brl(k.pendTot)} esperando aprovação (${n1(k.pendGestor)} com o gestor · ${n1(k.pendFin)} com o Financeiro) — ainda fora da conta${c.estado==='ok'?`; aprovadas, a previsão cai para ${brl(r2(c.fim-k.pendTot))}`:''}</div><a class="o7-btn" href="#/pagrec/pagar">Abrir as despesas</a></div>`);
+  if(k&&k.pend&&k.pend.length)A.push(`<div class="o7-act"><span class="o7-st at">Lançamentos</span><div class="t">Aprovar ${pl(k.pend.length,'despesa','despesas')}</div><div class="d">${brl(k.pendTot)} esperando aprovação (${n1(k.pendGestor)} com o gestor · ${n1(k.pendFin)} com o Financeiro) — ainda fora da conta${c.estado==='ok'?`; aprovadas, a previsão vai para ${brl(c.fimCom(k.pendTot))}`:''}</div><a class="o7-btn" href="#/pagrec/pagar">Abrir as despesas</a></div>`);
   if(k&&k.diasAcima>0.004&&d.prs.length)A.push(`<div class="o7-act"><span class="o7-st at">Comercial</span><div class="t">Avaliar aditivo de ${pl(k.diasAcima,'diária','diárias')}</div><div class="d">A equipe fez ${n1(k.diasFeitos)} e a proposta vendeu ${n1(k.diasVend)}. Se a mudança foi pedida pelo cliente, dá para cobrar.</div><button type="button" class="o7-btn" onclick="V347OBRA.ir('v347_mo')">Ver as diárias</button></div>`);
   const ab=(d.titRec||[]).slice().sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9')))[0];
   if(ab){const atras=ab.vencimento&&String(ab.vencimento)<hoje();const semNf=!ab.nf||/emitir/i.test(String(ab.nf));
@@ -440,7 +453,7 @@ function linhaCom(d,c){
   const pct=c.bonPct!=null?n1(c.bonPct)+'%':'uma parte';
   const pcs=q=>q.pS==null||q.pE==null?'regras diferentes por proposta':q.pS===q.pE?n1(q.pS)+'%':`${n1(q.pS)}% serviço · ${n1(q.pE)}% equip.`;
   const tb=c.semRegra?`<div class="o7-bridge" style="background:var(--o-warn2)">Nenhuma pessoa com regra de comissão nesta venda (Pessoas › RH › Remuneração e comissão). Por isso a conta mantém os <b>${brl(c.reserva)}</b> inteiros como custo — o mesmo que a proposta previa.</div>`
-    :`<div class="o7-scroll" tabindex="0" role="region" aria-label="Tabela — role para o lado se não couber"><table class="o7-t no-filter"><thead><tr><th>Quem recebe</th><th>% da margem</th><th class="n">Pela margem da venda</th><th class="n">Pela margem real</th></tr></thead><tbody>${c.pessoas.map(q=>`<tr><td>${E(q.nome)}${q.papel?` <span class="o7-m" style="font-size:12.5px">${E(q.papel)}</span>`:''}</td><td>${pcs(q)}</td><td class="n">${brl(q.venda)}</td><td class="n">${brl(q.prev)}</td></tr>`).join('')}</tbody></table></div>
+    :`<div class="o7-scroll" tabindex="0" role="region" aria-label="Tabela — role para o lado se não couber"><table class="o7-t no-filter"><thead><tr><th>Quem recebe</th><th>% da margem</th><th class="n">Pela margem da venda</th><th class="n">Pela margem real</th></tr></thead><tbody>${c.pessoas.map(q=>`<tr><td>${E(q.nome)}${q.papel?` <span class="o7-m" style="font-size:12.5px">${E(q.papel)}</span>`:''}</td><td>${pcs(q)}</td><td class="n">${brl(q.venda)}</td><td class="n">${brl(q.prev)}${q.pago>q.pelaMargem+0.004?`<div class="o7-w" style="font-size:12.5px">já paga; pela margem seriam ${brl(q.pelaMargem)}</div>`:''}</td></tr>`).join('')}${c.comMao>0.004?`<tr><td>Comissões lançadas à mão na obra</td><td>—</td><td class="n">—</td><td class="n">${brl(c.comMao)}</td></tr>`:''}</tbody></table></div>
     <div class="o7-bridge">Margem que paga as comissões: <b>${brl(c.base)}</b> = margem da proposta ${brl(c.prop)}${Math.abs(c.dEq)>0.004?` ${c.dEq>0?'+':'−'} equipamento ${c.dEq>0?'mais barato':'mais caro'} ${brl(Math.abs(c.dEq))}`:''}${c.desp>0.004?` − despesas da obra ${brl(c.desp)}`:''}. As diárias a mais <b>não</b> baixam essa margem.<br>
     ${brl(c.reserva)} previstos na proposta − ${brl(c.comFim)} de comissões = <b class="${c.dCom>=0?'o7-g':'o7-r'}">${brl(Math.abs(c.dCom))}</b> ${c.dCom>=0?'que voltam para o resultado':'que saem da margem'}. A conta só enxerga quem tem regra de comissão nesta venda (Pessoas › RH): se faltar alguém, essa sobra diminui.${c.comGerado>0.004?`<br><span class="o7-m">Já gerado pelo sistema conforme o cliente paga: ${brl(c.comGerado)} · pago ${brl(c.comPago)}${c.comRetido?' · retido pela regra da margem mínima':''}.</span>`:''}</div>`;
   return row('v347_com','Comissões','Pessoas',`A proposta prevê ${pct} para comissões · o real depende da margem`,c.semRegra?'sem regra de comissão cadastrada':`${pc1(c.reserva?c.comFim/c.reserva:0)} do previsto usado`,
