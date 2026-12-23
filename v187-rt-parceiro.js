@@ -50,10 +50,10 @@ const tipoReal=p=>p&&TIPOS.some(x=>x[0]===p.rt_tipo)?p.rt_tipo:'';
 const PADRAO=()=>{const v=T(()=>S.db.regras.rt_tipo_padrao,'');return TIPOS.some(x=>x[0]===v)?v:'indica'};
 /* se o parceiro já tem um RT % gravado (cadastro antigo), o padrão é o tipo com esse % (5% → Só pediu proposta, 15% → Só trabalha
    com a TAAG…); sem % gravado, o tipo padrão. Assim ninguém muda de RT por causa do padrão. */
-const tipoPeloPct=p=>{const v=p&&p.rt_pct;if(v==null||v===''||isNaN(+v))return '';const hit=TIPOS.filter(x=>pctDe(x[0])===+v).map(x=>x[0]);return hit.includes(PADRAO())?PADRAO():(hit[0]||'')};
+const tipoPeloPct=p=>{const v=p&&p.rt_pct;if(v==null||v===''||isNaN(+v)||+v<=0)return '';const hit=TIPOS.filter(x=>pctDe(x[0])===+v).map(x=>x[0]);return hit.includes(PADRAO())?PADRAO():(hit[0]||'')};
 const tipoDe=p=>tipoReal(p)||(p?(tipoPeloPct(p)||PADRAO()):'');
-/* RT % do parceiro: o do tipo escolhido; sem tipo, o RT % já gravado no cadastro (mesmo que não seja de nenhum tipo, ex. 2%); sem nada, o do tipo padrão */
-const pctParc=p=>{const t=tipoReal(p);if(t)return pctDe(t);const v=p&&p.rt_pct;if(v!=null&&v!==''&&!isNaN(+v))return +v;return pctDe(tipoDe(p))};
+/* RT % do parceiro: o do tipo escolhido; sem tipo, o RT % já gravado no cadastro (mesmo que não seja de nenhum tipo, ex. 2%); sem nada — ou 0%, que na base ao vivo é só o campo vazio da importação (321 parceiros, nenhum com tipo tem 0%) — o do tipo padrão */
+const pctParc=p=>{const t=tipoReal(p);if(t)return pctDe(t);const v=p&&p.rt_pct;if(v!=null&&v!==''&&!isNaN(+v)&&+v>0)return +v;return pctDe(tipoDe(p))};
 const nomeTipo=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'';
 const parcById=id=>(S.db.parceiros||[]).find(p=>p.id===id);
 const parcByCrm=cid=>cid==null||cid===''?null:(S.db.parceiros||[]).find(p=>p.crm_id!=null&&+p.crm_id===+cid);
