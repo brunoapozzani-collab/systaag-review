@@ -17,9 +17,14 @@ const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=n=>(+n||0).toLocaleString('pt-BR');
 const TELAS={pes:['pchome','pcentrada','pctreinos','pcmetas','pccultura','fcmanut','rh'],
-  fin:['frelat','pagrec','finlanc','nf','impostos','ffolha','fcontas','fsaldos','dre','fobras','fcativos','ffalta','finconfig']};
+  fin:['frelat','pagrec','finlanc','nf','impostos','ffolha','fcontas','fsaldos','dre','fobras','fcativos','ffalta','finconfig'],
+  est:['epainel','estoque','obrascompras','cotacoes','reposicao','areceber','entradas','separacao','montagens','saidas','conferencia','travado','rma','baixas','cortarrolo','manutencao','semproposito'],
+  care:['posvisao','chamados','pospropostas','posatend','posfield','posrelos','posdash','posgerencial','posandamento','poscrono','posobras','posresultado','posusuarios','poscarteira','posconfat','poscentral'],
+  prj:['prjpainel','prjobras','prjarquivos','prjcrono','prjhoras'],
+  ope:['copainel','opeatividades','obras','meudia','pendencias','planejamento','agendaobras','cronogramas','programacao','execucao','equipes','frota','comunicados','relobra','aprovacoes'],
+  com:['hoje','propostas','prevendas','acustica','rettroc','nova']};
 /* telas que são lista no endereço simples e ficha com um id: a ficha tem o desenho dela (a obra, aprovada em 21/12) */
-const SO_LISTA=['fobras'];
+const SO_LISTA=['fobras','obras','prjobras','propostas','chamados'];
 const rota=()=>T(()=>route().k,'')||'';
 const depto=()=>SO_LISTA.includes(rota())&&T(()=>route().arg,'')?'':Object.keys(TELAS).find(d=>TELAS[d].includes(rota()))||'';
 
