@@ -65,7 +65,7 @@ const EXEC=()=>niv('diretoria')>=1;
 const PERF=()=>T(()=>me().perfil,'')||'';
 const AC={
   geral:()=>EXEC(),
-  fin:()=>EXEC()||(PERF()==='financeiro'&&anyN('fhoje','fluxo','receber')),
+  fin:()=>EXEC()||(PERF()==='financeiro'&&anyN('fluxo','receber')),
   com:()=>EXEC()||anyN('hoje','pipeline','propostas'),
   est:()=>EXEC()||anyN('epainel','estoque','cotacoes'),
   obr:()=>EXEC()||anyN('copainel','obras','prjpainel'),
@@ -450,7 +450,7 @@ function s06(){
   const cards=[];const L_=(lb,v,on,cls)=>`<div class="vx-dl" onclick="event.stopPropagation();${on}" role="button"><span>${lb}</span><b class="${cls||''}">${v}</b></div>`;
   const card=(ic,nome,cor,linhas,href,lb)=>`<div class="card vx-dep" style="--dc:${cor}"><div class="vx-dh"><i class="bi ${ic}"></i><b>${__H(nome)}</b></div>${linhas.join('')}<a class="vx-dlink" href="javascript:void 0" onclick="V130_go('${J(href)}')">${E(lb||'Ver relatório')} ›</a></div>`;
   if(AC.com()){const c=com();cards.push(card('bi-briefcase','Comercial','#2a78d6',[L_('Meta do mês',c.mMes>0?P0(c.vMes/c.mMes):'—',"V130_open('vendMes')"),L_('Vendido em '+ymLb(VD.ym),R$(c.vMes),"V130_open('vendMes')"),L_('Propostas em aberto',N0(c.abertas.length),"V130_open('abertas')")],'#/gestao','Ver Gestão'))}
-  if(AC.fin()){const x=cx();cards.push(card('bi-wallet2','Financeiro','#0f766e',[L_('Caixa hoje',R$(x.c0),EXEC()?"VD_open('caixa')":"V130_go('#/fincontas')"),L_('A receber vencido',R$(x.vVenc),"V130_open('venc')",x.vVenc?'neg':''),L_('Menor saldo em 13 semanas',x.menor?R$(x.menor.saldoFinal):'—',"V130_go('#/fluxo')",x.menor&&x.menor.saldoFinal<0?'neg':'')],'#/fhoje'))}
+  if(AC.fin()){const x=cx();cards.push(card('bi-wallet2','Financeiro','#0f766e',[L_('Caixa hoje',R$(x.c0),EXEC()?"VD_open('caixa')":"V130_go('#/fincontas')"),L_('A receber vencido',R$(x.vVenc),"V130_open('venc')",x.vVenc?'neg':''),L_('Menor saldo em 13 semanas',x.menor?R$(x.menor.saldoFinal):'—',"V130_go('#/fluxo')",x.menor&&x.menor.saldoFinal<0?'neg':'')],'#/fluxo'))}
   if(AC.est()){const e=est();cards.push(card('bi-box-seam','Estoque','#008300',[L_('Livre',N0(e.g.livre.length+e.g.ped.length)+' un.',"V130_open('est_livre')"),L_('… dos quais pedidos por propostas',N0(e.g.ped.length)+' un.',"V130_open('est_ped')"),L_('Falta comprar',N0(e.qNec)+' un.',"V130_open('nec')",e.qNec?'neg':'')],'#/epainel'));
     cards.push(card('bi-cart3','Compras','#6250d6',[L_('Em cotação',N0(e.cot.length),"V130_open('cot')"),L_('A chegar',N0(e.transito.length),"V130_open('transito')"),L_('Atrasadas',N0(e.atras.length),"V130_open('compAtr')",e.atras.length?'neg':'')],'#/cotacoes','Ver cotações'))}
   if(AC.obr()){const o=obr();cards.push(card('bi-pencil-square','Projetos','#b45309',[L_('Entregáveis pendentes',N0(o.pend.length),"V130_open('prj')"),L_('Obras com projeto aberto',N0(o.obrasPrj.length),"V130_open('prj')"),L_('Sem data de entrega',N0(o.g.sem.length),"V130_open('obr_sem')",o.g.sem.length?'warn':'')],'#/prjpainel'));
@@ -592,12 +592,12 @@ function metas(){return C('meta',()=>{
   return {ano,ls,metaEmp,realEmp,sisEmp,foraEmp,temFora:foraEmp>0,fonteFora:RF.fonte||'',nEmp:vend.length,pctEmp:metaEmp?realEmp/metaEmp:0,faltaEmp:r2(Math.max(0,metaEmp-realEmp)),ritmoEmp:r2(Math.max(0,metaEmp-realEmp)/mesesRest),mesesRest,fracAno,kpi,okKpi:kpi==null||Math.abs(Math.round(sisEmp)-kpi)<=1,okSoma:Math.abs(sum(ls,x=>x.meta)-metaEmp)<0.01}})}
 
 /* ─────────── os blocos ─────────── */
-/* a ponte com o Financeiro › Hoje: os mesmos 30 dias (hoje até hoje+30), os mesmos títulos */
+/* a ponte com o Financeiro › A pagar e receber: os mesmos 30 dias (hoje até hoje+30), os mesmos títulos */
 function ponteFin(f){const r=T(()=>FS.rec('30d'),null),p=T(()=>FS.pag('30d'),null);if(!r||!p)return '';const d30=f.dias.slice(0,31);
   const tit=r2(sum(d30,x=>x.pagV)),fixo=r2(sum(d30,x=>x.fixo)),part=r2(sum(d30,x=>x.part));
   const tf=0; /* v241: fixos e folha lançados são títulos como os outros — nada a descontar */
   const okE=Math.abs(r2(f.ent30)-r2(r.total))<0.01,okS=Math.abs(r2(r2(p.total)-tf+fixo+part)-r2(f.sai30))<0.01&&Math.abs(r2(p.total-tf)-tit)<0.01;
-  return `<div class="vx-ponte">Entra em 30 dias ${D(R$(f.ent30),"V130_open('flx30','ent')")} ${okE?'<span class="ok">✓ o mesmo “A receber 30 dias” do Financeiro › Hoje</span>':'<span class="bad">≠ '+R$(r.total)+' no Financeiro › Hoje</span>'}<br>Sai em 30 dias ${D(R$(f.sai30),"V130_open('flx30','sai')")} = ${D(R$(p.total),"V130_go('#/pagar/30d')")} “A pagar 30 dias” do Financeiro › Hoje${fixo?' + '+D(R$(fixo),"V130_open('flx30','sai')")+' diferença para o caixa de 13 semanas':''}${part?' + '+D(R$(part),"V130_go('#/comissoes')")+' comissões e RT já geradas, pagas na folha':''} ${okS?'<span class="ok">✓</span>':'<span class="bad">não fecha</span>'}</div>`}
+  return `<div class="vx-ponte">Entra em 30 dias ${D(R$(f.ent30),"V130_open('flx30','ent')")} ${okE?'<span class="ok">✓ o mesmo “A receber 30 dias” do Financeiro › A pagar e receber</span>':'<span class="bad">≠ '+R$(r.total)+' no Financeiro › A pagar e receber</span>'}<br>Sai em 30 dias ${D(R$(f.sai30),"V130_open('flx30','sai')")} = ${D(R$(p.total),"V130_go('#/pagar/30d')")} “A pagar 30 dias” do Financeiro › A pagar e receber${fixo?' + '+D(R$(fixo),"V130_open('flx30','sai')")+' diferença para o caixa de 13 semanas':''}${part?' + '+D(R$(part),"V130_go('#/comissoes')")+' comissões e RT já geradas, pagas na folha':''} ${okS?'<span class="ok">✓</span>':'<span class="bad">não fecha</span>'}</div>`}
 function bloco1(){if(!AC.fin())return '';const f=fluxo();if(!f)return '';
   const W=1000,H=200,L_=70,R_=16,Tp=16,B=26;const pts=[{lb:'hoje',s:f.c0}].concat(f.linhas.map(x=>({lb:x.curto,s:x.saldo,x})));
   const ys=pts.map(p=>p.s).concat([0]).concat(f.linhas.map(x=>x.ent),f.linhas.map(x=>x.sai));let lo=Math.min(...ys),hi=Math.max(...ys);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.1;hi+=pad;lo=lo<0?lo-pad:0;

@@ -17,9 +17,8 @@ const GRUPOS=[
    ['#/ffolha','Folha','bi-person-badge'],
    ['#/fcontas/comissoes','Comissões','bi-award'] ]],
  ['Análise','',[
-   ['#/fhoje','Geral','bi-grid','fhoje'],
-   ['#/fsaldos','Saldos das contas','bi-wallet2'],
    ['#/fluxo','Fluxo de caixa','bi-calendar3'],
+   ['#/fsaldos','Saldos das contas','bi-wallet2'],
    ['#/dre','DRE','bi-graph-up'],
    ['#/fobras','Resultado por obra','bi-building'] ]],
  ['Cadastros','',[
@@ -64,11 +63,10 @@ T_(()=>{ const st=document.createElement('style'); st.textContent='#subnav a[hre
 function rhParaPessoas(){ T_(()=>{ ['ffolha','fsaldos','pagrec','ffalta','nf','impostos','fcativos','fcontas','fobras'].forEach(k=>{ if(!SEC_OF[k]||SEC_OF[k]==='home')SEC_OF[k]='fin'; }); ['rh','rhop','colaboradores'].forEach(k=>{ SEC_OF[k]='pes'; if(window.OWNER)OWNER[k]='pes'; });
   /* v300 (11/12/2026, auditoria camada 24): UM lugar e UM nome para o RH no menu de Pessoas — logo depois de Pessoas (o mesmo que a correção de tela abaixo fazia tarde demais, em outro lugar) */ const pes=NAV.find(s=>s.id==='pes'); if(pes&&!pes.items.some(i=>i[0]==='rh')){const ip=pes.items.findIndex(i=>i[0]==='pcpessoas');pes.items.splice(ip>=0?ip+1:pes.items.length-1,0,['rh','RH · folha e colaboradores'])}
   if(typeof FS==='object'&&Array.isArray(FS.MENU)){ for(const k of ['rh','fobras','apontamento']){} const i=FS.MENU.findIndex(([k])=>k==='rh'); if(i>=0)FS.MENU.splice(i,1); } }); }
-T_(()=>{ LABEL.fhoje='Geral'; const m=FS.MENU.find(([k])=>k==='fhoje'); if(m)m[1]='Geral'; });
 rhParaPessoas(); setTimeout(rhParaPessoas,1500); setTimeout(rhParaPessoas,5000);
 /* v248 · a tela “Hoje” do Financeiro chama-se “Geral”: os textos do sistema que ainda a chamavam pelo nome antigo (no Fluxo, em
    Dívidas, no Início e na Visão executiva) passam a dizer o nome que está no menu. Lista fechada de frases — só rótulos do sistema. */
-const FR912=[[/Financeiro › Hoje/g,'Financeiro › Geral'],[/Mesmo cálculo da tela Hoje\./g,'Mesmo cálculo da tela Geral.'],[/Patrimônio no Hoje = caixa \+ estoque a custo − este total\./g,'']];
+const FR912=[[/Financeiro › Hoje/g,'Financeiro › A pagar e receber'],[/Mesmo cálculo da tela Hoje\./g,''],[/Patrimônio no Hoje = caixa \+ estoque a custo − este total\./g,'']];
 function fr912(n){ const v=n.nodeValue; if(!v||v.indexOf('Hoje')<0)return; const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))return; let x=v; FR912.forEach(([re,para])=>{ re.lastIndex=0; x=x.replace(re,para); }); if(x!==v)n.nodeValue=x; }
 function frs912(root){ if(!root)return; if(root.nodeType===3){ fr912(root); return; } if(root.nodeType!==1)return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null); let n; const l=[]; while((n=w.nextNode()))l.push(n); l.forEach(fr912); }
 T_(()=>{ const liga=()=>{ frs912(document.body); new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData')fr912(m.target); else m.addedNodes.forEach(frs912); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); };
