@@ -19,11 +19,11 @@ const push=(m,k,v)=>{if(k==null||k==='')return;let a=m.get(k);if(!a)m.set(k,a=[]
 /* estados e nomes */
 const EST={concluida:['concluída','#15803d'],aprovada_cliente:['aprovada pelo cliente','#2563eb'],em_obra:['em obra','#b45309'],vendida:['vendida','#7c3aed'],enviada:['enviada','#64748b'],perdida:['perdida','#b91c1c'],alternativa:['alternativa','#64748b'],rascunho:['rascunho','#64748b'],em_prevendas:['em pré-vendas','#64748b'],revisao:['em revisão','#64748b']};
 const LIN={taag:['TAAG','#2563eb'],posvenda:['Pós-venda','#0d9488'],focal:['Focal','#be185d'],acustica:['Acústica','#7c3aed']};
-const EC={livre:'#15803d',entregue:'#0d9488',consignado:'#b45309','patrimônio':'#475569'};
+const EC={livre:'#15803d','em exposição':'#7c3aed',entregue:'#0d9488',consignado:'#b45309','patrimônio':'#475569'};
 const VEND=new Set(['vendida','em_obra','concluida','aprovada_cliente']);
 const tipoPV=n=>/^110-/.test(n)?'OS da Central':/^501-/.test(n)?'Plano de serviço':'Atendimento';
 /* estado da unidade como a pessoa lê: a natureza manda (consignado e patrimônio nunca são "livre") */
-const estU=u=>u.natureza==='consignado'?'consignado':u.natureza==='patrimonio'?'patrimônio':(T(()=>bucketOf(u),u.estado)==='livre'?'livre':(u.estado==='entregue'?'entregue':(u.estado||'—')));
+const estU=u=>u.natureza==='consignado'?'consignado':u.natureza==='patrimonio'?'patrimônio':(T(()=>bucketOf(u),u.estado)==='livre'?'livre':u.estado==='livre'?'em exposição'/* v373: showroom não é vendável (22/12) */:(u.estado==='entregue'?'entregue':(u.estado||'—')));
 const SOBRE_COMUM=new Set(['silva','santos','oliveira','souza','sousa','lima','pereira','costa','ferreira','almeida','carvalho','gomes','martins','rocha','ribeiro','alves','rodrigues','fernandes','araujo','barbosa','cardoso','teixeira','moreira','correia','castro','andrade','machado','mendes','nunes','vieira','monteiro','moraes','freitas','campos','junior','filho','neto','casa','apto','loja','showroom','residencia','escritorio','obra','stand','instituto','hotel']);
 const sobrenome=n=>{const w=norm(String(n).replace(/\([^)]*\)/g,' ').split(/\s[-–—]\s/)[0]).replace(/[^a-z ]/g,' ').split(' ').filter(x=>x.length>=5&&!SOBRE_COMUM.has(x));return w.length>1?w[w.length-1]:''};
 
@@ -96,7 +96,7 @@ D.fornTexto=()=>{const m=new Map();D.c.produtos.forEach(p=>{const t=String(p.for
 D.n=()=>memo('n',()=>{const c=D.c,u=c.unidades;const by={};u.forEach(x=>{const k=estU(x);by[k]=(by[k]||0)+1});const B=k=>by[k]||0;
   return {clientes:c.clientes.length,parceiros:c.parceiros.length,pessoas:c.pessoas.length,pesAtivas:c.pessoas.filter(D.pesAtiva).length,fornecedores:A('fornecedores').length,
     produtos:c.produtos.length,kits:A('kits').length,servicos:A('catserv').length,unidades:u.length,locais:c.locais.length,
-    livre:B('livre'),entregue:B('entregue'),consignado:B('consignado'),patrimonio:B('patrimônio'),
+    livre:B('livre'),exposicao:B('em exposição'),entregue:B('entregue'),consignado:B('consignado'),patrimonio:B('patrimônio'),
     obras:c.obras.length,props:c.props.length,negs:c.negs.length,itens:A('itens').length,empresas:T(()=>S.db.regras.empresas.length,0),contas:A('contas').length,plano:T(()=>S.db.fin.plano.length,0)}});
 
 /* ───────── O que falta: cada buraco = uma lista ───────── */
