@@ -134,22 +134,55 @@ function semSalario(){try{
    Base › Clientes levava 12,7 s e desenhava 92.733 elementos; Parceiros 7,4 s; Focal 7,3 s; Propostas 2,9 s.
    A lista mostra 100 linhas e um botão "Mostrar todas as N"; quem busca vê o resultado inteiro (a busca já filtra antes). */
 const LIM=100;window.__v283todos=window.__v283todos||{};
-function corta(h,k){try{if(typeof h!=='string'||window.__v283todos[k])return h;
+/* 22/12/2026 · "Mostrar todas" numa lista grande entra em PEDAÇOS.
+   Antes, o botão desenhava tudo de uma vez: Base › Clientes · Obras · Propostas são 2.900 linhas e 82 mil elementos —
+   a página congelava por mais de 90 s (e o navegador podia fechar a aba por falta de memória).
+   Agora: até GRANDE linhas, continua de uma vez (é rápido). Acima disso, entram as primeiras PASSO linhas na hora e as
+   demais vão chegando sozinhas, de PASSO em PASSO, com a tela respondendo — "Mostrando 500 de 2.902 — carregando as demais…".
+   Cada pedaço passa pela MESMA tela (SCREENS[k] inteira, com todas as camadas): as linhas são idênticas às de antes. */
+const GRANDE=400,PASSO=250;let vez=0,vista='';
+const NF=n=>n.toLocaleString('pt-BR');
+function enche(k,tok,n){const m0=document.getElementById('main');let quer=(m0&&vista===k)?m0.scrollTop:0;vista=k;let pos=PASSO;
+  /* quem estava no meio da lista e editou uma linha volta para onde estava assim que a lista chega lá; se a pessoa rolar, não mexo */
+  const solta=()=>{quer=0};if(quer&&m0)['wheel','touchstart','keydown','mousedown'].forEach(ev=>m0.addEventListener(ev,solta,{once:true,passive:true}));
+  const passo=()=>{try{
+    const st=document.getElementById('v283-enchendo');if(!st||st.getAttribute('data-vez')!==String(tok)||!window.__v283todos[k])return;/* outro desenho ou outra tela: este enchimento acabou */
+    const b=Math.min(n,pos+PASSO);let h='';window.__v283janela={k,a:pos,b};
+    try{h=SCREENS[k](T(()=>route().arg,undefined))}finally{window.__v283janela=null}
+    const tpl=document.createElement('template');tpl.innerHTML=typeof h==='string'?h:'';const ini=tpl.content.querySelector('tr[data-v283a]');
+    const frag=document.createDocumentFragment();let c=0;
+    if(ini){let x=ini.nextElementSibling;while(x&&!x.hasAttribute('data-v283b')){const nx=x.nextElementSibling;frag.appendChild(x);x=nx;c++}}
+    if(c)st.parentNode.insertBefore(frag,st);pos=b;
+    const m=document.getElementById('main');
+    if(quer&&m&&m.scrollHeight-m.clientHeight>=quer){m.scrollTop=quer;quer=0}
+    if(!c||pos>=n){st.remove();return}
+    const nb=st.querySelector('[data-v283n]');if(nb)nb.textContent=NF(pos);
+    setTimeout(passo,40)}catch(e){console.warn('v283 enche',e);const st=document.getElementById('v283-enchendo');if(st&&st.getAttribute('data-vez')===String(tok)){const sp=st.querySelector('.sub');if(sp)sp.textContent='Mostrando '+NF(pos)+' de '+NF(n)+' — use a busca para achar qualquer um'}}};
+  setTimeout(passo,60)}
+window.addEventListener('hashchange',()=>{const k=(location.hash||'').replace(/^#\/?/,'').split('/')[0];if(k!==vista)vista=''});
+function corta(h,k){try{if(typeof h!=='string')return h;
+  if(h.indexOf('data-v283a')>=0||h.indexOf('id="v283-enchendo"')>=0)return h;/* já é um pedaço (a tela foi embrulhada duas vezes) */
+  const todos=!!window.__v283todos[k];const J=window.__v283janela&&window.__v283janela.k===k?window.__v283janela:null;
   /* Focal: a vitrine é feita de cartões, não de tabela — mostra os 60 primeiros */
   const MK='<div class="col-6 col-md-4 col-xl-3">';
-  if(k==='focal'){const ps=h.split(MK);const n=ps.length-1;if(n<=80)return h;
+  if(k==='focal'){if(todos)return h;const ps=h.split(MK);const n=ps.length-1;if(n<=80)return h;
     const mais='<div class="col-12"><div class="card p-3" style="text-align:center"><span class="sub">Mostrando 60 de '+n.toLocaleString('pt-BR')+' produtos — use a busca ou a marca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\'focal\']=1;renderMain()">Mostrar todos os '+n.toLocaleString('pt-BR')+'</button></div></div>';
     return ps[0]+ps.slice(1,61).map(x=>MK+x).join('')+mais+'<div class="col-6 col-md-4 col-xl-3" style="display:none">'+ps[n]}
   /* v300 11/12: Pós-venda › Relatórios gerenciais — um cartão por proposta (769 cartões, 34 mil elementos, 8 s): mostra 50; "Mostrar todas" para imprimir */
-  if(k==='posgerencial'||k==='gerencial'){const MC='<div class="card p-3 mb-3 rowlink"';const ps=h.split(MC);const n=ps.length-1;if(n>70){
+  if(!todos&&(k==='posgerencial'||k==='gerencial')){const MC='<div class="card p-3 mb-3 rowlink"';const ps=h.split(MC);const n=ps.length-1;if(n>70){
     const mais='<div class="card p-3 mb-3" style="text-align:center"><span class="sub">Mostrando 50 de '+n.toLocaleString('pt-BR')+' — use a busca, ou mostre todas para imprimir</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+n.toLocaleString('pt-BR')+'</button></div>';
     return ps[0]+ps.slice(1,51).map(x=>MC+x).join('')+mais+'<div class="card p-3 mb-3 rowlink" style="display:none"'+ps[n]}}
   /* tabelas: corta a MAIOR tabela da tela (a primeira pode ser um aviso pequeno) */
   let best=null,pos=0;while(true){const a=h.indexOf('<tbody',pos);if(a<0)break;const a2=h.indexOf('>',a)+1;const b=h.indexOf('</tbody>',a2);if(b<0)break;pos=b+8;
-    const corpo=h.slice(a2,b);if(corpo.indexOf('<tbody')>=0)continue;let n=0,i=0,cut=-1;while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;if(n===LIM)cut=j+5;i=j+5}
-    if(!best||n>best.n)best={a,a2,b,n,cut,corpo}}
-  if(!best||best.n<=LIM+20||best.cut<0)return h;
+    const corpo=h.slice(a2,b);if(corpo.indexOf('<tbody')>=0)continue;let n=0,i=0,cut=-1;const fins=[];while(true){const j=corpo.indexOf('</tr>',i);if(j<0)break;n++;fins.push(j+5);if(n===LIM)cut=j+5;i=j+5}
+    if(!best||n>best.n)best={a,a2,b,n,cut,corpo,fins}}
+  if(!best)return h;
   const th=h.lastIndexOf('<thead',best.a);const cols=Math.max(1,th>=0?(h.slice(th,best.a).match(/<th[\s>]/g)||[]).length:1);
+  if(J){/* um pedaço pedido pelo enchimento: só as linhas a..b, entre dois marcadores */const a=Math.max(0,Math.min(J.a,best.n)),b=Math.max(a,Math.min(J.b,best.n));
+    return h.slice(0,best.a2)+'<tr data-v283a hidden></tr>'+best.corpo.slice(a?best.fins[a-1]:0,b?best.fins[b-1]:0)+'<tr data-v283b hidden></tr>'+h.slice(best.b)}
+  if(todos){if(best.n<=GRANDE)return h;const tok=++vez;enche(k,tok,best.n);
+    return h.slice(0,best.a2)+best.corpo.slice(0,best.fins[PASSO-1])+'<tr id="v283-enchendo" data-vez="'+tok+'"><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando <span data-v283n>'+NF(PASSO)+'</span> de '+NF(best.n)+' — carregando as demais…</span></td></tr>'+h.slice(best.b)}
+  if(best.n<=LIM+20||best.cut<0)return h;
   const mais='<tr><td colspan="'+cols+'" style="text-align:center;padding:14px"><span class="sub">Mostrando '+LIM.toLocaleString('pt-BR')+' de '+best.n.toLocaleString('pt-BR')+' — use a busca para achar qualquer um</span> <button class="btn-soft ms-2" onclick="window.__v283todos[\''+k+'\']=1;renderMain()">Mostrar todas as '+best.n.toLocaleString('pt-BR')+'</button></td></tr>';
   return h.slice(0,best.a2)+best.corpo.slice(0,best.cut)+mais+h.slice(best.b)}catch(e){return h}}
 function liga14(){let ok=true;['dbclientes','clientes','dbparceiros','focal','propostas','pospropostas','posgerencial','gerencial','entradas','programacao','chamados','lugar']/* v300 11/12: telas mais lentas da medição de velocidade (26c) também mostram 100 linhas + 'Mostrar todas' */.forEach(k=>{try{const f=SCREENS[k];if(typeof f!=='function'){ok=false;return}if(f.__v283)return;

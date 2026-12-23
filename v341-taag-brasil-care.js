@@ -23,7 +23,7 @@ function troca(root){try{
     const el=n.parentElement;if(!el||!TAGS[el.tagName])continue;if(el.closest(FORA))continue;
     if(el.tagName==='DIV'&&el.children.length)continue;
     mud.push([n,t.replace(tr,'TAAG Care')])}
-  mud.forEach(([x,v])=>{x.nodeValue=v})}catch(e){}}
+  mud.forEach(([x,v])=>{/* v368: a opção sem value guarda a chave antes de o texto mudar */try{const o=x.parentElement;if(o&&o.tagName==='OPTION'&&!o.hasAttribute('value'))o.setAttribute('value',o.value)}catch(e){}x.nodeValue=v})}catch(e){}}
 let pend=false;const agenda=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;troca(document.getElementById('main')||document.body)})};
 const liga=()=>{const m=document.getElementById('main')||document.body;try{new MutationObserver(agenda).observe(m,{childList:true,subtree:true})}catch(e){}agenda()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();

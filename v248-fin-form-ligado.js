@@ -16,7 +16,7 @@ const E=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const R=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dB=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
-const UNI_LINHA={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'TAAG Care'};
+const UNI_LINHA={taag:'TAAG',acustica:'Acústica',focal:'Focal',posvenda:'Pós-venda'/* v368: a CHAVE gravada é 'Pós-venda'; "TAAG Care" é só o nome na tela */};
 const V=window.V917={};
 
 /* ── propostas vendidas, com unidade e cliente ── */
