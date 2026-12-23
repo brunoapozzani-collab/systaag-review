@@ -122,6 +122,8 @@ function le(h){const x=new DOMParser().parseFromString('<div>'+h+'</div>','text/
   const st=[...(sec('Headcount por setor')||x.createElement('i')).querySelectorAll('tbody tr')].map(r=>[t(r.cells[0]),+t(r.cells[1]).replace(/\D/g,'')]);
   const co=[...(sec('Comunicados recentes')||x.createElement('i')).querySelectorAll('.pc-check')].map(c=>({t:t(c.querySelector('b')),s:t(c.querySelector('.sub')),d:t(c.querySelector('.who'))}));
   const bt=x.querySelector('.btn-apple');return {k,st,co,bt:bt?bt.getAttribute('onclick'):''}}
+/* o mesmo número do aviso amarelo de Avaliação de desempenho: lido de lá, não refeito aqui */
+function semGestor(){return T(()=>{const m=/<b>([\d.]+) de [\d.]+<\/b> pessoas? ainda sem gestor/.exec(SCREENS.pcmetas());return m?+m[1].replace(/\./g,''):0},0)}
 let sel='';
 const setorDe=p=>p.dep||'—';
 function quem(){if(!sel)return 'Cada círculo é uma pessoa. Toque para abrir a ficha.';const L=ativas().filter(p=>setorDe(p)===sel);return `<b>${E(sel)} · ${N(L.length)}</b> &nbsp;${L.map(p=>E(p.nome)).join(', ')}`}
@@ -137,6 +139,10 @@ function tela(h){const d=le(h),K=d.k,n=x=>+String((K[x]||{}).v||'').replace(/\D/
   li(n('Certificações vencidas'),'bad',n('Certificações vencidas')===1?'certificação vencida':'certificações vencidas','quem está sem ela não entra na escala',cert('vencida'));
   li(vd,'warn',vd===1?'certificação vence em até 45 dias':'certificações vencem em até 45 dias','dá tempo de renovar',cert('vencendo'));
   li(n('Integrações abertas'),'warn',n('Integrações abertas')===1?'integração aberta':'integrações abertas',E(ob.s),{h:'#/pcentrada'});
+  /* "tudo em dia" só quando há o que conferir: sem nenhuma certificação registrada, ou com gente sem gestor, a tela diz isso */
+  const regs=T(()=>(S.db.pc.certs||[]).length,0)+T(()=>RHCAL.certs().length,0);
+  if(!regs)L.push(`<a class="lin warn" href="#/pctreinos"><strong>0</strong><span><b>certificações registradas</b><small>sem o registro, ninguém é avisado quando uma vencer</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>`);
+  const sg=semGestor();li(sg,'warn',sg===1?'pessoa sem gestor definido':'pessoas sem gestor definido','o gestor é quem faz a avaliação',{h:'#/pcmetas'});
   let cic='';if(ci){const m=/(\d+) de (\d+)/.exec(ci.s)||[0,0,tot],f=+m[1],t=+m[2]||1,C=2*Math.PI*38;
     cic=`<section><a class="cic" href="#/pcmetas"><svg viewBox="0 0 92 92" role="img" aria-label="${f} de ${t}"><circle cx="46" cy="46" r="38" fill="none" stroke="color-mix(in srgb,#5266eb 16%,var(--card,#fff))" stroke-width="10"/>${f?`<circle cx="46" cy="46" r="38" fill="none" stroke="#5266eb" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f/t*C} ${C}" transform="rotate(-90 46 46)"/>`:''}<text x="46" y="53" text-anchor="middle" font-size="22" font-weight="600" fill="currentColor">${N(f)}</text></svg><span><h2>Avaliação · ${E(ci.v)}</h2><p class="m" style="margin:0">${E(ci.s)}</p></span></a></section>`}
   return `<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h1">Pessoas &amp; Cultura</h1><div class="sub">Folha, férias e benefícios ficam em <a href="#/rh">RH</a>. Acesso ao sistema, em <a href="#/equipe">Usuários e permissões</a>.</div></div><div class="d-flex gap-2 flex-wrap">${d.bt?`<button class="btn-apple" onclick="${E(d.bt)}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Admitir pessoa</button>`:''}</div></div>
