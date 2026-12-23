@@ -52,6 +52,8 @@ const PADRAO=()=>{const v=T(()=>S.db.regras.rt_tipo_padrao,'');return TIPOS.some
    com a TAAG…); sem % gravado, o tipo padrão. Assim ninguém muda de RT por causa do padrão. */
 const tipoPeloPct=p=>{const v=p&&p.rt_pct;if(v==null||v===''||isNaN(+v))return '';const hit=TIPOS.filter(x=>pctDe(x[0])===+v).map(x=>x[0]);return hit.includes(PADRAO())?PADRAO():(hit[0]||'')};
 const tipoDe=p=>tipoReal(p)||(p?(tipoPeloPct(p)||PADRAO()):'');
+/* RT % do parceiro: o do tipo escolhido; sem tipo, o RT % já gravado no cadastro (mesmo que não seja de nenhum tipo, ex. 2%); sem nada, o do tipo padrão */
+const pctParc=p=>{const t=tipoReal(p);if(t)return pctDe(t);const v=p&&p.rt_pct;if(v!=null&&v!==''&&!isNaN(+v))return +v;return pctDe(tipoDe(p))};
 const nomeTipo=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'';
 const parcById=id=>(S.db.parceiros||[]).find(p=>p.id===id);
 const parcByCrm=cid=>cid==null||cid===''?null:(S.db.parceiros||[]).find(p=>p.crm_id!=null&&+p.crm_id===+cid);
@@ -83,12 +85,12 @@ function semTipoNa(p){return listaDe(p).map(x=>parcById(x.pid)).filter(pa=>pa&&!
 
 /* aplica o % do tipo em cada recebedor dos negócios / propostas ainda em rascunho */
 function sincronizaRascunhos(){let n=0;
-  const fix=lista=>{let ch=false;(lista||[]).forEach(x=>{const pa=parcById(x.pid);const t=tipoDe(pa);if(t&&+x.pct!==pctDe(t)){x.pct=pctDe(t);ch=true}});return ch};
+  const fix=lista=>{let ch=false;(lista||[]).forEach(x=>{const pa=parcById(x.pid);const t=tipoDe(pa);if(t&&+x.pct!==pctParc(pa)){x.pct=pctParc(pa);ch=true}});return ch};
   (S.db.negociacoes||[]).forEach(ng=>{if((ng.rt_rec||[]).length&&negTravado(ng)&&fix(ng.rt_rec)){ng.rt_negociado=ng.rt_rec.reduce((a,x)=>a+(+x.pct||0),0);n++}});
   (S.db.propostas||[]).forEach(p=>{if((p.rt_rec||[]).length&&RASCUNHO.includes(p.estado)&&!negDe(p)&&fix(p.rt_rec))n++});
   return n}
 
-const travadoMsg=pa=>{const t=tipoDe(pa);return t?`A RT de ${pa.nome} vem do cadastro dele: ${nomeTipo(t)} = ${pctDe(t)}%. Para mudar, mude o "Tipo de parceria" no parceiro (CRM › Parceiros › Editar ou Base › Parceiros).`
+const travadoMsg=pa=>{const t=tipoDe(pa);return t?`A RT de ${pa.nome} vem do cadastro dele: ${nomeTipo(t)}${tipoReal(pa)?'':' (padrão)'} = ${pctParc(pa)}%. Para mudar, mude o "Tipo de parceria" no parceiro (CRM › Parceiros › Editar ou Base › Parceiros).`
   :`${pa?pa.nome:'Este parceiro'} ainda não tem "Tipo de parceria" no cadastro — defina o tipo no parceiro (CRM › Parceiros › Editar ou Base › Parceiros) e a RT vem sozinha.`};
 const bloqueioEnvio=p=>{const f=semTipoNa(p);if(!f.length)return '';
   return `Não dá para enviar a proposta ${p.numero||''}: ${f.map(x=>x.nome).join(', ')} ${f.length>1?'não têm':'não tem'} o "Tipo de parceria" no cadastro, e é ele que define a RT. Defina em CRM › Parceiros › Editar (ou Base › Parceiros).`};
@@ -96,7 +98,7 @@ const bloqueioEnvio=p=>{const f=semTipoNa(p);if(!f.length)return '';
 function ligaAcoes(){if(typeof A!=='object')return false;let ok=true;
   const w=(k,fn)=>{if(typeof A[k]!=='function'){ok=false;return}if(A[k].__v187)return;const f=A[k];A[k]=fn(f);A[k].__v187=true};
   w('rtRecAdd',f=>function(nid,pid,pct){const ng=T(()=>get('negociacoes',nid),null);const pa=parcById(pid);
-    if(ng&&negTravado(ng)&&pa){const t=tipoDe(pa);return f.call(this,nid,pid,t?pctDe(t):0)}return f.apply(this,arguments)});
+    if(ng&&negTravado(ng)&&pa){const t=tipoDe(pa);return f.call(this,nid,pid,t?pctParc(pa):0)}return f.apply(this,arguments)});
   w('rtRecPct',f=>function(nid,pid,pct){const ng=T(()=>get('negociacoes',nid),null);
     if(ng&&negTravado(ng))throw Err(travadoMsg(parcById(pid)));return f.apply(this,arguments)});
   w('enviarPrevendas',f=>function(pr){const p=T(()=>get('propostas',pr),null);if(p&&propTravada(p)){sincronizaRascunhos();const m=bloqueioEnvio(p);if(m)throw Err(m)}return f.apply(this,arguments)});
@@ -167,7 +169,7 @@ function ligaCRM(){if(typeof CRM_SERVER!=='object'||typeof CRM_SERVER.api!=='fun
     const out=f.apply(this,arguments);if(!req)return out;
     try{
       if(req.action==='loadAll'){const r=JSON.parse(out);if(r&&r.ok&&r.tables&&Array.isArray(r.tables.parceiros)){
-          r.tables.parceiros.forEach(row=>{const p=parcByCrm(row.id);if(!p)return;row.rt_tipo=tipoReal(p);row.rt=pctDe(tipoDe(p))});return JSON.stringify(r)}}
+          r.tables.parceiros.forEach(row=>{const p=parcByCrm(row.id);if(!p)return;row.rt_tipo=tipoReal(p);row.rt=pctParc(p)});return JSON.stringify(r)}}
       const mexe=(req.table==='parceiros'&&(req.action==='insert'||req.action==='update'))||(req.action==='batch'&&(req.ops||[]).some(o=>o.table==='parceiros'))||req.action==='renameValues';
       if(mexe){const r=JSON.parse(out);
         const pend=PEND&&Date.now()-PEND.quando<15000&&(req.action==='insert'?PEND.crm==null:+PEND.crm===+(req.row&&req.row.id))?PEND:null;if(pend)PEND=null;
@@ -219,13 +221,13 @@ let PEND=null;
 const TAGCOR={exclusivo:'background:#e6f6ec;color:#116633',representante:'background:#e0f2fe;color:#075985',indica:'background:#e8f1ff;color:#0b4fa3',cotacao:'background:#fff4e5;color:#8a4b00',especial:'background:#f3e8ff;color:#6b21a8'};
 window.V187={
   tipos:()=>TIPOS.map(([k,l,d])=>({k,l,d,pct:pctDe(k)})),pct:pctDe,tipoDe:pid=>tipoDe(parcById(pid)||parcByCrm(pid)),
-  rtVal(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);return t?pctDe(t):''},
+  rtVal(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);return t?pctParc(p):''},
   formDica(){return TIPOS.map(([k,l])=>pctDe(k)+'% = '+l).join(' · ')},
   formSel(crmId){const p=crmId!=null?parcByCrm(crmId):null;const t=tipoReal(p);const m=JSON.stringify(Object.fromEntries(TIPOS.map(([k])=>[k,pctDe(k)]))).replace(/"/g,"'");
     const on=`var m=${m},t=this.value;document.getElementById('f_rt').value=t?m[t]:'';document.getElementById('f_excl').value=t==='exclusivo'?'Sim':'Não';document.getElementById('f_rtshow').textContent=t?('RT '+m[t]+'%'):'RT padrão'`;
     return `<div style="display:flex;gap:10px;align-items:center"><select id="f_rttipo" onchange="${on}" style="flex:1"><option value="">Padrão — ${E(nomeTipo(PADRAO()))} · ${pctDe(PADRAO())}%</option>${TIPOS.map(([k,l,d])=>`<option value="${__H(k)}" ${t===k?'selected':''} title="${E(d)}">${E(l)} — ${pctDe(k)}%</option>`).join('')}</select><b id="f_rtshow" style="white-space:nowrap">${t?'RT '+pctDe(t)+'%':'RT '+pctDe(PADRAO())+'% (padrão)'}</b></div>`},
   rtHtml(crmId){const p=parcByCrm(crmId);const t=tipoDe(p);
-    if(p&&!tipoReal(p))return `<b>${pctDe(t)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="Tipo padrão: este parceiro ainda não teve o tipo escolhido. Escolha em Editar quando souber.">${E(nomeTipo(t))} · padrão</span>`;
+    if(p&&!tipoReal(p))return `<b>${pctParc(p)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="Tipo padrão: este parceiro ainda não teve o tipo escolhido. Escolha em Editar quando souber.">${E(nomeTipo(t))} · padrão</span>`;
     return t?`<b>${pctDe(t)}%</b> · <span class="tag" style="${TAGCOR[t]}" title="${E((TIPOS.find(x=>x[0]===t)||[])[2])}">${E(nomeTipo(t))}</span>`
       :`<span class="tag" style="background:#fde2e1;color:#b42318" title="Sem o tipo, proposta com este parceiro não pode ser enviada. Defina em Editar.">Tipo de parceria a definir</span>`},
   nota(crmId){const x=dadoDe(crmId);return x?x.nota:0},
@@ -248,7 +250,7 @@ function abreDetalhe(crmId){fecha();const p=parcByCrm(crmId);const x=dadoDe(crmI
   ov.innerHTML=`<div style="background:var(--card,#fff);color:inherit;border-radius:16px;max-width:720px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:12px;letter-spacing:.06em;color:#6b7280">CLASSIFICAÇÃO AUTOMÁTICA</div><h4 style="margin:2px 0 0">${E(p.nome)}</h4></div><button onclick="V187.fecha()" style="border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer" title="Fechar">×</button></div>
    <div style="display:flex;gap:18px;align-items:center;margin:14px 0 6px;flex-wrap:wrap"><div style="font-size:40px;font-weight:800;line-height:1">${x.nota}<span style="font-size:15px;font-weight:600;color:#6b7280"> / 100</span></div><div><div style="font-size:20px;font-weight:700">${E(x.classe)}</div><div style="font-size:12px;color:#6b7280">nota = média dos 5 critérios · Platinum ≥ ${fx.platinum} · Ouro ≥ ${fx.ouro} · Prata ≥ ${fx.prata} · Bronze abaixo</div></div>
-   <div style="margin-left:auto;text-align:right"><div style="font-size:12px;color:#6b7280">Tipo de parceria</div>${t?`<b>${E(nomeTipo(t))} · RT ${pctDe(t)}%${tipoReal(p)?'':' (padrão)'}</b>`:'<b style="color:#b42318">a definir</b>'}</div></div>
+   <div style="margin-left:auto;text-align:right"><div style="font-size:12px;color:#6b7280">Tipo de parceria</div>${t?`<b>${E(nomeTipo(t))} · RT ${pctParc(p)}%${tipoReal(p)?'':' (padrão)'}</b>`:'<b style="color:#b42318">a definir</b>'}</div></div>
    ${x.entradas?'':'<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);font-size:13px;margin:6px 0">Este parceiro ainda não aparece em nenhuma oportunidade da Pipeline — fica Bronze até trazer o primeiro projeto.</div>'}
    <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px">${linhas}</table>
    <div style="font-size:11.5px;color:#6b7280;margin-top:6px">Os pontos de cada critério (0–100) mostram a posição do parceiro entre os ${c?c.N:0} parceiros que já trouxeram projeto: 100 = o melhor, 50 = no meio, 0 = não tem.</div>
@@ -260,7 +262,7 @@ function abreDetalhe(crmId){fecha();const p=parcByCrm(crmId);const x=dadoDe(crmI
 const SEL_TIPOS=()=>[['','Padrão — '+nomeTipo(PADRAO())+' · '+pctDe(PADRAO())+'%'],...TIPOS.map(([k,l])=>[k,l+' · '+pctDe(k)+'%'])];
 function ligaGrid(){if(typeof window.bdGrid!=='function'||typeof window.bdSet!=='function')return false;
   if(!window.bdGrid.__v187){const g=window.bdGrid;window.bdGrid=function(o){if(o&&o.tabela==='parceiros'&&Array.isArray(o.cols)){
-      o=Object.assign({},o);o.cols=[].concat(...o.cols.map(c=>c&&c.k==='rt_pct'?[{k:'rt_tipo',l:'Tipo de parceria',t:'select',w:'220px',opts:SEL_TIPOS},{k:'_rt187',l:'RT %',t:'ro',f:r=>`<b>${pctDe(tipoDe(r))}%</b>`+(tipoReal(r)?'':' <span class="chip" style="font-size:10.5px;white-space:nowrap">padrão</span>')}]:[c]));
+      o=Object.assign({},o);o.cols=[].concat(...o.cols.map(c=>c&&c.k==='rt_pct'?[{k:'rt_tipo',l:'Tipo de parceria',t:'select',w:'220px',opts:SEL_TIPOS},{k:'_rt187',l:'RT %',t:'ro',f:r=>`<b>${pctParc(r)}%</b>`+(tipoReal(r)?'':' <span class="chip" style="font-size:10.5px;white-space:nowrap">padrão</span>')}]:[c]));
       if(o.tpl){o.tpl=Object.assign({},o.tpl,{rt_tipo:'',rt_pct:null})}}
     return g.apply(this,[o].concat([].slice.call(arguments,1)))};window.bdGrid.__v187=true}
   if(!window.bdSet.__v187){const s=window.bdSet;window.bdSet=function(tabela,id,k,v){
@@ -318,7 +320,7 @@ function trata(root){
       s.onchange=function(){try{setTipo(pid,this.value);T(()=>toast('Tipo de parceria salvo — a RT vem dele'))}catch(e){T(()=>toast(e.message,true))}T(()=>renderMain())};
       s.title='A RT vem do tipo de parceria';el.replaceWith(s);return}
     el.__v187=true;if(!trava)return;const pa=parcById(pid);const t=tipoDe(pa);
-    el.disabled=true;el.removeAttribute('onchange');el.value=t?pctDe(t):(el.value||0);el.title=travadoMsg(pa);
+    el.disabled=true;el.removeAttribute('onchange');el.value=t?pctParc(pa):(el.value||0);el.title=travadoMsg(pa);
     const tag=document.createElement('span');tag.className='chip '+(t?'':'bad');tag.style.cssText='font-size:10.5px;white-space:nowrap;margin-left:4px';tag.title=travadoMsg(pa);
     tag.textContent=t?(tipoReal(pa)?'do cadastro · ':'padrão · ')+nomeTipo(t):'parceiro sem tipo';el.insertAdjacentElement('afterend',tag)});
   /* aviso no cartão de RT da proposta em rascunho */
