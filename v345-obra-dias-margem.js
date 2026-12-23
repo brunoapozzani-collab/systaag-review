@@ -70,7 +70,7 @@ V.calc=function(oid){
         margemVenda:d.margem,mgVenda:vendido&&d.margem!=null?d.margem/vendido:null,
         fim:d.fim,mgProj:vendido&&d.fim!=null?d.fim/vendido:null,perda:d.margem!=null&&d.fim!=null?r2(d.margem-d.fim):null,
         pend,pendTot,pendGestor:pend.filter(x=>x.status==='gestor').length,pendFin:pend.filter(x=>x.status==='financeiro').length,
-        fimComPend:d.fim!=null?r2(d.fim-pendTot):null,minimo:minimo/100};
+        fimComPend:d.fim!=null?(d.v347&&d.v347.fimCom?d.v347.fimCom(pendTot):r2(d.fim-pendTot)):null,minimo:minimo/100};
     }
   }catch(e){out=null}
   dentro--;K.set(oid,out);return out;
