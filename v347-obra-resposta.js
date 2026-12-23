@@ -192,7 +192,7 @@ V.fixo=l=>!!(l&&(l.pago_em||(l.tipo==='folha_part'&&!l.retido&&T(()=>FFO.fechada
 #v347 .o7-ans em{font-style:normal;color:#f0c36a}#v347 .o7-ans em.g{color:#7fe0b6}#v347 .o7-ans em.r{color:#ff9aad}
 #v347 .o7-stat,#v347 button.o7-nb.o7-stat{display:block;font-size:clamp(32px,4.2cqw,38px);font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;color:var(--o-ondark);width:auto}
 #v347 .o7-cap{color:var(--o-fog);font-size:13px;margin-top:4px}
-#v347 .o7-track{position:relative;height:12px;border-radius:6px;background:rgba(175,178,206,.2);margin:20px 0 24px}
+#v347 .o7-track{--o-ri:100px;position:relative;height:12px;border-radius:6px;background:rgba(175,178,206,.2);margin:20px 0 24px}
 #v347 .o7-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#5266eb,#9cb4e8)}
 #v347 .o7-tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--o-ondark);border-radius:2px}
 #v347 .o7-lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12px;color:var(--o-fog);font-weight:500;line-height:1.25}
@@ -210,7 +210,7 @@ V.fixo=l=>!!(l&&(l.pago_em||(l.tipo==='folha_part'&&!l.retido&&T(()=>FFO.fechada
 #v347 .o7-hero .d7-leg b{font-size:12.5px;letter-spacing:-.015em}#v347 .o7-hero .d7-leg small{display:block;font-size:11px;line-height:1.25}
 @container (max-width:760px){
  #v347 .o7-hero{grid-template-columns:minmax(0,1fr);padding:18px}
- #v347 .o7-track{margin:40px 0 44px}#v347 .o7-lab b{display:block;margin-right:0}
+ #v347 .o7-track{--o-ri:60px;margin:40px 0 44px}#v347 .o7-lab b{display:block;margin-right:0}
 }
 /* 2 · agir hoje */
 #v347 .o7-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
@@ -361,8 +361,8 @@ function heroi(d,c){
    <div><button type="button" class="o7-nb" onclick="V347OBRA.ir('v347_porque')" aria-label="Previsão ${pc1(c.mgFim)}, proposta ${pc1(c.mgProp)}, meta ${pc1(c.alvo)} — ver por quê"><span class="o7-track">
       <span class="o7-fill" style="width:${pF}%"></span>
       <span class="o7-lab up" style="left:clamp(${igual?72:46}px,${pF}%,calc(100% - ${igual?72:46}px))"><b>${pc1(c.mgFim)}</b>${igual?(c.concl?'resultado = proposta':'previsão = proposta'):c.concl?'resultado':'previsão'}</span>
-      ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${pP}%"><b>${pc1(c.mgProp)}</b>proposta</span>`}
-      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${pA}%"><b>${pc1(c.alvo)}</b>meta</span></span></button>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>
+      ${igual?'':`<span class="o7-tick" style="left:${pP}%"></span><span class="o7-lab dn${junto?(pP<=pA?' le':' ri'):''}" style="left:${junto&&pP>pA?`min(${pP}%,calc(100% - var(--o-ri)))`:pP+'%'}"><b>${pc1(c.mgProp)}</b>proposta</span>`}
+      <span class="o7-tick" style="left:${pA}%"></span><span class="o7-lab ${metaUp?'up':'dn'}${junto?(pP<=pA?' ri':' le'):''}" style="left:${junto&&pP<=pA?`min(${pA}%,calc(100% - var(--o-ri)))`:pA+'%'}"><b>${pc1(c.alvo)}</b>meta</span></span></button>${T(()=>window.V369DP?V369DP.pilha(d,c):'','')}</div>
    <div class="o7-bridge o7-ponte">A proposta prometia <a class="o7-lk g" style="font-weight:600" href="#/editor/${E(d.com[0].p.id)}" title="abrir a proposta">${brl(c.prop)}</a>. ${igual?(c.jaCustou>0.004?'A previsão continua igual.':'Nenhum custo chegou ainda: a previsão é a própria proposta.'):`${c.concl?'O resultado ficou':'A previsão está'} <button type="button" class="o7-lk${dif>0?' g':''}" onclick="V347OBRA.ir('v347_porque')">${brl(Math.abs(dif))} ${dif>0?'acima':'abaixo'}</button> — veja por quê.`}${semCom}${parcial}${c.eqFora>0.004?`<br>Fora desta conta: <button type="button" class="o7-lk" onclick="V347OBRA.ir('v347_eq')">${brl(c.eqFora)}</button> de equipamento enviado para ${pl(c.foraProps.length,'proposta','propostas')} desta obra sem venda registrada. A resposta vale para o que foi vendido.`:''}</div></div></div>`;
 }
 
