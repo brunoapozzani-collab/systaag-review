@@ -74,12 +74,17 @@ FN.folhaLinha=function(p){const l=_fl.apply(FN,arguments);if(!p)return l;const y
   let dif=pelaFolha-(+l.comissoes||0);l.comissoes=pelaFolha;
   if(d.quem==='comissao'&&+p.salario>0){dif-=+p.salario;l.salario_trocado=+p.salario}
   if(d.quem==='salario'&&d.com>0)l.comissao_coberta=d.com;
-  if(Math.abs(dif)<0.005)return l;
-  l.bruto+=dif;if(p.regime==='CLT')l.enc=l.bruto*FN.encPct();l.custo=l.bruto+l.enc+l.ben;l.liquido+=p.regime==='CLT'?dif*.89:dif;return l};
+  if(Math.abs(dif)<0.005){l.liquido=r2(l.liquido);return l}
+  l.bruto+=dif;if(p.regime==='CLT')l.enc=l.bruto*FN.encPct();l.custo=l.bruto+l.enc+l.ben;l.liquido=r2(l.liquido+(p.regime==='CLT'?dif*.89:dif));return l};   /* líquido em centavos, por pessoa: a soma das linhas é o valor do título */
 /* cada mês é calculado e conferido com a comissão DELE */
 ['cardFechamento','pontes','reabrir'].forEach(k=>{const f=FFO[k];if(typeof f!=='function')return;const w=function(ym){const m=k!=='reabrir'&&(!ym||ym===hojeYm())?foco():ym||mesFolha(),a=[].slice.call(arguments);a[0]=m;return com(m,()=>f.apply(FFO,a))};Object.keys(f).forEach(x=>{w[x]=f[x]});FFO[k]=w});
 window.__folhaDoMes=com;   /* usado por conferirMesFechado (index.html) */
 {const f=FFO.uiSoma;FFO.uiSoma=function(){const c=document.getElementById('ffo_card');return com((c&&c.dataset.ym)||mesFolha(),()=>f.apply(FFO,arguments))}}
+
+/* a trava dos 30% vale para TODO título de comissão que nasce (chefes, sócios, "Calcular comissão"), não só para os que nascem no recebimento.
+   Se um gestor já liberou esta comissão desta venda, o recálculo não volta a prender. */
+{const C=window.V123C,s=C.sync;if(typeof s==='function')C.sync=function(p,x){const meu=l=>l&&l.categoria===CAT&&p&&x&&l.origem_id===p.id&&l.pessoa===x.nome,ant=(S.db.lancamentos||[]).filter(meu),ids=new Set(ant.map(l=>l.id)),livre=ant.some(l=>l.v320&&!l.retido);
+  const r=s.apply(C,arguments);T(()=>{const v=livre?false:window.V320T?V320T.deveReter(p):null;if(v==null)return;(S.db.lancamentos||[]).forEach(l=>{if(meu(l)&&!ids.has(l.id)&&!l.pago_em){l.retido=v;l.v320=v?'retido: margem depois do desconto abaixo de '+Math.round(V320T.alvo()*100)+'%':livre?'liberada por um gestor':'régua de 30% depois do desconto'}})});return r}}
 
 /* ───── fechar: decide, fecha, marca. reabrir: desfaz a marca ───── */
 const maiores=()=>(S.db.pessoas||[]).filter(ehMaior);
@@ -126,15 +131,16 @@ html[data-theme=dark] .dpg,html[data-bs-theme=dark] .dpg,body.dark .dpg{--prit:#
 /* em que passo a folha deste mês está: 0 fechar · 1 esperar o dia · 2 pagar · 3 pago */
 function passo(ym){const t=titSal(ym);return !fechada(ym)?0:!t||t.pago_em?3:today()<String(t.vencimento).slice(0,10)?1:2}
 function cartao(){const fe=foco(),TREINO=!!window.__TREINO;return com(fe,()=>{
-  const ps=(S.db.pessoas||[]).filter(f=>f&&!f.desligado&&((f.com_nivel&&f.com_sal&&f.com_sal.tem)||(linhaDaPessoa(f)&&salario(f)>0)));if(!ps.length)return '';
+  const ps=(S.db.pessoas||[]).filter(f=>f&&!f.desligado&&((f.com_nivel&&f.com_sal&&(f.com_sal.tem||ganhou(f.nome,fe)>0||presas(f.nome).length))||(linhaDaPessoa(f)&&salario(f)>0)));if(!ps.length)return '';
   const n=passo(fe),tit=titSal(fe),dia=tit?String(tit.vencimento).slice(0,10):T(()=>FFO.dataCaixa(fe,'salarios'),''),mes=MES[+fe.slice(5,7)-1];
-  const L=ps.map(f=>{const p=linhaDaPessoa(f),l=p?T(()=>FN.folhaLinha(p),null):null,maior=ehMaior(f),d=decide(f,fe),s=salario(f),c=maior?d.com:ganhou(f.nome,fe),regra=!!(f.com_nivel&&f.com_sal&&f.com_sal.tem),P=presas(f.nome);
-    const rec=!(s>0)?null:maior?(d.quem==='comissao'?c:s):s+c;return {f,maior,d,s,c,regra,P,rec,liq:s>0&&l?r2(l.liquido):null}});
+  const L=ps.map(f=>{const p=linhaDaPessoa(f),l=p?T(()=>FN.folhaLinha(p),null):null,maior=ehMaior(f),d=decide(f,fe),s=salario(f),c=maior?d.com:ganhou(f.nome,fe),regra=!!(f.com_nivel&&f.com_sal),so=!!(regra&&!f.com_sal.tem),P=presas(f.nome);
+    const rec=so?c:!(s>0)?null:maior?(d.quem==='comissao'?c:s):s+c;return {f,maior,d,s,c,regra,so,P,rec,liq:(s>0||so)&&l?r2(l.liquido):null}});
   const row=x=>{const {f,d,s,c,maior}=x,perdeS=maior&&d.quem==='comissao',perdeC=maior&&d.quem==='salario'&&c>0;
-    const nota=x.P.length?`<small>+ ${R(x.P.reduce((a,l)=>a+(+l.valor||0),0))} presa: margem da venda abaixo do mínimo <button type="button" class="btn-soft" onclick="run(()=>DIAPAG.liberar('${E(f.id)}'),'Comissão liberada')">Liberar</button></small>`:x.regra&&!c&&n===0?'<small>só entra quando <a href="#/pagrec/receber">o cliente paga</a></small>':'';
-    return `<div data-dp="${E(f.id)}" data-quem="${!x.regra?'fixo':maior?d.quem||'':'soma'}"><span><b>${E(f.nome)}</b><small>${!x.regra?'salário fixo':maior?'recebe o maior dos dois':'salário + comissão'}</small></span><span data-l="Salário"><i style="font-style:normal"${perdeS?' class="cut"':''}>${s>0?R(s):'guardado'}</i></span><span data-l="Comissão do mês"><em style="font-style:normal">${x.regra?`<a href="#/frelat/comissao"${perdeC?' class="cut"':''}>${R(c)}</a>`:'—'}${nota}</em></span><span data-l="Recebe (bruto)"><b>${x.rec==null?'<a href="#/rh/comissoes">abrir o RH com a senha</a>':R(x.rec)}</b></span><span data-l="Cai na conta (líquido)"><em style="font-style:normal">${x.liq==null?'—':R(x.liq)}</em></span></div>`};
+    const nota=x.P.length?`<small>+ ${R(x.P.reduce((a,l)=>a+(+l.valor||0),0))} esperando liberar</small>`:x.regra&&!c&&n===0?'<small>só entra quando <a href="#/pagrec/receber">o cliente paga</a></small>':'';
+    return `<div data-dp="${E(f.id)}" data-quem="${!x.regra?'fixo':maior?d.quem||'':'soma'}"><span><b>${E(f.nome)}</b><small>${!x.regra?'salário fixo':x.so?E(f.cargo||'')+' · só comissão':maior?'recebe o maior dos dois':'salário + comissão'}</small></span><span data-l="Salário"><i style="font-style:normal"${perdeS?' class="cut"':''}>${s>0?R(s):x.so?'—':'guardado'}</i></span><span data-l="Comissão do mês"><em style="font-style:normal">${x.regra?`<a href="#/frelat/comissao"${perdeC?' class="cut"':''}>${R(c)}</a>`:'—'}${nota}</em></span><span data-l="Recebe (bruto)"><b>${x.rec==null?'<a href="#/rh/comissoes">abrir o RH com a senha</a>':R(x.rec)}</b></span><span data-l="Cai na conta (líquido)"><em style="font-style:normal">${x.liq==null?'—':R(x.liq)}</em></span></div>`};
   const soma=r2(L.reduce((a,x)=>a+(x.liq||0),0)),tv=tit?+tit.valor:null,todos=L.filter(x=>x.liq>0),aj=tv==null?0:r2(tv-soma);
-  const ponte=todos.length&&(tv==null||soma>0)?`<p class="sum">${tv==null?'Total na conta':'Salários de '+mes} <b>${R(tv==null?soma:tv)}</b> = ${todos.map(x=>E(x.f.nome)+' '+R(x.liq)).join(' + ')}${Math.abs(aj)>=.01?` ${aj<0?'−':'+'} ajuste do contador ${R(Math.abs(aj))}`:''}</p>`:'';
+  const tot=(a,b,c)=>`<div class="t"><span><b>${a}</b></span><span></span><span></span><span></span><span data-l="${c||'Total'}"><b>${b}</b></span></div>`;
+  const ponte=todos.length?(Math.abs(aj)>=.01&&soma>0?tot('Ajuste do contador',(aj<0?'−':'+')+' '+R(Math.abs(aj)),'Ajuste'):'')+tot(tv==null?'Total na conta':'Salários de '+mes,R(tv==null?soma:tv)):'';
   const st=[['Fechar a folha','trava os valores de '+mes],[TREINO?'Ir para o dia '+dBR(dia).slice(0,5):'Esperar o dia '+dBR(dia).slice(0,5),'dia do pagamento'],['Pagar','o dinheiro sai'],['Conferir','aparece nos Lançamentos']];
   const prox=hojeYm()>fe?mesFolha():'';
   const A0=[['Feche a folha de '+mes,'Depois disso o pagamento é criado, para '+dBR(dia)+'.',`<button type="button" class="go" id="dp-go" onclick="FFO.uiFechar('${fe}')">Fechar a folha de ${mes}</button>`],
@@ -143,14 +149,15 @@ function cartao(){const fe=foco(),TREINO=!!window.__TREINO;return com(fe,()=>{
     ['Pago'+(tit&&tit.pago_em?' em '+dBR(tit.pago_em):''),'Confira a saída do dinheiro nos Lançamentos.',`<a class="go" id="dp-go" href="#/finlanc">Ver nos Lançamentos</a>`]][n];
   return `<div class="card mb-3 dpg" id="dp-card" data-ym="${fe}" data-passo="${n}"><h2>Pagar os salários · ${mLb(fe)}</h2>
    <ol>${st.map((x,i)=>`<li class="${i<n||n===3&&i<3?'ok':i===n?'on':''}"${i===n?' aria-current="step"':''}><b>${i<n?'<i class="bi bi-check-lg" aria-hidden="true"></i> ':(i+1)+'. '}${x[0]}</b><small>${x[1]}</small></li>`).join('')}</ol>
+   ${(Q=>Q.length?`<div class="now" style="margin-bottom:12px;background:color-mix(in srgb,#d99a1f 14%,transparent)"><p><strong>${R(Q.reduce((a,l)=>a+(+l.valor||0),0))} em comissões esperando</strong>A venda ficou com margem abaixo de 30%. Um gestor precisa liberar.</p><button type="button" class="btn-soft" id="dp-liberar" style="min-height:44px" onclick="run(()=>DIAPAG.liberarTodas(),'Comissões liberadas')">Liberar comissões</button></div>`:'')(L.reduce((a,x)=>a.concat(x.P),[]))}
    <div class="now"><p><strong>${A0[0]}</strong>${A0[1]}</p>${A0[2]}</div>
-   <div class="pp"><div class="h"><span>Pessoa</span><span>Salário</span><span>Comissão do mês</span><span>Recebe (bruto)</span><span>Cai na conta (líquido)</span></div>${L.map(row).join('')}</div>${ponte}
+   <div class="pp"><div class="h"><span>Pessoa</span><span>Salário</span><span>Comissão do mês</span><span>Recebe (bruto)</span><span>Cai na conta (líquido)</span></div>${L.map(row).join('')}${ponte}</div>
    ${n===3&&prox&&prox!==fe?`<p class="sum"><button type="button" class="btn-soft" onclick="DIAPAG.proxima('${fe}')">Ir para a folha de ${mLb(prox)}</button></p>`:''}</div>`})}
 {const f=SCREENS.fcontas;SCREENS.fcontas=function(arg){const th=this,ar=arguments;let h=arg==='folha'?com(foco(),()=>f.apply(th,ar)):f.apply(th,ar);if(arg!=='folha'||typeof h!=='string'||T(()=>FFO.podeVer(),false)!==true)return h;
   try{const m=foco(),hy=hojeYm();if(m!==hy)h=h.split('Competência '+T(()=>mesLb(+hy.slice(0,4),+hy.slice(5,7)-1),'§')).join('Competência '+T(()=>mesLb(+m.slice(0,4),+m.slice(5,7)-1),''));
     const c=cartao(),i=h.indexOf('id="fs_ptabs"');if(!c)return h;const j=i<0?-1:h.indexOf('</div>',i);return j<0?c+h:h.slice(0,j+6)+c+h.slice(j+6)}catch(e){console.error('dia do pagamento',e);return h}}}
 const liberar=id=>presas((S.db.pessoas||[]).find(f=>f.id===id).nome).forEach(l=>A.liberarRetido(l.id));
-window.DIAPAG={foco,passo,proxima:ym=>{VISTO=ym;renderMain();try{window.scrollTo(0,0)}catch(e){}},liberar,decide,mesFolha,ganhou,cartao};
+window.DIAPAG={liberarTodas:()=>(S.db.pessoas||[]).forEach(f=>f&&presas(f.nome).length&&liberar(f.id)),foco,passo,proxima:ym=>{VISTO=ym;renderMain();try{window.scrollTo(0,0)}catch(e){}},liberar,decide,mesFolha,ganhou,cartao};
 
 /* ───── Modo treino: o calendário ───── */
 if(!TR)return;

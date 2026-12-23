@@ -43,6 +43,25 @@ const NOVOS={
   pronto:"location.hash.indexOf('#/rh')===0"},
  cSn2:senha('cSn2','#/rh','Pessoas › RH'),
  cSn3:senha('cSn3','#/rh/comissoes','Pessoas › RH › Remuneração e comissão'),
+ /* 23/12: os chefes dos outros setores ganham em toda venda (v373) */
+ ...(()=>{const W="(window.V290H&&V290H.w())",OK="(S.db.pessoas||[]).some(p=>p.id==='pes_ch_fin'&&p.com_nivel&&(p.com_regras||[]).length)",M='Pessoas › RH › Remuneração e comissão',U=['.card:has(#v290_av) button','.card:has(#v290_av) select','.card:has(#v290_av) input','.card:has(#v290_av) label'],o={};
+  const g=(id,m,faca,alvo,pq,ok,dig)=>{o[id]={id,secao:'Os chefes dos outros setores',tela:'#/rh/comissoes',menu:M+(m?' › '+m:''),faca,digite:dig||[],usa:U,alvo:alvo||{css:'#v290_av',texto:'Continuar',frame:null},porque:pq,pronto:ok+'||'+OK}};
+  g('cGe1','','Clique em “Configurar uma pessoa”.',{css:'#v290_novo',texto:'Configurar uma pessoa',frame:null},'Quem vende não entrega sozinho. Financeiro, operação, projetos e estoque também decidem se a obra dá certo, por isso o chefe de cada setor ganha uma parte pequena de toda venda.','!!'+W);
+  g('cGe2','passo 1','Em “Pessoa”, escolha Beatriz Nunes. Toque em “Gestores” e clique em “Continuar”.',null,'A Beatriz é a gerente financeira do treino (uma pessoa inventada). Ela não vende, então o status dela é Gestores.','('+W+'&&'+W+'.step>=3)',[{campo:'Pessoa',valor:'Beatriz Nunes'}]);
+  g('cGe3','passo 3','Marque “TAAG” e clique em “Continuar”.',null,'Ela ganha nas vendas desta unidade.','('+W+'&&'+W+'.step>=4)');
+  g('cGe4','passo 4','Em “tem uma equipe?”, responda “Não” e clique em “Continuar”.',null,'O ganho dela não depende de quem vendeu.','('+W+'&&'+W+'.step>=5)');
+  g('cGe5','passo 5','Na coluna “Todas as vendas da unidade”, digite 1 em Mão de obra e 1 em Equipamentos. Clique em “Continuar”.',null,'A vendedora ganha 5% só do que ela vende. A chefe ganha 1% de tudo o que a TAAG vende. Os números são de exemplo.','('+W+'&&'+W+'.step>=6)',[{campo:'Mão de obra · Todas as vendas (%)',valor:'1'},{campo:'Equipamentos · Todas as vendas (%)',valor:'1'}]);
+  g('cGe6','passo 6','Em “Tem salário fixo?”, responda “Não” e clique em “Continuar”.',null,'Só no exemplo, para a comissão aparecer sozinha. Um chefe de verdade teria “Salário + comissão”.','('+W+'&&'+W+'.step>=7)');
+  g('cGe7','passo 7','Confira e clique em “Salvar regras”.',{css:'#v290_av',texto:'Salvar regras',frame:null},'Os chefes de Operação, Projetos e Estoque já vêm com a mesma regra, para você não repetir.','false');
+  const F=(id,faca,alvo,pq,ok,ver)=>{o[id]=Object.assign({id,tela:'#/fcontas/folha',menu:'Financeiro › Folha',faca,digite:[],alvo,porque:pq,pronto:ok},ver?{ver:true}:{})};
+  F('cDq1','Abra Financeiro › Folha e veja quem recebe: a vendedora e os quatro chefes. Depois clique em “Vi ✓”.',{css:'#dp-card',texto:'',frame:null},'Cada venda pagou um pedaço para cada um. É aqui que os pedaços do mês se juntam.',"GUIA.vi('cDq1')",1);
+  F('cDq2','Clique em “Liberar comissões”.',{css:'#dp-liberar',texto:'Liberar comissões',frame:null},'Venda com margem abaixo de 30% segura a comissão até um gestor liberar.',"!(S.db.lancamentos||[]).some(l=>l.categoria==='Comissão / RT'&&l.papel!=='rt'&&l.retido&&!l.pago_em)");
+  F('cDq3','Clique em “Fechar a folha”.',{css:'#dp-go',texto:'',frame:null},'Fechar trava o mês: compara salário e comissão e cria a conta em A pagar.',"(S.db.lancamentos||[]).some(l=>l.ffo_term==='salarios')");
+  F('cDq4','Clique em “Ir para” o dia do pagamento.',{css:'#dp-go',texto:'',frame:null},'Só o treino pode pular dias. No sistema de verdade você espera a data chegar.',"!!window.DIAPAG&&DIAPAG.passo(DIAPAG.foco())>=2||(S.db.lancamentos||[]).some(l=>l.ffo_term==='salarios'&&l.pago_em)");
+  F('cDq5','Clique em “Pagar”.',{css:'#dp-go',texto:'',frame:null},'Agora o dinheiro sai do caixa.',"(S.db.lancamentos||[]).some(l=>l.ffo_term==='salarios'&&l.pago_em)");
+  o.cDq6={id:'cDq6',ver:true,tela:'#/finlanc',menu:'Financeiro › Lançamentos',faca:'Clique em “Lançamentos” e ache a comissão de cada pessoa, com o nome e o código 203.2. Depois clique em “Vi ✓”.',digite:[],alvo:{css:'#subnav a[href="#/finlanc"]',texto:'Lançamentos',frame:null},porque:'Cada um recebeu a sua parte, e ela ficou registrada no livro da empresa.',pronto:"GUIA.vi('cDq6')"};
+  o.cDq7={id:'cDq7',ver:true,tela:'#/fobras',irAbre:true,ir:"'#/fobras/'+"+PR1+".obra_id",menu:'Financeiro › Obras › a obra',faca:'Abra a obra e veja quanto ficou para a TAAG depois de pagar todo mundo. Depois clique em “Vi ✓”.',digite:[],alvo:{css:'#main',texto:'',frame:null},porque:'As comissões saem da margem. O que sobra é o lucro da empresa nesta obra.',pronto:"GUIA.vi('cDq7')"};
+  return o})(),
  /* Clientes: a estrutura */
  cCl0:{id:'cCl0',tela:null,menu:'Barra da esquerda › Base',faca:'Na barra da esquerda, clique em “Base”.',digite:[],
   alvo:{css:'#rail button[title="Base de dados"]',texto:'',frame:null},
@@ -156,10 +175,10 @@ const ORDEM=[
   ids:'cRg1 cRg2 cRg3 cRg4 cRg5 cRg6 c8p07',
   aprendeu:['O caixa começa no saldo que você informou.','Todo dinheiro leva um código do plano de contas; é ele que separa os relatórios.','Imposto, margem e bonificação moram na Base. A proposta só lê.','A Base está pronta. Daqui em diante ninguém cadastra de novo: cada departamento só usa.']},
 
- {k:'rem',fase:F2,titulo:'Pessoas: quanto cada um ganha',depto:'Pessoas',manda:'folha comissao',objetivo:'Dizer quanto a vendedora ganha em cada venda.',
+ {k:'rem',fase:F2,titulo:'Pessoas: quanto cada um ganha',depto:'Pessoas',manda:'folha comissao',objetivo:'Dizer quanto cada um ganha em cada venda: a vendedora e, com uma parte menor, os chefes dos outros setores.',
   nada:'Ainda nada, e está certo: a comissão só nasce quando há uma venda, e a folha quando o mês fecha.',
-  ids:'cRc0 cSn2 cRc01 cRc02 cRc03a cRc03b cRc03 cRc04 cRc05 cRc06 cRc07 cRc08 cRc09',
-  aprendeu:['Status → degrau → unidades → % por frente: nada vem preenchido.','Tudo é sobre a margem de cada venda (mão de obra × equipamentos); Pós-venda é sobre o contrato inteiro.','Salário fixo: “recebe o maior” ou “salário + comissão”.','Quem define é Pessoas & Cultura e a gestão; quem escolhe como pagar é o Financeiro.']},
+  ids:'cRc0 cSn2 cRc01 cRc02 cRc03a cRc03b cRc03 cRc04 cRc05 cRc06 cRc07 cRc08 cRc09 cGe1 cGe2 cGe3 cGe4 cGe5 cGe6 cGe7',
+  aprendeu:['Status → degrau → unidades → % por frente: nada vem preenchido.','Tudo é sobre a margem de cada venda (mão de obra × equipamentos); Pós-venda é sobre o contrato inteiro.','Quem vende ganha mais; o chefe de cada setor ganha um pouco de toda venda, porque o trabalho dele também decide se ela dá lucro.','Salário fixo: “recebe o maior” ou “salário + comissão”.','Quem define é Pessoas & Cultura e a gestão; quem escolhe como pagar é o Financeiro.']},
  {k:'crm',fase:F2,titulo:'CRM: quem indicou o cliente',depto:'CRM',manda:'rt',objetivo:'Cadastrar o primeiro cliente já ligado a quem indicou, registrar a visita e criar a oportunidade.',
   nada:'Ainda nada, e está certo: a RT só vira dinheiro a pagar quando a venda fecha e o cliente paga.',
   ids:'c1p10 c1p11 c1p12 c1p13 c1p14 c1p15 c1p16 c1p17 c1p18a c1p18',
@@ -179,7 +198,9 @@ const ORDEM=[
  {k:'foc',fase:F3,titulo:'Focal: da conversa à venda na loja',depto:'CRM Focal',manda:'parcelas',ids:'cFc*'},
 
  {k:'ava',fase:F4,titulo:'Pessoas: a avaliação de desempenho',depto:'Pessoas',ids:'cPp*'},
- {k:'ceo',fase:F4,titulo:'Diretoria: a empresa numa página',depto:'Diretoria',objetivo:'Ver tudo o que você montou aparecer nos números da Diretoria, e abrir cada número até o registro de origem.',ids:'c8*'}
+ {k:'ceo',fase:F4,titulo:'Diretoria: a empresa numa página',depto:'Diretoria',objetivo:'Ver tudo o que você montou aparecer nos números da Diretoria, e abrir cada número até o registro de origem.',ids:'c8*'},
+ {k:'pag',fase:F4,semRel:true,titulo:'Dia do pagamento: cada um recebe a sua parte',depto:'Financeiro',manda:'folha comissao',objetivo:'Fechar o mês, ir até o dia do pagamento, pagar a vendedora e os chefes e conferir que a TAAG ainda ficou com lucro.',ids:'cDq1 cDq2 cDq3 cDq4 cDq5 cDq6 cDq7',
+  aprendeu:['Uma venda paga várias pessoas: quem vendeu e os chefes de cada setor.','A comissão nasce quando o cliente paga, espera a folha fechar e sai no dia do pagamento.','Tudo sai da margem, e o que sobra é o lucro da TAAG.']}
 ];
 /* textos que falavam da ordem antiga */
 const TXT={
@@ -226,7 +247,7 @@ function le(forca){if(!ligado())return null;if(!forca&&AGORA&&Date.now()-LIDO<25
 const R=v=>v==null?'—':(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const C=v=>{if(v==null)return '—';const a=Math.abs(v),s=v<0?'−':'';if(a<1000)return s+Math.round(a).toLocaleString('pt-BR');if(a<1e6)return s+(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil';return s+(a/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi'};
 const capDe=s=>(window.GUIA_CAPS||[])[s.cap]||null;
-const mostra=c=>!!(c&&c.v337&&c.fase!==F1&&ligado());
+const mostra=c=>!!(c&&c.v337&&!c.semRel/* o dia muda no meio: comparar o mês de antes com o de depois mentiria */&&c.fase!==F1&&ligado());
 /* o “antes” do capítulo: guardado uma vez, quando ele começa */
 function inicio(s){const c=capDe(s);if(!mostra(c))return null;if(!INI[c.v337]){INI[c.v337]=Object.assign({},le(true));grava()}return INI[c.v337]}
 const GR=window.GUIAREL={
@@ -273,7 +294,7 @@ function monta(){const velho=window.GUIA_CAPS;const antes=velho.map(c=>(c.passos
   const usado=new Set();const nasc=ORDEM.map(o=>{const passos=[];const fontes=new Set();
     o.ids.split(' ').forEach(t=>{const l=/\*$/.test(t)?velho.slice(1).flatMap(c=>(c.passos||[]).map(p=>p.id)).filter(id=>id.indexOf(t.slice(0,-1))===0&&!ORDEM.some(q=>q.ids.split(' ').includes(id))):[t];
       l.forEach(id=>{const p=NOVOS[id]||por[id];if(!p||usado.has(id)){if(!p)console.error('v337: passo não encontrado',id);return}usado.add(id);if(TXT[id])T(()=>TXT[id](p));avivar(p);if(de[id])fontes.add(de[id]);passos.push(p)})});
-    const f=[...fontes],pr=f[0]||{};const c={v337:o.k,fase:o.fase,titulo:o.titulo,depto:o.depto,manda:o.manda,nada:o.nada,objetivo:o.objetivo||pr.objetivo||'',aprendeu:o.aprendeu||pr.aprendeu,passos};
+    const f=[...fontes],pr=f[0]||{};const c={v337:o.k,fase:o.fase,titulo:o.titulo,depto:o.depto,manda:o.manda,nada:o.nada,semRel:o.semRel,objetivo:o.objetivo||pr.objetivo||'',aprendeu:o.aprendeu||pr.aprendeu,passos};
     f.forEach(s=>Object.keys(s).forEach(k=>{if(/^__/.test(k)&&k!=='__v148')c[k]=s[k]}));return c});
   /* nenhum passo some: o que não estiver na ordem fica no capítulo de onde veio a maioria dos vizinhos (e avisa) */
   Object.keys(por).filter(id=>!usado.has(id)&&!SAIRAM.includes(id)).forEach(id=>{console.error('v337: passo sem lugar na ordem',id);const v=de[id];const c=nasc.find(n=>n.passos.some(p=>de[p.id]===v))||nasc[nasc.length-1];c.passos.push(por[id])});
