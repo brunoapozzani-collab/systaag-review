@@ -101,6 +101,7 @@ html[data-theme=dark] #mcBarra a{background:#22222f;color:#b9c1ff}html[data-them
 #mcBarra a{min-height:44px;padding:0 15px}#mcBarra .mc-fone a{background:none;color:var(--tx);font-weight:500}#mcBarra .mc-fone a.on{background:#5266eb;color:#fff}html[data-theme=dark] #mcBarra .mc-fone a.on{background:#4a5bd8;color:#fff}
 }
 html[data-mc=est] #main .tabs:has(>button[onclick*="#/epainel"]){display:none}
+html #main #fpv_erro .sub a{color:inherit!important;text-decoration:underline}
 @media print{#mcBarra{display:none!important}}@media(prefers-reduced-motion:reduce){#mcBarra a{transition:none}}`;document.head.appendChild(st);
 roda();
 })();
