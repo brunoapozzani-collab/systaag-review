@@ -102,8 +102,10 @@ window.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;con
 const NUM=/^[−-]?\s?(R\$\s?)?[−-]?[\d.,]+%?(\s*(un\.?|m))?$/;
 const ZERO=/^[−-]?\s?(R\$\s?)?0([.,]0+)?(\s*(un\.?|m))?$/;
 const DOOR='a[href],[onclick],button,.rowlink';
+const SOZINHO=/^[\sR$unm\d.,%−-]*[\d.,][\sR$unm\d.,%−-]*$/i;
 function folhas(root){const out=[];if(!root)return out;
   root.querySelectorAll('*').forEach(e=>{if(e.children.length||e.__v345b)return;if(e.namespaceURI&&e.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
+    /* 26/12 (velocidade): innerText mede a tela a cada chamada; o texto cru já diz quando não pode ser número (tem letra fora de R$, un, m) */if(!SOZINHO.test(e.textContent))return;
     const t=txt(e);if(!t||!NUM.test(t)||ZERO.test(t))return;if(e.closest('thead,th,summary,h1,h2,h3,h4'))return;if(e.closest(DOOR))return;
     out.push(e)});return out}
 
