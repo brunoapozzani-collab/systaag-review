@@ -75,14 +75,14 @@ const fechaGaveta=ant=>[
 const QS=sel=>sel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 const DOMQ=(sel,teste)=>"(function(){var e=document.querySelector('"+QS(sel)+"');return !!e&&("+teste+")})()";
 /* último dia do quadrimestre de hoje (n=0) ou do próximo (n=1), por extenso */
-const FIMQ=(campo,n)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){const h=new Date();const fim=new Date(h.getFullYear(),(Math.floor(h.getMonth()/4)+1+n)*4,0);return String(fim.getDate()).padStart(2,'0')+'/'+String(fim.getMonth()+1).padStart(2,'0')+'/'+fim.getFullYear()}});return o};
+const FIMQ=(campo,n,css)=>{const o={campo:campo};Object.defineProperty(o,'valor',{enumerable:true,get(){/* 26/12: o quadrimestre é o da folha aberta (o campo traz min/max) — no fim do ano a folha já é do quadrimestre seguinte e o relógio dava uma data que o campo recusa */let e=null;try{e=css&&document.querySelector(css)}catch(x){}if(e&&(e.min||e.max)){const b=new Date((e.max||e.min)+'T12:00:00');const fim=e.max?b:new Date(b.getFullYear(),(Math.floor(b.getMonth()/4)+1)*4,0);return String(fim.getDate()).padStart(2,'0')+'/'+String(fim.getMonth()+1).padStart(2,'0')+'/'+fim.getFullYear()}const h=new Date();const fim=new Date(h.getFullYear(),(Math.floor(h.getMonth()/4)+1+n)*4,0);return String(fim.getDate()).padStart(2,'0')+'/'+String(fim.getMonth()+1).padStart(2,'0')+'/'+fim.getFullYear()}});return o};
 const ORDM=['1ª','2ª','3ª','4ª'];
 function avdLinhas(ant,pre,sel,itens,n,pq){const out=[];itens.forEach((m,i)=>{
   out.push({id:ant.id+pre+(i+1)+'t',faca:'Na linha '+(i+1)+', na caixa “Meta”, escreva: '+m[0]+' — e saia da caixa (Tab).',digite:[{campo:ORDM[i]+' meta',valor:m[0]}],alvo:{css:sel(i,'t'),texto:'',frame:null},semGuarda:true,porque:pq,
     pronto:DOMQ(sel(i,'t'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
   out.push({id:ant.id+pre+(i+1)+'i',faca:'Na mesma linha, na caixa do indicador (“como se mede”), escreva: '+m[1]+' — e saia da caixa.',digite:[{campo:'Indicador da '+ORDM[i]+' meta',valor:m[1]}],alvo:{css:sel(i,'ind'),texto:'',frame:null},semGuarda:true,porque:'Meta sem indicador é vaga: o indicador diz como se mede.',
     pronto:DOMQ(sel(i,'ind'),"e.value.trim().length>=3&&document.activeElement!==e")+'||'+ant.pronto});
-  out.push({id:ant.id+pre+(i+1)+'p',faca:'Ainda na linha '+(i+1)+', no campo de data (prazo), ponha a data do quadro abaixo.',digite:[FIMQ('Prazo da '+ORDM[i]+' meta',n)],alvo:{css:sel(i,'prazo'),texto:'',frame:null},semGuarda:true,porque:'Toda meta tem prazo: aqui, o último dia do quadrimestre.',
+  out.push({id:ant.id+pre+(i+1)+'p',faca:'Ainda na linha '+(i+1)+', no campo de data (prazo), ponha a data do quadro abaixo.',digite:[FIMQ('Prazo da '+ORDM[i]+' meta',n,sel(i,'prazo'))],alvo:{css:sel(i,'prazo'),texto:'',frame:null},semGuarda:true,porque:'Toda meta tem prazo: aqui, o último dia do quadrimestre.',
     pronto:DOMQ(sel(i,'prazo'),"!!e.value")+'||'+ant.pronto})});return out}
 const avdPick=(ant,fn,escolhas,nomes,rot)=>escolhas.map((v,i,a)=>{const sel='#avd-sheet button[onclick="AVD.'+fn+'('+i+','+v+')"]';
   const p={id:i===a.length-1?ant.id:ant.id+'r'+(i+1),faca:'Na '+ORDM[i]+' linha do bloco “'+rot+'”, clique em “'+nomes[v]+'”.',digite:[],alvo:{css:sel,texto:nomes[v],frame:null}};

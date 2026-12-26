@@ -228,7 +228,7 @@ if(typeof S==='undefined'||!S.db||typeof FN==='undefined')return;
     const resumo=Object.keys(por).map(k=>por[k].length+'× '+esc(String(k).trim())).join(' · ');
     const lista=Object.keys(por).map(k=>`<div><b>${por[k].length}× ${esc(String(k).trim())}</b>: <span class="mono">${por[k].map(esc).join(', ')}</span></div>`).join('');
     const prop=p?`Proposta <b>${esc(String(p.nome||p.numero||'').split(' · ')[0])}</b>`:'';
-    return `<div class="sub" style="font-size:11.5px;margin-top:2px" data-c6-herdou-linha="${esc(os.id)}">${prop}${prop&&eq.length?' · ':''}${eq.length?`<details data-c6-herdou="${esc(os.id)}" style="display:inline"><summary style="display:inline;cursor:pointer;text-decoration:underline">${eq.length} equipamentos instalados</summary> <span>(${resumo})</span><div style="margin-top:4px">${lista}</div></details>`:''}</div>`}
+    return `<div class="sub" style="font-size:11.5px;margin-top:2px" data-c6-herdou-linha="${esc(os.id)}">${prop}${prop&&eq.length?' · ':''}${eq.length?`<details data-c6-herdou="${esc(os.id)}" style="display:inline" onclick="event.stopPropagation()"><summary style="display:inline-block;white-space:nowrap;cursor:pointer;text-decoration:underline">${eq.length} equipamentos instalados</summary> <span>(${resumo})</span><div style="margin-top:4px">${lista}</div></details>`:''}</div>`}
   const f=function(){
     const h=_ch.apply(this,arguments);if(typeof h!=='string')return h;
     try{

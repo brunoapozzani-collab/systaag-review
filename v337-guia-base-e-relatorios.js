@@ -20,9 +20,14 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const r2=v=>Math.round((+v||0)*100)/100;
 
 /* ───────── os cadastros e as leituras que faltavam ───────── */
-const senha=(id,tela,menu)=>({id:id,tela:tela,menu:menu,faca:'A tela do RH pede senha. Digite 12345 (a senha do treino) e clique em “Abrir”.',digite:[],
+/* 26/12 (Bruno: "go step by step"): um clique por passo — 1) digitar a senha no campo contornado, 2) clicar em “Abrir” */
+const senhaA=(id,tela,menu)=>({id:id+'a',tela:tela,menu:menu,faca:'A tela do RH pede senha. Clique no campo contornado e digite 12345 (a senha do treino).',digite:[],
+  alvo:{css:'#srh',texto:'',frame:null},usa:['#srh'],
+  porque:'Salário e dados pessoais só abrem com a senha do RH. No treino a senha é 12345.',
+  pronto:"!window.SENHARH||SENHARH.aberto()||((document.getElementById('srh')||{}).value||'').length>=5"});
+const senha=(id,tela,menu)=>({id:id,tela:tela,menu:menu,faca:'Agora clique em “Abrir”.',digite:[],
   alvo:{css:'form[data-srh] button[type="submit"]',texto:'Abrir',frame:null},usa:['#srh'],
-  porque:'Salário e dados pessoais só abrem com a senha do RH. Vale até fechar a aba do navegador ou trocar de pessoa.',
+  porque:'A senha vale até fechar a aba do navegador ou trocar de pessoa — não precisa digitar de novo a cada tela.',
   pronto:"!window.SENHARH||SENHARH.aberto()"});
 const PR1="((S.db.propostas||[]).find(p=>/PROP-DEMO-001/.test(p.nome||''))||{})";
 const av=(n,nome,pq,ok)=>({id:'cAv'+n,secao:'Aprovação',tela:'#/editor',ir:"'#/editor/'+"+PR1+".id",irAbre:true,menu:'Comercial › Proposta (quadro Fluxo, no topo)',faca:'No quadro “Fluxo”, em “'+nome+'”, clique em “Aprovar”.',digite:[],
@@ -36,22 +41,33 @@ const dp=(id,faca,fn,tx,pq,ok)=>({id:id,secao:'Despesas da equipe',tela:'#/pagre
   alvo:{css:'#main button[onclick*="'+fn+'"]',texto:tx,frame:null},porque:pq,pronto:'(()=>{const DA=((S.db.fin&&S.db.fin.despAprov)||[]).filter(x=>x.obra_id==='+PR1+'.obra_id);return '+ok+'})()'});
 const SAIRAM=['c2p06','c2p07','c2p08','c2p09g','c2p09','c1p35','c1p36','c1p37','c1p38','c1p39','c1p41','c1p42','c1p43','c11p99'];   /* c11p99 (Sair do zero) não existe mais fora do treino: o zero só acontece no Modo treino (27/11) */   /* trocados pela cadeia de aprovação nova */
 const NOVOS={
+ cSn1a:senhaA('cSn1','#/pcadmissao','Pessoas › Admitir pessoa'),
  cSn1:senha('cSn1','#/pcadmissao','Pessoas › Admitir pessoa'),
  cRc0:{id:'cRc0',tela:'#/rh',menu:'Pessoas › RH · folha e colaboradores',faca:'Na barra da esquerda, abra “Pessoas” e, no menu, clique em “RH · folha e colaboradores”.',digite:[],
   alvo:{css:'#subnav a[href="#/rh"]',texto:'',frame:null},
   porque:'A pessoa já está cadastrada. Agora o departamento de Pessoas diz quanto ela ganha.',
   pronto:"location.hash.indexOf('#/rh')===0"},
+ cSn2a:senhaA('cSn2','#/rh','Pessoas › RH'),
  cSn2:senha('cSn2','#/rh','Pessoas › RH'),
+ cSn3a:senhaA('cSn3','#/rh/comissoes','Pessoas › RH › Remuneração e comissão'),
  cSn3:senha('cSn3','#/rh/comissoes','Pessoas › RH › Remuneração e comissão'),
  /* 23/12: os chefes dos outros setores ganham em toda venda (v373) */
  ...(()=>{const W="(window.V290H&&V290H.w())",OK="(S.db.pessoas||[]).some(p=>p.id==='pes_ch_fin'&&p.com_nivel&&(p.com_regras||[]).length)",M='Pessoas › RH › Remuneração e comissão',U=['.card:has(#v290_av) button','.card:has(#v290_av) select','.card:has(#v290_av) input','.card:has(#v290_av) label'],o={};
   const g=(id,m,faca,alvo,pq,ok,dig)=>{o[id]={id,secao:'Os chefes dos outros setores',tela:'#/rh/comissoes',menu:M+(m?' › '+m:''),faca,digite:dig||[],usa:U,alvo:alvo||{css:'#v290_av',texto:'Continuar',frame:null},porque:pq,pronto:ok+'||'+OK}};
   g('cGe1','','Clique em “Configurar uma pessoa”.',{css:'#v290_novo',texto:'Configurar uma pessoa',frame:null},'Quem vende não entrega sozinho. Financeiro, operação, projetos e estoque também decidem se a obra dá certo, por isso o chefe de cada setor ganha uma parte pequena de toda venda.','!!'+W);
-  g('cGe2','passo 1','Em “Pessoa”, escolha Beatriz Nunes. Toque em “Gestores” e clique em “Continuar”.',null,'A Beatriz é a gerente financeira do treino (uma pessoa inventada). Ela não vende, então o status dela é Gestores.','('+W+'&&'+W+'.step>=3)',[{campo:'Pessoa',valor:'Beatriz Nunes'}]);
-  g('cGe3','passo 3','Marque “TAAG” e clique em “Continuar”.',null,'Ela ganha nas vendas desta unidade.','('+W+'&&'+W+'.step>=4)');
-  g('cGe4','passo 4','Em “tem uma equipe?”, responda “Não” e clique em “Continuar”.',null,'O ganho dela não depende de quem vendeu.','('+W+'&&'+W+'.step>=5)');
-  g('cGe5','passo 5','Na coluna “Todas as vendas da unidade”, digite 1 em Mão de obra e 1 em Equipamentos. Clique em “Continuar”.',null,'A vendedora ganha 5% só do que ela vende. A chefe ganha 1% de tudo o que a TAAG vende. Os números são de exemplo.','('+W+'&&'+W+'.step>=6)',[{campo:'Mão de obra · Todas as vendas (%)',valor:'1'},{campo:'Equipamentos · Todas as vendas (%)',valor:'1'}]);
-  g('cGe6','passo 6','Em “Tem salário fixo?”, responda “Não” e clique em “Continuar”.',null,'Só no exemplo, para a comissão aparecer sozinha. Um chefe de verdade teria “Salário + comissão”.','('+W+'&&'+W+'.step>=7)');
+  /* 26/12 (Bruno: "go step by step… make it easy"): um clique por passo, cada um com o seu contorno e o seu porquê */
+  g('cGe2a','passo 1','Em “Pessoa”, abra a lista e escolha Beatriz Nunes.',{css:'#v290_fid',texto:'',frame:null},'A Beatriz é a gerente financeira do treino (uma pessoa inventada). A lista vem do cadastro único de Base › Pessoas.',"(!!(document.getElementById('v290_fid')||{}).value)||("+W+'&&'+W+'.step>=2)',[{campo:'Pessoa',valor:'Beatriz Nunes'}]);
+  g('cGe2b','passo 1','Toque no cartão “Gestores”.',{css:'.card:has(#v290_av) button',texto:'Gestores',frame:null,exato:true,igual:true},'Ela não vende, então o status dela é Gestores: ganha uma parte pequena de toda venda da unidade, não comissão de vendedor.','('+W+'&&!!'+W+'.nivel)||('+W+'&&'+W+'.step>=2)');
+  g('cGe2','passo 1','Agora clique em “Continuar”.',null,'Gestores não têm degrau, por isso a escada pula direto para as unidades.','('+W+'&&'+W+'.step>=3)');
+  g('cGe3a','passo 3','Toque no cartão “TAAG”. Ele fica preto e diz “Marcada”.',{css:'.card:has(#v290_av) button',texto:'TAAG',frame:null},'Ela ganha nas vendas desta unidade. As outras unidades ficam sem marcar.','('+W+'&&'+W+'.unidades.length>0)||('+W+'&&'+W+'.step>=4)');
+  g('cGe3','passo 3','Agora clique em “Continuar”.',null,'O “Continuar” guarda a unidade e pergunta sobre a equipe.','('+W+'&&'+W+'.step>=4)');
+  g('cGe4a','passo 4','A tela pergunta “tem uma equipe?”. Toque em “Não”.',{css:'.card:has(#v290_av) button',texto:'Não',frame:null,exato:true,igual:true},'O ganho dela não depende de quem vendeu: ela ganha em todas as vendas da TAAG, não só nas de uma equipe.','('+W+'&&'+W+'.equipe!==null&&'+W+'.equipe!==undefined)||('+W+'&&'+W+'.step>=5)');
+  g('cGe4','passo 4','Agora clique em “Continuar”.',null,'O “Continuar” vai para a tela dos percentuais.','('+W+'&&'+W+'.step>=5)');
+  g('cGe5a','passo 5','Na coluna “Todas as vendas da unidade (%)”, digite 1 na linha “Mão de obra”.',{css:'.card:has(#v290_av) tr:first-child input[aria-label*="todas as vendas"]',texto:'',frame:null},'“Todas as vendas da unidade” = qualquer venda da TAAG, de qualquer vendedor. A vendedora ganha 5% só do que ela vende; a chefe ganha 1% de tudo. Os números são de exemplo.',"(function(){var e=document.querySelector('.card:has(#v290_av) tr:first-child input[aria-label*=\"todas as vendas\"]');return !!(e&&+String(e.value).replace(',','.')>0)})()||("+W+'&&'+W+'.step>=6)');
+  g('cGe5b','passo 5','Na mesma coluna, digite 1 na linha “Equipamentos”.',{css:'.card:has(#v290_av) tr:nth-child(2) input[aria-label*="todas as vendas"]',texto:'',frame:null},'Mão de obra e equipamentos têm % separados porque a margem de cada um é diferente.',"(function(){var e=document.querySelector('.card:has(#v290_av) tr:nth-child(2) input[aria-label*=\"todas as vendas\"]');return !!(e&&+String(e.value).replace(',','.')>0)})()||("+W+'&&'+W+'.step>=6)');
+  g('cGe5','passo 5','Agora clique em “Continuar”.',null,'O “Continuar” guarda os percentuais e pergunta sobre o salário fixo.','('+W+'&&'+W+'.step>=6)');
+  g('cGe6a','passo 6','A tela pergunta “Tem salário fixo?”. Toque em “Não”.',{css:'.card:has(#v290_av) button',texto:'Não',frame:null,exato:true,igual:true},'Só no exemplo, para a comissão aparecer sozinha. Um chefe de verdade teria “Salário + comissão”.','('+W+'&&'+W+'.sal===false)||('+W+'&&'+W+'.step>=7)');
+  g('cGe6','passo 6','Agora clique em “Continuar”.',null,'O último passo mostra tudo numa tabela para conferir antes de salvar.','('+W+'&&'+W+'.step>=7)');
   g('cGe7','passo 7','Confira e clique em “Salvar regras”.',{css:'#v290_av',texto:'Salvar regras',frame:null},'Os chefes de Operação, Projetos e Estoque já vêm com a mesma regra, para você não repetir.','false');
   const F=(id,faca,alvo,pq,ok,ver)=>{o[id]=Object.assign({id,tela:'#/fcontas/folha',menu:'Financeiro › Folha',faca,digite:[],alvo,porque:pq,pronto:ok},ver?{ver:true}:{})};
   F('cDq1','Abra Financeiro › Folha e veja quem recebe: a vendedora e os quatro chefes. Depois clique em “Vi ✓”.',{css:'#dp-card',texto:'',frame:null},'Cada venda pagou um pedaço para cada um. É aqui que os pedaços do mês se juntam.',"GUIA.vi('cDq1')",1);
@@ -160,7 +176,7 @@ const NOVOS={
 const F1='COMEÇO · A Base: cadastre uma vez',F2='MEIO + FIM · Os departamentos trabalham, os relatórios mexem',F3='MEIO + FIM · As outras vendas, a mesma corrente',F4='QUEM DIRIGE · Lê tudo';
 const ORDEM=[
  {k:'pes',fase:F1,titulo:'Pessoas',depto:'Base',objetivo:'Admitir uma pessoa do começo ao fim e ver que cada um enxerga só o que pode.',
-  ids:'cA7a cSn1 cA7b cA7c cA7d cA7e cA7f cA7g cA7h cA7i cA7j cA7k cAp14 cAp15 cAp16 cAp17a cAp17b cAp17',
+  ids:'cA7a cSn1a cSn1 cA7b cA7c cA7d cA7e cA7f cA7g cA7h cA7i cA7j cA7k cAp14 cAp15 cAp16 cAp17a cAp17b cAp17',
   aprendeu:['Uma porta só: “Admitir pessoa”. São 7 passos e dá para parar e voltar.','Em admissão a pessoa ainda não conta; ativada, todos os departamentos recebem.','Papel que falta ganha prazo. O ASO não, e técnico só entra em obra com NR-10 e NR-35.','O acesso decide o que cada um pode ver e aprovar.']},
  {k:'par',fase:F1,titulo:'Parceiros (RT)',depto:'Base',objetivo:'Cadastrar o escritório que indica clientes, as pessoas dele, quanto ele recebe de RT e como é pago.',
   ids:'c1p01 c1p02 c1p03 c1p04 c1p05 c1p05n1 c1p05n2 c1p05a c1p05b1 c1p05b c1p05c c1p05d c1p06a c1p06b c1p06 c1p07 c1p08 c1p09',
@@ -177,7 +193,7 @@ const ORDEM=[
 
  {k:'rem',fase:F2,titulo:'Pessoas: quanto cada um ganha',depto:'Pessoas',manda:'folha comissao',objetivo:'Dizer quanto cada um ganha em cada venda: a vendedora e, com uma parte menor, os chefes dos outros setores.',
   nada:'Ainda nada, e está certo: a comissão só nasce quando há uma venda, e a folha quando o mês fecha.',
-  ids:'cRc0 cSn2 cRc01 cRc02 cRc03a cRc03b cRc03 cRc04 cRc05 cRc06 cRc07 cRc08 cRc09 cGe1 cGe2 cGe3 cGe4 cGe5 cGe6 cGe7',
+  ids:'cRc0 cSn2a cSn2 cRc01 cRc02 cRc03a cRc03b cRc03 cRc04 cRc04b cRc05 cRc05b cRc06 cRc06b cRc07 cRc07b cRc07c cRc08 cRc08b cRc08c cRc08d cRc09 cGe1 cGe2a cGe2b cGe2 cGe3a cGe3 cGe4a cGe4 cGe5a cGe5b cGe5 cGe6a cGe6 cGe7',
   aprendeu:['Status → degrau → unidades → % por frente: nada vem preenchido.','Tudo é sobre a margem de cada venda (mão de obra × equipamentos); Pós-venda é sobre o contrato inteiro.','Quem vende ganha mais; o chefe de cada setor ganha um pouco de toda venda, porque o trabalho dele também decide se ela dá lucro.','Salário fixo: “recebe o maior” ou “salário + comissão”.','Quem define é Pessoas & Cultura e a gestão; quem escolhe como pagar é o Financeiro.']},
  {k:'crm',fase:F2,titulo:'CRM: quem indicou o cliente',depto:'CRM',manda:'rt',objetivo:'Cadastrar o primeiro cliente já ligado a quem indicou, registrar a visita e criar a oportunidade.',
   nada:'Ainda nada, e está certo: a RT só vira dinheiro a pagar quando a venda fecha e o cliente paga.',
@@ -186,7 +202,7 @@ const ORDEM=[
  {k:'com',fase:F2,titulo:'Comercial: da proposta ao VENDIDO',depto:'Comercial',manda:'parcelas impostos',
   objetivo:'Juntar o que está na Base (produto, preço, RT, imposto, margem) numa proposta de R$ 100.000,00, aprovar, vender e ver as parcelas nascerem no Financeiro.',
   aprendeu:['A proposta não inventa nada: produto, preço, imposto, RT e margem vêm da Base.','Pré-venda → Gerente → Financeiro: três aprovações, sempre pelo papel, nunca pelo nome.','O Financeiro aprovar é a venda: nascem a obra, as compras a fazer e as 3 contas a receber.','Vendido não é recebido: o dinheiro só entra quando o Financeiro registra.'],
-  ids:'c1p19 c1p20 c1p21 c1p22 c1p23 c1p24 c1p25 c1n02 c1p26a c1p26 c1p27a c1p27b c1p27 c1p28 c1p29 c1n03 c1p30 c1n04 c1n05 c1p31a c1p31 c1n06 c1n07 c1n08 c1n09 c1n10 c1n11 c1n18 c1n19 c1n12 c1n13 c1n14 c1n15 c1n16a c1n16 c1p32 c1p33 c1p34 c1p40 cAv1 cAv2 cAv3 c1n17 c1p44 cRl1 cRl5 cSn3 cRc10 cRc11'},
+  ids:'c1p19 c1p20 c1p21 c1p22 c1p23 c1p24 c1p25 c1n02 c1p26a c1p26 c1p27a c1p27b c1p27 c1p28 c1p29 c1n03 c1p30 c1n04 c1n05 c1p31a c1p31 c1n06 c1n07 c1n08 c1n09 c1n10 c1n11 c1n18 c1n19 c1n12 c1n13 c1n14 c1n15 c1n16a c1n16 c1p32 c1p33 c1p34 c1p40 cAv1 cAv2 cAv3 c1n17 c1p44 cRl1 cRl5 cSn3a cSn3 cRc10 cRc11'},
  {k:'prj',fase:F2,titulo:'Projetos: a venda vira projeto',depto:'Projetos',nada:'Nada, e é assim que tem de ser: Projetos mexe em prazo, nunca em preço, estoque ou dinheiro.',ids:'c2p01 c2p02 c2p03 c2p04 cPj1 c2p05 cPj2 cPj3 cPj4 cPj5 cPj6 c2p10 c2p11',aprendeu:['A obra nasce da venda: ninguém redigita cliente ou produtos.','São 5 entregas, e cada uma espera a sua dependência chegar.','Mudou a data? Fica o motivo e a revisão anterior.','Mudar prazo não mexe em preço, estoque ou dinheiro.']},
  {k:'est',fase:F2,titulo:'Estoque e compras: só se compra o que falta',depto:'Estoque',manda:'comprar',objetivo:'Guardar o que já existe na prateleira, comprar só o que falta, aprovar a compra (que já vira conta a pagar), receber e separar para a proposta.',
   ids:'c3p05 c3p06 c3p07 c3p08 c3p11 c3p12 c3p13 c3p14 c3p15 cRl2 c3p16 c3p17a c3p17b c3p17c c3p17d c3p17e c3p17 c3p18 c3p19 c3p20 c3p21 c3p22 c3p23a c3p23'},
