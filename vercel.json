@@ -6,6 +6,10 @@
         {
           "key": "x-content-type-options",
           "value": "nosniff"
+        },
+        {
+          "key": "Document-Policy",
+          "value": "js-profiling"
         }
       ]
     },
