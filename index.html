@@ -3893,7 +3893,8 @@ const bucketOf=u=>u.estado==='entregue'||u.fora==='cliente'?'cliente':(u.naturez
 const LBL={total:'Total',livre:'Livre',reservado:'Reservado',alocado:'Alocado',travado:'Travado',cliente:'No cliente',aguardando:'Aguardando',acomprar:'A comprar'};
 const CLS={livre:'ok',reservado:'warn',alocado:'info',travado:'',cliente:'pur',aguardando:'info',acomprar:'bad'};
 const DEF={livre:'no galpão, sem dono e sem promessa',reservado:'quantidade prometida a uma proposta (nenhuma unidade tem dono)',alocado:'unidade com dono: separada, em montagem ou em kit',travado:'estoque da empresa, não está à venda: showroom, patrimônio, consignado, backup, assistência, manutenção',cliente:'saiu para o cliente',aguardando:'comprado, ainda não chegou',acomprar:'demanda que nem o livre nem o comprado cobrem'};
-const isMedido=pid=>get('produtos',pid)?.rastreio==='medido';
+/* 26/12 (velocidade): os medidos viram um conjunto, válido só neste instante e enquanto nada for gravado (carimbo da v153) */
+const isMedido=(()=>{let s=null,c=null,db=null,vivo=false;return pid=>{const st=window.__v153_stamp?window.__v153_stamp():null;if(st===null||!Array.isArray(S.db.produtos))return get('produtos',pid)?.rastreio==='medido';if(!vivo||c!==st||db!==S.db.produtos){s=new Set();const v=new Set();S.db.produtos.forEach(p=>{if(!p||v.has(p.id))return;v.add(p.id);if(p.rastreio==='medido')s.add(p.id)});c=st;db=S.db.produtos;if(!vivo){vivo=true;Promise.resolve().then(()=>{vivo=false})}}return s.has(pid)}})();
 const chipT=(k,v)=>`<span class="chip ${CLS[k]||''}" title="${DEF[k]||''}">${LBL[k]} <b>${v}</b></span>`;
 const tupleRow=t=>['livre','reservado','alocado','travado','cliente','aguardando','acomprar'].map(k=>chipT(k,t[k]||0)).join(' ');
 const TUPLE_COLS=['Total','Livre','Reservado','Alocado','Travado','No cliente','Aguardando','A comprar'];
@@ -26392,7 +26393,7 @@ function migrate(){const db=S.db;if(db.crm&&db.crm.v===2)return false;
 const TKEY='systaag_crm_t';
 /* 26/12 (velocidade): se as tabelas do CRM estão iguais às da última gravação E o que está guardado ainda é aquela gravação, não comprime de novo (eram até 4 vezes seguidas) */
 let _ptJ=null,_ptZ=null;
-function persistT(){try{const j=JSON.stringify(window.CRM_T);if(j===_ptJ&&_ptZ!==null&&localStorage.getItem(TKEY)===_ptZ)return;const z=typeof LZString!=='undefined'?LZString.compressToUTF16(j):j;localStorage.setItem(TKEY,z);_ptJ=j;_ptZ=z}catch(e){console.error('CRM_T save',e)}}
+function persistT(){/* a v171, ao receber mudanças dos colegas, segura as gravações do meio e grava UMA vez no fim (mesmo instante) */if(window.__ptAdia){window.__ptQuer=1;return}try{const j=JSON.stringify(window.CRM_T);if(j===_ptJ&&_ptZ!==null&&localStorage.getItem(TKEY)===_ptZ)return;const z=typeof LZString!=='undefined'?LZString.compressToUTF16(j):j;localStorage.setItem(TKEY,z);_ptJ=j;_ptZ=z}catch(e){console.error('CRM_T save',e)}}
 function loadT(){if(window.CRM_T)return;if(S.db.crm&&S.db.crm.t){window.CRM_T=S.db.crm.t;delete S.db.crm.t;persistT();try{save()}catch(e){}return}try{const z=localStorage.getItem(TKEY);if(z){const j=z.charAt(0)==='{'?z:(typeof LZString!=='undefined'?LZString.decompressFromUTF16(z):'');if(j){window.CRM_T=JSON.parse(j);return}}}catch(e){console.error('CRM_T load',e)}const t={};TABLES.forEach(k=>t[k]=JSON.parse(JSON.stringify(RAW[k]||[])));window.CRM_T=t;persistT()}
 window.CRM_persistT=persistT;
 migrate();loadT();

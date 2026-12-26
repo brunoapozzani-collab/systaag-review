@@ -69,7 +69,7 @@ CRM_SERVER.api=function(payload){var req=null;try{req=JSON.parse(payload||'{}')}
 /* ───── entrada: aplicar registros da nuvem por cima da cópia local ───── */
 function ordenado(x){if(Array.isArray(x))return x.map(ordenado);if(x&&typeof x.toJSON==='function')return ordenado(x.toJSON());if(x&&typeof x==='object'){var o={};Object.keys(x).sort().forEach(function(k){o[k]=ordenado(x[k])});return o}return x}
 function canon(x){return JSON.stringify(ordenado(x))}
-function aplicar(regs){if(!regs.length)return 0;aplicando=true;var n=0;var ops=[];var CT=window.CRM_T||(window.CRM_T={});var LP=null,LPN=null,pulados=0;
+function aplicar(regs){if(!regs.length)return 0;aplicando=true;window.__ptAdia=1;window.__ptQuer=0;/* 26/12: uma gravação só, no fim */var n=0;var ops=[];var CT=window.CRM_T||(window.CRM_T={});var LP=null,LPN=null,pulados=0;
   try{regs.forEach(function(r){var t=r.tabela,id=String(r.id),d=r.dados||{};if(TODAS.indexOf(t)<0)return;
     if(t==='parceiros'){
       /* v202 (21/11/2026): só regrava o parceiro que DIFERE do que este computador já tem. Antes, a cada abertura, os 348
@@ -90,7 +90,7 @@ function aplicar(regs){if(!regs.length)return 0;aplicando=true;var n=0;var ops=[
     if(r.apagado){if(i>=0){arr.splice(i,1);n++}}else{d.id=isNaN(+id)?id:+id;if(i>=0){if(JSON.stringify(arr[i])!==JSON.stringify(d)){arr[i]=d;n++}}else{arr.push(d);n++}}});
     if(ops.length){try{api({action:'batch',ops:ops})}catch(e){console.error('v171 parceiros',e)}}
     if(n){try{window.CRM_persistT&&CRM_persistT()}catch(e){}}
-  }finally{aplicando=false}
+  }finally{window.__ptAdia=0;if(window.__ptQuer){window.__ptQuer=0;try{window.CRM_persistT&&CRM_persistT()}catch(e){console.error('v171 grava',e)}}aplicando=false}
   window.__v171pulados=(window.__v171pulados||0)+pulados;window.__v171ops=(window.__v171ops||0)+ops.length;
   if(n)recarregaPainel();return n}
 var _tRel=0;
