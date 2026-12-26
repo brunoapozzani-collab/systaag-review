@@ -16,7 +16,10 @@ if(window.__v240d)return;window.__v240d=true;
 try{
   const BR='pt-BR';
   ['toLocaleDateString','toLocaleTimeString','toLocaleString'].forEach(k=>{const o=Date.prototype[k];Date.prototype[k]=function(l,op){return o.call(this,l===undefined?BR:l,op)}});
-  const on=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,op){return on.call(this,l===undefined?BR:l,op)};
+  /* 26/12 (velocidade): o formatador é montado uma vez por idioma+opções — é o mesmo que o navegador monta a cada chamada */
+  const on=Number.prototype.toLocaleString,NF=Intl.NumberFormat,FM=new Map();Number.prototype.toLocaleString=function(l,op){if(l===undefined)l=BR;
+    if(typeof this.valueOf()!=='number'||typeof l!=='string'||(op!=null&&(typeof op!=='object'||Object.values(op).some(v=>v!==null&&typeof v==='object'))))return on.call(this,l,op);
+    let k=l;if(op)for(const x in op)k+='|'+x+':'+typeof op[x]+op[x];let f=FM.get(k);if(!f){if(FM.size>200)return on.call(this,l,op);f=new NF(l,op||undefined);FM.set(k,f)}return f.format(this.valueOf())};
   ['DateTimeFormat','NumberFormat'].forEach(k=>{const O=Intl[k];const W=function(l,op){return new O(l===undefined?BR:l,op)};W.prototype=O.prototype;W.supportedLocalesOf=O.supportedLocalesOf.bind(O);Intl[k]=W});
 }catch(e){}
 /* 1 · texto: aaaa-mm-dd[ hh:mm[:ss]] → dd/mm/aaaa[ hh:mm] ; aaaa-mm → mm/aaaa */

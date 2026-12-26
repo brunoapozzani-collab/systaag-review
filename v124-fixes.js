@@ -284,11 +284,11 @@ safe('F06b obra sem pares estornados',()=>{
 safe('F10 demanda de concluída que deve',()=>{
   if(typeof Q!=='object'||typeof Q.demanda!=='function'||Q.demanda.__v124)return;
   const _d=Q.demanda;const g=function(){const rows=_d.apply(this,arguments);try{
-    const ja=new Set(rows.map(r=>r.pr));
+    const ja=new Set(rows.map(r=>r.pr));const uDe=new Map();/* 26/12 (velocidade): unidades por proposta, uma vez */(S.db.unidades||[]).forEach(u=>{if(['entregue','separado','montagem','kit'].includes(u.estado)){const l=uDe.get(u.proposta_id);if(l)l.push(u);else uDe.set(u.proposta_id,[u])}});
     (S.db.propostas||[]).filter(p=>p.estado==='concluida'&&!ja.has(p.id)).forEach(p=>{
-      const by={};blocosDe(p).forEach(b=>(b.itens||[]).forEach(l=>{const pid=l.substituto||l.produto_id;by[pid]=(by[pid]||0)+(+l.qtd||0)}));
-      const ent={};let n=0;(S.db.unidades||[]).forEach(u=>{if(u.proposta_id===p.id&&['entregue','separado','montagem','kit'].includes(u.estado)){ent[u.produto_id]=(ent[u.produto_id]||0)+1;n++}});
-      if(!n)return;const deve=Object.entries(by).some(([pid,q])=>{const pr=get('produtos',pid);return pr&&pr.rastreio!=='medido'&&q>(ent[pid]||0)});if(!deve)return;
+      const mU=uDe.get(p.id);if(!mU)return;const by={};blocosDe(p).forEach(b=>(b.itens||[]).forEach(l=>{const pid=l.substituto||l.produto_id;by[pid]=(by[pid]||0)+(+l.qtd||0)}));
+      const ent={};mU.forEach(u=>{ent[u.produto_id]=(ent[u.produto_id]||0)+1});
+      const deve=Object.entries(by).some(([pid,q])=>{const pr=get('produtos',pid);return pr&&pr.rastreio!=='medido'&&q>(ent[pid]||0)});if(!deve)return;
       Object.entries(by).forEach(([pid,qtd])=>{let need=null;try{need=Q.needDate(p.id,pid)}catch(e){}rows.push({pr:p.id,pid,qtd,need})})});
   }catch(e){console.warn('F10',e)}return rows};
   g.__v124=true;Object.keys(_d).forEach(k=>{try{g[k]=_d[k]}catch(e){}});Q.demanda=g});

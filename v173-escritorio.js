@@ -27,7 +27,7 @@ CRM_SERVER.api=function(payload){var req=null;try{req=JSON.parse(payload||'{}')}
   if(!req||!req.action)return api0.apply(this,arguments);
   var a=req.action,self=this,args=arguments;
   if(a==='loadAll'){var txt=api0.apply(self,args);
-    try{var r=JSON.parse(txt);if(r&&r.tables&&Array.isArray(r.tables.parceiros)){r.tables.parceiros.forEach(function(row){var p=porCrm(row.id);row.escritorio_id=(p&&+p.escritorio_crm_id)||''});return JSON.stringify(r)}}catch(e){console.error('v173 loadAll',e)}
+    try{var r=JSON.parse(txt);if(r&&r.tables&&Array.isArray(r.tables.parceiros)){var ix=new Map();PS().forEach(function(p){var k=+p.crm_id;if(!ix.has(k))ix.set(k,p)});r.tables.parceiros.forEach(function(row){var p=+row.id?ix.get(+row.id)||null:null;row.escritorio_id=(p&&+p.escritorio_crm_id)||''});return JSON.stringify(r)}}catch(e){console.error('v173 loadAll',e)}
     return txt}
   if((a==='insert'||a==='update')&&req.table==='parceiros'&&req.row){
     var mud=a==='update'&&grava(req.row.id,req.row.escritorio_id);      /* registro que já existe: antes, para a gravação do próprio servidor levar */
