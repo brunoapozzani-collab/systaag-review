@@ -43,10 +43,19 @@ const FRASES={
  comunicados:v=>[pl(v(/publicados/),'comunicado publicado','comunicados publicados','Nenhum comunicado publicado')],
  relobra:v=>[pl(v(/^obras/),'obra cadastrada','obras cadastradas','Nenhuma obra cadastrada')],
  aprovacoes:v=>[pl(v.soma(),'item espera decisão','itens esperam decisão','Nada espera decisão')],
+ chamados:v=>[pl(v(/^chamados abertos/),'chamado aberto','chamados abertos','Nenhum chamado aberto')],
+ posdash:v=>[pl(v(/^atendimentos/),'atendimento neste período','atendimentos neste período','Nenhum atendimento neste período')],
+ posconfat:v=>[pl(v(/^atendimentos/),'atendimento em 2026','atendimentos em 2026','Nenhum atendimento em 2026')],
+ prevendas:v=>[pl(v(/a fazer/),'diagrama a fazer','diagramas a fazer','Nenhum diagrama a fazer')],
+ obrascompras:v=>[v(/a comprar/)?`Falta comprar ${v.t(/a comprar/)} unidades`:'Nada a comprar agora',pl(v(/em andamento/),'proposta em andamento.','propostas em andamento.','Nenhuma proposta em andamento.')],
  rettroc:v=>[pl(v(/sem classificar/),'pedido sem classificar','pedidos sem classificar','Nenhum pedido sem classificar')]};
 /* ═════════ §1 ═════════ */
+/* cartões antigos (rótulo · número · explicação, sem classe) passam a ter o mesmo desenho dos outros */
+function vesteCartao(c){const k=c.firstElementChild;if(!k||!k.classList.contains('card')||k.classList.contains('stat')||k.children.length!==3)return;const [a,b,d]=k.children;
+  if(!a.classList.contains('sub')||!/font-weight: ?800/.test(b.getAttribute('style')||'')||!d.classList.contains('sub'))return;k.classList.add('stat');a.classList.add('lb');b.classList.add('v');d.classList.add('s');b.style.removeProperty('color')}
 function faixa(main,k){
   if(!main||main.querySelector('.nv-faixa')||!FRASES[k])return;
+  main.querySelectorAll('.row>div').forEach(vesteCartao);
   const rows=[...main.querySelectorAll('.row')].filter(r=>{const c=[...r.children];const ok=x=>x.firstElementChild&&x.firstElementChild.classList.contains('stat');return c.filter(ok).length>=3&&c.every(x=>ok(x)||x.classList.contains('col-12'))});
   const r=rows[0];if(!r)return;
   const fora=[...r.children].filter(x=>!x.querySelector(':scope>.stat'));
