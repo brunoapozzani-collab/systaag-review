@@ -315,7 +315,8 @@ function dupNomes(){const g={};(S.db.parceiros||[]).forEach(p=>{if(p.merged_into
 P.dupNomes=dupNomes;
 /* a merged record is kept (lossless) but never offered or listed again: pickers and partner tables show the one kept record */
 function hideMerged(){const m=document.getElementById('main');if(!m)return;const L=(S.db.parceiros||[]).filter(p=>p.merged_into);if(!L.length)return;
- L.forEach(p=>{m.querySelectorAll('option').forEach(o=>{if(o.value===p.id&&!o.selected)o.remove()});
+ /* 26/12 (velocidade): o texto da tela é lido uma vez; só passa pela varredura linha a linha quem aparece nela */const H=m.innerHTML;
+ L.filter(p=>H.indexOf('"'+p.id+'"')>=0||H.indexOf("'"+p.id+"'")>=0).forEach(p=>{m.querySelectorAll('option').forEach(o=>{if(o.value===p.id&&!o.selected)o.remove()});
   m.querySelectorAll('tr').forEach(tr=>{if(tr.closest('thead'))return;const h=tr.outerHTML;if((tr.getAttribute('data-row')===p.id||h.indexOf("'"+p.id+"'")>=0||h.indexOf('"'+p.id+'"')>=0)&&nz(tr.innerText).indexOf(nz(p.nome))>=0&&tr.getAttribute('data-row')!==p.merged_into&&h.indexOf("'"+p.merged_into+"'")<0&&h.indexOf('"'+p.merged_into+'"')<0)tr.remove()})})}
 P.hideMerged=hideMerged;
 function migrateMerge(){const f=F();if(f.fundir)return false;const res={fundidos:[]};
@@ -381,7 +382,7 @@ function scoreRec(t,r){if(t==='parceiros')return scoreParc(r);let n=0;Object.key
 /* clients are found by sigla in proposals: two clients with the same name but different siglas are left for a person */
 const podeAuto=(t,a,b)=>t!=='clientes'||!a.sigla||!b.sigla||a.sigla===b.sigla;
 function gruposExatos(t){const g=new Map();(S.db[t]||[]).forEach(r=>{if(!vivo(r))return;const k=recKey(t,r);if(!k)return;(g.get(k)||g.set(k,[]).get(k)).push(r)});return [...g.values()].filter(v=>v.length>1)}
-function autoMerge(tag){let n=0;const pend=[];DUP_T.forEach(t=>gruposExatos(t).forEach(grp=>{grp.sort((a,b)=>scoreRec(t,b)-scoreRec(t,a));const w=grp[0];grp.slice(1).forEach(l=>{if(podeAuto(t,w,l)){mergeRec(t,w,l);n++;(tag||[]).push(t+': '+l.nome+' ('+l.id+') → '+w.nome+' ('+w.id+')')}else pend.push(t)})}));return n}
+function autoMerge(tag){let n=0;const pend=[];DUP_T.forEach(t=>gruposExatos(t).forEach(grp=>{/* 26/12 (velocidade): grupo em que nenhum par pode ser juntado sozinho não precisa de nota (a nota lê a base inteira) */if(!grp.some((a,i)=>grp.some((b,j)=>i!==j&&podeAuto(t,a,b))))return;grp.sort((a,b)=>scoreRec(t,b)-scoreRec(t,a));const w=grp[0];grp.slice(1).forEach(l=>{if(podeAuto(t,w,l)){mergeRec(t,w,l);n++;(tag||[]).push(t+': '+l.nome+' ('+l.id+') → '+w.nome+' ('+w.id+')')}else pend.push(t)})}));return n}
 /* close but not exact ("Arthur Casas" × "Studio Arthur Casas"): a person decides */
 const FILL=new Set(['studio','estudio','arquitetura','arquitetos','arquiteto','arquitetas','associados','associadas','escritorio','design','interiores','interior','e','de','da','do','das','dos','and','grupo','projetos','engenharia','&']);
 const core=n=>nomeKey(n).split(' ').filter(x=>x&&!FILL.has(x));
@@ -407,8 +408,9 @@ function migrateDup(){const f=F();if(f.dedup)return false;const antes={};DUP_T.f
 /* v300 (10/12/2026, auditoria camada 26): sem gravação nova desde a última varredura que não achou nada para unir, o resultado é o mesmo — não refaz (custava ~0,5 s a cada desenho, varrendo a base inteira em texto) */
 let _sdG=null,_sdDb=null;function sweepDup(){if(!F().dedup)return false;const sg=window.__v153_stamp?String(__v153_stamp()).split(':')[0]:null;if(sg!==null&&sg===_sdG&&S.db===_sdDb)return false;const n=autoMerge();if(n){_sdG=null;STAT.auto+=n;W('links',()=>linkPass())}else{_sdG=sg;_sdDb=S.db}return n>0}
 /* merged records never show in pickers or lists */
-function hideMergedAll(){const m=document.getElementById('main');if(!m)return;['clientes','fornecedores','marcas','categorias','obras'].forEach(t=>(S.db[t]||[]).filter(r=>r.merged_into).forEach(r=>{m.querySelectorAll('option').forEach(o=>{if(o.value===r.id&&!o.selected)o.remove()});m.querySelectorAll(`tr[data-row="${r.id}"]`).forEach(tr=>tr.remove())}));
- document.querySelectorAll('select option').forEach(o=>{if(o.selected)return;const t=['parceiros','clientes','fornecedores','marcas','categorias'].find(t=>(S.db[t]||[]).some(r=>r.merged_into&&r.id===o.value));if(t)o.remove()})}
+function hideMergedAll(){const m=document.getElementById('main');if(!m)return;/* 26/12 (velocidade): os fundidos viram um conjunto; a tela é percorrida uma vez, não uma vez por fundido */const junta=ts=>{const s=new Set();ts.forEach(t=>(S.db[t]||[]).forEach(r=>{if(r.merged_into)s.add(r.id)}));return s};
+ const A=junta(['clientes','fornecedores','marcas','categorias','obras']);if(A.size){m.querySelectorAll('option').forEach(o=>{if(A.has(o.value)&&!o.selected)o.remove()});m.querySelectorAll('tr[data-row]').forEach(tr=>{if(A.has(tr.getAttribute('data-row')))tr.remove()})}
+ const B=junta(['parceiros','clientes','fornecedores','marcas','categorias']);if(B.size)document.querySelectorAll('select option').forEach(o=>{if(!o.selected&&B.has(o.value))o.remove()})}
 
 /* =============================================== 8 · brands & suppliers =============================================== */
 const mkL=()=>{if(!Array.isArray(S.db.marcas))S.db.marcas=[];return S.db.marcas};

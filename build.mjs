@@ -162,7 +162,9 @@ for(const f of readdirSync('.')){
     /* v220: unidades de uma proposta por índice — o selo "separação" do menu percorria TODAS as unidades para CADA proposta (112 ms a cada desenho de qualquer tela) */
     const p3="unidadesDe:pr=>S.db.unidades.filter(u=>u.proposta_id===pr)";
     const iP=s.indexOf('<script>(function(){window.__BOOT=1;');
-    if(s.split(p1).length===3&&s.split(p2).length===2&&s.split(p3).length===2&&iP>0){
+    /* 26/12/2026: cada troca vale por si — em 22/12 a v372 reescreveu p2 (já usa índice próprio) e as outras duas caíam junto, em silêncio */
+    if(iP>0&&s.split(p1).length===3){
+      if(s.split(p3).length!==2)console.warn('v220: trecho não encontrado — separação sem índice');
       s=s.replace(p3,"unidadesDe:pr=>__ixUP(pr)");
       s=s.split(p1).join("prodInv=(pid,inv)=>{const c=Q.compute();const rows=__ixR(c,pid).filter(r=>(!inv||invDe(r.pr)===inv));const livre=__ixU(pid).filter(u=>u.estado!=='baixado'&&bucketOf(u)==='livre'");
       s=s.replace(p2,"const propsDaObra = oid => __ixP(oid);");
