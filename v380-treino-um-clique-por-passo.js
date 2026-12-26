@@ -23,6 +23,40 @@ var DOCS='[data-a7doc]:not(:has(.bi-check-circle-fill)):not(:has(.bi-clock-fill)
 var OVR={cA7g:[{t:'Já tenho em papel',css:DOCS,faca:'No “Contrato”, toque em “Já tenho em papel”.',pq:'O contrato assinado em papel já existe: o sistema só registra que ele foi entregue.'},
                {t:'Já tenho em papel',css:DOCS,faca:'No “ASO” (o exame admissional), toque em “Já tenho em papel”.',pq:'O ASO é obrigatório antes do primeiro dia. Aqui ele também já está em papel.'},
                {t:'Dar prazo',css:DOCS,faca:'No “Termo de confidencialidade”, toque em “Dar prazo”.',pq:'O termo ainda vai ser assinado: “Dar prazo” marca uma data (15 dias) e o sistema lembra se vencer.'}]};
+/* passos de formulário dentro da janela do CRM: um campo por passo, contorno no próprio campo (Bruno 26/12) */
+function FE(id){return T(function(){var f=document.getElementById('crmFrame');return f&&f.contentDocument&&f.contentDocument.getElementById(id)},null)}
+function iso(dd){var d=new Date();d.setDate(d.getDate()+dd);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+window.V380F=function(id,kind,v){var e=FE(id);if(!e)return false;
+  if(kind==='data')return e.value===iso(v);
+  if(kind==='opt'){var o=e.options&&e.options[e.selectedIndex];return !!o&&nrm0(o.text).indexOf(nrm0(v))===0}
+  if(kind==='txt')return String(e.value||'').trim().length>=v;return false};
+var FRM=window.V380FRM={c1p15:[
+  ['i_data','data',-2,'Em “Data”, escolha anteontem (hoje − 2 dias).','A visita aconteceu há dois dias: a data pode ser mudada para registrar o que já foi feito.'],
+  ['i_resp','opt','MARIANA COSTA','Em “Responsável (quem fez o contato)”, escolha MARIANA COSTA.','Quem fez a visita. É dela o histórico deste parceiro.'],
+  ['i_tipo','opt','Presencial','Em “Tipo do contato”, escolha Presencial.','Foi uma visita ao escritório, não ligação nem WhatsApp.'],
+  ['i_pessoa','opt','ARQ. HELENA PRADO','Em “Pessoa contatada”, escolha ARQ. HELENA PRADO.','A pessoa do escritório com quem a Mariana falou. A lista vem do cadastro do parceiro.'],
+  ['i_res','opt','Receptivo','Em “Resultado”, escolha Receptivo.','Como a pessoa recebeu a visita. É o que mostra se o relacionamento está esquentando.'],
+  ['i_resumo','txt',10,'Em “Resumo da ação”, escreva: Visita ao escritório Prado Arquitetura: Helena tem um cliente (residência em São Paulo) que quer áudio distribuído na sala.','O que foi feito e o resultado, em uma frase. Quem abrir o parceiro depois lê isto primeiro.'],
+  ['i_etapa','opt','Encontro','Em “Fase da esteira”, escolha Encontro.','A esteira é o caminho do parceiro: convite → encontro → … Uma visita feita é a fase “Encontro”.'],
+  ['i_acao','opt','Reunião no Escritório','Em “Ação / evento realizado”, escolha Reunião no Escritório.','O tipo de ação conta nos relatórios de quantas reuniões cada vendedor fez.'],
+  ['i_status','opt','Em aquecimento','Em “Status do relacionamento”, escolha Em aquecimento.','O escritório já trouxe um cliente: o relacionamento saiu de “A contatar”.'],
+  ['i_status_just','txt',5,'Em “Justificativa da mudança de status”, escreva: Primeira visita: escritório receptivo, já trouxe um cliente.','Toda mudança de status leva o motivo, para o gestor entender sem perguntar.'],
+  ['i_pdata','data',5,'Em “Data da próxima ação”, escolha daqui a 5 dias.','Todo contato termina com a próxima ação marcada: é ela que vira tarefa na agenda.'],
+  ['i_presp','opt','MARIANA COSTA','Em “Responsável pela próxima ação”, escolha MARIANA COSTA.','Quem vai fazer a próxima ação recebe a tarefa.'],
+  ['i_sug','txt',5,'Em “Sugestão de ação”, escreva: Agendar reunião na TAAG.','O que fazer na próxima ação. Aparece na tarefa da Mariana.']]};
+/* formulários longos numa tela só (Bruno 26/12: "make it easy"): um campo por passo */
+var CAMPOS={c1p18:1,c4p24:1};
+/* telas que abrem por cima de qualquer tela (janela do CRM): o passo não manda voltar ao menu */
+var SEMTELA={c1p18a:1,c1p18:1};
+/* campo que o checklist não confere (ok:null): vale quando o controle ao lado do rótulo tem valor */
+window.V380V=function(orig,k){return T(function(){var c=(GUIA._camposDe(orig)||[])[k];if(!c)return false;if(c.ok===true)return true;if(c.ok===false)return false;
+  var P=GUIA_CAPS.find(function(x){return (x.passos||[]).some(function(y){return y.id===orig})});var q=P&&P.passos.find(function(y){return y.id===orig});var d=q&&(q.__v380dig||q.digite||[])[k];if(!d)return false;
+  var w=nrm0(d.campo);var labs=[].slice.call(document.querySelectorAll('.modal.show label,#crmModal label,[role=dialog] label,#modalRoot label,#main label')).filter(function(l){return l.offsetParent});var lab=labs.find(function(l){return nrm0(l.innerText)===w})||labs.find(function(l){return nrm0(l.innerText).indexOf(w)===0});
+  if(!lab)return false;var e=lab.control||lab.querySelector('input,select,textarea')||(lab.parentElement&&lab.parentElement.querySelector('input,select,textarea'));
+  if(!e)return false;var v=String(e.value||'').trim();if(!v)return false;
+  if(e.type==='date'){var t=nrm0(d.valor),off=/anteontem/.test(t)?-2:/ontem/.test(t)?-1:/amanh/.test(t)?1:/hoje/.test(t)?0:null;var m=t.match(/daqui a (\d+)/);if(m)off=+m[1];
+    if(off!=null&&!/ja vem/.test(t))return v===iso(off)}
+  return true},false)};
 /* a frase do pedido que fala daquele botão (ex.: "Em “Camiseta”, toque em “M”") */
 function frase(faca,t){var pecas=String(faca).split(/(?<=[.!?])\s+|;\s*|\s+Depois\s+/);var f=pecas.find(function(x){return x.indexOf('“'+t+'”')>=0})||'';
   var i=f.indexOf('“'+t+'”');if(i<0)return '';f=f.slice(0,i+t.length+2);
@@ -41,15 +75,21 @@ function quebra(p){
   while((m=VERBO.exec(semAlt))){var t=m[2].trim();if(!t||mesmo(t,fim))continue;if(/^(Me mostre onde|Entendi|Capítulos|Vi ✓|Vi)$/.test(t))continue;
     if(vistos[t]){return {dup:t}}vistos[t]=1;alvos.push(t)}
   var dig=p.digite||[];
-  if(!alvos.length)return null;               /* só campos: o checklist do guia já mostra campo por campo */
+  if(!alvos.length&&!(CAMPOS[p.id]&&dig.length>=2))return null;   /* só campos: o checklist do guia mostra campo por campo; formulários longos (CAMPOS) viram um campo por passo */
   /* o botão final só conta como passo separado quando o pedido fala dele (ex.: "… e clique em “Continuar”") */
   var falaFim=!!fim&&new RegExp('“'+fim.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(semAlt);
   if(alvos.length===1&&!falaFim)return null;
+  if(!alvos.length&&!falaFim)return null;
   return {alvos:alvos,dig:dig,fim:fim}}
 function monta(){
   var caps=window.GUIA_CAPS;if(!Array.isArray(caps)||!window.__v337ok)return false;if(caps.__v380)return true;
   var rel=[];
   caps.forEach(function(c){var novos=[];(c.passos||[]).forEach(function(p){var q=quebra(p);
+    if(FRM[p.id]&&!p.__v380){var orig0='('+(typeof p.pronto==='string'?p.pronto:'false')+')';
+      FRM[p.id].forEach(function(r,k){var vv=typeof r[2]==='number'?r[2]:"'"+esc(r[2])+"'";
+        novos.push({id:p.id+'_f'+(k+1),__v380:true,secao:p.secao,tela:p.tela,ir:k?undefined:p.ir,irAbre:p.irAbre,menu:p.menu,usa:p.usa,faca:r[3]+' O contorno azul mostra o campo.',digite:[],semGuarda:true,
+          alvo:{css:'#'+r[0],texto:'',frame:p.alvo.frame,exato:true},porque:(k===0&&p.porque?p.porque+' ':'')+r[4],pronto:"V380F('"+r[0]+"','"+r[1]+"',"+vv+")||"+orig0})});
+      p.__v380=true;p.__v380faca=p.faca;p.faca='Agora clique em “'+(p.alvo.texto||'Salvar')+'”. (Os campos acima já estão preenchidos.)';p.digite=[];novos.push(p);return}
     if(!q||q.dup){if(q&&q.dup)rel.push(p.id+': “'+q.dup+'” aparece duas vezes');novos.push(p);return}
     var orig='('+(typeof p.pronto==='string'?p.pronto:'false')+')';var css=cssDe(p);var pq=p.porque||'';
     var fonte=p.__v380faca||p.faca,low=String(fonte).toLowerCase();
@@ -67,13 +107,14 @@ function monta(){
           pronto:"!!(window.V380L&&V380L['"+id+"'])||"+orig})}
       else{var d=a.d,k2=a.i,id2=p.id+'_d'+(nd+1);nd++;
         novos.push({id:id2,__v380:true,secao:p.secao,tela:p.tela,menu:p.menu,usa:p.usa,
-          faca:'Em “'+d.campo+'”, '+(/hoje/i.test(d.valor)?'escolha '+d.valor:'escreva '+d.valor)+'.',digite:[d],semGuarda:true,
+          faca:'Em “'+d.campo+'”, '+(/hoje|ontem|amanh|daqui|já vem/i.test(d.valor)?'escolha '+d.valor:'preencha: '+d.valor)+'.',digite:[d],semGuarda:true,
           alvo:{css:'label,.form-label,.sub,h6,b',texto:d.campo,frame:null},
           porque:(nc===0&&nd===1?pq+(pq?' ':''):'')+'Um campo por vez: quando o valor estiver certo, o guia avança sozinho.',
-          pronto:"(((GUIA._camposDe('"+esc(p.id)+"')||[])["+k2+"])||{}).ok===true||!!(window.V380L&&V380L['"+id2+"'])||"+orig})}});
-    p.__v380=true;p.__v380faca=p.faca;
+          pronto:"V380V('"+esc(p.id)+"',"+k2+")||!!(window.V380L&&V380L['"+id2+"'])||"+orig})}});
+    p.__v380=true;p.__v380faca=p.faca;p.__v380dig=p.digite;
     if(q.fim)p.faca='Agora clique em “'+q.fim+'”.'+(q.dig.length?' (Os campos acima já estão preenchidos.)':'');
     novos.push(p)});
+    novos.forEach(function(x){var b=String(x.id).replace(/_[cdf]\d+$/,'');if(SEMTELA[b])delete x.tela});
     c.passos=novos});
   caps.__v380=true;if(rel.length)console.warn('v380: passos com o mesmo botão duas vezes (não divididos):',rel.join(' · '));
   window.V380REL=rel;T(function(){GUIA._redesenha()});return true}
