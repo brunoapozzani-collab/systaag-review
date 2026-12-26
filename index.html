@@ -25012,10 +25012,10 @@ if (typeof S === 'undefined' || !S.db || typeof put !== 'function') return;
 if (window.__REGRA_ARVORE) return;            /* installs once — a second copy of this block does nothing */
 const NS = s => String(s == null ? '' : s).toUpperCase().replace(/\s+/g, '');
 const NP = s => String(s == null ? '' : s).trim().toUpperCase().replace(/\s+/g, ' ');
-const NN = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const NN = (() => { /* 26/12 (velocidade): mesma função, com memória */ const f = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), m = new Map(); return s => { if (typeof s !== 'string') return f(s); let v = m.get(s); if (v === undefined) { if (m.size > 50000) m.clear(); v = f(s); m.set(s, v); } return v; }; })();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const focal = p => !!p && p.linha === 'focal';
-const cliOf = id => id ? S.db.clientes.find(c => c.id === id) : null;
+const cliOf = id => id ? __ID('clientes', id) : null;
 const obraOf = id => id ? __ID('obras', id) : null;
 const cliDaObra = o => o ? cliOf(o.cliente_id) : null;
 const cliPorSigla = s => { const k = NS(s); return k ? S.db.clientes.find(c => NS(c.sigla) === k) : null; };
@@ -26390,7 +26390,9 @@ function migrate(){const db=S.db;if(db.crm&&db.crm.v===2)return false;
  save();return true}
 /* the CRM tables are saved under their own key (systaag_crm_t) — they leave the ERP's save() path, which was costing 2,6–3,3 s per save */
 const TKEY='systaag_crm_t';
-function persistT(){try{localStorage.setItem(TKEY,typeof LZString!=='undefined'?LZString.compressToUTF16(JSON.stringify(window.CRM_T)):JSON.stringify(window.CRM_T))}catch(e){console.error('CRM_T save',e)}}
+/* 26/12 (velocidade): se as tabelas do CRM estão iguais às da última gravação E o que está guardado ainda é aquela gravação, não comprime de novo (eram até 4 vezes seguidas) */
+let _ptJ=null,_ptZ=null;
+function persistT(){try{const j=JSON.stringify(window.CRM_T);if(j===_ptJ&&_ptZ!==null&&localStorage.getItem(TKEY)===_ptZ)return;const z=typeof LZString!=='undefined'?LZString.compressToUTF16(j):j;localStorage.setItem(TKEY,z);_ptJ=j;_ptZ=z}catch(e){console.error('CRM_T save',e)}}
 function loadT(){if(window.CRM_T)return;if(S.db.crm&&S.db.crm.t){window.CRM_T=S.db.crm.t;delete S.db.crm.t;persistT();try{save()}catch(e){}return}try{const z=localStorage.getItem(TKEY);if(z){const j=z.charAt(0)==='{'?z:(typeof LZString!=='undefined'?LZString.decompressFromUTF16(z):'');if(j){window.CRM_T=JSON.parse(j);return}}}catch(e){console.error('CRM_T load',e)}const t={};TABLES.forEach(k=>t[k]=JSON.parse(JSON.stringify(RAW[k]||[])));window.CRM_T=t;persistT()}
 window.CRM_persistT=persistT;
 migrate();loadT();

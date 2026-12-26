@@ -17,7 +17,7 @@
 if(window.__V123_partners)return;window.__V123_partners=true;
 if(typeof S==='undefined'||!S.db)return;
 const W=(tag,f)=>{try{return f()}catch(e){console.warn('[v123 partners] '+tag,e)}};
-const nz=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const nz=(()=>{/* 26/12 (velocidade): mesma função, com memória */const f=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),m=new Map();return s=>{if(typeof s!=='string')return f(s);let v=m.get(s);if(v===undefined){if(m.size>50000)m.clear();v=f(s);m.set(s,v)}return v}})();
 const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const J=s=>E(JSON.stringify(String(s==null?'':s)));
 const nBR=(n,d)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?2:d});
