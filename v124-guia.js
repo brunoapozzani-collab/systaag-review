@@ -41,7 +41,7 @@ function acha(alvo){if(alvo&&alvo.el)return alvo.el.isConnected?{el:alvo.el,f:al
 const tn=x=>String(x==null?'':x).replace(/\u00a0/g,' ').replace(/[\u2010-\u2015\u2212-]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
 function acha0(alvo){if(!alvo)return null;
   for(const {d,f} of docs(alvo)){
-    if(alvo.css){try{let els=[...d.querySelectorAll(alvo.css)].filter(visivel);/* v239: alvo.linha — o campo da LINHA da tabela que tem este texto (não “a 2ª linha”: a ordem muda se a pessoa acrescentou outro produto) */if(alvo.linha){const lx=tn(alvo.linha);els=els.filter(e=>{const tr=e.closest('tr');return !!tr&&tn(tr.innerText||'').includes(lx)})}if(els.length){const t=alvo.texto?els.find(e=>tn(e.innerText||e.value||'').includes(tn(alvo.texto))):null;/* v239: alvo.exato — sem o texto pedido não vale “o primeiro da lista” (apontaria para outro produto) */if(alvo.exato&&alvo.texto&&!t)continue;return {el:t||els[0],f}}}catch(e){}}
+    if(alvo.css){try{let els=[...d.querySelectorAll(alvo.css)].map(e=>window.MENUCURTO?MENUCURTO.no(e):e).filter(visivel);/* v382: menu curto *//* v239: alvo.linha — o campo da LINHA da tabela que tem este texto (não “a 2ª linha”: a ordem muda se a pessoa acrescentou outro produto) */if(alvo.linha){const lx=tn(alvo.linha);els=els.filter(e=>{const tr=e.closest('tr');return !!tr&&tn(tr.innerText||'').includes(lx)})}if(els.length){const t=alvo.texto?els.find(e=>tn(e.innerText||e.value||'').includes(tn(alvo.texto))):null;/* v239: alvo.exato — sem o texto pedido não vale “o primeiro da lista” (apontaria para outro produto) */if(alvo.exato&&alvo.texto&&!t)continue;return {el:t||els[0],f}}}catch(e){}}
     if(alvo.exato)continue;
     if(alvo.texto){const tx=tn(alvo.texto);const cand=[...d.querySelectorAll('button,a,[role=button],[onclick],label,.card,tr,option,summary,input[type=submit]')].filter(visivel).filter(e=>(tn(e.innerText||e.value||'').includes(tx)));
       if(cand.length){cand.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);return {el:cand[0],f}}}}
@@ -49,12 +49,12 @@ function acha0(alvo){if(!alvo)return null;
 /* v337: em OUTRA tela o alvo só vale se levar à tela do passo (item de menu, ou link/botão dela). Quem pulava para Projetos caía no
    Início e o contorno ia para o quadro da meta, que também diz “Obra 1001”, em vez de mostrar o caminho no menu. */
 function achaFora(tela,alvo){if(!alvo)return null;const h=acha(alvo.css?Object.assign({},alvo,{exato:true}):alvo);if(!h||h.f)return h;const e=h.el;
-  if(e.closest('#rail,#subnav,header'))return h;const b=e.closest('a,button,[onclick]');const k=String(tela).replace(/^#\/?/,'').split('/')[0];
+  if(e.closest('#rail,#subnav,#mcBarra,header'))return h;const b=e.closest('a,button,[onclick]');const k=String(tela).replace(/^#\/?/,'').split('/')[0];
   return b&&((b.getAttribute('href')||'')+(b.getAttribute('onclick')||'')).includes('#/'+k)&&b.getBoundingClientRect().height<innerHeight*.5?h:null}
 /* on the wrong screen: the menu control that leads there — the sub-menu link if its section is open, else the
    section's button on the left rail */
 function caminho(tela){if(!tela)return null;const k=String(tela).replace(/^#\/?/,'').split('/')[0];if(!k)return null;
-  /* v246: só o item da tela pedida — “#/obras” casava com “#/obrascompras” e o contorno ia para o menu errado */const a=[...document.querySelectorAll('#subnav a[href^="#/'+k+'"]')].filter(x=>{const h=x.getAttribute('href')||'';return h==='#/'+k||h.indexOf('#/'+k+'/')===0||h.indexOf('#/'+k+'?')===0}).find(visivel);if(a)return {el:a,f:null};
+  /* v246: só o item da tela pedida — “#/obras” casava com “#/obrascompras” e o contorno ia para o menu errado */const a=[...document.querySelectorAll('#subnav a[href^="#/'+k+'"]')].filter(x=>{const h=x.getAttribute('href')||'';return h==='#/'+k||h.indexOf('#/'+k+'/')===0||h.indexOf('#/'+k+'?')===0}).map(e=>window.MENUCURTO?MENUCURTO.no(e):e).find(visivel);if(a)return {el:a,f:null};
   let lb=null;try{const sec=SEC_OF[k];const n=(NAV||[]).find(x=>x.id===sec);lb=n&&n.label}catch(e){}
   if(!lb)return null;const b=[...document.querySelectorAll('#rail button')].find(x=>x.title===lb&&visivel(x));return b?{el:b,f:null}:null}
 /* ───────── v126 · conferir os campos ANTES de salvar (30/10) ─────────
