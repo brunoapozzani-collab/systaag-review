@@ -12,9 +12,7 @@ const H=document.documentElement;
 const ICO={'Sistema completo':'house-door','Proposta de projeto':'rulers','Projeto + cabeamento':'bezier2','Cabeamento':'plug','Upgrade':'arrow-up-circle','Proposta adicional':'plus-circle','Acústica':'soundwave','Venda Focal (loja)':'bag','Atendimento / TAAG Care':'tools'};
 const AZUL=/rgb\(2, 83, 203\)|rgb\(0, 98, 196\)|#0253cb|#0062c4/i;
 function acaba(){
-  const crm=/^\s*CRM\s*$/.test(T(()=>document.querySelector('#rail .on').textContent.replace(/[^\p{L}\s]/gu,''),''));
-  if(crm)delete H.dataset.nvm;else H.dataset.nvm='1';
-  if(crm)return;
+  H.dataset.nvm='1';
   document.querySelectorAll('#subnav a.on,#rail .on').forEach(a=>{if(a.style.getPropertyPriority('color'))a.style.removeProperty('color')});
   const main=document.getElementById('main');if(!main||!H.dataset.nv)return;
   main.querySelectorAll('a,button,u').forEach(a=>{if(AZUL.test(a.style.color)&&a.style.getPropertyPriority('color'))a.style.removeProperty('color')});
