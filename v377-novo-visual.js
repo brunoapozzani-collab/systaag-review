@@ -22,7 +22,8 @@ const TELAS={pes:['pchome','pcentrada','pctreinos','pcmetas','pccultura','fcmanu
   care:['posvisao','chamados','pospropostas','posatend','posfield','posrelos','posdash','posgerencial','posandamento','poscrono','posobras','posresultado','posusuarios','poscarteira','posconfat','poscentral'],
   prj:['prjpainel','prjobras','prjarquivos','prjcrono','prjhoras'],
   ope:['copainel','opeatividades','obras','meudia','pendencias','planejamento','agendaobras','cronogramas','programacao','execucao','equipes','frota','comunicados','relobra','aprovacoes'],
-  com:['hoje','propostas','prevendas','acustica','rettroc','nova']};
+  com:['hoje','propostas','prevendas','acustica','rettroc','nova'],
+  crm:['fcpainel','fcclientes','fcvisitas','fceventos']};
 /* telas que são lista no endereço simples e ficha com um id: a ficha tem o desenho dela (a obra, aprovada em 21/12) */
 const SO_LISTA=['fobras','obras','prjobras','propostas','chamados'];
 const rota=()=>T(()=>route().k,'')||'';
