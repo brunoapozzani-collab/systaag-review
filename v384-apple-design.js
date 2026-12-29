@@ -48,16 +48,16 @@ html[data-nv] #main :is(.lb,th,label,.form-label):where([style*="uppercase"],.up
 ::selection{background:color-mix(in srgb,var(--ap) 26%,transparent)}
 input,textarea,select{caret-color:var(--ap)}
 /* §2 resposta: o botão responde quando o dedo encosta, não quando solta */
-:where(button,[role=button],summary,select,label,a[href],[onclick]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:where(button,[role=button],.btn,a[class*=btn],#subnav a,.chip[onclick],a.pc-k,a.lin,a.cic,.tabs button,summary){transition:scale .1s ease-out,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,opacity .15s ease}
+html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:where(button,[role=button],.btn,a[class*=btn],#subnav a,.chip[onclick],a.pc-k,a.lin,a.cic,.tabs button,summary){transition:scale .1s ease-out}
 :where(button,[role=button],.btn,a[class*=btn],.chip[onclick],.tabs button):where(:not(:disabled)):active{scale:.97}
 :where(#rail button,#taag-chat-bubble,#um-bubble):active{scale:.93}
 :where(#subnav a,a.pc-k,a.lin,a.cic,.card[onclick],a.card,.stat[onclick],.tipo):active{scale:.985}
 tr[onclick]:active>td{background:color-mix(in srgb,var(--ap) 9%,transparent)}
-:where(.card[onclick],a.card,.stat[onclick]){transition:scale .12s ease-out,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+:where(.card[onclick],a.card,.stat[onclick]){transition:scale .12s ease-out}
 :where(button,a,[role=button],[tabindex],summary):focus-visible{outline:2px solid var(--ap);outline-offset:2px;border-radius:8px}
 :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus-visible{outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--ap) 20%,transparent)!important;border-color:var(--ap)!important}
-:where(input,select,textarea){transition:box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+:where(input,select,textarea){transition:box-shadow .18s ease}
 /* §2 material: o topo flutua, o conteúdo passa por baixo; a borda dura vira sombra só quando há conteúdo embaixo */
 .topbar{background:rgba(14,14,18,.93)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.08)!important;transition:box-shadow .25s ease}
 html[data-ap-rol] .topbar{box-shadow:0 10px 28px -14px rgba(0,0,0,.5)}
@@ -89,12 +89,15 @@ html[data-nv] #main .bn-btn:not(.bn-g){background:var(--nv);border-color:transpa
 html[data-nv] #main .bn-btn.bn-g{background:var(--nvl);border-color:transparent;color:var(--nvt)}
 html[data-nv] #main .bn-card{border-radius:14px;border-color:var(--nvb);box-shadow:none}
 html[data-nv] #main .bn-search{border-radius:22px}
-html[data-nv] #main .bn-li{transition:background-color .12s ease}html[data-nv] #main .bn-li:active{background:color-mix(in srgb,var(--nv) 9%,transparent)}
+/* a árvore de locais continua com a letra dela: nó em tinta, raiz em branco sobre o verde */
+html[data-nv] #main .bn-root a.bn-node{color:var(--ink)}html[data-nv] #main .bn-root a.bn-node.bn-raiz,html[data-nv] #main .bn-root a.bn-node.bn-raiz b{color:#fff!important}
+html[data-nv] #main .bn-li:active{background:color-mix(in srgb,var(--nv) 9%,transparent)}
 html[data-nv] #main .bn-root{--blue:#5266eb;--quem:#5266eb}html[data-nv] #main .bn-btn{white-space:nowrap}
 /* a Base nova não tinha tema escuro: cartão branco em fundo escuro (ofuscava) */
 html[data-theme=dark] #main .bn-root{--ink:#ededf3;--mut:#a5a5b4;--line:#2c2c3b;--card:#1b1b26;--bg:transparent;--blue:#8f9bff;--quem:#8f9bff;background:none}
 html[data-theme=dark] #main .bn-root :is(.bn-kpi,.bn-pill,.bn-tile,.bn-search,.bn-btn.bn-g,input,select,textarea){background:#1b1b26;color:#ededf3;border-color:#2c2c3b}
 html[data-theme=dark] #main .bn-root :is(.bn-fh,.bn-srcb,.bn-warnc,code){background:#1b1b26;color:#ededf3;border-color:#2c2c3b}
+html[data-theme=dark] #main .bn-root a.bn-node:not(.bn-raiz){background:#1b1b26;border-color:#2c2c3b;color:#c5ccff}
 html[data-theme=dark] #main .bn-root .bn-av{background:#2a2f55;color:#c5ccff}
 html[data-theme=dark] #main .bn-root .bn-pill.bn-on{background:#ededf3;color:#171721;border-color:#ededf3}
 html[data-theme=dark] #main .bn-root :is(.bn-bridge,.bn-ph,.bn-chips span){background:#22222f;border-color:#34344a;color:#c9c9d6}
@@ -180,7 +183,8 @@ function chegou(){const k=T(()=>route().k,'');if(k===ultima)return;ultima=k;
   /* tela pesada (tabela grande) entra direto: animar milhares de linhas custaria a resposta, que vem primeiro */
   if(m.getElementsByTagName('*').length>2500)return;
   const F=[...m.children].filter(c=>c.getClientRects().length).slice(0,7);
-  F.forEach((c,i)=>T(()=>c.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:M1.dur,delay:i*28,easing:C1,fill:'backwards'})))}
+  /* só deslocamento, sem esmaecer: texto meio transparente, mesmo por um instante, é texto sem contraste */
+  F.forEach((c,i)=>T(()=>c.animate([{translate:'0 10px'},{translate:'0 0'}],{duration:M1.dur,delay:i*28,easing:C1,fill:'backwards'})))}
 T(()=>{const f=window.renderMain;if(typeof f!=='function')return;const w=function(){const r=f.apply(this,arguments);T(chegou);return r};Object.assign(w,f);window.renderMain=w});
 addEventListener('hashchange',()=>setTimeout(()=>T(chegou),0));
 let rol=false;const rola=()=>{const a=scrollY>6;if(a!==rol){rol=a;a?H.setAttribute('data-ap-rol',''):H.removeAttribute('data-ap-rol')}};
