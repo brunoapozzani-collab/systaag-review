@@ -40,7 +40,7 @@ const css=document.createElement('style');css.id='ap-css';css.textContent=`
 :root{--ap:#5266eb;--ap-m:${C1};--ap-d:${M1.dur}ms;--ap-mq:${C2};--ap-dq:${M2.dur}ms}
 /* §2 letra: aperto pelo tamanho (título grande fecha, texto fica em 0), entrelinha inversa ao tamanho */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto;-webkit-text-size-adjust:100%}
-#main :is(h1,h2,h3,.h1){text-wrap:balance}#main :is(p,.sub){text-wrap:pretty}
+#main :is(h1,h2){text-wrap:balance}
 html[data-nv] #main h1{font-size:clamp(25px,2.5vw,32px);font-weight:600;letter-spacing:-.022em;line-height:1.12}
 html[data-nv] #main h2{letter-spacing:-.018em;line-height:1.18}html[data-nv] #main :is(h3,h4,h5,h6){letter-spacing:-.011em;line-height:1.25}
 html[data-nv] #main :is(.sub,p,td,li){letter-spacing:0}
@@ -53,7 +53,7 @@ input,textarea,select{caret-color:var(--ap)}
 :where(button,[role=button],.btn,a[class*=btn],.chip[onclick],.tabs button):where(:not(:disabled)):active{scale:.97}
 :where(#rail button,#taag-chat-bubble,#um-bubble):active{scale:.93}
 :where(#subnav a,a.pc-k,a.lin,a.cic,.card[onclick],a.card,.stat[onclick],.tipo):active{scale:.985}
-:where(tr[onclick],tr[data-href],.tbl tbody tr:has(a,button)):active>td{background:color-mix(in srgb,var(--ap) 9%,transparent)}
+tr[onclick]:active>td{background:color-mix(in srgb,var(--ap) 9%,transparent)}
 :where(.card[onclick],a.card,.stat[onclick]){transition:scale .12s ease-out,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 :where(button,a,[role=button],[tabindex],summary):focus-visible{outline:2px solid var(--ap);outline-offset:2px;border-radius:8px}
 :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus-visible{outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--ap) 20%,transparent)!important;border-color:var(--ap)!important}
@@ -104,7 +104,7 @@ html[data-theme=dark] #main .bn-root :is(a.bn-r:hover,.bn-li:hover){background:r
 html[data-nv] #main :is(.a7-b.p,.fbtn.pri,.fbtn.primary){background:var(--nv);border-color:transparent;color:#fff;border-radius:40px;min-height:38px;padding:0 18px;font-weight:600;font-size:14px;white-space:nowrap}
 html[data-nv] #main .fbtn:not(.pri):not(.primary){border-radius:40px}
 /* barra de rolagem fina */
-@media(pointer:fine){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 24%,transparent) transparent}}
+@media(pointer:fine){html{scrollbar-width:thin;scrollbar-color:rgba(127,127,140,.5) transparent}}
 /* §14 menos movimento, menos transparência, mais contraste */
 @media(prefers-reduced-motion:reduce){
   :where(button,[role=button],.btn,a[class*=btn],#subnav a,a.pc-k,a.lin,.card,.stat,.chip,.tipo,#rail button):active{scale:none!important}
@@ -176,7 +176,10 @@ T(()=>{const tira=Element.prototype.remove;if(tira.__ap)return;
 let ultima=T(()=>route().k,'');
 function chegou(){const k=T(()=>route().k,'');if(k===ultima)return;ultima=k;
   if(menos()||k==='home'||!document.getElementById('main'))return;
-  const m=document.getElementById('main'),F=[...m.children].filter(c=>c.getClientRects().length).slice(0,7);
+  const m=document.getElementById('main');
+  /* tela pesada (tabela grande) entra direto: animar milhares de linhas custaria a resposta, que vem primeiro */
+  if(m.getElementsByTagName('*').length>2500)return;
+  const F=[...m.children].filter(c=>c.getClientRects().length).slice(0,7);
   F.forEach((c,i)=>T(()=>c.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:M1.dur,delay:i*28,easing:C1,fill:'backwards'})))}
 T(()=>{const f=window.renderMain;if(typeof f!=='function')return;const w=function(){const r=f.apply(this,arguments);T(chegou);return r};Object.assign(w,f);window.renderMain=w});
 addEventListener('hashchange',()=>setTimeout(()=>T(chegou),0));
