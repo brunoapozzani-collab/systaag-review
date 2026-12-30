@@ -77,7 +77,8 @@ html[data-ap-rol] .topbar{box-shadow:0 10px 28px -14px rgba(0,0,0,.5)}
 details[open]>:not(summary){animation:ap-abre .3s var(--ap-m) both}
 @keyframes ap-abre{from{opacity:0;translate:0 -6px}}
 /* §4 tema: o claro↔escuro não pisca */
-html.ap-tema,html.ap-tema *{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
+/* só a moldura suaviza: suavizar cada elemento da tela travava a troca de tema em tela grande (Estoque: 10 s) */
+html.ap-tema :is(body,.topbar,#rail,#subnav,#main){transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
 /* gráficos nascem do zero do eixo */
 html[data-nv] #main :is(.nvb i,.set i){transform-origin:left bottom;animation:ap-barra .6s var(--ap-m) both}
 html[data-nv] #main .nvb i{animation-name:ap-coluna}
