@@ -77,8 +77,7 @@ html[data-ap-rol] .topbar{box-shadow:0 10px 28px -14px rgba(0,0,0,.5)}
 details[open]>:not(summary){animation:ap-abre .3s var(--ap-m) both}
 @keyframes ap-abre{from{opacity:0;translate:0 -6px}}
 /* §4 tema: o claro↔escuro não pisca */
-/* só a moldura suaviza: suavizar cada elemento da tela travava a troca de tema em tela grande (Estoque: 10 s) */
-html.ap-tema :is(body,.topbar,#rail,#subnav,#main){transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
+/* §4 a troca de tema fica como sempre foi: suavizar as cores atrapalhava a camada que confere o contraste do texto */
 /* gráficos nascem do zero do eixo */
 html[data-nv] #main :is(.nvb i,.set i){transform-origin:left bottom;animation:ap-barra .6s var(--ap-m) both}
 html[data-nv] #main .nvb i{animation-name:ap-coluna}
@@ -190,7 +189,6 @@ T(()=>{const f=window.renderMain;if(typeof f!=='function')return;const w=functio
 addEventListener('hashchange',()=>setTimeout(()=>T(chegou),0));
 let rol=false;const rola=()=>{const a=scrollY>6;if(a!==rol){rol=a;a?H.setAttribute('data-ap-rol',''):H.removeAttribute('data-ap-rol')}};
 addEventListener('scroll',rola,{passive:true});T(rola);
-let tt=0;T(()=>new MutationObserver(()=>{if(menos())return;H.classList.add('ap-tema');clearTimeout(tt);tt=setTimeout(()=>H.classList.remove('ap-tema'),420)}).observe(H,{attributes:true,attributeFilter:['data-theme']}));
 
 window.APPLE384={mola,M1,M2,telas:()=>T(()=>NOVOV.TELAS.ap.slice(),[])};
 T(()=>{if(window.NOVOV)NOVOV.veste()});
